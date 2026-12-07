@@ -10,6 +10,6 @@ it('renders the page for each starter route', function (string $route, string $c
     'dashboard' => ['home', 'Dashboard'],
     'demo' => ['demo', 'Demo'],
     'components showcase' => ['components', 'components/Index'],
-    'login' => ['login', 'auth/Login'],
+    'login' => ['auth.login', 'auth/Login'],
     'welcome' => ['welcome', 'Welcome'],
 ]);

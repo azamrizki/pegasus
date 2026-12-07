@@ -12,8 +12,17 @@
         "php": "^8.3",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^13.17",
+        "laravel/horizon": "^5.45",
+        "laravel/reverb": "^1.10",
+        "laravel/telescope": "^5.20",
         "laravel/tinker": "^3.0",
-        "laravel/wayfinder": "^0.1.14"
+        "laravel/wayfinder": "^0.1.14",
+        "league/flysystem-aws-s3-v3": "^3.0",
+        "nwidart/laravel-modules": "^13.0",
+        "openspout/openspout": "^5.12",
+        "pragmarx/google2fa": "^9.0",
+        "spatie/laravel-permission": "^7.0",
+        "wikimedia/composer-merge-plugin": "^2.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
@@ -97,6 +106,9 @@
     "extra": {
         "laravel": {
             "dont-discover": []
+        },
+        "merge-plugin": {
+            "include": ["modules/*/composer.json"]
         }
     },
     "config": {
@@ -105,7 +117,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": true
         }
     },
     "minimum-stability": "stable"

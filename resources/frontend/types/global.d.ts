@@ -1,4 +1,4 @@
-import type { Auth } from '@/types/auth';
+import type { AppRelease, Auth, Flash } from '@/types/auth';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -18,6 +18,11 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            flash: Flash;
+            userPreferences: Record<string, string>;
+            locale: string;
+            locales: string[];
+            app: AppRelease;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

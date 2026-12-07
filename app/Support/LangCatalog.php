@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Translation\Translator;
+
+/**
+ * The UI message catalogs, one per supported locale, read from
+ * `lang/<locale>/messages.php`. The frontend ships no message strings of its
+ * own and loads this payload once at boot. Cached under `lang:global`; touches
+ * no database.
+ */
+final readonly class LangCatalog
+{
+    /** Cache key of the catalogs. */
+    public const CACHE_KEY = 'lang:global';
+
+    /** Seconds the catalogs stay cached. */
+    public const CACHE_TTL = 3600;
+
+    public function __construct(
+        private Translator $translator,
+        private Config $config,
+        private Cache $cache,
+        private Application $app,
+    ) {}
+
+    /**
+     * Messages keyed by locale. Built fresh in the local environment, where
+     * the lang files change while developing; cached everywhere else.
+     *
+     * @return array<string, array<array-key, mixed>>
+     */
+    public function all(): array
+    {
+        if ($this->app->environment('local')) {
+            return $this->build();
+        }
+
+        return $this->cache->remember(self::CACHE_KEY, self::CACHE_TTL, $this->build(...));
+    }
+
+    /**
+     * Drop the cached catalogs.
+     */
+    public function forget(): void
+    {
+        $this->cache->forget(self::CACHE_KEY);
+    }
+
+    /**
+     * Uncached body of {@see self::all()}. A locale without a messages file
+     * gets an empty catalog: the translator returns the key string then.
+     *
+     * @return array<string, array<array-key, mixed>>
+     */
+    private function build(): array
+    {
+        $catalogs = [];
+        $locales = $this->config->get('app.supported_locales', []);
+
+        if (! is_array($locales)) {
+            return $catalogs;
+        }
+
+        foreach ($locales as $locale) {
+            if (! is_string($locale)) {
+                continue;
+            }
+
+            $messages = $this->translator->get('messages', [], $locale);
+            $catalogs[$locale] = is_array($messages) ? $messages : [];
+        }
+
+        return $catalogs;
+    }
+}

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Services;
+
+use App\Actions\Menu\MenuGroups;
+use App\Actions\Menu\MenuModules;
+use App\Models\Module;
+use App\Models\ModuleGroup;
+use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Contracts\Foundation\Application;
+
+/**
+ * The sidebar module tree served at `/api/modules.json`: module groups and a
+ * flat module list the frontend nests by `parent_id`. Column lists are
+ * whitelisted so no other column leaks. Cached under `modules:global`.
+ */
+final readonly class MenuService
+{
+    /** Cache key of the module tree. */
+    public const CACHE_KEY = 'modules:global';
+
+    /** Seconds the module tree stays cached. */
+    public const CACHE_TTL = 3600;
+
+    public function __construct(
+        private MenuGroups $menuGroups,
+        private MenuModules $menuModules,
+        private Cache $cache,
+        private Application $app,
+    ) {}
+
+    /**
+     * The module tree. Built fresh in the local environment, where menus
+     * change while developing; cached everywhere else.
+     *
+     * @return array{module_groups: list<array<string, mixed>>, modules: list<array<string, mixed>>}
+     */
+    public function tree(): array
+    {
+        if ($this->app->environment('local')) {
+            return $this->build();
+        }
+
+        return $this->cache->remember(self::CACHE_KEY, self::CACHE_TTL, $this->build(...));
+    }
+
+    /**
+     * Drop the cached tree. Call it whenever a module or module group changes.
+     */
+    public function forget(): void
+    {
+        $this->cache->forget(self::CACHE_KEY);
+    }
+
+    /**
+     * Uncached body of {@see self::tree()}.
+     *
+     * @return array{module_groups: list<array<string, mixed>>, modules: list<array<string, mixed>>}
+     */
+    private function build(): array
+    {
+        return [
+            'module_groups' => array_values(array_map(fn (ModuleGroup $group): array => $group->toArray(), $this->menuGroups->handle()->all())),
+            'modules' => array_values(array_map(fn (Module $module): array => $module->toArray(), $this->menuModules->handle()->all())),
+        ];
+    }
+}

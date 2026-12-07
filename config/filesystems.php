@@ -60,6 +60,20 @@ return [
             'report' => false,
         ],
 
+        /** S3-compatible object storage browsed by the FileManager module. */
+        'bucket' => [
+            'driver' => 's3',
+            'key' => env('BUCKET_ACCESS_KEY_ID'),
+            'secret' => env('BUCKET_SECRET_ACCESS_KEY'),
+            'region' => env('BUCKET_REGION', 'us-east-1'),
+            'bucket' => env('BUCKET_BUCKET'),
+            'url' => env('BUCKET_ENDPOINT'),
+            'endpoint' => env('BUCKET_ENDPOINT'),
+            'use_path_style_endpoint' => env('BUCKET_USE_PATH_STYLE_ENDPOINT', true),
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

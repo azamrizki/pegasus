@@ -36,7 +36,7 @@ Use `search-docs` for detailed Inertia v3 Svelte patterns and documentation.
 
 ### Page Components Location
 
-Svelte page components should be placed in the `resources/js/pages` directory.
+Svelte page components should be placed in the `resources/js/Pages` directory.
 
 ### Page Component Structure
 

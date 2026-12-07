@@ -11,3 +11,10 @@ parameters:
         - routes/
 
     level: 7
+
+    ignoreErrors:
+        # FlushesQueryCache is an opt-in trait for models read through getCache()/firstCache().
+        # No model uses it yet, so PHPStan cannot analyse its body; remove this once one does.
+        -
+            identifier: trait.unused
+            path: app/Support/QueryCache/FlushesQueryCache.php

@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Version;
+
 return [
 
     /*
@@ -14,6 +16,23 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | The release number is owned by version.json at the repository root
+    | (bumped by `php artisan version:bump`) and the commit is read from .git.
+    | Both are shown in the footer so operators know which release they use.
+    |
+    */
+
+    'version' => Version::number(),
+
+    'commit' => Version::commit(),
+
+    'released_at' => Version::releasedAt(),
 
     /*
     |--------------------------------------------------------------------------
@@ -65,7 +84,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
@@ -82,7 +101,19 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'id_ID'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Supported Locales
+    |--------------------------------------------------------------------------
+    |
+    | Locales offered by the language switcher. Read by the SetLocale
+    | middleware and shared with the frontend through Inertia.
+    |
+    */
+
+    'supported_locales' => ['id', 'en'],
 
     /*
     |--------------------------------------------------------------------------
