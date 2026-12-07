@@ -31,15 +31,15 @@ class UpdateWebConfigRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(WebConfigService $webConfig): array
+    public function rules(WebConfigService $webConfigService): array
     {
         $ipList = [
             'sometimes',
             'array',
             'max:500',
-            function (string $attribute, mixed $value, Closure $fail) use ($webConfig): void {
+            function (string $attribute, mixed $value, Closure $fail) use ($webConfigService): void {
                 foreach ((array) $value as $ip) {
-                    if (! is_string($ip) || ! $webConfig->isIpOrRange($ip)) {
+                    if (! is_string($ip) || ! $webConfigService->isIpOrRange($ip)) {
                         $fail($this->translate('messages.webConfig.validation.invalidIp'));
 
                         return;
@@ -53,7 +53,7 @@ class UpdateWebConfigRequest extends FormRequest
             'maintenance_whitelist' => $ipList,
             'access_whitelist' => $ipList,
             'access_blacklist' => $ipList,
-            'locale' => ['sometimes', 'string', Rule::in($webConfig->supportedLocales())],
+            'locale' => ['sometimes', 'string', Rule::in($webConfigService->supportedLocales())],
             'timezone' => ['sometimes', 'string', 'timezone:all'],
         ];
     }
@@ -63,11 +63,11 @@ class UpdateWebConfigRequest extends FormRequest
      *
      * @return list<Closure(Validator): void>
      */
-    public function after(WebConfigService $webConfig): array
+    public function after(WebConfigService $webConfigService): array
     {
         return [
-            function (Validator $validator) use ($webConfig): void {
-                foreach ($webConfig->lockoutErrors($this->ip(), $this->all()) as $field => $message) {
+            function (Validator $validator) use ($webConfigService): void {
+                foreach ($webConfigService->lockoutErrors($this->ip(), $this->all()) as $field => $message) {
                     $validator->errors()->add($field, $this->translate($message));
                 }
             },

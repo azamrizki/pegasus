@@ -8,15 +8,15 @@ use App\Services\RbacService;
 use Illuminate\Auth\Access\AuthorizationException;
 
 beforeEach(function () {
-    $this->rbac = app(RbacService::class);
+    $this->rbacService = app(RbacService::class);
 });
 
 it('lists the actor\'s own permissions as abilities', function () {
     Permission::findOrCreate('operator.delete');
     $actor = Operator::factory()->withPermissions(['operator.read', 'operator.update'])->create();
 
-    expect($this->rbac->abilities($actor))->toEqualCanonicalizing(['operator.read' => true, 'operator.update' => true])
-        ->and($this->rbac->abilities(null))->toBe([]);
+    expect($this->rbacService->abilities($actor))->toEqualCanonicalizing(['operator.read' => true, 'operator.update' => true])
+        ->and($this->rbacService->abilities(null))->toBe([]);
 });
 
 it('gives a superadmin the whole permission catalogue', function () {
@@ -24,16 +24,16 @@ it('gives a superadmin the whole permission catalogue', function () {
     Permission::findOrCreate('role.delete');
     $actor = Operator::factory()->superadmin()->create();
 
-    expect(array_keys($this->rbac->abilities($actor)))->toEqualCanonicalizing(['operator.read', 'role.delete'])
-        ->and($this->rbac->grantablePermissions($actor)->pluck('name')->all())->toBe(['operator.read', 'role.delete']);
+    expect(array_keys($this->rbacService->abilities($actor)))->toEqualCanonicalizing(['operator.read', 'role.delete'])
+        ->and($this->rbacService->grantablePermissions($actor)->pluck('name')->all())->toBe(['operator.read', 'role.delete']);
 });
 
 it('limits grantable permissions to what the actor holds', function () {
     Permission::findOrCreate('role.delete');
     $actor = Operator::factory()->withPermissions(['operator.update', 'operator.read'])->create();
 
-    expect($this->rbac->grantablePermissions($actor)->pluck('name')->all())->toBe(['operator.read', 'operator.update'])
-        ->and($this->rbac->grantablePermissions(null))->toBeEmpty();
+    expect($this->rbacService->grantablePermissions($actor)->pluck('name')->all())->toBe(['operator.read', 'operator.update'])
+        ->and($this->rbacService->grantablePermissions(null))->toBeEmpty();
 });
 
 it('only lets the actor assign roles contained in its own permissions', function () {
@@ -42,7 +42,7 @@ it('only lets the actor assign roles contained in its own permissions', function
     Role::factory()->withPermissions(['operator.read', 'operator.delete'])->create(['name' => 'manager']);
     Role::findOrCreate('superadmin');
 
-    $names = $this->rbac->assignableRoles($actor)->pluck('name')->all();
+    $names = $this->rbacService->assignableRoles($actor)->pluck('name')->all();
 
     expect($names)->toContain('viewer')
         ->not->toContain('manager')
@@ -53,7 +53,7 @@ it('lets a superadmin assign every role, superadmin included', function () {
     $actor = Operator::factory()->superadmin()->create();
     Role::factory()->withPermissions(['operator.delete'])->create(['name' => 'manager']);
 
-    expect($this->rbac->assignableRoles($actor)->pluck('name')->all())->toContain('manager', 'superadmin');
+    expect($this->rbacService->assignableRoles($actor)->pluck('name')->all())->toContain('manager', 'superadmin');
 });
 
 it('decides whether the actor may manage a role', function () {
@@ -62,11 +62,11 @@ it('decides whether the actor may manage a role', function () {
     $wider = Role::factory()->withPermissions(['operator.read', 'operator.delete'])->create();
     $superadmin = Role::findOrCreate('superadmin');
 
-    expect($this->rbac->canManageRole($actor, $contained))->toBeTrue()
-        ->and($this->rbac->canManageRole($actor, $wider))->toBeFalse()
-        ->and($this->rbac->canManageRole($actor, $superadmin))->toBeFalse()
-        ->and($this->rbac->canManageRole(null, $contained))->toBeFalse()
-        ->and($this->rbac->canManageRole(Operator::factory()->superadmin()->create(), $wider))->toBeTrue();
+    expect($this->rbacService->canManageRole($actor, $contained))->toBeTrue()
+        ->and($this->rbacService->canManageRole($actor, $wider))->toBeFalse()
+        ->and($this->rbacService->canManageRole($actor, $superadmin))->toBeFalse()
+        ->and($this->rbacService->canManageRole(null, $contained))->toBeFalse()
+        ->and($this->rbacService->canManageRole(Operator::factory()->superadmin()->create(), $wider))->toBeTrue();
 });
 
 it('decides whether the actor may manage an operator', function () {
@@ -75,10 +75,10 @@ it('decides whether the actor may manage an operator', function () {
     $viewer = Operator::factory()->withRole('viewer')->create();
     $superadmin = Operator::factory()->superadmin()->create();
 
-    expect($this->rbac->canManageOperator($actor, $viewer))->toBeTrue()
-        ->and($this->rbac->canManageOperator($actor, $superadmin))->toBeFalse()
-        ->and($this->rbac->canManageOperator(null, $viewer))->toBeFalse()
-        ->and($this->rbac->canManageOperator($superadmin, $actor))->toBeTrue();
+    expect($this->rbacService->canManageOperator($actor, $viewer))->toBeTrue()
+        ->and($this->rbacService->canManageOperator($actor, $superadmin))->toBeFalse()
+        ->and($this->rbacService->canManageOperator(null, $viewer))->toBeFalse()
+        ->and($this->rbacService->canManageOperator($superadmin, $actor))->toBeTrue();
 });
 
 it('refuses an operator holding a direct permission the actor cannot grant', function () {
@@ -86,22 +86,22 @@ it('refuses an operator holding a direct permission the actor cannot grant', fun
     $contained = Operator::factory()->withPermissions(['operator.read'])->create();
     $wider = Operator::factory()->withPermissions(['operator.delete'])->create();
 
-    expect($this->rbac->canManageOperator($actor, $contained))->toBeTrue()
-        ->and($this->rbac->canManageOperator($actor, $wider))->toBeFalse();
+    expect($this->rbacService->canManageOperator($actor, $contained))->toBeTrue()
+        ->and($this->rbacService->canManageOperator($actor, $wider))->toBeFalse();
 });
 
 it('throws when the actor may not manage the role', function () {
     $actor = Operator::factory()->withPermissions(['operator.read'])->create();
     $wider = Role::factory()->withPermissions(['operator.delete'])->create();
 
-    $this->rbac->ensureCanManageRole($actor, $wider);
+    $this->rbacService->ensureCanManageRole($actor, $wider);
 })->throws(AuthorizationException::class);
 
 it('throws when the actor may not manage the operator', function () {
     $actor = Operator::factory()->withPermissions(['operator.read'])->create();
     $superadmin = Operator::factory()->superadmin()->create();
 
-    $this->rbac->ensureCanManageOperator($actor, $superadmin);
+    $this->rbacService->ensureCanManageOperator($actor, $superadmin);
 })->throws(AuthorizationException::class);
 
 it('passes the ensure checks when the actor may manage the target', function () {
@@ -109,15 +109,15 @@ it('passes the ensure checks when the actor may manage the target', function () 
     $role = Role::factory()->withPermissions(['operator.read'])->create();
     $operator = Operator::factory()->withRole($role->name)->create();
 
-    expect(fn () => $this->rbac->ensureCanManageRole($actor, $role))->not->toThrow(AuthorizationException::class)
-        ->and(fn () => $this->rbac->ensureCanManageOperator($actor, $operator))->not->toThrow(AuthorizationException::class);
+    expect(fn () => $this->rbacService->ensureCanManageRole($actor, $role))->not->toThrow(AuthorizationException::class)
+        ->and(fn () => $this->rbacService->ensureCanManageOperator($actor, $operator))->not->toThrow(AuthorizationException::class);
 });
 
 it('provisions the permission namespace of a routed module', function () {
     $superadmin = Role::findOrCreate('superadmin');
     $module = Module::query()->create(['name' => 'Reports', 'alias' => 'report', 'label' => 'Reports', 'url' => '/report']);
 
-    expect($this->rbac->provisionModulePermissions($module))->toBeTrue();
+    expect($this->rbacService->provisionModulePermissions($module))->toBeTrue();
 
     $names = ['report.read', 'report.create', 'report.update', 'report.delete'];
 
@@ -129,7 +129,7 @@ it('provisions the permission namespace of a routed module', function () {
 it('skips provisioning for modules that own no route or declare permissions', function (array $attributes) {
     $module = Module::query()->create(['name' => 'Reports', 'alias' => 'report', 'label' => 'Reports', ...$attributes]);
 
-    expect($this->rbac->provisionModulePermissions($module))->toBeFalse()
+    expect($this->rbacService->provisionModulePermissions($module))->toBeFalse()
         ->and(Permission::query()->where('name', 'like', 'report.%')->exists())->toBeFalse();
 })->with([
     'container without url or route' => [[]],
@@ -142,6 +142,6 @@ it('requires two-factor when any role of the operator demands it', function () {
     $enforced = Operator::factory()->withRole($role->name)->create();
     $free = Operator::factory()->withPermissions(['operator.read'])->create();
 
-    expect($this->rbac->requiresTwoFactor($enforced))->toBeTrue()
-        ->and($this->rbac->requiresTwoFactor($free))->toBeFalse();
+    expect($this->rbacService->requiresTwoFactor($enforced))->toBeTrue()
+        ->and($this->rbacService->requiresTwoFactor($free))->toBeFalse();
 });

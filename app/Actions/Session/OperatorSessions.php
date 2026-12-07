@@ -2,14 +2,20 @@
 
 namespace App\Actions\Session;
 
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Reads one operator's rows in the session table (database session driver).
  */
 final class OperatorSessions
 {
+    public function __construct(
+        private readonly ConnectionResolverInterface $connectionResolverInterface,
+        private readonly ConfigRepository $configRepository,
+    ) {}
+
     /**
      * Every session row of the operator, in no particular order.
      *
@@ -40,8 +46,13 @@ final class OperatorSessions
      */
     private function table(): Builder
     {
-        $connection = config('session.connection');
+        $connection = $this->configRepository
+            ->get('session.connection');
+        $table = $this->configRepository
+            ->string('session.table', 'sessions');
 
-        return DB::connection(is_string($connection) ? $connection : null)->table(config()->string('session.table', 'sessions'));
+        return $this->connectionResolverInterface
+            ->connection(is_string($connection) ? $connection : null)
+            ->table($table);
     }
 }

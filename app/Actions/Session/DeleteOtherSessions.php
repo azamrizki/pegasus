@@ -2,14 +2,20 @@
 
 namespace App\Actions\Session;
 
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Deletes every session row of one operator except the given one.
  */
 final class DeleteOtherSessions
 {
+    public function __construct(
+        private readonly ConnectionResolverInterface $connectionResolverInterface,
+        private readonly ConfigRepository $configRepository,
+    ) {}
+
     /**
      * Delete the operator's session rows other than `$keepSessionId`.
      */
@@ -26,8 +32,13 @@ final class DeleteOtherSessions
      */
     private function table(): Builder
     {
-        $connection = config('session.connection');
+        $connection = $this->configRepository
+            ->get('session.connection');
+        $table = $this->configRepository
+            ->string('session.table', 'sessions');
 
-        return DB::connection(is_string($connection) ? $connection : null)->table(config()->string('session.table', 'sessions'));
+        return $this->connectionResolverInterface
+            ->connection(is_string($connection) ? $connection : null)
+            ->table($table);
     }
 }

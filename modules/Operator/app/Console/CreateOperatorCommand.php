@@ -34,7 +34,7 @@ class CreateOperatorCommand extends Command
     /**
      * Ask for every value not given as an option, validate, then create the operator.
      */
-    public function handle(OperatorService $operatorService, ValidationFactory $validation): int
+    public function handle(OperatorService $operatorService, ValidationFactory $validationFactory): int
     {
         $input = [
             'fullname' => $this->value('fullname', fn (): mixed => $this->ask('Full name')),
@@ -44,7 +44,7 @@ class CreateOperatorCommand extends Command
             'role' => $this->value('role', fn (): mixed => $this->ask('Role', 'superadmin')),
         ];
 
-        $validator = $validation->make($input, [
+        $validator = $validationFactory->make($input, [
             'fullname' => ['required', 'string', 'min:2', 'max:100'],
             'username' => ['required', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:operators,username'],
             'email' => ['nullable', 'email', 'max:255', 'unique:operators,email'],

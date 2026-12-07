@@ -42,9 +42,12 @@ class OperatorController extends Controller
      */
     public function table(OperatorTableRequest $request): JsonResponse
     {
+        $rows = $this->operatorService
+            ->table($request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->operatorService->table($request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -53,7 +56,8 @@ class OperatorController extends Controller
      */
     public function export(OperatorTableRequest $request): StreamedResponse
     {
-        return $this->operatorService->export($request->filters(), $request->exportFormat());
+        return $this->operatorService
+            ->export($request->filters(), $request->exportFormat());
     }
 
     /**
@@ -61,7 +65,10 @@ class OperatorController extends Controller
      */
     public function create(#[CurrentUser] Operator $actor): Response
     {
-        return $this->render('Operator::Create', $this->operatorService->formOptions($actor), __('messages.operator.addTitle'));
+        $formOptions = $this->operatorService
+            ->formOptions($actor);
+
+        return $this->render('Operator::Create', $formOptions, __('messages.operator.addTitle'));
     }
 
     /**
@@ -69,7 +76,8 @@ class OperatorController extends Controller
      */
     public function store(StoreOperatorRequest $request, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $this->operatorService->create($actor, $request->operatorData());
+        $this->operatorService
+            ->create($actor, $request->operatorData());
 
         return redirect()->route('operator.index')->with('success', __('messages.operator.flash.created'));
     }
@@ -79,9 +87,14 @@ class OperatorController extends Controller
      */
     public function edit(Operator $operator, #[CurrentUser] Operator $actor): Response
     {
+        $editable = $this->operatorService
+            ->editable($actor, $operator);
+        $formOptions = $this->operatorService
+            ->formOptions($actor);
+
         return $this->render('Operator::Edit', [
-            'operator' => $this->operatorService->editable($actor, $operator),
-            ...$this->operatorService->formOptions($actor),
+            'operator' => $editable,
+            ...$formOptions,
         ], $operator->username);
     }
 
@@ -90,7 +103,8 @@ class OperatorController extends Controller
      */
     public function update(UpdateOperatorRequest $request, Operator $operator, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $this->operatorService->update($actor, $operator, $request->operatorData());
+        $this->operatorService
+            ->update($actor, $operator, $request->operatorData());
 
         return redirect()->route('operator.index')->with('success', __('messages.operator.flash.updated'));
     }
@@ -100,7 +114,8 @@ class OperatorController extends Controller
      */
     public function destroy(int $id, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $purged = $this->operatorService->destroy($actor, $id);
+        $purged = $this->operatorService
+            ->destroy($actor, $id);
 
         return redirect()->route('operator.index')
             ->with('success', __($purged ? 'messages.operator.flash.deleted' : 'messages.operator.flash.archived'));
@@ -111,7 +126,8 @@ class OperatorController extends Controller
      */
     public function restore(int $id, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $this->operatorService->restore($actor, $id);
+        $this->operatorService
+            ->restore($actor, $id);
 
         return redirect()->route('operator.index')->with('success', __('messages.operator.flash.restored'));
     }
@@ -122,7 +138,8 @@ class OperatorController extends Controller
     public function bulk(BulkOperatorRequest $request, #[CurrentUser] Operator $actor): RedirectResponse
     {
         $ids = $request->ids();
-        $applied = $this->operatorService->bulk($actor, $ids, $request->type(), $request->boolean('active'));
+        $applied = $this->operatorService
+            ->bulk($actor, $ids, $request->type(), $request->boolean('active'));
         $message = __('messages.operator.flash.bulk');
 
         return redirect()->route('operator.index')->with('success', strtr(is_string($message) ? $message : '', [

@@ -48,7 +48,7 @@ final readonly class OperatorService
     public const BULK_DELETE = 'delete';
 
     public function __construct(
-        private OperatorTableQuery $tableQuery,
+        private OperatorTableQuery $operatorTableQuery,
         private PaginateOperators $paginateOperators,
         private FindOperator $findOperator,
         private FindOperatorsForBulk $findOperatorsForBulk,
@@ -58,11 +58,11 @@ final readonly class OperatorService
         private SetOperatorActive $setOperatorActive,
         private DeleteOperator $deleteOperator,
         private RestoreOperator $restoreOperator,
-        private RbacService $rbac,
-        private TableExportService $tableExport,
-        private ActivityLogService $activityLog,
+        private RbacService $rbacService,
+        private TableExportService $tableExportService,
+        private ActivityLogService $activityLogService,
         private Translator $translator,
-        private ConnectionInterface $db,
+        private ConnectionInterface $connectionInterface,
     ) {}
 
     /**
@@ -73,7 +73,11 @@ final readonly class OperatorService
      */
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->paginateOperators->handle($this->tableQuery->handle($filters), $perPage);
+        $query = $this->operatorTableQuery
+            ->handle($filters);
+
+        return $this->paginateOperators
+            ->handle($query, $perPage);
     }
 
     /**
@@ -84,14 +88,18 @@ final readonly class OperatorService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        return $this->tableExport->download('operator', $this->tableQuery->handle($filters), [
-            'messages.operator.columns.username' => fn (Operator $operator): string => $operator->username,
-            'messages.operator.columns.fullname' => fn (Operator $operator): ?string => $operator->fullname,
-            'messages.operator.columns.role' => fn (Operator $operator): string => $operator->roles->pluck('name')->implode(', '),
-            'messages.operator.columns.email' => fn (Operator $operator): ?string => $operator->email,
-            'messages.operator.columns.status' => fn (Operator $operator): string => $this->statusText($operator),
-            'messages.operator.columns.created' => fn (Operator $operator): mixed => $operator->created_at,
-        ], $format);
+        $query = $this->operatorTableQuery
+            ->handle($filters);
+
+        return $this->tableExportService
+            ->download('operator', $query, [
+                'messages.operator.columns.username' => fn (Operator $operator): string => $operator->username,
+                'messages.operator.columns.fullname' => fn (Operator $operator): ?string => $operator->fullname,
+                'messages.operator.columns.role' => fn (Operator $operator): string => $operator->roles->pluck('name')->implode(', '),
+                'messages.operator.columns.email' => fn (Operator $operator): ?string => $operator->email,
+                'messages.operator.columns.status' => fn (Operator $operator): string => $this->statusText($operator),
+                'messages.operator.columns.created' => fn (Operator $operator): mixed => $operator->created_at,
+            ], $format);
     }
 
     /**
@@ -102,15 +110,22 @@ final readonly class OperatorService
      */
     public function formOptions(Operator $actor): array
     {
+        $assignableRoles = $this->rbacService
+            ->assignableRoles($actor);
+        $grantablePermissions = $this->rbacService
+            ->grantablePermissions($actor);
+        $menuRows = $this->rbacService
+            ->menuRows();
+
         return [
-            'roles' => array_values($this->rbac->assignableRoles($actor)->map(fn (Role $role): array => [
+            'roles' => array_values($assignableRoles->map(fn (Role $role): array => [
                 'id' => (int) $role->getKey(),
                 'name' => (string) $role->name,
             ])->all()),
-            'permissions' => array_values($this->rbac->grantablePermissions($actor)->map(fn (Permission $permission): array => [
+            'permissions' => array_values($grantablePermissions->map(fn (Permission $permission): array => [
                 'value' => (string) $permission->name,
             ])->all()),
-            'modules' => $this->rbac->menuRows(),
+            'modules' => $menuRows,
         ];
     }
 
@@ -126,7 +141,8 @@ final readonly class OperatorService
         $this->ensureEditable($operator);
         $this->ensureCanManage($actor, $operator);
 
-        $access = $this->operatorAccess->handle($operator);
+        $access = $this->operatorAccess
+            ->handle($operator);
 
         return [
             'id' => $operator->id,
@@ -209,18 +225,22 @@ final readonly class OperatorService
             $attributes['password'] = $data['password'];
         }
 
-        return $this->db->transaction(function () use ($operator, $attributes, $data): Operator {
-            $before = $this->operatorAccess->handle($operator);
-            $after = ['roles' => [$data['role']], 'permissions' => $this->sorted($data['permissions'])];
+        return $this->connectionInterface
+            ->transaction(function () use ($operator, $attributes, $data): Operator {
+                $before = $this->operatorAccess
+                    ->handle($operator);
+                $after = ['roles' => [$data['role']], 'permissions' => $this->sorted($data['permissions'])];
 
-            $this->updateOperator->handle($operator, $attributes, $after['roles'], $after['permissions']);
+                $this->updateOperator
+                    ->handle($operator, $attributes, $after['roles'], $after['permissions']);
 
-            if ($before !== $after) {
-                $this->activityLog->log('updated', $operator, $before, $after, ['access' => true]);
-            }
+                if ($before !== $after) {
+                    $this->activityLogService
+                        ->log('updated', $operator, $before, $after, ['access' => true]);
+                }
 
-            return $operator;
-        });
+                return $operator;
+            });
     }
 
     /**
@@ -232,7 +252,8 @@ final readonly class OperatorService
      */
     public function destroy(Operator $actor, int $id): bool
     {
-        $operator = $this->findOperator->handle($id);
+        $operator = $this->findOperator
+            ->handle($id);
 
         if ($actor->is($operator)) {
             throw new AuthorizationException('You cannot delete your own account.');
@@ -244,7 +265,8 @@ final readonly class OperatorService
 
         $this->ensureCanManage($actor, $operator);
 
-        return $this->deleteOperator->handle($operator);
+        return $this->deleteOperator
+            ->handle($operator);
     }
 
     /**
@@ -254,11 +276,13 @@ final readonly class OperatorService
      */
     public function restore(Operator $actor, int $id): void
     {
-        $operator = $this->findOperator->handle($id, archivedOnly: true);
+        $operator = $this->findOperator
+            ->handle($id, archivedOnly: true);
 
         $this->ensureCanManage($actor, $operator);
 
-        $this->restoreOperator->handle($operator);
+        $this->restoreOperator
+            ->handle($operator);
     }
 
     /**
@@ -271,27 +295,32 @@ final readonly class OperatorService
      */
     public function bulk(Operator $actor, array $ids, string $type, bool $active = false): int
     {
-        return $this->db->transaction(function () use ($actor, $ids, $type, $active): int {
-            $applied = 0;
+        return $this->connectionInterface
+            ->transaction(function () use ($actor, $ids, $type, $active): int {
+                $applied = 0;
+                $operators = $this->findOperatorsForBulk
+                    ->handle($ids, $actor->id);
 
-            foreach ($this->findOperatorsForBulk->handle($ids, $actor->id) as $operator) {
-                if (! $this->canManage($actor, $operator)) {
-                    continue;
+                foreach ($operators as $operator) {
+                    if (! $this->canManage($actor, $operator)) {
+                        continue;
+                    }
+
+                    if ($type === self::BULK_UPDATE && $operator->can_update) {
+                        $this->setOperatorActive
+                            ->handle($operator, $active);
+                        $applied++;
+                    }
+
+                    if ($type === self::BULK_DELETE && $operator->can_delete) {
+                        $this->deleteOperator
+                            ->handle($operator);
+                        $applied++;
+                    }
                 }
 
-                if ($type === self::BULK_UPDATE && $operator->can_update) {
-                    $this->setOperatorActive->handle($operator, $active);
-                    $applied++;
-                }
-
-                if ($type === self::BULK_DELETE && $operator->can_delete) {
-                    $this->deleteOperator->handle($operator);
-                    $applied++;
-                }
-            }
-
-            return $applied;
-        });
+                return $applied;
+            });
     }
 
     /**
@@ -300,7 +329,8 @@ final readonly class OperatorService
      */
     private function canManage(Operator $actor, Operator $operator): bool
     {
-        return $this->rbac->canManageOperator($actor, $operator);
+        return $this->rbacService
+            ->canManageOperator($actor, $operator);
     }
 
     /**
@@ -311,14 +341,16 @@ final readonly class OperatorService
      */
     private function insert(array $data, array $roles): Operator
     {
-        return $this->db->transaction(fn (): Operator => $this->createOperator->handle([
-            'username' => Str::lower($data['username']),
-            'password' => $data['password'],
-            'fullname' => $data['fullname'],
-            'email' => $data['email'],
-            'phone' => $data['phone'],
-            'active' => $data['active'],
-        ], $roles, $this->sorted($data['permissions'])));
+        return $this->connectionInterface
+            ->transaction(fn (): Operator => $this->createOperator
+                ->handle([
+                    'username' => Str::lower($data['username']),
+                    'password' => $data['password'],
+                    'fullname' => $data['fullname'],
+                    'email' => $data['email'],
+                    'phone' => $data['phone'],
+                    'active' => $data['active'],
+                ], $roles, $this->sorted($data['permissions'])));
     }
 
     /**
@@ -340,7 +372,8 @@ final readonly class OperatorService
      */
     private function ensureCanManage(Operator $actor, Operator $operator): void
     {
-        $this->rbac->ensureCanManageOperator($actor, $operator);
+        $this->rbacService
+            ->ensureCanManageOperator($actor, $operator);
     }
 
     /**
@@ -353,8 +386,13 @@ final readonly class OperatorService
      */
     private function ensureCanGrant(Operator $actor, array $roles, array $permissions): void
     {
-        $assignable = $this->rbac->assignableRoles($actor)->map(fn (Role $role): string => (string) $role->name)->all();
-        $grantable = $this->rbac->grantablePermissionNames($actor)->all();
+        $assignable = $this->rbacService
+            ->assignableRoles($actor)
+            ->map(fn (Role $role): string => (string) $role->name)
+            ->all();
+        $grantable = $this->rbacService
+            ->grantablePermissionNames($actor)
+            ->all();
 
         if (array_diff($roles, $assignable) !== [] || array_diff($permissions, $grantable) !== []) {
             throw new AuthorizationException('You cannot grant a role or permission you do not hold.');
@@ -393,7 +431,8 @@ final readonly class OperatorService
      */
     private function translate(string $key): string
     {
-        $line = $this->translator->get($key);
+        $line = $this->translator
+            ->get($key);
 
         return is_string($line) ? $line : $key;
     }

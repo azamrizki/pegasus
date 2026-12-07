@@ -5,8 +5,8 @@ namespace Modules\Auth\Services;
 use App\Models\Operator;
 use App\Services\ActivityLogService;
 use App\Support\AuthThrottle;
-use Illuminate\Config\Repository as Config;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -41,10 +41,10 @@ final readonly class AuthService
         private RehashOperatorPassword $rehashOperatorPassword,
         private RecordCompletedLogin $recordCompletedLogin,
         private MarkOperatorOffline $markOperatorOffline,
-        private ActivityLogService $activityLog,
-        private AuthFactory $auth,
+        private ActivityLogService $activityLogService,
+        private AuthFactory $authFactory,
         private Hasher $hasher,
-        private Config $config,
+        private ConfigRepository $configRepository,
     ) {}
 
     /**
@@ -64,14 +64,17 @@ final readonly class AuthService
         $throttleKey = AuthThrottle::loginKey($username, $request->ip() ?? '');
 
         AuthThrottle::ensureNotLimited($throttleKey, AuthThrottle::LOGIN_MAX, 'username', function () use ($username): void {
-            $operator = $this->findOperatorByUsername->handle($username);
+            $operator = $this->findOperatorByUsername
+                ->handle($username);
 
             if ($operator !== null) {
-                $this->activityLog->loginFailed($operator, 'throttled', $username);
+                $this->activityLogService
+                    ->loginFailed($operator, 'throttled', $username);
             }
         });
 
-        $operator = $this->findOperatorByUsername->handle($username);
+        $operator = $this->findOperatorByUsername
+            ->handle($username);
 
         if ($operator === null) {
             AuthThrottle::hit($throttleKey);
@@ -85,19 +88,26 @@ final readonly class AuthService
             throw $this->refuse($operator, 'blocked', $username, 'username', __('auth.blocked'));
         }
 
-        if ($this->countLoginAttempt->handle($operator)) {
+        $attemptsExceeded = $this->countLoginAttempt
+            ->handle($operator);
+
+        if ($attemptsExceeded) {
             AuthThrottle::hit($throttleKey);
 
             throw $this->refuse($operator, 'attempts_exceeded', $username, 'username', __('auth.attempts_exceeded'));
         }
 
-        if (! $this->hasher->check($password, $operator->password)) {
+        $passwordMatches = $this->hasher
+            ->check($password, $operator->password);
+
+        if (! $passwordMatches) {
             AuthThrottle::hit($throttleKey);
 
             throw $this->refuse($operator, 'invalid_password', $username, 'password', __('auth.invalid_attempts', ['count' => $operator->login_attempt]));
         }
 
-        $this->rehashOperatorPassword->handle($operator, $password);
+        $this->rehashOperatorPassword
+            ->handle($operator, $password);
 
         AuthThrottle::clear($throttleKey);
 
@@ -123,9 +133,12 @@ final readonly class AuthService
      */
     public function completeLogin(Operator $operator, bool $remember, Request $request): void
     {
-        $this->recordCompletedLogin->handle($operator);
+        $this->recordCompletedLogin
+            ->handle($operator);
 
-        $this->auth->guard('web')->login($operator, $remember);
+        $this->authFactory
+            ->guard('web')
+            ->login($operator, $remember);
 
         $request->session()->regenerate();
     }
@@ -138,10 +151,13 @@ final readonly class AuthService
         $operator = $request->user();
 
         if ($operator instanceof Operator) {
-            $this->markOperatorOffline->handle($operator);
+            $this->markOperatorOffline
+                ->handle($operator);
         }
 
-        $this->auth->guard('web')->logout();
+        $this->authFactory
+            ->guard('web')
+            ->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -159,7 +175,8 @@ final readonly class AuthService
 
         AuthThrottle::ensureNotLimited($throttleKey, AuthThrottle::PASSCODE_MAX, 'passcode');
 
-        $expected = $this->config->get('auth.passcode');
+        $expected = $this->configRepository
+            ->get('auth.passcode');
 
         if (! is_string($expected) || $expected === '' || ! hash_equals($expected, $passcode)) {
             AuthThrottle::hit($throttleKey);
@@ -177,7 +194,8 @@ final readonly class AuthService
      */
     private function refuse(Operator $operator, string $reason, string $username, string $field, mixed $message): ValidationException
     {
-        $this->activityLog->loginFailed($operator, $reason, $username);
+        $this->activityLogService
+            ->loginFailed($operator, $reason, $username);
 
         return ValidationException::withMessages([$field => $message]);
     }

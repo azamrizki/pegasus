@@ -27,7 +27,7 @@ class FileManagerController extends Controller
     protected ?string $moduleAlias = 'file-manager';
 
     public function __construct(
-        private readonly FileManagerService $fileManager,
+        private readonly FileManagerService $fileManagerService,
     ) {}
 
     /**
@@ -43,9 +43,12 @@ class FileManagerController extends Controller
      */
     public function list(ListDirectoryRequest $request): JsonResponse
     {
+        $listing = $this->fileManagerService
+            ->list($request->directory());
+
         return response()->json([
             'success' => true,
-            'data' => $this->fileManager->list($request->directory()),
+            'data' => $listing,
         ]);
     }
 
@@ -55,9 +58,12 @@ class FileManagerController extends Controller
      */
     public function store(StoreFileRequest $request): JsonResponse
     {
+        $paths = $this->fileManagerService
+            ->upload($request->directory(), $request->uploads());
+
         return response()->json([
             'success' => true,
-            'data' => ['paths' => $this->fileManager->upload($request->directory(), $request->uploads())],
+            'data' => ['paths' => $paths],
         ]);
     }
 
@@ -66,7 +72,8 @@ class FileManagerController extends Controller
      */
     public function folder(StoreFolderRequest $request): RedirectResponse
     {
-        $this->fileManager->makeDirectory($request->directory(), $request->name());
+        $this->fileManagerService
+            ->makeDirectory($request->directory(), $request->name());
 
         return back()->with('success', __('messages.fileManager.flash.folderCreated'));
     }
@@ -76,7 +83,8 @@ class FileManagerController extends Controller
      */
     public function rename(RenameEntryRequest $request): RedirectResponse
     {
-        $this->fileManager->rename($request->entry(), $request->type(), $request->name());
+        $this->fileManagerService
+            ->rename($request->entry(), $request->type(), $request->name());
 
         return back()->with('success', __('messages.fileManager.flash.renamed'));
     }
@@ -86,7 +94,8 @@ class FileManagerController extends Controller
      */
     public function destroy(DeleteEntriesRequest $request): RedirectResponse
     {
-        $deleted = $this->fileManager->delete($request->entries());
+        $deleted = $this->fileManagerService
+            ->delete($request->entries());
 
         return back()->with('success', trim(str_replace('{count}', (string) $deleted, trans_choice('messages.fileManager.flash.deleted', $deleted))));
     }
@@ -96,7 +105,10 @@ class FileManagerController extends Controller
      */
     public function download(DownloadFileRequest $request): RedirectResponse
     {
-        return redirect()->away($this->fileManager->downloadUrl($request->filePath()));
+        $downloadUrl = $this->fileManagerService
+            ->downloadUrl($request->filePath());
+
+        return redirect()->away($downloadUrl);
     }
 
     /**
@@ -109,6 +121,7 @@ class FileManagerController extends Controller
 
         abort_if($file === null, 404);
 
-        return $this->fileManager->stream($file);
+        return $this->fileManagerService
+            ->stream($file);
     }
 }

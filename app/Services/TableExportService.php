@@ -47,8 +47,8 @@ final readonly class TableExportService
     private const CHUNK = 500;
 
     public function __construct(
-        private ActivityLogService $activityLog,
-        private ResponseFactory $responses,
+        private ActivityLogService $activityLogService,
+        private ResponseFactory $responseFactory,
         private Translator $translator,
     ) {}
 
@@ -73,21 +73,23 @@ final readonly class TableExportService
         $header = array_map(fn (string $key): string => $this->translate($key), array_keys($columns));
         $filename = $slug.'-'.now()->format('Ymd-His').'.'.$format;
 
-        return $this->responses->streamDownload(function () use ($slug, $query, $columns, $header, $format): void {
-            $count = 0;
-            $rows = $this->rows($query, array_values($columns), $count);
+        return $this->responseFactory
+            ->streamDownload(function () use ($slug, $query, $columns, $header, $format): void {
+                $count = 0;
+                $rows = $this->rows($query, array_values($columns), $count);
 
-            if ($format === 'xlsx') {
-                XlsxExport::write($header, $rows);
-            } else {
-                CsvExport::write($header, $rows);
-            }
+                if ($format === 'xlsx') {
+                    XlsxExport::write($header, $rows);
+                } else {
+                    CsvExport::write($header, $rows);
+                }
 
-            $this->activityLog->log('exported', context: ['table' => $slug, 'rows' => $count, 'format' => $format]);
-        }, $filename, [
-            'Content-Type' => self::FORMATS[$format],
-            'Cache-Control' => 'no-store, private',
-        ]);
+                $this->activityLogService
+                    ->log('exported', context: ['table' => $slug, 'rows' => $count, 'format' => $format]);
+            }, $filename, [
+                'Content-Type' => self::FORMATS[$format],
+                'Cache-Control' => 'no-store, private',
+            ]);
     }
 
     /**
@@ -145,7 +147,8 @@ final readonly class TableExportService
      */
     private function translate(string $key, array $replace = []): string
     {
-        $line = $this->translator->get($key, $replace);
+        $line = $this->translator
+            ->get($key, $replace);
 
         return is_string($line) ? $line : $key;
     }

@@ -8,6 +8,9 @@ use Laravel\Telescope\IncomingEntry;
 use Laravel\Telescope\Telescope;
 use Laravel\Telescope\TelescopeApplicationServiceProvider;
 
+/**
+ * Configures what Telescope records and gates its dashboard to superadmins.
+ */
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 {
     /**
@@ -15,8 +18,6 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     public function register(): void
     {
-        // Telescope::night();
-
         $this->hideSensitiveRequestDetails();
 
         $isLocal = $this->app->environment('local');

@@ -11,7 +11,7 @@ use stdClass;
 final class ListMasterSupervisors
 {
     public function __construct(
-        private readonly MasterSupervisorRepository $masters,
+        private readonly MasterSupervisorRepository $masterSupervisorRepository,
     ) {}
 
     /**
@@ -21,6 +21,9 @@ final class ListMasterSupervisors
      */
     public function handle(): array
     {
-        return array_values(array_filter((array) $this->masters->all(), fn (mixed $master): bool => $master instanceof stdClass));
+        $masters = $this->masterSupervisorRepository
+            ->all();
+
+        return array_values(array_filter((array) $masters, fn (mixed $master): bool => $master instanceof stdClass));
     }
 }

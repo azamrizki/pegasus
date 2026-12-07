@@ -2,7 +2,7 @@
 
 namespace App\Support\QueryCache;
 
-use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
@@ -266,7 +266,7 @@ class QueryCache
      *
      * @param  list<string>  $tags
      */
-    protected static function repository(?string $store, array $tags): Repository
+    protected static function repository(?string $store, array $tags): CacheRepository
     {
         $repo = Cache::store($store ?? config('query-cache.store'));
 
@@ -278,7 +278,7 @@ class QueryCache
     }
 
     /** Whether the underlying store implements cache tags. */
-    protected static function supportsTags(Repository $repo): bool
+    protected static function supportsTags(CacheRepository $repo): bool
     {
         return method_exists($repo->getStore(), 'tags');
     }

@@ -5,6 +5,9 @@ namespace App\Actions\ActivityLog;
 use App\Models\OperatorLog;
 use Illuminate\Database\Eloquent\Collection;
 
+/**
+ * Reads the sign-in rows of the `operator_logs` audit trail.
+ */
 final class RecentLoginAttempts
 {
     /**

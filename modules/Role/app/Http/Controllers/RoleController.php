@@ -41,9 +41,12 @@ class RoleController extends Controller
      */
     public function table(RoleTableRequest $request, #[CurrentUser] Operator $actor): JsonResponse
     {
+        $rows = $this->roleService
+            ->table($actor, $request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->roleService->table($actor, $request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -52,7 +55,8 @@ class RoleController extends Controller
      */
     public function export(RoleTableRequest $request): StreamedResponse
     {
-        return $this->roleService->export($request->filters(), $request->exportFormat());
+        return $this->roleService
+            ->export($request->filters(), $request->exportFormat());
     }
 
     /**
@@ -60,7 +64,10 @@ class RoleController extends Controller
      */
     public function create(#[CurrentUser] Operator $actor): Response
     {
-        return $this->render('Role::Create', $this->roleService->formOptions($actor), __('messages.common.create'));
+        $formOptions = $this->roleService
+            ->formOptions($actor);
+
+        return $this->render('Role::Create', $formOptions, __('messages.common.create'));
     }
 
     /**
@@ -70,7 +77,8 @@ class RoleController extends Controller
      */
     public function store(SaveRoleRequest $request, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $this->roleService->create($actor, $request->roleData());
+        $this->roleService
+            ->create($actor, $request->roleData());
 
         return redirect()->route('role.index')->with('success', __('messages.role.flash.created'));
     }
@@ -82,7 +90,10 @@ class RoleController extends Controller
      */
     public function edit(Role $role, #[CurrentUser] Operator $actor): Response
     {
-        return $this->render('Role::Edit', $this->roleService->editForm($actor, $role), __('messages.common.edit'));
+        $editForm = $this->roleService
+            ->editForm($actor, $role);
+
+        return $this->render('Role::Edit', $editForm, __('messages.common.edit'));
     }
 
     /**
@@ -92,7 +103,8 @@ class RoleController extends Controller
      */
     public function update(SaveRoleRequest $request, Role $role, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $this->roleService->update($actor, $role, $request->roleData());
+        $this->roleService
+            ->update($actor, $role, $request->roleData());
 
         return redirect()->route('role.index')->with('success', __('messages.role.flash.updated'));
     }
@@ -104,7 +116,8 @@ class RoleController extends Controller
      */
     public function destroy(Role $role, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $this->roleService->delete($actor, $role);
+        $this->roleService
+            ->delete($actor, $role);
 
         return redirect()->route('role.index')->with('success', __('messages.role.flash.deleted'));
     }

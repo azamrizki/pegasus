@@ -3,10 +3,10 @@
 namespace Modules\FileManager\Services;
 
 use App\Services\ActivityLogService;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemException;
@@ -59,7 +59,7 @@ final readonly class FileManagerService
         private DeleteEntries $deleteEntries,
         private TemporaryFileUrl $temporaryFileUrl,
         private OpenReadStream $openReadStream,
-        private ActivityLogService $activityLog,
+        private ActivityLogService $activityLogService,
         private Translator $translator,
         #[Config('app.timezone')] private string $timezone,
     ) {}
@@ -71,7 +71,8 @@ final readonly class FileManagerService
      */
     public function list(StoragePath $directory): array
     {
-        $listing = $this->listDirectory->handle($directory, Date::now()->addMinutes(self::LIST_URL_MINUTES));
+        $listing = $this->listDirectory
+            ->handle($directory, now()->addMinutes(self::LIST_URL_MINUTES));
 
         $files = array_map(fn (array $file): array => [
             'name' => $file['name'],
@@ -80,7 +81,7 @@ final readonly class FileManagerService
             'extension' => mb_strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)),
             'last_modified' => $file['last_modified'] === null
                 ? null
-                : Date::createFromTimestamp($file['last_modified'], $this->timezone)->format('Y-m-d H:i:s'),
+                : CarbonImmutable::createFromTimestamp($file['last_modified'], $this->timezone)->format('Y-m-d H:i:s'),
             'url' => $file['url'],
         ], $listing['files']);
 
@@ -107,7 +108,10 @@ final readonly class FileManagerService
         foreach ($files as $file) {
             $target = $this->childOrFail($directory, $file->getClientOriginalName(), 'files');
 
-            if (! $this->storeUpload->handle($file, $target)) {
+            $isStored = $this->storeUpload
+                ->handle($file, $target);
+
+            if (! $isStored) {
                 throw ValidationException::withMessages(['files' => $this->translate('messages.fileManager.validation.failed')]);
             }
 
@@ -128,11 +132,17 @@ final readonly class FileManagerService
     {
         $folder = $this->childOrFail($directory, $name, 'name');
 
-        if ($this->entryExists->handle($folder)) {
+        $exists = $this->entryExists
+            ->handle($folder);
+
+        if ($exists) {
             throw ValidationException::withMessages(['name' => $this->translate('messages.fileManager.validation.exists')]);
         }
 
-        if (! $this->makeDirectory->handle($folder)) {
+        $isCreated = $this->makeDirectory
+            ->handle($folder);
+
+        if (! $isCreated) {
             throw ValidationException::withMessages(['name' => $this->translate('messages.fileManager.validation.failed')]);
         }
 
@@ -157,12 +167,16 @@ final readonly class FileManagerService
             return $target;
         }
 
-        if ($this->entryExists->handle($target)) {
+        $exists = $this->entryExists
+            ->handle($target);
+
+        if ($exists) {
             throw ValidationException::withMessages(['name' => $this->translate('messages.fileManager.validation.exists')]);
         }
 
         try {
-            $this->renameEntry->handle($path, $target, $type);
+            $this->renameEntry
+                ->handle($path, $target, $type);
         } catch (FilesystemException) {
             throw ValidationException::withMessages(['name' => $this->translate('messages.fileManager.validation.failed')]);
         }
@@ -180,7 +194,8 @@ final readonly class FileManagerService
      */
     public function delete(array $entries): int
     {
-        $deleted = $this->deleteEntries->handle($entries);
+        $deleted = $this->deleteEntries
+            ->handle($entries);
 
         if ($deleted !== []) {
             $this->audit('deleted', ['action' => 'delete', 'paths' => $deleted]);
@@ -194,7 +209,8 @@ final readonly class FileManagerService
      */
     public function downloadUrl(StoragePath $file): string
     {
-        return $this->temporaryFileUrl->handle($file, Date::now()->addMinutes(self::DOWNLOAD_URL_MINUTES));
+        return $this->temporaryFileUrl
+            ->handle($file, now()->addMinutes(self::DOWNLOAD_URL_MINUTES));
     }
 
     /**
@@ -206,7 +222,8 @@ final readonly class FileManagerService
      */
     public function stream(StoragePath $file): StreamedResponse
     {
-        $stream = $this->openReadStream->handle($file);
+        $stream = $this->openReadStream
+            ->handle($file);
 
         if ($stream === null) {
             throw new NotFoundHttpException;
@@ -263,7 +280,8 @@ final readonly class FileManagerService
      */
     private function audit(string $event, array $context): void
     {
-        $this->activityLog->log($event, null, null, null, ['module' => 'file-manager', 'disk' => FileManagerDisk::NAME, ...$context]);
+        $this->activityLogService
+            ->log($event, null, null, null, ['module' => 'file-manager', 'disk' => FileManagerDisk::NAME, ...$context]);
     }
 
     /**
@@ -271,7 +289,8 @@ final readonly class FileManagerService
      */
     private function translate(string $key): string
     {
-        $line = $this->translator->get($key);
+        $line = $this->translator
+            ->get($key);
 
         return is_string($line) ? $line : $key;
     }

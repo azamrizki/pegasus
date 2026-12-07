@@ -23,7 +23,7 @@ class EnforceWebConfig
     protected array $except = ['api/lang.json'];
 
     public function __construct(
-        private readonly SettingService $settings,
+        private readonly SettingService $settingService,
     ) {}
 
     /**
@@ -43,12 +43,19 @@ class EnforceWebConfig
             return $next($request);
         }
 
-        $config = $this->settings->all();
+        $config = $this->settingService
+            ->all();
         $ip = $request->ip();
 
-        abort_if($this->settings->matches($ip, $config['access_blacklist']), 403);
+        $isBlacklisted = $this->settingService
+            ->matches($ip, $config['access_blacklist']);
 
-        abort_if($config['access_whitelist'] !== [] && ! $this->settings->matches($ip, $config['access_whitelist']), 403);
+        abort_if($isBlacklisted, 403);
+
+        $isWhitelisted = $this->settingService
+            ->matches($ip, $config['access_whitelist']);
+
+        abort_if($config['access_whitelist'] !== [] && ! $isWhitelisted, 403);
 
         abort_if($config['maintenance'] && ! $this->bypassesMaintenance($request, $ip, $config['maintenance_whitelist']), 503);
 
@@ -64,8 +71,11 @@ class EnforceWebConfig
     {
         $operator = $request->user();
 
+        $isWhitelisted = $this->settingService
+            ->matches($ip, $whitelist);
+
         return $request->routeIs('auth.*')
-            || $this->settings->matches($ip, $whitelist)
+            || $isWhitelisted
             || ($operator instanceof Operator && $operator->can('web-config.update'));
     }
 }

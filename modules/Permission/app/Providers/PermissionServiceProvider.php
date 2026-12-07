@@ -2,12 +2,12 @@
 
 namespace Modules\Permission\Providers;
 
-use Nwidart\Modules\Support\ModuleServiceProvider;
+use App\Providers\BaseModuleServiceProvider;
 
 /**
  * Registers the Permission module, the permission catalogue: list, export, create, rename and delete permissions.
  */
-class PermissionServiceProvider extends ModuleServiceProvider
+class PermissionServiceProvider extends BaseModuleServiceProvider
 {
     /**
      * The name of the module.
@@ -18,14 +18,4 @@ class PermissionServiceProvider extends ModuleServiceProvider
      * The lowercase version of the module name.
      */
     protected string $nameLower = 'permission';
-
-    /**
-     * Provider classes to register.
-     *
-     * @var string[]
-     */
-    protected array $providers = [
-        EventServiceProvider::class,
-        RouteServiceProvider::class,
-    ];
 }

@@ -10,6 +10,7 @@ use App\Services\Notification\NotificationBuilder;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Events\Dispatcher;
 use InvalidArgumentException;
+use Psr\Log\LoggerInterface;
 
 /**
  * Entry point of the notification library.
@@ -21,21 +22,29 @@ use InvalidArgumentException;
  * in the bell menu and is auditable from the Notifications monitoring page.
  *
  * Usage:
- *     $this->notifications->info('Import finished')
+ *     $this->notificationService
+ *         ->info('Import finished')
  *         ->description('1,204 rows imported.')
  *         ->link('/operator')
  *         ->toAll();
  *
- *     $this->notifications->alert('Payment failed')->to($operator);
- *     $this->notifications->alert('Nightly backup failed')->icon('tabler:database-off')->toRole('superadmin');
+ *     $this->notificationService
+ *         ->alert('Payment failed')
+ *         ->to($operator);
+ *
+ *     $this->notificationService
+ *         ->alert('Nightly backup failed')
+ *         ->icon('tabler:database-off')
+ *         ->toRole('superadmin');
  */
 final readonly class NotificationService
 {
     public function __construct(
         private CreateNotification $createNotification,
         private OperatorIdsWithRole $operatorIdsWithRole,
-        private AuthFactory $auth,
-        private Dispatcher $events,
+        private AuthFactory $authFactory,
+        private Dispatcher $dispatcher,
+        private LoggerInterface $loggerInterface,
     ) {}
 
     /**
@@ -44,12 +53,15 @@ final readonly class NotificationService
      */
     public function make(string $type, string $title): NotificationBuilder
     {
-        $operator = $this->auth->guard()->user();
+        $operator = $this->authFactory
+            ->guard()
+            ->user();
 
         return new NotificationBuilder(
             $this->createNotification,
             $this->operatorIdsWithRole,
-            $this->events,
+            $this->dispatcher,
+            $this->loggerInterface,
             $type,
             $title,
             $operator instanceof Operator ? $operator->id : null,

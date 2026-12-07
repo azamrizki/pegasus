@@ -14,7 +14,7 @@ use Throwable;
 final class OpenReadStream
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -25,7 +25,8 @@ final class OpenReadStream
     public function handle(StoragePath $file): mixed
     {
         try {
-            $stream = $this->disk->readStream($file->value);
+            $stream = $this->filesystemAdapter
+                ->readStream($file->value);
         } catch (Throwable) {
             return null;
         }

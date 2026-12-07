@@ -13,7 +13,7 @@ use Modules\FileManager\Support\StoragePath;
 final class EntryExists
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -21,6 +21,14 @@ final class EntryExists
      */
     public function handle(StoragePath $path): bool
     {
-        return $this->disk->fileExists($path->value) || $this->disk->directoryExists($path->value);
+        $fileExists = $this->filesystemAdapter
+            ->fileExists($path->value);
+
+        if ($fileExists) {
+            return true;
+        }
+
+        return $this->filesystemAdapter
+            ->directoryExists($path->value);
     }
 }

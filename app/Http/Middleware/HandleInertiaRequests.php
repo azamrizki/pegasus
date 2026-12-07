@@ -6,6 +6,8 @@ use App\Models\Operator;
 use App\Services\PreferenceService;
 use App\Services\RbacService;
 use App\Support\LangCatalog;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
@@ -51,9 +53,11 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     public function __construct(
-        private readonly RbacService $rbac,
-        private readonly PreferenceService $preferences,
+        private readonly RbacService $rbacService,
+        private readonly PreferenceService $preferenceService,
         private readonly LangCatalog $langCatalog,
+        private readonly ConfigRepository $configRepository,
+        private readonly Application $application,
     ) {}
 
     /**
@@ -81,13 +85,18 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
         $operator = $user instanceof Operator ? $user : null;
+        $locale = $this->application
+            ->getLocale();
+        $config = $this->configRepository
+            ->get(['app.name', 'app.supported_locales', 'app.version', 'app.commit', 'app.released_at']);
 
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => $config['app.name'],
             'auth' => [
                 'user' => $operator ? Arr::only($operator->toArray(), self::OPERATOR_ATTRIBUTES) : null,
-                'can' => fn (): array => $this->rbac->abilities($operator),
+                'can' => fn (): array => $this->rbacService
+                    ->abilities($operator),
             ],
             'flash' => [
                 'success' => $this->flash($request, 'success'),
@@ -95,13 +104,16 @@ class HandleInertiaRequests extends Middleware
                 'warning' => $this->flash($request, 'warning'),
                 'info' => $this->flash($request, 'info'),
             ],
-            'userPreferences' => fn (): array => $operator ? $this->preferences->all($operator) : [],
-            'locale' => app()->getLocale(),
-            'locales' => config('app.supported_locales', []),
+            'userPreferences' => fn (): array => $operator
+                ? $this->preferenceService
+                    ->all($operator)
+                : [],
+            'locale' => $locale,
+            'locales' => $config['app.supported_locales'] ?? [],
             'app' => [
-                'version' => config('app.version'),
-                'commit' => config('app.commit'),
-                'released_at' => config('app.released_at'),
+                'version' => $config['app.version'],
+                'commit' => $config['app.commit'],
+                'released_at' => $config['app.released_at'],
             ],
             'sidebarOpen' => $request->cookie('sidebar_state') !== 'false',
         ];
@@ -118,11 +130,13 @@ class HandleInertiaRequests extends Middleware
      */
     public function shareOnce(Request $request): array
     {
-        $locale = app()->getLocale();
+        $locale = $this->application
+            ->getLocale();
 
         return [
             ...parent::shareOnce($request),
-            'translations' => Inertia::once(fn (): array => $this->langCatalog->all()[$locale] ?? [])->as("translations.{$locale}"),
+            'translations' => Inertia::once(fn (): array => $this->langCatalog
+                ->all()[$locale] ?? [])->as("translations.{$locale}"),
         ];
     }
 

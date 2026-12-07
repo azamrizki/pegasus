@@ -28,10 +28,10 @@ class SaveRoleRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(RbacService $rbac): array
+    public function rules(RbacService $rbacService): array
     {
         $actor = $this->user();
-        $grantable = $rbac->grantablePermissionNames($actor instanceof Operator ? $actor : null)->all();
+        $grantable = $rbacService->grantablePermissionNames($actor instanceof Operator ? $actor : null)->all();
 
         return [
             'name' => ['required', 'string', 'max:100', Rule::unique(Role::class, 'name')->ignore($this->route('role'))],

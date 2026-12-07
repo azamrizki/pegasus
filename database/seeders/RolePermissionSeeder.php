@@ -9,6 +9,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * Seeds the permissions declared by the menu entries and the default roles holding them.
+ */
 class RolePermissionSeeder extends Seeder
 {
     /**

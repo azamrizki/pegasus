@@ -37,9 +37,12 @@ class PermissionController extends Controller
      */
     public function table(PermissionTableRequest $request): JsonResponse
     {
+        $rows = $this->permissionService
+            ->table($request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->permissionService->table($request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -48,7 +51,8 @@ class PermissionController extends Controller
      */
     public function export(PermissionTableRequest $request): StreamedResponse
     {
-        return $this->permissionService->export($request->filters(), $request->exportFormat());
+        return $this->permissionService
+            ->export($request->filters(), $request->exportFormat());
     }
 
     /**
@@ -64,7 +68,8 @@ class PermissionController extends Controller
      */
     public function store(SavePermissionRequest $request): RedirectResponse
     {
-        $this->permissionService->create($request->permissionName());
+        $this->permissionService
+            ->create($request->permissionName());
 
         return redirect()->route('permission.index')->with('success', __('messages.permission.flash.created'));
     }
@@ -74,7 +79,10 @@ class PermissionController extends Controller
      */
     public function edit(Permission $permission): Response
     {
-        return $this->render('Permission::Edit', $this->permissionService->editForm($permission), __('messages.common.edit'));
+        $editForm = $this->permissionService
+            ->editForm($permission);
+
+        return $this->render('Permission::Edit', $editForm, __('messages.common.edit'));
     }
 
     /**
@@ -82,7 +90,8 @@ class PermissionController extends Controller
      */
     public function update(SavePermissionRequest $request, Permission $permission): RedirectResponse
     {
-        $this->permissionService->update($permission, $request->permissionName());
+        $this->permissionService
+            ->update($permission, $request->permissionName());
 
         return redirect()->route('permission.index')->with('success', __('messages.permission.flash.updated'));
     }
@@ -92,7 +101,8 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission): RedirectResponse
     {
-        $this->permissionService->delete($permission);
+        $this->permissionService
+            ->delete($permission);
 
         return redirect()->route('permission.index')->with('success', __('messages.permission.flash.deleted'));
     }

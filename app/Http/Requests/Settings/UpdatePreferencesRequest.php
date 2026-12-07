@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Settings;
 
 use App\Services\ProfileService;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,9 +26,9 @@ class UpdatePreferencesRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(ConfigRepository $configRepository): array
     {
-        $supported = config('app.supported_locales', []);
+        $supported = $configRepository->get('app.supported_locales', []);
 
         return [
             'locale' => ['required_without_all:theme', 'string', Rule::in(is_array($supported) ? $supported : [])],

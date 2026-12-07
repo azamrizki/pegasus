@@ -6,6 +6,9 @@ use App\Models\Module;
 use App\Models\ModuleGroup;
 use Illuminate\Database\Seeder;
 
+/**
+ * Seeds the module groups and the sidebar menu entries.
+ */
 class ModuleSeeder extends Seeder
 {
     /**

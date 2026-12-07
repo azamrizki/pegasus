@@ -15,7 +15,7 @@ use Modules\FileManager\Support\StoragePath;
 final class ListDirectory
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -32,7 +32,11 @@ final class ListDirectory
         $folders = [];
         $files = [];
 
-        foreach ($this->disk->getDriver()->listContents($directory->value, false) as $item) {
+        $contents = $this->filesystemAdapter
+            ->getDriver()
+            ->listContents($directory->value, false);
+
+        foreach ($contents as $item) {
             $path = $item->path();
             $name = basename($path);
 
@@ -46,12 +50,15 @@ final class ListDirectory
                 continue;
             }
 
+            $url = $this->filesystemAdapter
+                ->temporaryUrl($path, $urlExpiresAt);
+
             $files[] = [
                 'name' => $name,
                 'path' => $path,
                 'size' => $item->fileSize(),
                 'last_modified' => $item->lastModified(),
-                'url' => $this->disk->temporaryUrl($path, $urlExpiresAt),
+                'url' => $url,
             ];
         }
 

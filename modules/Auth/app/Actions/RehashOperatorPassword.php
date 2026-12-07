@@ -19,10 +19,16 @@ final class RehashOperatorPassword
      */
     public function handle(Operator $operator, string $password): void
     {
-        if (! $this->hasher->needsRehash($operator->password)) {
+        $needsRehash = $this->hasher
+            ->needsRehash($operator->password);
+
+        if (! $needsRehash) {
             return;
         }
 
-        $operator->forceFill(['password' => $this->hasher->make($password)])->save();
+        $hashedPassword = $this->hasher
+            ->make($password);
+
+        $operator->forceFill(['password' => $hashedPassword])->save();
     }
 }

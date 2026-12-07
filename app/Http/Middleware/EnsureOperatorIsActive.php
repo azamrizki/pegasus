@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureOperatorIsActive
 {
     public function __construct(
-        private readonly AuthFactory $auth,
+        private readonly AuthFactory $authFactory,
     ) {}
 
     /**
@@ -47,7 +47,9 @@ class EnsureOperatorIsActive
             return $next($request);
         }
 
-        $this->auth->guard('web')->logout();
+        $this->authFactory
+            ->guard('web')
+            ->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

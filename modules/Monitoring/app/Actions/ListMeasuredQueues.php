@@ -10,7 +10,7 @@ use Laravel\Horizon\Contracts\MetricsRepository;
 final class ListMeasuredQueues
 {
     public function __construct(
-        private readonly MetricsRepository $metrics,
+        private readonly MetricsRepository $metricsRepository,
     ) {}
 
     /**
@@ -20,6 +20,9 @@ final class ListMeasuredQueues
      */
     public function handle(): array
     {
-        return array_values(array_map(fn (mixed $queue): string => (string) $queue, (array) $this->metrics->measuredQueues()));
+        $measuredQueues = $this->metricsRepository
+            ->measuredQueues();
+
+        return array_values(array_map(fn (mixed $queue): string => (string) $queue, (array) $measuredQueues));
     }
 }

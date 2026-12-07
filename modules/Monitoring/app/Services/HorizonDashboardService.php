@@ -2,8 +2,8 @@
 
 namespace Modules\Monitoring\Services;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Modules\Monitoring\Actions\CountJobs;
 use Modules\Monitoring\Actions\ListMasterSupervisors;
@@ -70,16 +70,24 @@ final readonly class HorizonDashboardService
      */
     public function stats(): array
     {
-        $masters = $this->listMasterSupervisors->handle();
+        $masters = $this->listMasterSupervisors
+            ->handle();
         $paused = count(array_filter($masters, fn (stdClass $master): bool => ($master->status ?? null) === 'paused'));
-        $metrics = $this->readMetricsSummary->handle();
+        $metrics = $this->readMetricsSummary
+            ->handle();
+        $supervisors = $this->listSupervisors
+            ->handle();
+        $recentJobs = $this->countJobs
+            ->handle('recent');
+        $failedJobs = $this->countJobs
+            ->handle('recently_failed');
 
         return [
             'status' => $masters === [] ? 'inactive' : ($paused > 0 ? 'paused' : 'running'),
-            'processes' => array_sum(array_map(fn (stdClass $supervisor): int => array_sum($this->processes($supervisor)), $this->listSupervisors->handle())),
+            'processes' => array_sum(array_map(fn (stdClass $supervisor): int => array_sum($this->processes($supervisor)), $supervisors)),
             'jobsPerMinute' => $metrics['jobs_per_minute'],
-            'recentJobs' => $this->countJobs->handle('recent'),
-            'failedJobs' => $this->countJobs->handle('recently_failed'),
+            'recentJobs' => $recentJobs,
+            'failedJobs' => $failedJobs,
             'pausedMasters' => $paused,
             'queueWithMaxRuntime' => $metrics['max_runtime_queue'],
             'queueWithMaxThroughput' => $metrics['max_throughput_queue'],
@@ -94,7 +102,8 @@ final readonly class HorizonDashboardService
      */
     public function workload(): array
     {
-        $rows = $this->readWorkload->handle();
+        $rows = $this->readWorkload
+            ->handle();
         usort($rows, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
 
         return $rows;
@@ -109,7 +118,10 @@ final readonly class HorizonDashboardService
     {
         $supervisors = [];
 
-        foreach ($this->listSupervisors->handle() as $supervisor) {
+        $listedSupervisors = $this->listSupervisors
+            ->handle();
+
+        foreach ($listedSupervisors as $supervisor) {
             $supervisors[$this->text($supervisor->master ?? '')][] = [
                 'name' => $this->text($supervisor->name ?? ''),
                 'pid' => $this->text($supervisor->pid ?? ''),
@@ -118,6 +130,9 @@ final readonly class HorizonDashboardService
                 'options' => $this->options($supervisor),
             ];
         }
+
+        $listedMasters = $this->listMasterSupervisors
+            ->handle();
 
         $masters = array_map(function (stdClass $master) use ($supervisors): array {
             $name = $this->text($master->name ?? '');
@@ -132,7 +147,7 @@ final readonly class HorizonDashboardService
                 'status' => $this->text($master->status ?? ''),
                 'supervisors' => $own,
             ];
-        }, $this->listMasterSupervisors->handle());
+        }, $listedMasters);
 
         usort($masters, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
 
@@ -146,7 +161,8 @@ final readonly class HorizonDashboardService
      */
     public function measuredJobs(): array
     {
-        $jobs = $this->listMeasuredJobs->handle();
+        $jobs = $this->listMeasuredJobs
+            ->handle();
         sort($jobs);
 
         return $jobs;
@@ -159,7 +175,8 @@ final readonly class HorizonDashboardService
      */
     public function measuredQueues(): array
     {
-        $queues = $this->listMeasuredQueues->handle();
+        $queues = $this->listMeasuredQueues
+            ->handle();
         sort($queues);
 
         return $queues;
@@ -172,17 +189,20 @@ final readonly class HorizonDashboardService
      */
     public function queueSnapshots(string $queue): array
     {
+        $snapshots = $this->listQueueSnapshots
+            ->handle($queue);
+
         return array_map(function (stdClass $snapshot): array {
             $time = (int) $this->number($snapshot->time ?? 0);
 
             return [
                 'time' => $time,
-                'label' => Date::createFromTimestamp($time, $this->timezone)->format('H:i'),
+                'label' => CarbonImmutable::createFromTimestamp($time, $this->timezone)->format('H:i'),
                 'throughput' => (int) $this->number($snapshot->throughput ?? 0),
                 'runtime' => round($this->number($snapshot->runtime ?? 0) / 1000, 3),
                 'wait' => $this->number($snapshot->wait ?? 0),
             ];
-        }, $this->listQueueSnapshots->handle($queue));
+        }, $snapshots);
     }
 
     /**
@@ -192,7 +212,8 @@ final readonly class HorizonDashboardService
      */
     public function monitoredTags(): array
     {
-        $tags = $this->listMonitoredTags->handle();
+        $tags = $this->listMonitoredTags
+            ->handle();
         usort($tags, fn (array $a, array $b): int => strcmp($a['tag'], $b['tag']));
 
         return $tags;
@@ -205,7 +226,8 @@ final readonly class HorizonDashboardService
      */
     private function longestWait(): ?array
     {
-        $waits = $this->readQueueWaitTimes->handle();
+        $waits = $this->readQueueWaitTimes
+            ->handle();
         arsort($waits);
         $queue = array_key_first($waits);
 

@@ -4,6 +4,9 @@ namespace App\Actions\Notification;
 
 use App\Models\Notification;
 
+/**
+ * Inserts rows into the `notifications` table.
+ */
 final class CreateNotification
 {
     /**

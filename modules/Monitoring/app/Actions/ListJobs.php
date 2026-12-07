@@ -11,7 +11,7 @@ use stdClass;
 final class ListJobs
 {
     public function __construct(
-        private readonly JobRepository $jobs,
+        private readonly JobRepository $jobRepository,
     ) {}
 
     /**
@@ -26,11 +26,16 @@ final class ListJobs
         $index = $afterIndex === null ? null : (string) $afterIndex;
 
         $page = match ($list) {
-            'recent' => $this->jobs->getRecent($index),
-            'failed' => $this->jobs->getFailed($index),
-            'pending' => $this->jobs->getPending($index),
-            'completed' => $this->jobs->getCompleted($index),
-            'silenced' => $this->jobs->getSilenced($index),
+            'recent' => $this->jobRepository
+                ->getRecent($index),
+            'failed' => $this->jobRepository
+                ->getFailed($index),
+            'pending' => $this->jobRepository
+                ->getPending($index),
+            'completed' => $this->jobRepository
+                ->getCompleted($index),
+            'silenced' => $this->jobRepository
+                ->getSilenced($index),
         };
 
         return array_values(array_filter($page->all(), fn (mixed $job): bool => $job instanceof stdClass));

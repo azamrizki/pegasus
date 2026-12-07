@@ -4,6 +4,9 @@ namespace App\Actions\Notification;
 
 use App\Models\Operator;
 
+/**
+ * Reads the operators a role-targeted notification goes to.
+ */
 final class OperatorIdsWithRole
 {
     /**

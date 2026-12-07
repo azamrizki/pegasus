@@ -10,7 +10,7 @@ use Laravel\Horizon\Contracts\WorkloadRepository;
 final class ReadWorkload
 {
     public function __construct(
-        private readonly WorkloadRepository $workload,
+        private readonly WorkloadRepository $workloadRepository,
     ) {}
 
     /**
@@ -20,6 +20,9 @@ final class ReadWorkload
      */
     public function handle(): array
     {
-        return array_values($this->workload->get());
+        $workload = $this->workloadRepository
+            ->get();
+
+        return array_values($workload);
     }
 }

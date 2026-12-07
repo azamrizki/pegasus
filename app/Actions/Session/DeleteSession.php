@@ -2,14 +2,20 @@
 
 namespace App\Actions\Session;
 
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Deletes one row of the session table, signing that device out.
  */
 final class DeleteSession
 {
+    public function __construct(
+        private readonly ConnectionResolverInterface $connectionResolverInterface,
+        private readonly ConfigRepository $configRepository,
+    ) {}
+
     /**
      * Delete the session row with the given id.
      */
@@ -23,8 +29,13 @@ final class DeleteSession
      */
     private function table(): Builder
     {
-        $connection = config('session.connection');
+        $connection = $this->configRepository
+            ->get('session.connection');
+        $table = $this->configRepository
+            ->string('session.table', 'sessions');
 
-        return DB::connection(is_string($connection) ? $connection : null)->table(config()->string('session.table', 'sessions'));
+        return $this->connectionResolverInterface
+            ->connection(is_string($connection) ? $connection : null)
+            ->table($table);
     }
 }

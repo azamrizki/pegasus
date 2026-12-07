@@ -32,11 +32,11 @@ final readonly class ProfileService
     public const SESSION_LOCALE = 'locale';
 
     public function __construct(
-        private UpdateOperatorProfile $updateProfile,
-        private UpdateOperatorPassword $updatePassword,
-        private DeleteOperatorAccount $deleteAccount,
-        private PreferenceService $preferences,
-        private AuthFactory $auth,
+        private UpdateOperatorProfile $updateOperatorProfile,
+        private UpdateOperatorPassword $updateOperatorPassword,
+        private DeleteOperatorAccount $deleteOperatorAccount,
+        private PreferenceService $preferenceService,
+        private AuthFactory $authFactory,
         private Translator $translator,
     ) {}
 
@@ -47,7 +47,8 @@ final readonly class ProfileService
      */
     public function updateProfile(Operator $operator, array $data): void
     {
-        $this->updateProfile->handle($operator, $data);
+        $this->updateOperatorProfile
+            ->handle($operator, $data);
     }
 
     /**
@@ -55,7 +56,8 @@ final readonly class ProfileService
      */
     public function updatePassword(Operator $operator, string $password): void
     {
-        $this->updatePassword->handle($operator, $password);
+        $this->updateOperatorPassword
+            ->handle($operator, $password);
     }
 
     /**
@@ -67,7 +69,8 @@ final readonly class ProfileService
     public function updatePreferences(Operator $operator, array $preferences, Session $session): void
     {
         foreach ($preferences as $key => $value) {
-            $this->preferences->set($operator, $key, $value);
+            $this->preferenceService
+                ->set($operator, $key, $value);
         }
 
         if (isset($preferences['locale'])) {
@@ -84,14 +87,20 @@ final readonly class ProfileService
     public function deleteAccount(Operator $operator, Session $session): void
     {
         if ($operator->can_delete === false) {
+            $message = $this->translator
+                ->get('messages.settings.account.protected');
+
             throw ValidationException::withMessages([
-                'password' => $this->translator->get('messages.settings.account.protected'),
+                'password' => $message,
             ]);
         }
 
-        $this->deleteAccount->handle($operator);
+        $this->deleteOperatorAccount
+            ->handle($operator);
 
-        $this->auth->guard('web')->logout();
+        $this->authFactory
+            ->guard('web')
+            ->logout();
 
         $session->invalidate();
         $session->regenerateToken();

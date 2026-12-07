@@ -10,7 +10,7 @@ use Laravel\Horizon\WaitTimeCalculator;
 final class ReadQueueWaitTimes
 {
     public function __construct(
-        private readonly WaitTimeCalculator $calculator,
+        private readonly WaitTimeCalculator $waitTimeCalculator,
     ) {}
 
     /**
@@ -22,7 +22,10 @@ final class ReadQueueWaitTimes
     {
         $waits = [];
 
-        foreach ((array) $this->calculator->calculate() as $queue => $seconds) {
+        $waitTimes = $this->waitTimeCalculator
+            ->calculate();
+
+        foreach ((array) $waitTimes as $queue => $seconds) {
             $waits[(string) $queue] = is_numeric($seconds) ? (float) $seconds : 0.0;
         }
 

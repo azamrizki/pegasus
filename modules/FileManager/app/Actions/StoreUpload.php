@@ -14,7 +14,7 @@ use Modules\FileManager\Support\StoragePath;
 final class StoreUpload
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -24,6 +24,9 @@ final class StoreUpload
      */
     public function handle(UploadedFile $file, StoragePath $target): bool
     {
-        return $this->disk->putFileAs($target->parent()->value, $file, $target->name()) !== false;
+        $stored = $this->filesystemAdapter
+            ->putFileAs($target->parent()->value, $file, $target->name());
+
+        return $stored !== false;
     }
 }

@@ -13,7 +13,7 @@ use Modules\FileManager\Support\StoragePath;
 final class DeleteEntries
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -27,9 +27,13 @@ final class DeleteEntries
         $deleted = [];
 
         foreach ($entries as $entry) {
-            $done = $entry['type'] === 'folder'
-                ? $this->disk->deleteDirectory($entry['path']->value)
-                : $this->disk->delete($entry['path']->value);
+            if ($entry['type'] === 'folder') {
+                $done = $this->filesystemAdapter
+                    ->deleteDirectory($entry['path']->value);
+            } else {
+                $done = $this->filesystemAdapter
+                    ->delete($entry['path']->value);
+            }
 
             if ($done) {
                 $deleted[] = $entry['path']->value;

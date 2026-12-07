@@ -12,7 +12,7 @@ use Illuminate\Database\ConnectionInterface;
 final class SaveMenuOrder
 {
     public function __construct(
-        private readonly ConnectionInterface $db,
+        private readonly ConnectionInterface $connectionInterface,
     ) {}
 
     /**
@@ -26,10 +26,11 @@ final class SaveMenuOrder
     {
         $model = $scope === 'group' ? ModuleGroup::class : Module::class;
 
-        $this->db->transaction(function () use ($model, $ids): void {
-            foreach ($ids as $index => $id) {
-                $model::query()->whereKey($id)->update(['order' => $index + 1]);
-            }
-        });
+        $this->connectionInterface
+            ->transaction(function () use ($model, $ids): void {
+                foreach ($ids as $index => $id) {
+                    $model::query()->whereKey($id)->update(['order' => $index + 1]);
+                }
+            });
     }
 }

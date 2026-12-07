@@ -4,6 +4,9 @@ namespace App\Actions\ActivityLog;
 
 use App\Models\OperatorLog;
 
+/**
+ * Inserts rows into the `operator_logs` audit trail.
+ */
 final class CreateActivityLog
 {
     /**

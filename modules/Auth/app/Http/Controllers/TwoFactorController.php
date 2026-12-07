@@ -26,7 +26,10 @@ class TwoFactorController extends Controller
      */
     public function challenge(Request $request): Response|RedirectResponse
     {
-        if (! $this->twoFactorService->hasPendingChallenge($request)) {
+        $hasPendingChallenge = $this->twoFactorService
+            ->hasPendingChallenge($request);
+
+        if (! $hasPendingChallenge) {
             return redirect()->route('auth.login');
         }
 
@@ -38,7 +41,10 @@ class TwoFactorController extends Controller
      */
     public function verify(TwoFactorCodeRequest $request): RedirectResponse
     {
-        if (! $this->twoFactorService->verify($request->string('code')->toString(), $request)) {
+        $verified = $this->twoFactorService
+            ->verify($request->string('code')->toString(), $request);
+
+        if (! $verified) {
             return redirect()->route('auth.login');
         }
 
@@ -50,11 +56,17 @@ class TwoFactorController extends Controller
      */
     public function setup(#[CurrentUser] Operator $operator): Response|RedirectResponse
     {
-        if ($this->twoFactorService->isEnrolled($operator)) {
+        $isEnrolled = $this->twoFactorService
+            ->isEnrolled($operator);
+
+        if ($isEnrolled) {
             return redirect()->route('home');
         }
 
-        return Inertia::render('Auth::TwoFactorSetup', $this->twoFactorService->enrollment($operator));
+        $enrollment = $this->twoFactorService
+            ->enrollment($operator);
+
+        return Inertia::render('Auth::TwoFactorSetup', $enrollment);
     }
 
     /**
@@ -62,7 +74,8 @@ class TwoFactorController extends Controller
      */
     public function confirm(TwoFactorCodeRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->twoFactorService->confirm($operator, $request->string('code')->toString(), $request);
+        $this->twoFactorService
+            ->confirm($operator, $request->string('code')->toString(), $request);
 
         return redirect()->route('home')->with('success', __('messages.auth.2fa.setup.confirmed'));
     }

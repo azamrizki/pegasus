@@ -20,7 +20,7 @@ final class RenameEntry
     private const MOVE_CONFIG = ['retain_visibility' => false];
 
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -34,7 +34,8 @@ final class RenameEntry
      */
     public function handle(StoragePath $from, StoragePath $to, string $type): void
     {
-        $driver = $this->disk->getDriver();
+        $driver = $this->filesystemAdapter
+            ->getDriver();
 
         if ($type === 'file') {
             $driver->move($from->value, $to->value, self::MOVE_CONFIG);
@@ -44,11 +45,17 @@ final class RenameEntry
 
         $prefix = strlen($from->value);
 
-        foreach ($this->disk->allDirectories($from->value) as $directory) {
+        $directories = $this->filesystemAdapter
+            ->allDirectories($from->value);
+
+        foreach ($directories as $directory) {
             $driver->createDirectory($to->value.substr($directory, $prefix));
         }
 
-        foreach ($this->disk->allFiles($from->value) as $file) {
+        $files = $this->filesystemAdapter
+            ->allFiles($from->value);
+
+        foreach ($files as $file) {
             $driver->move($file, $to->value.substr($file, $prefix), self::MOVE_CONFIG);
         }
 

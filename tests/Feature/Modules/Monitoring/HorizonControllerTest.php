@@ -183,44 +183,48 @@ describe('stats', function () {
     });
 });
 
-it('lists the workload of every queue by name', function () {
-    $this->mock(WorkloadRepository::class)->shouldReceive('get')->andReturn([
-        ['name' => 'mail', 'length' => 2, 'wait' => 5, 'processes' => 1, 'split_queues' => null],
-        ['name' => 'default', 'length' => 9, 'wait' => 30, 'processes' => 3, 'split_queues' => null],
-    ]);
+describe('workload', function () {
+    it('lists the workload of every queue by name', function () {
+        $this->mock(WorkloadRepository::class)->shouldReceive('get')->andReturn([
+            ['name' => 'mail', 'length' => 2, 'wait' => 5, 'processes' => 1, 'split_queues' => null],
+            ['name' => 'default', 'length' => 9, 'wait' => 30, 'processes' => 3, 'split_queues' => null],
+        ]);
 
-    $this->actingAs(horizonActor())
-        ->getJson(route('monitor.horizon.api.workload'))
-        ->assertOk()
-        ->assertJsonCount(2)
-        ->assertJsonPath('0.name', 'default')
-        ->assertJsonPath('0.length', 9)
-        ->assertJsonPath('1.name', 'mail');
+        $this->actingAs(horizonActor())
+            ->getJson(route('monitor.horizon.api.workload'))
+            ->assertOk()
+            ->assertJsonCount(2)
+            ->assertJsonPath('0.name', 'default')
+            ->assertJsonPath('0.length', 9)
+            ->assertJsonPath('1.name', 'mail');
+    });
 });
 
-it('lists the master supervisors with their own supervisors', function () {
-    $this->mock(MasterSupervisorRepository::class)->shouldReceive('all')->andReturn([
-        (object) ['name' => 'host-b', 'environment' => 'production', 'pid' => '200', 'status' => 'running', 'supervisors' => ['host-b:supervisor-1']],
-        (object) ['name' => 'host-a', 'environment' => null, 'pid' => '100', 'status' => 'paused', 'supervisors' => ['host-a:supervisor-1']],
-    ]);
-    $this->mock(SupervisorRepository::class)->shouldReceive('all')->andReturn([
-        (object) ['name' => 'host-a:supervisor-1', 'master' => 'host-a', 'pid' => '101', 'status' => 'paused', 'processes' => ['redis:default' => 2], 'options' => ['queue' => 'default']],
-        (object) ['name' => 'host-b:supervisor-1', 'master' => 'host-b', 'pid' => '201', 'status' => 'running', 'processes' => ['redis:mail' => 1], 'options' => ['queue' => 'mail']],
-    ]);
-
-    $this->actingAs(horizonActor())
-        ->getJson(route('monitor.horizon.api.masters'))
-        ->assertOk()
-        ->assertExactJson([
-            [
-                'name' => 'host-a', 'environment' => null, 'pid' => '100', 'status' => 'paused',
-                'supervisors' => [['name' => 'host-a:supervisor-1', 'pid' => '101', 'status' => 'paused', 'processes' => ['redis:default' => 2], 'options' => ['queue' => 'default']]],
-            ],
-            [
-                'name' => 'host-b', 'environment' => 'production', 'pid' => '200', 'status' => 'running',
-                'supervisors' => [['name' => 'host-b:supervisor-1', 'pid' => '201', 'status' => 'running', 'processes' => ['redis:mail' => 1], 'options' => ['queue' => 'mail']]],
-            ],
+describe('masters', function () {
+    it('lists the master supervisors with their own supervisors', function () {
+        $this->mock(MasterSupervisorRepository::class)->shouldReceive('all')->andReturn([
+            (object) ['name' => 'host-b', 'environment' => 'production', 'pid' => '200', 'status' => 'running', 'supervisors' => ['host-b:supervisor-1']],
+            (object) ['name' => 'host-a', 'environment' => null, 'pid' => '100', 'status' => 'paused', 'supervisors' => ['host-a:supervisor-1']],
         ]);
+        $this->mock(SupervisorRepository::class)->shouldReceive('all')->andReturn([
+            (object) ['name' => 'host-a:supervisor-1', 'master' => 'host-a', 'pid' => '101', 'status' => 'paused', 'processes' => ['redis:default' => 2], 'options' => ['queue' => 'default']],
+            (object) ['name' => 'host-b:supervisor-1', 'master' => 'host-b', 'pid' => '201', 'status' => 'running', 'processes' => ['redis:mail' => 1], 'options' => ['queue' => 'mail']],
+        ]);
+
+        $this->actingAs(horizonActor())
+            ->getJson(route('monitor.horizon.api.masters'))
+            ->assertOk()
+            ->assertExactJson([
+                [
+                    'name' => 'host-a', 'environment' => null, 'pid' => '100', 'status' => 'paused',
+                    'supervisors' => [['name' => 'host-a:supervisor-1', 'pid' => '101', 'status' => 'paused', 'processes' => ['redis:default' => 2], 'options' => ['queue' => 'default']]],
+                ],
+                [
+                    'name' => 'host-b', 'environment' => 'production', 'pid' => '200', 'status' => 'running',
+                    'supervisors' => [['name' => 'host-b:supervisor-1', 'pid' => '201', 'status' => 'running', 'processes' => ['redis:mail' => 1], 'options' => ['queue' => 'mail']]],
+                ],
+            ]);
+    });
 });
 
 describe('job lists', function () {
@@ -331,7 +335,7 @@ describe('job', function () {
             ]);
     });
 
-    it('answers 404 for a job Horizon no longer has', function () {
+    it('returns 404 for a job Horizon no longer has', function () {
         $this->mock(JobRepository::class)->shouldReceive('getJobs')->andReturn(collect());
 
         $this->actingAs(horizonActor())
@@ -364,19 +368,21 @@ describe('metrics', function () {
     });
 });
 
-it('lists the monitored tags by tag, failed jobs included in the count', function () {
-    $this->mock(TagRepository::class, function ($mock) {
-        $mock->shouldReceive('monitoring')->andReturn(['user:9', 'order:1']);
-        $mock->shouldReceive('count')->with('user:9')->andReturn(4);
-        $mock->shouldReceive('count')->with('failed:user:9')->andReturn(1);
-        $mock->shouldReceive('count')->with('order:1')->andReturn(2);
-        $mock->shouldReceive('count')->with('failed:order:1')->andReturn(0);
-    });
+describe('monitoring', function () {
+    it('lists the monitored tags by tag, failed jobs included in the count', function () {
+        $this->mock(TagRepository::class, function ($mock) {
+            $mock->shouldReceive('monitoring')->andReturn(['user:9', 'order:1']);
+            $mock->shouldReceive('count')->with('user:9')->andReturn(4);
+            $mock->shouldReceive('count')->with('failed:user:9')->andReturn(1);
+            $mock->shouldReceive('count')->with('order:1')->andReturn(2);
+            $mock->shouldReceive('count')->with('failed:order:1')->andReturn(0);
+        });
 
-    $this->actingAs(horizonActor())
-        ->getJson(route('monitor.horizon.api.monitoring'))
-        ->assertOk()
-        ->assertExactJson([['tag' => 'order:1', 'count' => 2], ['tag' => 'user:9', 'count' => 5]]);
+        $this->actingAs(horizonActor())
+            ->getJson(route('monitor.horizon.api.monitoring'))
+            ->assertOk()
+            ->assertExactJson([['tag' => 'order:1', 'count' => 2], ['tag' => 'user:9', 'count' => 5]]);
+    });
 });
 
 describe('retry', function () {
@@ -396,7 +402,7 @@ describe('retry', function () {
             ->and($log->context)->toMatchArray(['module' => 'horizon', 'job_id' => 'job-1', 'job' => 'App\\Jobs\\SendReport', 'queue' => 'default']);
     });
 
-    it('answers 404 for a job that did not fail', function (?stdClass $job) {
+    it('returns 404 for a job that did not fail', function (?stdClass $job) {
         Bus::fake();
         $this->mock(JobRepository::class)->shouldReceive('getJobs')->andReturn(collect($job === null ? [] : [$job]));
 

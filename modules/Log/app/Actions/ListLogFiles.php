@@ -11,7 +11,7 @@ use Illuminate\Filesystem\Filesystem;
 final class ListLogFiles
 {
     public function __construct(
-        private readonly Filesystem $files,
+        private readonly Filesystem $filesystem,
     ) {}
 
     /**
@@ -29,17 +29,32 @@ final class ListLogFiles
 
         $logs = [];
 
-        foreach ($this->files->glob($root.DIRECTORY_SEPARATOR.'*.log') as $path) {
+        $paths = $this->filesystem
+            ->glob($root.DIRECTORY_SEPARATOR.'*.log');
+
+        foreach ($paths as $path) {
             $real = realpath($path);
 
-            if ($real === false || ! $this->files->isFile($real) || dirname($real) !== $root) {
+            if ($real === false || dirname($real) !== $root) {
                 continue;
             }
 
+            $isFile = $this->filesystem
+                ->isFile($real);
+
+            if (! $isFile) {
+                continue;
+            }
+
+            $size = $this->filesystem
+                ->size($real);
+            $modified = $this->filesystem
+                ->lastModified($real);
+
             $logs[] = [
                 'name' => basename($path),
-                'size' => (int) $this->files->size($real),
-                'modified' => (int) $this->files->lastModified($real),
+                'size' => (int) $size,
+                'modified' => (int) $modified,
             ];
         }
 

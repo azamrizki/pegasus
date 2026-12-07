@@ -25,8 +25,8 @@ class SettingsController extends Controller
 {
     public function __construct(
         private readonly ProfileService $profileService,
-        private readonly DeviceSessionService $deviceSessions,
-        private readonly ActivityLogService $activityLog,
+        private readonly DeviceSessionService $deviceSessionService,
+        private readonly ActivityLogService $activityLogService,
     ) {}
 
     /**
@@ -42,7 +42,8 @@ class SettingsController extends Controller
      */
     public function updateProfile(UpdateProfileRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->profileService->updateProfile($operator, $request->profileData());
+        $this->profileService
+            ->updateProfile($operator, $request->profileData());
 
         return back()->with('success', __('messages.settings.profile.updated'));
     }
@@ -52,7 +53,8 @@ class SettingsController extends Controller
      */
     public function destroyAccount(DeleteAccountRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->profileService->deleteAccount($operator, $request->session());
+        $this->profileService
+            ->deleteAccount($operator, $request->session());
 
         return redirect()->route('auth.login')->with('success', __('messages.settings.account.deleted'));
     }
@@ -70,7 +72,8 @@ class SettingsController extends Controller
      */
     public function updatePassword(UpdatePasswordRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->profileService->updatePassword($operator, $request->string('password')->toString());
+        $this->profileService
+            ->updatePassword($operator, $request->string('password')->toString());
 
         return back()->with('success', __('messages.settings.password.updated'));
     }
@@ -89,7 +92,8 @@ class SettingsController extends Controller
      */
     public function updatePreferences(UpdatePreferencesRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->profileService->updatePreferences($operator, $request->preferences(), $request->session());
+        $this->profileService
+            ->updatePreferences($operator, $request->preferences(), $request->session());
 
         return back();
     }
@@ -99,9 +103,15 @@ class SettingsController extends Controller
      */
     public function sessions(Request $request, #[CurrentUser] Operator $operator): Response
     {
+        $sessions = $this->deviceSessionService
+            ->forRequest($request);
+
+        $loginHistory = $this->activityLogService
+            ->loginHistory($operator->id);
+
         return $this->page('settings/Sessions', [
-            'sessions' => $this->deviceSessions->forRequest($request),
-            'loginHistory' => $this->activityLog->loginHistory($operator->id),
+            'sessions' => $sessions,
+            'loginHistory' => $loginHistory,
         ]);
     }
 
@@ -110,7 +120,8 @@ class SettingsController extends Controller
      */
     public function destroySession(CurrentPasswordRequest $request, string $key): RedirectResponse
     {
-        $this->deviceSessions->revoke($request, $key);
+        $this->deviceSessionService
+            ->revoke($request, $key);
 
         return back()->with('success', __('messages.settings.sessions.revoked'));
     }
@@ -120,7 +131,8 @@ class SettingsController extends Controller
      */
     public function destroyOtherSessions(CurrentPasswordRequest $request): RedirectResponse
     {
-        $this->deviceSessions->revokeOthers($request, $request->string('current_password')->toString());
+        $this->deviceSessionService
+            ->revokeOthers($request, $request->string('current_password')->toString());
 
         return back()->with('success', __('messages.settings.sessions.revokedAll'));
     }

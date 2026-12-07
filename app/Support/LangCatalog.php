@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use Illuminate\Contracts\Cache\Repository as Cache;
-use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Translator;
 
@@ -23,9 +23,9 @@ final readonly class LangCatalog
 
     public function __construct(
         private Translator $translator,
-        private Config $config,
-        private Cache $cache,
-        private Application $app,
+        private ConfigRepository $configRepository,
+        private CacheRepository $cacheRepository,
+        private Application $application,
     ) {}
 
     /**
@@ -36,11 +36,15 @@ final readonly class LangCatalog
      */
     public function all(): array
     {
-        if ($this->app->environment('local')) {
+        $isLocal = $this->application
+            ->environment('local');
+
+        if ($isLocal) {
             return $this->build();
         }
 
-        return $this->cache->remember(self::CACHE_KEY, self::CACHE_TTL, $this->build(...));
+        return $this->cacheRepository
+            ->remember(self::CACHE_KEY, self::CACHE_TTL, $this->build(...));
     }
 
     /**
@@ -48,7 +52,8 @@ final readonly class LangCatalog
      */
     public function forget(): void
     {
-        $this->cache->forget(self::CACHE_KEY);
+        $this->cacheRepository
+            ->forget(self::CACHE_KEY);
     }
 
     /**
@@ -60,7 +65,8 @@ final readonly class LangCatalog
     private function build(): array
     {
         $catalogs = [];
-        $locales = $this->config->get('app.supported_locales', []);
+        $locales = $this->configRepository
+            ->get('app.supported_locales', []);
 
         if (! is_array($locales)) {
             return $catalogs;
@@ -71,7 +77,8 @@ final readonly class LangCatalog
                 continue;
             }
 
-            $messages = $this->translator->get('messages', [], $locale);
+            $messages = $this->translator
+                ->get('messages', [], $locale);
             $catalogs[$locale] = is_array($messages) ? $messages : [];
         }
 

@@ -28,8 +28,8 @@ final readonly class DeviceSessionService
         private OperatorSessions $operatorSessions,
         private DeleteSession $deleteSession,
         private DeleteOtherSessions $deleteOtherSessions,
-        private AuthFactory $auth,
-        private ConfigRepository $config,
+        private AuthFactory $authFactory,
+        private ConfigRepository $configRepository,
     ) {}
 
     /**
@@ -42,16 +42,22 @@ final readonly class DeviceSessionService
      */
     public function forRequest(Request $request): array
     {
-        if ($this->config->get('session.driver') !== 'database') {
+        $driver = $this->configRepository
+            ->get('session.driver');
+
+        if ($driver !== 'database') {
             return [];
         }
 
         $operator = $this->operator($request);
         $currentId = $request->session()->getId();
-        $timezone = $this->config->get('app.timezone');
+        $timezone = $this->configRepository
+            ->get('app.timezone');
+        $rows = $this->operatorSessions
+            ->handle($operator->id);
         $sessions = [];
 
-        foreach ($this->operatorSessions->handle($operator->id) as $row) {
+        foreach ($rows as $row) {
             $isCurrent = hash_equals($currentId, $row['id']);
 
             /** The stored stamp of this device lags one request behind: this request is its activity. */
@@ -91,8 +97,10 @@ final readonly class DeviceSessionService
     {
         $operator = $this->operator($request);
         $sessionId = null;
+        $rows = $this->operatorSessions
+            ->handle($operator->id);
 
-        foreach ($this->operatorSessions->handle($operator->id) as $row) {
+        foreach ($rows as $row) {
             if (hash_equals($this->key($row['id']), $key)) {
                 $sessionId = $row['id'];
 
@@ -103,7 +111,8 @@ final readonly class DeviceSessionService
         abort_if($sessionId === null, 404);
         abort_if(hash_equals($request->session()->getId(), $sessionId), 403);
 
-        $this->deleteSession->handle($sessionId);
+        $this->deleteSession
+            ->handle($sessionId);
 
         $this->rotateRememberToken($operator);
     }
@@ -124,7 +133,8 @@ final readonly class DeviceSessionService
             $guard->logoutOtherDevices($password);
         });
 
-        $this->deleteOtherSessions->handle($operator->id, $request->session()->getId());
+        $this->deleteOtherSessions
+            ->handle($operator->id, $request->session()->getId());
 
         $this->rotateRememberToken($operator);
     }
@@ -134,7 +144,8 @@ final readonly class DeviceSessionService
      */
     public function key(string $sessionId): string
     {
-        $appKey = $this->config->get('app.key');
+        $appKey = $this->configRepository
+            ->get('app.key');
 
         return hash_hmac('sha256', $sessionId, is_string($appKey) ? $appKey : '');
     }
@@ -185,7 +196,8 @@ final readonly class DeviceSessionService
      */
     private function guard(): SessionGuard
     {
-        $guard = $this->auth->guard('web');
+        $guard = $this->authFactory
+            ->guard('web');
 
         if (! $guard instanceof SessionGuard) {
             throw new LogicException('The web guard must be a session guard.');

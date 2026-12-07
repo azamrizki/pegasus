@@ -8,13 +8,13 @@ use App\Actions\Dashboard\OperatorStats;
 use App\Actions\Dashboard\RecentActivity;
 use App\Models\OperatorLog;
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 
 /**
  * The dashboard: operator stats, operators per role, the recent audit feed and the signup chart.
  *
- * Stats and the role split are cached for a minute and the chart for five, like helios; the
- * activity feed is always live.
+ * Stats and the role split are cached for a minute and the chart for five; the activity feed is
+ * always live.
  *
  * @phpstan-type Stats array{total_users: int, active_users: int, blocked: int, online_now: int, new_today: int, new_yesterday: int, new_week: int}
  * @phpstan-type RoleCount array{name: string, count: int}
@@ -42,8 +42,8 @@ final readonly class DashboardService
         private OperatorStats $operatorStats,
         private OperatorsPerRole $operatorsPerRole,
         private RecentActivity $recentActivity,
-        private DailyOperatorSignups $dailySignups,
-        private Cache $cache,
+        private DailyOperatorSignups $dailyOperatorSignups,
+        private CacheRepository $cacheRepository,
     ) {}
 
     /**
@@ -68,7 +68,9 @@ final readonly class DashboardService
      */
     public function stats(): array
     {
-        return $this->cache->remember('dashboard:stats', self::STATS_TTL, fn (): array => $this->operatorStats->handle(CarbonImmutable::now()));
+        return $this->cacheRepository
+            ->remember('dashboard:stats', self::STATS_TTL, fn (): array => $this->operatorStats
+                ->handle(CarbonImmutable::now()));
     }
 
     /**
@@ -78,7 +80,9 @@ final readonly class DashboardService
      */
     public function roles(): array
     {
-        return $this->cache->remember('dashboard:roles', self::STATS_TTL, fn (): array => $this->operatorsPerRole->handle());
+        return $this->cacheRepository
+            ->remember('dashboard:roles', self::STATS_TTL, fn (): array => $this->operatorsPerRole
+                ->handle());
     }
 
     /**
@@ -88,7 +92,8 @@ final readonly class DashboardService
      */
     public function activity(): array
     {
-        return array_values($this->recentActivity->handle(self::ACTIVITY_LIMIT)
+        $activity = $this->recentActivity
+            ->handle(self::ACTIVITY_LIMIT)
             ->map(fn (OperatorLog $log): array => [
                 'id' => $log->id,
                 'event' => $log->event,
@@ -96,7 +101,9 @@ final readonly class DashboardService
                 'actor' => $log->operator?->fullname ?: $log->operator?->username,
                 'at' => $log->created_at?->format('Y-m-d H:i:s'),
             ])
-            ->all());
+            ->all();
+
+        return array_values($activity);
     }
 
     /**
@@ -110,17 +117,19 @@ final readonly class DashboardService
         $range = $range !== null && array_key_exists($range, self::RANGES) ? $range : self::DEFAULT_RANGE;
         $days = self::RANGES[$range];
 
-        return $this->cache->remember("dashboard:chart:{$range}", self::CHART_TTL, function () use ($days): array {
-            $start = CarbonImmutable::today()->subDays($days - 1);
-            $counts = $this->dailySignups->handle($start);
-            $points = [];
+        return $this->cacheRepository
+            ->remember("dashboard:chart:{$range}", self::CHART_TTL, function () use ($days): array {
+                $start = CarbonImmutable::today()->subDays($days - 1);
+                $counts = $this->dailyOperatorSignups
+                    ->handle($start);
+                $points = [];
 
-            for ($day = 0; $day < $days; $day++) {
-                $date = $start->addDays($day)->format('Y-m-d');
-                $points[] = ['date' => $date, 'count' => $counts[$date] ?? 0];
-            }
+                for ($day = 0; $day < $days; $day++) {
+                    $date = $start->addDays($day)->format('Y-m-d');
+                    $points[] = ['date' => $date, 'count' => $counts[$date] ?? 0];
+                }
 
-            return $points;
-        });
+                return $points;
+            });
     }
 }

@@ -29,11 +29,11 @@ final readonly class OperatorLogService
     public const SLUG = 'log-operator';
 
     public function __construct(
-        private TableExportService $tableExport,
-        private OperatorLogTableQuery $tableQuery,
-        private PaginateOperatorLogs $paginateLogs,
-        private OperatorLogEvents $logEvents,
-        private OperatorLogAuthors $logAuthors,
+        private TableExportService $tableExportService,
+        private OperatorLogTableQuery $operatorLogTableQuery,
+        private PaginateOperatorLogs $paginateOperatorLogs,
+        private OperatorLogEvents $operatorLogEvents,
+        private OperatorLogAuthors $operatorLogAuthors,
     ) {}
 
     /**
@@ -43,9 +43,14 @@ final readonly class OperatorLogService
      */
     public function filterOptions(): array
     {
+        $events = $this->operatorLogEvents
+            ->handle();
+        $authors = $this->operatorLogAuthors
+            ->handle();
+
         return [
-            'events' => $this->logEvents->handle(),
-            'operators' => array_values($this->logAuthors->handle()->map(fn (Operator $operator): array => [
+            'events' => $events,
+            'operators' => array_values($authors->map(fn (Operator $operator): array => [
                 'id' => $operator->id,
                 'label' => $operator->fullname ? "{$operator->fullname} ({$operator->username})" : $operator->username,
             ])->all()),
@@ -60,7 +65,11 @@ final readonly class OperatorLogService
      */
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->paginateLogs->handle($this->tableQuery->handle($filters), $perPage)
+        $query = $this->operatorLogTableQuery
+            ->handle($filters);
+
+        return $this->paginateOperatorLogs
+            ->handle($query, $perPage)
             ->through(fn (OperatorLog $log): array => $this->tableRow($log));
     }
 
@@ -72,13 +81,18 @@ final readonly class OperatorLogService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        return $this->tableExport->download(self::SLUG, $this->tableQuery->handle($filters), [
+        $query = $this->operatorLogTableQuery
+            ->handle($filters);
+        $columns = [
             'messages.log.operator.columns.when' => fn (OperatorLog $log): mixed => $log->created_at,
             'messages.log.operator.columns.operator' => fn (OperatorLog $log): ?string => $this->operatorName($log),
             'messages.log.operator.columns.ip' => fn (OperatorLog $log): ?string => $log->ip,
             'messages.log.operator.columns.event' => fn (OperatorLog $log): string => $log->event,
             'messages.log.operator.columns.subject' => fn (OperatorLog $log): ?string => $this->subjectText($log),
-        ], $format);
+        ];
+
+        return $this->tableExportService
+            ->download(self::SLUG, $query, $columns, $format);
     }
 
     /**

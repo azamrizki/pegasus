@@ -20,7 +20,7 @@ class ModuleGroupController extends Controller
     protected ?string $moduleAlias = 'module-group';
 
     public function __construct(
-        private readonly ModuleGroupService $groupService,
+        private readonly ModuleGroupService $moduleGroupService,
     ) {}
 
     /**
@@ -36,9 +36,12 @@ class ModuleGroupController extends Controller
      */
     public function table(TableRequest $request): JsonResponse
     {
+        $rows = $this->moduleGroupService
+            ->table($request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->groupService->table($request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -47,7 +50,8 @@ class ModuleGroupController extends Controller
      */
     public function export(TableRequest $request): StreamedResponse
     {
-        return $this->groupService->export($request->filters(), $request->exportFormat());
+        return $this->moduleGroupService
+            ->export($request->filters(), $request->exportFormat());
     }
 
     /**
@@ -63,7 +67,8 @@ class ModuleGroupController extends Controller
      */
     public function store(ModuleGroupRequest $request): RedirectResponse
     {
-        $this->groupService->create($request->groupData());
+        $this->moduleGroupService
+            ->create($request->groupData());
 
         return redirect()->route('module-group.index')->with('success', __('messages.moduleGroup.flash.created'));
     }
@@ -73,7 +78,8 @@ class ModuleGroupController extends Controller
      */
     public function edit(int $id): Response
     {
-        $group = $this->groupService->editable($id);
+        $group = $this->moduleGroupService
+            ->editable($id);
 
         return $this->render('Module::group/Edit', ['group' => $group], $group['label']);
     }
@@ -83,7 +89,8 @@ class ModuleGroupController extends Controller
      */
     public function update(ModuleGroupRequest $request, int $id): RedirectResponse
     {
-        $this->groupService->update($id, $request->groupData());
+        $this->moduleGroupService
+            ->update($id, $request->groupData());
 
         return redirect()->route('module-group.index')->with('success', __('messages.moduleGroup.flash.updated'));
     }
@@ -93,7 +100,8 @@ class ModuleGroupController extends Controller
      */
     public function destroy(int $id): RedirectResponse
     {
-        $result = $this->groupService->destroy($id);
+        $result = $this->moduleGroupService
+            ->destroy($id);
 
         if ($result === 'has_modules') {
             return back()->with('error', __('messages.moduleGroup.flash.hasModules'));
@@ -107,7 +115,8 @@ class ModuleGroupController extends Controller
      */
     public function restore(int $id): RedirectResponse
     {
-        $this->groupService->restore($id);
+        $this->moduleGroupService
+            ->restore($id);
 
         return back()->with('success', __('messages.moduleGroup.flash.restored'));
     }

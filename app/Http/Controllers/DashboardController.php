@@ -24,7 +24,10 @@ class DashboardController extends Controller
      */
     public function index(): Response
     {
-        return $this->render('Dashboard', $this->dashboardService->overview());
+        $overview = $this->dashboardService
+            ->overview();
+
+        return $this->render('Dashboard', $overview);
     }
 
     /**
@@ -32,6 +35,9 @@ class DashboardController extends Controller
      */
     public function chart(DashboardChartRequest $request): JsonResponse
     {
-        return response()->json($this->dashboardService->chart($request->range()));
+        $chart = $this->dashboardService
+            ->chart($request->range());
+
+        return response()->json($chart);
     }
 }

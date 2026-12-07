@@ -10,7 +10,7 @@ use Laravel\Horizon\Contracts\MetricsRepository;
 final class ReadMetricsSummary
 {
     public function __construct(
-        private readonly MetricsRepository $metrics,
+        private readonly MetricsRepository $metricsRepository,
     ) {}
 
     /**
@@ -21,10 +21,17 @@ final class ReadMetricsSummary
      */
     public function handle(): array
     {
+        $jobsPerMinute = $this->metricsRepository
+            ->jobsProcessedPerMinute();
+        $maxRuntimeQueue = $this->metricsRepository
+            ->queueWithMaximumRuntime();
+        $maxThroughputQueue = $this->metricsRepository
+            ->queueWithMaximumThroughput();
+
         return [
-            'jobs_per_minute' => (int) $this->metrics->jobsProcessedPerMinute(),
-            'max_runtime_queue' => $this->queueName($this->metrics->queueWithMaximumRuntime()),
-            'max_throughput_queue' => $this->queueName($this->metrics->queueWithMaximumThroughput()),
+            'jobs_per_minute' => (int) $jobsPerMinute,
+            'max_runtime_queue' => $this->queueName($maxRuntimeQueue),
+            'max_throughput_queue' => $this->queueName($maxThroughputQueue),
         ];
     }
 

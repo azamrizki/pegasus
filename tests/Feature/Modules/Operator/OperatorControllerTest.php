@@ -177,7 +177,7 @@ describe('export', function () {
     });
 
     it('returns 422 for an unknown format', function () {
-        $this->actingAs(operatorManager())->get(route('operator.export', ['format' => 'pdf']))->assertStatus(422);
+        $this->actingAs(operatorManager())->get(route('operator.export', ['format' => 'pdf']))->assertUnprocessable();
     });
 });
 

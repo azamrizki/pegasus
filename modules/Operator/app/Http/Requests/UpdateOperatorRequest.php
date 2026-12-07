@@ -29,16 +29,16 @@ class UpdateOperatorRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(RbacService $rbac): array
+    public function rules(RbacService $rbacService): array
     {
         $actor = $this->user();
         $actor = $actor instanceof Operator ? $actor : null;
         $operator = $this->route('operator');
 
         return [
-            'role' => ['required', 'string', Rule::in($rbac->assignableRoles($actor)->map(fn (Role $role): string => (string) $role->name)->all())],
+            'role' => ['required', 'string', Rule::in($rbacService->assignableRoles($actor)->map(fn (Role $role): string => (string) $role->name)->all())],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string', 'distinct', Rule::in($rbac->grantablePermissionNames($actor)->all())],
+            'permissions.*' => ['string', 'distinct', Rule::in($rbacService->grantablePermissionNames($actor)->all())],
             'password' => ['nullable', 'string', 'min:6'],
             'fullname' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('operators', 'email')->ignore($operator instanceof Operator ? $operator->id : null)],

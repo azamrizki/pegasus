@@ -26,7 +26,10 @@ class OperatorLogController extends Controller
      */
     public function index(): Response
     {
-        return $this->render('Log::Operator', $this->operatorLogService->filterOptions());
+        $filterOptions = $this->operatorLogService
+            ->filterOptions();
+
+        return $this->render('Log::Operator', $filterOptions);
     }
 
     /**
@@ -34,9 +37,12 @@ class OperatorLogController extends Controller
      */
     public function table(OperatorLogTableRequest $request): JsonResponse
     {
+        $rows = $this->operatorLogService
+            ->table($request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->operatorLogService->table($request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -45,6 +51,7 @@ class OperatorLogController extends Controller
      */
     public function export(OperatorLogTableRequest $request): StreamedResponse
     {
-        return $this->operatorLogService->export($request->filters(), $request->exportFormat());
+        return $this->operatorLogService
+            ->export($request->filters(), $request->exportFormat());
     }
 }

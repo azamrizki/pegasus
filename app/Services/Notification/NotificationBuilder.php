@@ -10,7 +10,7 @@ use App\Models\Operator;
 use App\Services\NotificationService;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -38,7 +38,8 @@ final class NotificationBuilder
     public function __construct(
         private readonly CreateNotification $createNotification,
         private readonly OperatorIdsWithRole $operatorIdsWithRole,
-        private readonly Dispatcher $events,
+        private readonly Dispatcher $dispatcher,
+        private readonly LoggerInterface $loggerInterface,
         private string $type,
         private string $title,
         private ?int $createdBy,
@@ -162,7 +163,10 @@ final class NotificationBuilder
      */
     public function toRole(string $role): Collection
     {
-        return $this->to($this->operatorIdsWithRole->handle($role));
+        $operatorIds = $this->operatorIdsWithRole
+            ->handle($role);
+
+        return $this->to($operatorIds);
     }
 
     /**
@@ -175,23 +179,26 @@ final class NotificationBuilder
      */
     private function persist(string $target, ?int $operatorId): Notification
     {
-        $notification = $this->createNotification->handle([
-            'type' => $this->type,
-            'icon' => $this->icon,
-            'title' => $this->title,
-            'description' => $this->description,
-            'link' => $this->link,
-            'target' => $target,
-            'operator_id' => $operatorId,
-            'data' => $this->data,
-            'created_by' => $this->createdBy,
-        ]);
+        $notification = $this->createNotification
+            ->handle([
+                'type' => $this->type,
+                'icon' => $this->icon,
+                'title' => $this->title,
+                'description' => $this->description,
+                'link' => $this->link,
+                'target' => $target,
+                'operator_id' => $operatorId,
+                'data' => $this->data,
+                'created_by' => $this->createdBy,
+            ]);
 
         if ($this->broadcast) {
             try {
-                $this->events->dispatch(new NotificationCreated($notification));
+                $this->dispatcher
+                    ->dispatch(new NotificationCreated($notification));
             } catch (Throwable $exception) {
-                Log::warning('Notification broadcast failed', ['id' => $notification->id, 'error' => $exception->getMessage()]);
+                $this->loggerInterface
+                    ->warning('Notification broadcast failed', ['id' => $notification->id, 'error' => $exception->getMessage()]);
             }
         }
 

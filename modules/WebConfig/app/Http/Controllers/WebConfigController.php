@@ -26,7 +26,10 @@ class WebConfigController extends Controller
      */
     public function index(Request $request): Response
     {
-        return $this->render('WebConfig::Index', $this->webConfigService->page($request->ip()));
+        $page = $this->webConfigService
+            ->page($request->ip());
+
+        return $this->render('WebConfig::Index', $page);
     }
 
     /**
@@ -34,7 +37,8 @@ class WebConfigController extends Controller
      */
     public function update(UpdateWebConfigRequest $request): RedirectResponse
     {
-        $this->webConfigService->update($request->settings());
+        $this->webConfigService
+            ->update($request->settings());
 
         return back()->with('success', __('messages.webConfig.saved'));
     }

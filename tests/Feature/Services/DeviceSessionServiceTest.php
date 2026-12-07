@@ -164,7 +164,7 @@ it('signs out one other device and leaves the rest signed in', function () {
     onDevice($this, $tablet)->getJson('/_test/sessions')->assertOk();
 });
 
-it('answers 404 for a key that is not one of the operator\'s sessions', function (Closure $makeKey) {
+it('returns 404 for a key that is not one of the operator\'s sessions', function (Closure $makeKey) {
     $me = Operator::factory()->create();
     $current = deviceSession($me);
     $theirs = deviceSession(Operator::factory()->create());
@@ -179,7 +179,7 @@ it('answers 404 for a key that is not one of the operator\'s sessions', function
     'a raw session id' => [fn (string $theirs) => $theirs],
 ]);
 
-it('answers 403 when revoking the current session one by one', function () {
+it('returns 403 when revoking the current session one by one', function () {
     $me = Operator::factory()->create();
     $current = deviceSession($me);
     $key = app(DeviceSessionService::class)->key($current);

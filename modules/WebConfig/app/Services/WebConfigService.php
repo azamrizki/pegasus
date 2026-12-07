@@ -18,8 +18,8 @@ use Illuminate\Contracts\Config\Repository as ConfigRepository;
 final readonly class WebConfigService
 {
     public function __construct(
-        private SettingService $settings,
-        private ConfigRepository $config,
+        private SettingService $settingService,
+        private ConfigRepository $configRepository,
     ) {}
 
     /**
@@ -30,7 +30,8 @@ final readonly class WebConfigService
      */
     public function page(?string $clientIp): array
     {
-        $stored = $this->settings->all();
+        $stored = $this->settingService
+            ->all();
 
         return [
             'config' => [
@@ -54,7 +55,8 @@ final readonly class WebConfigService
      */
     public function update(array $values): void
     {
-        $this->settings->set($values);
+        $this->settingService
+            ->set($values);
     }
 
     /**
@@ -64,7 +66,8 @@ final readonly class WebConfigService
      */
     public function supportedLocales(): array
     {
-        $locales = $this->config->get('app.supported_locales', []);
+        $locales = $this->configRepository
+            ->get('app.supported_locales', []);
 
         return is_array($locales) ? array_values(array_filter($locales, is_string(...))) : [];
     }
@@ -74,7 +77,8 @@ final readonly class WebConfigService
      */
     public function isIpOrRange(string $value): bool
     {
-        return $this->settings->isIpOrRange($value);
+        return $this->settingService
+            ->isIpOrRange($value);
     }
 
     /**
@@ -89,14 +93,24 @@ final readonly class WebConfigService
     {
         $errors = [];
 
-        if (array_key_exists('access_blacklist', $values) && $this->settings->matches($ip, $this->ipList($values['access_blacklist']))) {
-            $errors['access_blacklist'] = 'messages.webConfig.validation.selfBlacklisted';
+        if (array_key_exists('access_blacklist', $values)) {
+            $isBlacklisted = $this->settingService
+                ->matches($ip, $this->ipList($values['access_blacklist']));
+
+            if ($isBlacklisted) {
+                $errors['access_blacklist'] = 'messages.webConfig.validation.selfBlacklisted';
+            }
         }
 
         $whitelist = $this->ipList($values['access_whitelist'] ?? []);
 
-        if (array_key_exists('access_whitelist', $values) && $whitelist !== [] && ! $this->settings->matches($ip, $whitelist)) {
-            $errors['access_whitelist'] = 'messages.webConfig.validation.selfNotWhitelisted';
+        if (array_key_exists('access_whitelist', $values) && $whitelist !== []) {
+            $isWhitelisted = $this->settingService
+                ->matches($ip, $whitelist);
+
+            if (! $isWhitelisted) {
+                $errors['access_whitelist'] = 'messages.webConfig.validation.selfNotWhitelisted';
+            }
         }
 
         return $errors;
@@ -117,7 +131,8 @@ final readonly class WebConfigService
      */
     private function configString(string $key): string
     {
-        $value = $this->config->get($key);
+        $value = $this->configRepository
+            ->get($key);
 
         return is_string($value) ? $value : '';
     }

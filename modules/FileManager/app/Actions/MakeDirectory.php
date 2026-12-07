@@ -13,7 +13,7 @@ use Modules\FileManager\Support\StoragePath;
 final class MakeDirectory
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -24,6 +24,9 @@ final class MakeDirectory
      */
     public function handle(StoragePath $folder): bool
     {
-        return $this->disk->put($folder->value.'/'.StoragePath::FOLDER_MARKER, '') !== false;
+        $written = $this->filesystemAdapter
+            ->put($folder->value.'/'.StoragePath::FOLDER_MARKER, '');
+
+        return $written !== false;
     }
 }

@@ -29,9 +29,9 @@ class WebConfigResetCommand extends Command
      * e.g. an operator's IP changed after it was whitelisted. The maintenance
      * whitelist and the locale / timezone are left as they are.
      */
-    public function handle(SettingService $settings): int
+    public function handle(SettingService $settingService): int
     {
-        $settings->reset();
+        $settingService->reset();
 
         $this->info('Maintenance is off and the IP access lists are cleared.');
 

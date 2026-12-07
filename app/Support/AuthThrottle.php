@@ -20,6 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 class AuthThrottle
 {
+    /** Seconds before a counted attempt expires. */
     public const DECAY_SECONDS = 60;
 
     /** Attempts per username + IP. */
@@ -31,26 +32,41 @@ class AuthThrottle
     /** Wrong passcodes per IP. */
     public const PASSCODE_MAX = 5;
 
+    /**
+     * Rate limiter key of the login form: one counter per username and IP.
+     */
     public static function loginKey(string $username, string $ip): string
     {
         return 'login:'.Str::lower($username).'|'.$ip;
     }
 
+    /**
+     * Rate limiter key of the 2FA challenge: one counter per operator and IP.
+     */
     public static function twoFactorKey(int $operatorId, string $ip): string
     {
         return '2fa:'.$operatorId.'|'.$ip;
     }
 
+    /**
+     * Rate limiter key of the passcode form: one counter per IP.
+     */
     public static function passcodeKey(string $ip): string
     {
         return 'passcode:'.$ip;
     }
 
+    /**
+     * Count one attempt against the key and return the new count.
+     */
     public static function hit(string $key): int
     {
         return RateLimiter::hit($key, self::DECAY_SECONDS);
     }
 
+    /**
+     * Reset the key's counter, e.g. after a successful attempt.
+     */
     public static function clear(string $key): void
     {
         RateLimiter::clear($key);

@@ -26,8 +26,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\FileViewFinder;
-use Nwidart\Modules\Facades\Module as Modules;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 
+/**
+ * Application-wide bindings and boot-time setup: date and password defaults, the query cache macros,
+ * the superadmin gate bypass, sign-in auditing, the sidebar cache, module page lookup and the
+ * runtime Web Config.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -60,9 +65,11 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureModulePages(): void
     {
-        $this->callAfterResolving('inertia.view-finder', function (FileViewFinder $finder): void {
-            foreach (Modules::allEnabled() as $module) {
-                $finder->addNamespace($module->getName(), $module->getPath().'/views');
+        $this->callAfterResolving('inertia.view-finder', function (FileViewFinder $fileViewFinder): void {
+            $modules = $this->app->make(RepositoryInterface::class)->allEnabled();
+
+            foreach ($modules as $module) {
+                $fileViewFinder->addNamespace($module->getName(), $module->getPath().'/views');
             }
         });
     }

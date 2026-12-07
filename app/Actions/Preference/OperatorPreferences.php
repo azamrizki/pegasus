@@ -4,6 +4,9 @@ namespace App\Actions\Preference;
 
 use App\Models\Operator;
 
+/**
+ * Reads one operator's rows in `operator_preferences`.
+ */
 final class OperatorPreferences
 {
     /**

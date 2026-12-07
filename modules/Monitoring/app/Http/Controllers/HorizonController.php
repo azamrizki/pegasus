@@ -20,8 +20,8 @@ class HorizonController extends Controller
     protected ?string $moduleAlias = 'horizon';
 
     public function __construct(
-        private readonly HorizonDashboardService $dashboardService,
-        private readonly HorizonJobService $jobService,
+        private readonly HorizonDashboardService $horizonDashboardService,
+        private readonly HorizonJobService $horizonJobService,
     ) {}
 
     /**
@@ -29,8 +29,11 @@ class HorizonController extends Controller
      */
     public function index(): Response
     {
+        $periods = $this->horizonDashboardService
+            ->periods();
+
         return $this->render('Monitoring::horizon/Index', [
-            'periods' => $this->dashboardService->periods(),
+            'periods' => $periods,
             'pollInterval' => HorizonDashboardService::POLL_INTERVAL,
         ]);
     }
@@ -40,7 +43,10 @@ class HorizonController extends Controller
      */
     public function stats(): JsonResponse
     {
-        return response()->json($this->dashboardService->stats());
+        $stats = $this->horizonDashboardService
+            ->stats();
+
+        return response()->json($stats);
     }
 
     /**
@@ -48,7 +54,10 @@ class HorizonController extends Controller
      */
     public function workload(): JsonResponse
     {
-        return response()->json($this->dashboardService->workload());
+        $workload = $this->horizonDashboardService
+            ->workload();
+
+        return response()->json($workload);
     }
 
     /**
@@ -56,7 +65,10 @@ class HorizonController extends Controller
      */
     public function masters(): JsonResponse
     {
-        return response()->json($this->dashboardService->masters());
+        $masters = $this->horizonDashboardService
+            ->masters();
+
+        return response()->json($masters);
     }
 
     /**
@@ -64,7 +76,10 @@ class HorizonController extends Controller
      */
     public function recentJobs(HorizonJobListRequest $request): JsonResponse
     {
-        return response()->json($this->jobService->list('recent', $request->afterIndex()));
+        $jobs = $this->horizonJobService
+            ->list('recent', $request->afterIndex());
+
+        return response()->json($jobs);
     }
 
     /**
@@ -72,7 +87,10 @@ class HorizonController extends Controller
      */
     public function failedJobs(HorizonJobListRequest $request): JsonResponse
     {
-        return response()->json($this->jobService->list('failed', $request->afterIndex()));
+        $jobs = $this->horizonJobService
+            ->list('failed', $request->afterIndex());
+
+        return response()->json($jobs);
     }
 
     /**
@@ -80,7 +98,10 @@ class HorizonController extends Controller
      */
     public function pendingJobs(HorizonJobListRequest $request): JsonResponse
     {
-        return response()->json($this->jobService->list('pending', $request->afterIndex()));
+        $jobs = $this->horizonJobService
+            ->list('pending', $request->afterIndex());
+
+        return response()->json($jobs);
     }
 
     /**
@@ -88,7 +109,10 @@ class HorizonController extends Controller
      */
     public function completedJobs(HorizonJobListRequest $request): JsonResponse
     {
-        return response()->json($this->jobService->list('completed', $request->afterIndex()));
+        $jobs = $this->horizonJobService
+            ->list('completed', $request->afterIndex());
+
+        return response()->json($jobs);
     }
 
     /**
@@ -96,7 +120,10 @@ class HorizonController extends Controller
      */
     public function silencedJobs(HorizonJobListRequest $request): JsonResponse
     {
-        return response()->json($this->jobService->list('silenced', $request->afterIndex()));
+        $jobs = $this->horizonJobService
+            ->list('silenced', $request->afterIndex());
+
+        return response()->json($jobs);
     }
 
     /**
@@ -106,7 +133,10 @@ class HorizonController extends Controller
      */
     public function job(string $id): JsonResponse
     {
-        return response()->json($this->jobService->show($id));
+        $job = $this->horizonJobService
+            ->show($id);
+
+        return response()->json($job);
     }
 
     /**
@@ -114,7 +144,10 @@ class HorizonController extends Controller
      */
     public function jobMetrics(): JsonResponse
     {
-        return response()->json($this->dashboardService->measuredJobs());
+        $measuredJobs = $this->horizonDashboardService
+            ->measuredJobs();
+
+        return response()->json($measuredJobs);
     }
 
     /**
@@ -122,7 +155,10 @@ class HorizonController extends Controller
      */
     public function queueMetrics(): JsonResponse
     {
-        return response()->json($this->dashboardService->measuredQueues());
+        $measuredQueues = $this->horizonDashboardService
+            ->measuredQueues();
+
+        return response()->json($measuredQueues);
     }
 
     /**
@@ -130,7 +166,10 @@ class HorizonController extends Controller
      */
     public function queueMetric(string $id): JsonResponse
     {
-        return response()->json($this->dashboardService->queueSnapshots($id));
+        $snapshots = $this->horizonDashboardService
+            ->queueSnapshots($id);
+
+        return response()->json($snapshots);
     }
 
     /**
@@ -138,7 +177,10 @@ class HorizonController extends Controller
      */
     public function monitoring(): JsonResponse
     {
-        return response()->json($this->dashboardService->monitoredTags());
+        $tags = $this->horizonDashboardService
+            ->monitoredTags();
+
+        return response()->json($tags);
     }
 
     /**
@@ -148,7 +190,8 @@ class HorizonController extends Controller
      */
     public function retry(string $id): JsonResponse
     {
-        $this->jobService->retry($id);
+        $this->horizonJobService
+            ->retry($id);
 
         return response()->json(['retried' => true]);
     }

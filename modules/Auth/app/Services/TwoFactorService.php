@@ -6,7 +6,7 @@ use App\Models\Operator;
 use App\Services\ActivityLogService;
 use App\Services\RbacService;
 use App\Support\AuthThrottle;
-use Illuminate\Config\Repository as Config;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -33,13 +33,13 @@ final readonly class TwoFactorService
         private FindOperatorById $findOperatorById,
         private CountLoginAttempt $countLoginAttempt,
         private ConsumeRecoveryCode $consumeRecoveryCode,
-        private StartTwoFactorEnrollment $startEnrollment,
-        private ConfirmTwoFactorEnrollment $confirmEnrollment,
+        private StartTwoFactorEnrollment $startTwoFactorEnrollment,
+        private ConfirmTwoFactorEnrollment $confirmTwoFactorEnrollment,
         private ClearTwoFactor $clearTwoFactor,
-        private ActivityLogService $activityLog,
-        private RbacService $rbac,
-        private Google2FA $google2fa,
-        private Config $config,
+        private ActivityLogService $activityLogService,
+        private RbacService $rbacService,
+        private Google2FA $google2FA,
+        private ConfigRepository $configRepository,
     ) {}
 
     /**
@@ -63,7 +63,12 @@ final readonly class TwoFactorService
     public function verify(string $code, Request $request): bool
     {
         $operatorId = $request->session()->get(AuthService::CHALLENGE_OPERATOR);
-        $operator = is_int($operatorId) ? $this->findOperatorById->handle($operatorId) : null;
+        $operator = null;
+
+        if (is_int($operatorId)) {
+            $operator = $this->findOperatorById
+                ->handle($operatorId);
+        }
 
         if ($operator === null || $operator->totp_confirmed_at === null) {
             $this->forgetChallenge($request);
@@ -74,7 +79,8 @@ final readonly class TwoFactorService
         $throttleKey = AuthThrottle::twoFactorKey($operator->id, $request->ip() ?? '');
 
         AuthThrottle::ensureNotLimited($throttleKey, AuthThrottle::TWO_FACTOR_MAX, 'code', function () use ($operator): void {
-            $this->activityLog->loginFailed($operator, 'throttled', $operator->username);
+            $this->activityLogService
+                ->loginFailed($operator, 'throttled', $operator->username);
         });
 
         if ($operator->blocked) {
@@ -88,11 +94,15 @@ final readonly class TwoFactorService
         if (! $this->checkCode($operator, $code)) {
             AuthThrottle::hit($throttleKey);
 
-            if ($this->countLoginAttempt->handle($operator)) {
+            $attemptsExceeded = $this->countLoginAttempt
+                ->handle($operator);
+
+            if ($attemptsExceeded) {
                 throw $this->abandonChallenge($request, $operator, 'attempts_exceeded', __('auth.attempts_exceeded'));
             }
 
-            $this->activityLog->loginFailed($operator, 'invalid_2fa', $operator->username);
+            $this->activityLogService
+                ->loginFailed($operator, 'invalid_2fa', $operator->username);
 
             throw ValidationException::withMessages(['code' => __('auth.2fa.invalid')]);
         }
@@ -102,7 +112,8 @@ final readonly class TwoFactorService
         $remember = $request->session()->pull(AuthService::CHALLENGE_REMEMBER, false) === true;
         $request->session()->forget(AuthService::CHALLENGE_OPERATOR);
 
-        $this->authService->completeLogin($operator, $remember, $request);
+        $this->authService
+            ->completeLogin($operator, $remember, $request);
 
         return true;
     }
@@ -127,15 +138,22 @@ final readonly class TwoFactorService
         $recoveryCodes = $operator->totp_recovery_codes;
 
         if ($secret === null || $recoveryCodes === null) {
-            $secret = $this->google2fa->generateSecretKey();
+            $secret = $this->google2FA
+                ->generateSecretKey();
             $recoveryCodes = $this->generateRecoveryCodes();
 
-            $this->startEnrollment->handle($operator, $secret, $recoveryCodes);
+            $this->startTwoFactorEnrollment
+                ->handle($operator, $secret, $recoveryCodes);
         }
+
+        $appName = $this->configRepository
+            ->string('app.name');
+        $otpauthUri = $this->google2FA
+            ->getQRCodeUrl($appName, $operator->username, $secret);
 
         return [
             'secret' => $secret,
-            'otpauthUri' => $this->google2fa->getQRCodeUrl($this->config->string('app.name'), $operator->username, $secret),
+            'otpauthUri' => $otpauthUri,
             'recoveryCodes' => $recoveryCodes,
         ];
     }
@@ -151,7 +169,7 @@ final readonly class TwoFactorService
 
         AuthThrottle::ensureNotLimited($throttleKey, AuthThrottle::TWO_FACTOR_MAX, 'code');
 
-        if ($operator->totp_secret === null || ! $this->google2fa->verifyKey($operator->totp_secret, $code)) {
+        if (! $this->isCurrentTotpCode($operator, $code)) {
             AuthThrottle::hit($throttleKey);
 
             throw ValidationException::withMessages(['code' => __('auth.2fa.invalid')]);
@@ -159,7 +177,8 @@ final readonly class TwoFactorService
 
         AuthThrottle::clear($throttleKey);
 
-        $this->confirmEnrollment->handle($operator);
+        $this->confirmTwoFactorEnrollment
+            ->handle($operator);
     }
 
     /**
@@ -167,7 +186,8 @@ final readonly class TwoFactorService
      */
     public function isRequired(Operator $operator): bool
     {
-        return $this->rbac->requiresTwoFactor($operator);
+        return $this->rbacService
+            ->requiresTwoFactor($operator);
     }
 
     /**
@@ -185,9 +205,14 @@ final readonly class TwoFactorService
             return null;
         }
 
+        $appName = $this->configRepository
+            ->string('app.name');
+        $otpauthUri = $this->google2FA
+            ->getQRCodeUrl($appName, $operator->username, $secret);
+
         return [
             'secret' => $secret,
-            'otpauthUri' => $this->google2fa->getQRCodeUrl($this->config->string('app.name'), $operator->username, $secret),
+            'otpauthUri' => $otpauthUri,
         ];
     }
 
@@ -201,7 +226,11 @@ final readonly class TwoFactorService
             return;
         }
 
-        $this->startEnrollment->handle($operator, $this->google2fa->generateSecretKey(), $this->generateRecoveryCodes());
+        $secret = $this->google2FA
+            ->generateSecretKey();
+
+        $this->startTwoFactorEnrollment
+            ->handle($operator, $secret, $this->generateRecoveryCodes());
     }
 
     /**
@@ -214,7 +243,8 @@ final readonly class TwoFactorService
             return;
         }
 
-        $this->clearTwoFactor->handle($operator);
+        $this->clearTwoFactor
+            ->handle($operator);
     }
 
     /**
@@ -229,7 +259,8 @@ final readonly class TwoFactorService
             throw ValidationException::withMessages(['password' => __('messages.settings.2fa.required')]);
         }
 
-        $this->clearTwoFactor->handle($operator);
+        $this->clearTwoFactor
+            ->handle($operator);
     }
 
     /**
@@ -247,11 +278,27 @@ final readonly class TwoFactorService
      */
     private function checkCode(Operator $operator, string $code): bool
     {
-        if ($operator->totp_secret !== null && $this->google2fa->verifyKey($operator->totp_secret, $code)) {
+        if ($this->isCurrentTotpCode($operator, $code)) {
             return true;
         }
 
-        return $this->consumeRecoveryCode->handle($operator, $code);
+        return $this->consumeRecoveryCode
+            ->handle($operator, $code);
+    }
+
+    /**
+     * Whether the code is the current TOTP code of the operator's secret; false without a secret.
+     */
+    private function isCurrentTotpCode(Operator $operator, string $code): bool
+    {
+        if ($operator->totp_secret === null) {
+            return false;
+        }
+
+        $verified = $this->google2FA
+            ->verifyKey($operator->totp_secret, $code);
+
+        return $verified !== false;
     }
 
     /**
@@ -260,7 +307,8 @@ final readonly class TwoFactorService
      */
     private function abandonChallenge(Request $request, Operator $operator, string $reason, mixed $message): ValidationException
     {
-        $this->activityLog->loginFailed($operator, $reason, $operator->username);
+        $this->activityLogService
+            ->loginFailed($operator, $reason, $operator->username);
 
         $this->forgetChallenge($request);
 

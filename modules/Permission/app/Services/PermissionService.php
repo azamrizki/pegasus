@@ -27,10 +27,10 @@ final readonly class PermissionService
     public const SLUG = 'permission';
 
     public function __construct(
-        private RbacService $rbac,
-        private TableExportService $tableExport,
-        private ActivityLogService $activityLog,
-        private ConnectionInterface $db,
+        private RbacService $rbacService,
+        private TableExportService $tableExportService,
+        private ActivityLogService $activityLogService,
+        private ConnectionInterface $connectionInterface,
         private PermissionTableQuery $permissionTableQuery,
         private PaginatePermissions $paginatePermissions,
         private CreatePermission $createPermission,
@@ -46,7 +46,11 @@ final readonly class PermissionService
      */
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->paginatePermissions->handle($this->permissionTableQuery->handle($filters), $perPage);
+        $query = $this->permissionTableQuery
+            ->handle($filters);
+
+        return $this->paginatePermissions
+            ->handle($query, $perPage);
     }
 
     /**
@@ -57,10 +61,14 @@ final readonly class PermissionService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        return $this->tableExport->download(self::SLUG, $this->permissionTableQuery->handle($filters), [
-            'messages.common.name' => fn (Permission $permission): string => $permission->name,
-            'messages.permission.columns.guard' => fn (Permission $permission): string => $permission->guard_name,
-        ], $format);
+        $query = $this->permissionTableQuery
+            ->handle($filters);
+
+        return $this->tableExportService
+            ->download(self::SLUG, $query, [
+                'messages.common.name' => fn (Permission $permission): string => $permission->name,
+                'messages.permission.columns.guard' => fn (Permission $permission): string => $permission->guard_name,
+            ], $format);
     }
 
     /**
@@ -78,10 +86,14 @@ final readonly class PermissionService
      */
     public function create(string $name): Permission
     {
-        $permission = $this->db->transaction(fn (): Permission => $this->createPermission->handle($name));
+        $permission = $this->connectionInterface
+            ->transaction(fn (): Permission => $this->createPermission
+                ->handle($name));
 
-        $this->rbac->forgetCache();
-        $this->activityLog->log('created', $permission, null, $this->snapshot($permission));
+        $this->rbacService
+            ->forgetCache();
+        $this->activityLogService
+            ->log('created', $permission, null, $this->snapshot($permission));
 
         return $permission;
     }
@@ -94,10 +106,14 @@ final readonly class PermissionService
     {
         $before = $this->snapshot($permission);
 
-        $this->db->transaction(fn () => $this->updatePermission->handle($permission, $name));
+        $this->connectionInterface
+            ->transaction(fn () => $this->updatePermission
+                ->handle($permission, $name));
 
-        $this->rbac->forgetCache();
-        $this->activityLog->log('updated', $permission, $before, $this->snapshot($permission));
+        $this->rbacService
+            ->forgetCache();
+        $this->activityLogService
+            ->log('updated', $permission, $before, $this->snapshot($permission));
     }
 
     /**
@@ -107,10 +123,14 @@ final readonly class PermissionService
     {
         $before = $this->snapshot($permission);
 
-        $this->db->transaction(fn () => $this->deletePermission->handle($permission));
+        $this->connectionInterface
+            ->transaction(fn () => $this->deletePermission
+                ->handle($permission));
 
-        $this->rbac->forgetCache();
-        $this->activityLog->log('deleted', $permission, $before);
+        $this->rbacService
+            ->forgetCache();
+        $this->activityLogService
+            ->log('deleted', $permission, $before);
     }
 
     /**

@@ -4,7 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
-abstract class TestCase extends BaseTestCase
-{
-    //
-}
+/**
+ * Base case of every feature test: boots the application for each test.
+ */
+abstract class TestCase extends BaseTestCase {}

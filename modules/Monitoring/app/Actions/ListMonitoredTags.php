@@ -10,7 +10,7 @@ use Laravel\Horizon\Contracts\TagRepository;
 final class ListMonitoredTags
 {
     public function __construct(
-        private readonly TagRepository $tags,
+        private readonly TagRepository $tagRepository,
     ) {}
 
     /**
@@ -22,9 +22,17 @@ final class ListMonitoredTags
     {
         $monitored = [];
 
-        foreach ((array) $this->tags->monitoring() as $tag) {
+        $tags = $this->tagRepository
+            ->monitoring();
+
+        foreach ((array) $tags as $tag) {
             $tag = (string) $tag;
-            $monitored[] = ['tag' => $tag, 'count' => (int) $this->tags->count($tag) + (int) $this->tags->count('failed:'.$tag)];
+            $jobCount = $this->tagRepository
+                ->count($tag);
+            $failedCount = $this->tagRepository
+                ->count('failed:'.$tag);
+
+            $monitored[] = ['tag' => $tag, 'count' => (int) $jobCount + (int) $failedCount];
         }
 
         return $monitored;

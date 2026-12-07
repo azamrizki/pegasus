@@ -2,6 +2,7 @@
 
 namespace Modules\Role\Services;
 
+use App\Actions\Rbac\RolePermissionNames;
 use App\Models\Operator;
 use App\Models\Permission;
 use App\Models\Role;
@@ -17,7 +18,6 @@ use Modules\Role\Actions\CreateRole;
 use Modules\Role\Actions\DeleteRole;
 use Modules\Role\Actions\PaginateRoles;
 use Modules\Role\Actions\PermissionActionTotals;
-use Modules\Role\Actions\RolePermissionNames;
 use Modules\Role\Actions\RoleTableQuery;
 use Modules\Role\Actions\UpdateRole;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,10 +40,10 @@ final readonly class RoleService
     public const SLUG = 'role';
 
     public function __construct(
-        private RbacService $rbac,
-        private TableExportService $tableExport,
-        private ActivityLogService $activityLog,
-        private ConnectionInterface $db,
+        private RbacService $rbacService,
+        private TableExportService $tableExportService,
+        private ActivityLogService $activityLogService,
+        private ConnectionInterface $connectionInterface,
         private Translator $translator,
         private RoleTableQuery $roleTableQuery,
         private PaginateRoles $paginateRoles,
@@ -63,8 +63,12 @@ final readonly class RoleService
      */
     public function table(Operator $actor, array $filters, int $perPage): LengthAwarePaginator
     {
-        $page = $this->paginateRoles->handle($this->roleTableQuery->handle($filters), $perPage);
-        $totals = $this->permissionActionTotals->handle(RbacService::MODULE_ACTIONS);
+        $query = $this->roleTableQuery
+            ->handle($filters);
+        $page = $this->paginateRoles
+            ->handle($query, $perPage);
+        $totals = $this->permissionActionTotals
+            ->handle(RbacService::MODULE_ACTIONS);
 
         return $page->through(fn (Role $role): array => $this->tableRow($actor, $role, $totals));
     }
@@ -77,20 +81,25 @@ final readonly class RoleService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        $totals = $this->permissionActionTotals->handle(RbacService::MODULE_ACTIONS);
+        $totals = $this->permissionActionTotals
+            ->handle(RbacService::MODULE_ACTIONS);
         $summary = fn (Role $role, string $action): string => $this->permissionSummary($role, $totals)[$action] ?? '0';
+        $query = $this->roleTableQuery
+            ->handle($filters);
 
-        return $this->tableExport->download(self::SLUG, $this->roleTableQuery->handle($filters), [
-            'messages.common.name' => fn (Role $role): string => $role->name,
-            'messages.role.columns.operators' => fn (Role $role): int => $this->operatorsCount($role),
-            'messages.role.columns.read' => fn (Role $role): string => $summary($role, 'read'),
-            'messages.role.columns.create' => fn (Role $role): string => $summary($role, 'create'),
-            'messages.role.columns.update' => fn (Role $role): string => $summary($role, 'update'),
-            'messages.role.columns.delete' => fn (Role $role): string => $summary($role, 'delete'),
-            'messages.role.columns.twofa' => fn (Role $role): string => $role->requires_2fa ? $this->translate('messages.common.required') : '',
-            'messages.common.status' => fn (Role $role): string => $this->tableExport->activeText(true),
-            'messages.common.created' => fn (Role $role): mixed => $role->created_at,
-        ], $format);
+        return $this->tableExportService
+            ->download(self::SLUG, $query, [
+                'messages.common.name' => fn (Role $role): string => $role->name,
+                'messages.role.columns.operators' => fn (Role $role): int => $this->operatorsCount($role),
+                'messages.role.columns.read' => fn (Role $role): string => $summary($role, 'read'),
+                'messages.role.columns.create' => fn (Role $role): string => $summary($role, 'create'),
+                'messages.role.columns.update' => fn (Role $role): string => $summary($role, 'update'),
+                'messages.role.columns.delete' => fn (Role $role): string => $summary($role, 'delete'),
+                'messages.role.columns.twofa' => fn (Role $role): string => $role->requires_2fa ? $this->translate('messages.common.required') : '',
+                'messages.common.status' => fn (Role $role): string => $this->tableExportService
+                    ->activeText(true),
+                'messages.common.created' => fn (Role $role): mixed => $role->created_at,
+            ], $format);
     }
 
     /**
@@ -102,11 +111,15 @@ final readonly class RoleService
      */
     public function formOptions(Operator $actor): array
     {
-        $permissions = array_values($this->rbac->grantablePermissions($actor)
+        $grantablePermissions = $this->rbacService
+            ->grantablePermissions($actor);
+        $permissions = array_values($grantablePermissions
             ->map(fn (Permission $permission): array => ['value' => $permission->name, 'label' => $permission->name])
             ->all());
+        $menuRows = $this->rbacService
+            ->menuRows();
 
-        return ['permissions' => $permissions, 'modules' => $this->rbac->menuRows()];
+        return ['permissions' => $permissions, 'modules' => $menuRows];
     }
 
     /**
@@ -125,7 +138,7 @@ final readonly class RoleService
                 'id' => $role->id,
                 'name' => $role->name,
                 'requires_2fa' => $role->requires_2fa,
-                'permissions' => $this->rolePermissionNames->handle($role),
+                'permissions' => $this->permissionNames($role),
             ],
             ...$this->formOptions($actor),
         ];
@@ -142,10 +155,14 @@ final readonly class RoleService
     {
         $this->ensureGrantable($actor, $data['permissions']);
 
-        $role = $this->db->transaction(fn (): Role => $this->createRole->handle($data['name'], $data['requires_2fa'], $data['permissions']));
+        $role = $this->connectionInterface
+            ->transaction(fn (): Role => $this->createRole
+                ->handle($data['name'], $data['requires_2fa'], $data['permissions']));
 
-        $this->rbac->forgetCache();
-        $this->activityLog->log('created', $role, null, $this->snapshot($role));
+        $this->rbacService
+            ->forgetCache();
+        $this->activityLogService
+            ->log('created', $role, null, $this->snapshot($role));
 
         return $role;
     }
@@ -165,11 +182,15 @@ final readonly class RoleService
 
         $before = $this->snapshot($role);
 
-        $this->db->transaction(fn () => $this->updateRole->handle($role, $data['name'], $data['requires_2fa'], $data['permissions']));
+        $this->connectionInterface
+            ->transaction(fn () => $this->updateRole
+                ->handle($role, $data['name'], $data['requires_2fa'], $data['permissions']));
 
-        $this->rbac->forgetCache();
+        $this->rbacService
+            ->forgetCache();
         $role->unsetRelation('permissions');
-        $this->activityLog->log('updated', $role, $before, $this->snapshot($role));
+        $this->activityLogService
+            ->log('updated', $role, $before, $this->snapshot($role));
     }
 
     /**
@@ -183,10 +204,14 @@ final readonly class RoleService
 
         $before = $this->snapshot($role);
 
-        $this->db->transaction(fn () => $this->deleteRole->handle($role));
+        $this->connectionInterface
+            ->transaction(fn () => $this->deleteRole
+                ->handle($role));
 
-        $this->rbac->forgetCache();
-        $this->activityLog->log('deleted', $role, $before);
+        $this->rbacService
+            ->forgetCache();
+        $this->activityLogService
+            ->log('deleted', $role, $before);
     }
 
     /**
@@ -194,7 +219,12 @@ final readonly class RoleService
      */
     public function canEdit(Operator $actor, Role $role): bool
     {
-        return $role->name !== RbacService::SUPERADMIN && $this->rbac->canManageRole($actor, $role);
+        if ($role->name === RbacService::SUPERADMIN) {
+            return false;
+        }
+
+        return $this->rbacService
+            ->canManageRole($actor, $role);
     }
 
     /**
@@ -208,7 +238,8 @@ final readonly class RoleService
             throw new AuthorizationException($this->translate('messages.role.errors.superadmin'));
         }
 
-        $this->rbac->ensureCanManageRole($actor, $role);
+        $this->rbacService
+            ->ensureCanManageRole($actor, $role);
     }
 
     /**
@@ -221,7 +252,10 @@ final readonly class RoleService
      */
     private function ensureGrantable(Operator $actor, array $permissions): void
     {
-        $outside = array_diff($permissions, $this->rbac->grantablePermissionNames($actor)->all());
+        $grantable = $this->rbacService
+            ->grantablePermissionNames($actor)
+            ->all();
+        $outside = array_diff($permissions, $grantable);
 
         if ($outside !== []) {
             throw new AuthorizationException($this->translate('messages.role.errors.notGrantable'));
@@ -261,7 +295,7 @@ final readonly class RoleService
      */
     private function permissionSummary(Role $role, array $totals): array
     {
-        $names = $this->rolePermissionNames->handle($role);
+        $names = $this->permissionNames($role);
         $summary = [];
 
         foreach (RbacService::MODULE_ACTIONS as $action) {
@@ -293,8 +327,22 @@ final readonly class RoleService
         return [
             'name' => $role->name,
             'requires_2fa' => $role->requires_2fa,
-            'permissions' => $this->rolePermissionNames->handle($role),
+            'permissions' => $this->permissionNames($role),
         ];
+    }
+
+    /**
+     * The role's permission names, sorted, for the edit form, the table summary and the audit snapshots.
+     *
+     * @return list<string>
+     */
+    private function permissionNames(Role $role): array
+    {
+        $names = $this->rolePermissionNames
+            ->handle($role);
+        sort($names);
+
+        return $names;
     }
 
     /**
@@ -302,7 +350,8 @@ final readonly class RoleService
      */
     private function translate(string $key): string
     {
-        $line = $this->translator->get($key);
+        $line = $this->translator
+            ->get($key);
 
         return is_string($line) ? $line : $key;
     }

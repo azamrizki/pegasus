@@ -40,7 +40,9 @@ final readonly class NotificationInboxService
      */
     public function latest(Operator $operator): array
     {
-        $notifications = array_values($this->latestVisibleNotifications->handle($operator->id, self::LATEST_LIMIT)->all());
+        $latest = $this->latestVisibleNotifications
+            ->handle($operator->id, self::LATEST_LIMIT);
+        $notifications = array_values($latest->all());
 
         return [
             'items' => $this->payloads($operator, $notifications),
@@ -55,7 +57,8 @@ final readonly class NotificationInboxService
      */
     public function feed(Operator $operator, bool $unreadOnly, int $perPage): array
     {
-        $page = $this->paginateVisibleNotifications->handle($operator->id, $unreadOnly, $perPage);
+        $page = $this->paginateVisibleNotifications
+            ->handle($operator->id, $unreadOnly, $perPage);
 
         return [
             'items' => $this->payloads($operator, array_values($page->getCollection()->all())),
@@ -78,7 +81,8 @@ final readonly class NotificationInboxService
             throw (new ModelNotFoundException)->setModel(Notification::class, [$notification->id]);
         }
 
-        $this->markNotificationRead->handle($notification->id, $operator->id);
+        $this->markNotificationRead
+            ->handle($notification->id, $operator->id);
 
         return $this->unreadCount($operator);
     }
@@ -88,7 +92,8 @@ final readonly class NotificationInboxService
      */
     public function markAllRead(Operator $operator): int
     {
-        return $this->markAllNotificationsRead->handle($operator->id);
+        return $this->markAllNotificationsRead
+            ->handle($operator->id);
     }
 
     /**
@@ -96,7 +101,8 @@ final readonly class NotificationInboxService
      */
     public function unreadCount(Operator $operator): int
     {
-        return $this->countUnreadNotifications->handle($operator->id);
+        return $this->countUnreadNotifications
+            ->handle($operator->id);
     }
 
     /**
@@ -116,7 +122,8 @@ final readonly class NotificationInboxService
      */
     private function payloads(Operator $operator, array $notifications): array
     {
-        $readIds = $this->readNotificationIds->handle($operator->id, array_map(fn (Notification $notification): int => $notification->id, $notifications));
+        $readIds = $this->readNotificationIds
+            ->handle($operator->id, array_map(fn (Notification $notification): int => $notification->id, $notifications));
 
         return array_map(fn (Notification $notification): array => $notification->toPayload(in_array($notification->id, $readIds, true)), $notifications);
     }

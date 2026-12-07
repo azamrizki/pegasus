@@ -46,28 +46,28 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final readonly class ModuleService
 {
     public function __construct(
-        private ModuleTableQuery $tableQuery,
+        private ModuleTableQuery $moduleTableQuery,
         private PaginateTable $paginateTable,
         private FindModule $findModule,
-        private ModuleGroupOptions $groupOptions,
-        private ParentModuleOptions $parentOptions,
+        private ModuleGroupOptions $moduleGroupOptions,
+        private ParentModuleOptions $parentModuleOptions,
         private PermissionsByName $permissionsByName,
-        private NextModuleOrder $nextOrder,
-        private ModuleAliasTaken $aliasTaken,
-        private ModuleHasChildren $hasChildren,
+        private NextModuleOrder $nextModuleOrder,
+        private ModuleAliasTaken $moduleAliasTaken,
+        private ModuleHasChildren $moduleHasChildren,
         private CreateModule $createModule,
         private UpdateModule $updateModule,
-        private ConvertModuleToParent $convertToParent,
-        private DeleteMenuEntry $deleteEntry,
-        private RestoreMenuEntry $restoreEntry,
+        private ConvertModuleToParent $convertModuleToParent,
+        private DeleteMenuEntry $deleteMenuEntry,
+        private RestoreMenuEntry $restoreMenuEntry,
         private ModuleGroupTree $moduleGroupTree,
-        private CountReorderableEntries $countReorderable,
-        private SaveMenuOrder $saveOrder,
-        private RbacService $rbac,
-        private TableExportService $export,
-        private ActivityLogService $activityLog,
-        private MenuService $menu,
-        private ConnectionInterface $db,
+        private CountReorderableEntries $countReorderableEntries,
+        private SaveMenuOrder $saveMenuOrder,
+        private RbacService $rbacService,
+        private TableExportService $tableExportService,
+        private ActivityLogService $activityLogService,
+        private MenuService $menuService,
+        private ConnectionInterface $connectionInterface,
     ) {}
 
     /**
@@ -78,7 +78,11 @@ final readonly class ModuleService
      */
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->paginateTable->handle($this->tableQuery->handle($filters), $perPage);
+        $query = $this->moduleTableQuery
+            ->handle($filters);
+
+        return $this->paginateTable
+            ->handle($query, $perPage);
     }
 
     /**
@@ -89,15 +93,20 @@ final readonly class ModuleService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        return $this->export->download('module', $this->tableQuery->handle($filters), [
-            'messages.module.columns.label' => fn (Module $module): string => $module->label,
-            'messages.module.columns.name' => fn (Module $module): string => $module->name,
-            'messages.module.columns.icon' => fn (Module $module): ?string => $module->icon,
-            'messages.module.columns.group' => fn (Module $module): ?string => $this->placementLabel($module),
-            'messages.module.columns.url' => fn (Module $module): ?string => $module->url,
-            'messages.module.columns.order' => fn (Module $module): int => $module->order,
-            'messages.module.columns.active' => fn (Module $module): string => $this->export->activeText($module->active),
-        ], $format);
+        $query = $this->moduleTableQuery
+            ->handle($filters);
+
+        return $this->tableExportService
+            ->download('module', $query, [
+                'messages.module.columns.label' => fn (Module $module): string => $module->label,
+                'messages.module.columns.name' => fn (Module $module): string => $module->name,
+                'messages.module.columns.icon' => fn (Module $module): ?string => $module->icon,
+                'messages.module.columns.group' => fn (Module $module): ?string => $this->placementLabel($module),
+                'messages.module.columns.url' => fn (Module $module): ?string => $module->url,
+                'messages.module.columns.order' => fn (Module $module): int => $module->order,
+                'messages.module.columns.active' => fn (Module $module): string => $this->tableExportService
+                    ->activeText($module->active),
+            ], $format);
     }
 
     /**
@@ -107,10 +116,17 @@ final readonly class ModuleService
      */
     public function formOptions(?int $exceptId = null): array
     {
+        $groups = $this->moduleGroupOptions
+            ->handle();
+        $parents = $this->parentModuleOptions
+            ->handle($exceptId);
+        $permissions = $this->permissionsByName
+            ->handle();
+
         return [
-            'groupOptions' => array_values($this->groupOptions->handle()->map(fn (ModuleGroup $group): array => ['id' => $group->id, 'label' => $group->label])->all()),
-            'parentOptions' => array_values($this->parentOptions->handle($exceptId)->map(fn (Module $module): array => ['id' => $module->id, 'label' => $module->label])->all()),
-            'permissionOptions' => array_values($this->permissionsByName->handle()->map(fn (Permission $permission): string => $permission->name)->all()),
+            'groupOptions' => array_values($groups->map(fn (ModuleGroup $group): array => ['id' => $group->id, 'label' => $group->label])->all()),
+            'parentOptions' => array_values($parents->map(fn (Module $module): array => ['id' => $module->id, 'label' => $module->label])->all()),
+            'permissionOptions' => array_values($permissions->map(fn (Permission $permission): string => $permission->name)->all()),
         ];
     }
 
@@ -121,7 +137,8 @@ final readonly class ModuleService
      */
     public function editable(int $id): array
     {
-        $module = $this->findModule->handle($id);
+        $module = $this->findModule
+            ->handle($id);
 
         return [
             'id' => $module->id,
@@ -154,24 +171,32 @@ final readonly class ModuleService
         $alias = $this->availableAlias($data['name']);
         [$parentId, $groupId] = $this->placement($data);
 
-        $module = $this->db->transaction(function () use ($data, $alias, $parentId, $groupId): Module {
-            $module = $this->createModule->handle([
-                ...$data,
-                'parent_id' => $parentId,
-                'module_groups_id' => $groupId,
-                'alias' => $alias,
-                'label' => Str::title($data['label']),
-                'order' => $this->nextOrder->handle($parentId, $groupId),
-            ]);
+        $module = $this->connectionInterface
+            ->transaction(function () use ($data, $alias, $parentId, $groupId): Module {
+                $order = $this->nextModuleOrder
+                    ->handle($parentId, $groupId);
+                $module = $this->createModule
+                    ->handle([
+                        ...$data,
+                        'parent_id' => $parentId,
+                        'module_groups_id' => $groupId,
+                        'alias' => $alias,
+                        'label' => Str::title($data['label']),
+                        'order' => $order,
+                    ]);
 
-            if ($parentId !== null) {
-                $this->convertToParent->handle($parentId);
-            }
+                if ($parentId !== null) {
+                    $this->convertModuleToParent
+                        ->handle($parentId);
+                }
 
-            return $module;
-        });
+                return $module;
+            });
 
-        return ['module' => $module, 'provisioned' => $this->rbac->provisionModulePermissions($module)];
+        $provisioned = $this->rbacService
+            ->provisionModulePermissions($module);
+
+        return ['module' => $module, 'provisioned' => $provisioned];
     }
 
     /**
@@ -184,30 +209,46 @@ final readonly class ModuleService
      */
     public function update(int $id, array $data): void
     {
-        $module = $this->findModule->handle($id);
+        $module = $this->findModule
+            ->handle($id);
         $alias = $this->availableAlias($data['name'], $module->id);
         [$parentId, $groupId] = $this->placement($data);
 
-        if ($parentId !== null && $this->hasChildren->handle($module)) {
-            throw ValidationException::withMessages(['parent_id' => __('messages.module.validation.parentHasChildren')]);
+        if ($parentId !== null) {
+            $hasChildren = $this->moduleHasChildren
+                ->handle($module);
+
+            if ($hasChildren) {
+                throw ValidationException::withMessages(['parent_id' => __('messages.module.validation.parentHasChildren')]);
+            }
         }
 
         $moved = $parentId !== $module->parent_id || $groupId !== $module->module_groups_id;
 
-        $this->db->transaction(function () use ($module, $data, $alias, $parentId, $groupId, $moved): void {
-            $this->updateModule->handle($module, [
-                ...$data,
-                'parent_id' => $parentId,
-                'module_groups_id' => $groupId,
-                'alias' => $alias,
-                'label' => Str::title($data['label']),
-                'order' => $moved ? $this->nextOrder->handle($parentId, $groupId) : $module->order,
-            ]);
+        $this->connectionInterface
+            ->transaction(function () use ($module, $data, $alias, $parentId, $groupId, $moved): void {
+                $order = $module->order;
 
-            if ($parentId !== null) {
-                $this->convertToParent->handle($parentId);
-            }
-        });
+                if ($moved) {
+                    $order = $this->nextModuleOrder
+                        ->handle($parentId, $groupId);
+                }
+
+                $this->updateModule
+                    ->handle($module, [
+                        ...$data,
+                        'parent_id' => $parentId,
+                        'module_groups_id' => $groupId,
+                        'alias' => $alias,
+                        'label' => Str::title($data['label']),
+                        'order' => $order,
+                    ]);
+
+                if ($parentId !== null) {
+                    $this->convertModuleToParent
+                        ->handle($parentId);
+                }
+            });
     }
 
     /**
@@ -218,19 +259,25 @@ final readonly class ModuleService
      */
     public function destroy(int $id): string
     {
-        $module = $this->findModule->handle($id, null);
+        $module = $this->findModule
+            ->handle($id, null);
 
         if (! $module->trashed()) {
-            $this->deleteEntry->handle($module, false);
+            $this->deleteMenuEntry
+                ->handle($module, false);
 
             return 'archived';
         }
 
-        if ($this->hasChildren->handle($module)) {
+        $hasChildren = $this->moduleHasChildren
+            ->handle($module);
+
+        if ($hasChildren) {
             return 'has_children';
         }
 
-        $this->deleteEntry->handle($module, true);
+        $this->deleteMenuEntry
+            ->handle($module, true);
 
         return 'deleted';
     }
@@ -240,7 +287,11 @@ final readonly class ModuleService
      */
     public function restore(int $id): void
     {
-        $this->restoreEntry->handle($this->findModule->handle($id, true));
+        $module = $this->findModule
+            ->handle($id, true);
+
+        $this->restoreMenuEntry
+            ->handle($module);
     }
 
     /**
@@ -251,7 +302,10 @@ final readonly class ModuleService
      */
     public function sortTree(): array
     {
-        return array_values($this->moduleGroupTree->handle()->map(fn (ModuleGroup $group): array => [
+        $groups = $this->moduleGroupTree
+            ->handle();
+
+        return array_values($groups->map(fn (ModuleGroup $group): array => [
             'id' => $group->id,
             'label' => $group->label,
             'modules' => array_values($group->modules->map(fn (Module $module): array => [
@@ -272,14 +326,20 @@ final readonly class ModuleService
      */
     public function reorder(string $scope, ?int $containerId, array $ids): void
     {
-        if ($this->countReorderable->handle($scope, $containerId, $ids) !== count($ids)) {
+        $reorderableCount = $this->countReorderableEntries
+            ->handle($scope, $containerId, $ids);
+
+        if ($reorderableCount !== count($ids)) {
             throw ValidationException::withMessages(['ordered_ids' => __('messages.module.validation.reorderScope')]);
         }
 
-        $this->saveOrder->handle($scope, $ids);
-        $this->menu->forget();
+        $this->saveMenuOrder
+            ->handle($scope, $ids);
+        $this->menuService
+            ->forget();
 
-        $this->activityLog->log('reordered', context: ['scope' => $scope, 'container_id' => $containerId, 'ordered_ids' => $ids]);
+        $this->activityLogService
+            ->log('reordered', context: ['scope' => $scope, 'container_id' => $containerId, 'ordered_ids' => $ids]);
     }
 
     /**
@@ -307,7 +367,10 @@ final readonly class ModuleService
             throw ValidationException::withMessages(['name' => __('messages.module.validation.nameInvalid')]);
         }
 
-        if ($this->aliasTaken->handle($alias, $exceptId)) {
+        $aliasTaken = $this->moduleAliasTaken
+            ->handle($alias, $exceptId);
+
+        if ($aliasTaken) {
             throw ValidationException::withMessages(['name' => __('messages.module.validation.aliasTaken', ['alias' => $alias])]);
         }
 

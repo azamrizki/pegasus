@@ -3,8 +3,8 @@
 namespace Modules\Monitoring\Services;
 
 use App\Services\ActivityLogService;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Support\Facades\Date;
 use Modules\Monitoring\Actions\CountJobs;
 use Modules\Monitoring\Actions\DispatchFailedJobRetry;
 use Modules\Monitoring\Actions\FindJob;
@@ -31,7 +31,7 @@ final readonly class HorizonJobService
         private CountJobs $countJobs,
         private FindJob $findJob,
         private DispatchFailedJobRetry $dispatchFailedJobRetry,
-        private ActivityLogService $activityLog,
+        private ActivityLogService $activityLogService,
         #[Config('app.timezone')] private string $timezone,
     ) {}
 
@@ -43,9 +43,14 @@ final readonly class HorizonJobService
      */
     public function list(string $list, ?int $afterIndex): array
     {
+        $jobs = $this->listJobs
+            ->handle($list, $afterIndex);
+        $total = $this->countJobs
+            ->handle($list);
+
         return [
-            'jobs' => array_map(fn (stdClass $job): array => $this->row($job), $this->listJobs->handle($list, $afterIndex)),
-            'total' => $this->countJobs->handle($list),
+            'jobs' => array_map(fn (stdClass $job): array => $this->row($job), $jobs),
+            'total' => $total,
         ];
     }
 
@@ -58,7 +63,13 @@ final readonly class HorizonJobService
      */
     public function show(string $id): array
     {
-        $job = $this->findJob->handle($id) ?? throw new NotFoundHttpException('Job not found.');
+        $job = $this->findJob
+            ->handle($id);
+
+        if ($job === null) {
+            throw new NotFoundHttpException('Job not found.');
+        }
+
         $exception = $job->exception ?? null;
 
         return [
@@ -85,20 +96,23 @@ final readonly class HorizonJobService
      */
     public function retry(string $id): void
     {
-        $job = $this->findJob->handle($id);
+        $job = $this->findJob
+            ->handle($id);
 
         if ($job === null || ($job->status ?? null) !== 'failed') {
             throw new NotFoundHttpException('Failed job not found.');
         }
 
-        $this->dispatchFailedJobRetry->handle($id);
+        $this->dispatchFailedJobRetry
+            ->handle($id);
 
-        $this->activityLog->log('retried', context: [
-            'module' => 'horizon',
-            'job_id' => $id,
-            'job' => $this->text($job->name ?? ''),
-            'queue' => $this->text($job->queue ?? ''),
-        ]);
+        $this->activityLogService
+            ->log('retried', context: [
+                'module' => 'horizon',
+                'job_id' => $id,
+                'job' => $this->text($job->name ?? ''),
+                'queue' => $this->text($job->queue ?? ''),
+            ]);
     }
 
     /**
@@ -144,7 +158,7 @@ final readonly class HorizonJobService
             return null;
         }
 
-        return Date::createFromTimestamp((float) $timestamp, $this->timezone)->format('Y-m-d H:i:s');
+        return CarbonImmutable::createFromTimestamp((float) $timestamp, $this->timezone)->format('Y-m-d H:i:s');
     }
 
     /**

@@ -11,7 +11,7 @@ use stdClass;
 final class ListQueueSnapshots
 {
     public function __construct(
-        private readonly MetricsRepository $metrics,
+        private readonly MetricsRepository $metricsRepository,
     ) {}
 
     /**
@@ -21,6 +21,9 @@ final class ListQueueSnapshots
      */
     public function handle(string $queue): array
     {
-        return array_values(array_filter((array) $this->metrics->snapshotsForQueue($queue), fn (mixed $snapshot): bool => $snapshot instanceof stdClass));
+        $snapshots = $this->metricsRepository
+            ->snapshotsForQueue($queue);
+
+        return array_values(array_filter((array) $snapshots, fn (mixed $snapshot): bool => $snapshot instanceof stdClass));
     }
 }

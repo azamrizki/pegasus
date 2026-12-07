@@ -388,11 +388,11 @@ describe('assets proxy', function () {
         expect($response->headers->get('Content-Disposition'))->toStartWith('attachment;');
     })->with(['html' => ['page.html'], 'svg' => ['icon.svg']]);
 
-    it('answers 404 for a missing object', function () {
+    it('returns 404 for a missing object', function () {
         $this->get('/assets/missing.png')->assertNotFound();
     });
 
-    it('answers 404 for a path outside the disk root', function (string $path) {
+    it('returns 404 for a path outside the disk root', function (string $path) {
         $outside = Storage::disk('bucket')->path('').'/../outside.txt';
         file_put_contents($outside, 'secret');
 

@@ -33,12 +33,13 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): RedirectResponse
     {
-        $signedIn = $this->authService->attempt(
-            $request->string('username')->toString(),
-            $request->string('password')->toString(),
-            $request->boolean('remember'),
-            $request,
-        );
+        $signedIn = $this->authService
+            ->attempt(
+                $request->string('username')->toString(),
+                $request->string('password')->toString(),
+                $request->boolean('remember'),
+                $request,
+            );
 
         if (! $signedIn) {
             return redirect()->route('auth.two-factor');
@@ -52,7 +53,8 @@ class AuthController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
-        $this->authService->logout($request);
+        $this->authService
+            ->logout($request);
 
         return redirect()->route('auth.login');
     }
@@ -70,7 +72,8 @@ class AuthController extends Controller
      */
     public function passcode(PasscodeRequest $request): RedirectResponse
     {
-        $this->authService->verifyPasscode($request->string('passcode')->toString(), $request);
+        $this->authService
+            ->verifyPasscode($request->string('passcode')->toString(), $request);
 
         return redirect()->route('auth.login');
     }

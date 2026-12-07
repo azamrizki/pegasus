@@ -70,8 +70,8 @@ final class RbacService
         private readonly UpdateModulePermission $updateModulePermission,
         private readonly ModuleGroupTree $moduleGroupTree,
         private readonly OperatorHasTwoFactorRole $operatorHasTwoFactorRole,
-        private readonly PermissionRegistrar $registrar,
-        private readonly ConnectionInterface $db,
+        private readonly PermissionRegistrar $permissionRegistrar,
+        private readonly ConnectionInterface $connectionInterface,
     ) {}
 
     /**
@@ -79,7 +79,12 @@ final class RbacService
      */
     public function isSuperAdmin(?Operator $actor): bool
     {
-        return $actor !== null && $this->operatorHasRole->handle($actor, self::SUPERADMIN);
+        if ($actor === null) {
+            return false;
+        }
+
+        return $this->operatorHasRole
+            ->handle($actor, self::SUPERADMIN);
     }
 
     /**
@@ -106,9 +111,7 @@ final class RbacService
             return new Collection;
         }
 
-        return $this->grantableMemo[$actor->getKey()] ??= new Collection($this->isSuperAdmin($actor)
-            ? $this->permissionCatalogue->handle()
-            : $this->operatorPermissionNames->handle($actor));
+        return $this->grantableMemo[$actor->getKey()] ??= $this->resolveGrantablePermissionNames($actor);
     }
 
     /**
@@ -119,14 +122,18 @@ final class RbacService
     public function grantablePermissions(?Operator $actor): EloquentCollection
     {
         if ($this->isSuperAdmin($actor)) {
-            return $this->permissionsByName->handle();
+            return $this->permissionsByName
+                ->handle();
         }
 
         if ($actor === null) {
             return new EloquentCollection;
         }
 
-        return $this->permissionsByName->handle(array_values($this->grantablePermissionNames($actor)->all()));
+        $names = array_values($this->grantablePermissionNames($actor)->all());
+
+        return $this->permissionsByName
+            ->handle($names);
     }
 
     /**
@@ -160,7 +167,10 @@ final class RbacService
             return false;
         }
 
-        return $this->holdsAll($this->grantablePermissionNames($actor), $this->rolePermissionNames->handle($role));
+        $required = $this->rolePermissionNames
+            ->handle($role);
+
+        return $this->holdsAll($this->grantablePermissionNames($actor), $required);
     }
 
     /**
@@ -181,8 +191,17 @@ final class RbacService
 
         $assignable = $this->assignableRoles($actor)->map(fn (Role $role): string => $role->name);
 
-        return $this->holdsAll($assignable, $this->operatorRoleNames->handle($operator))
-            && $this->holdsAll($this->grantablePermissionNames($actor), $this->operatorDirectPermissionNames->handle($operator));
+        $roleNames = $this->operatorRoleNames
+            ->handle($operator);
+
+        if (! $this->holdsAll($assignable, $roleNames)) {
+            return false;
+        }
+
+        $directPermissionNames = $this->operatorDirectPermissionNames
+            ->handle($operator);
+
+        return $this->holdsAll($this->grantablePermissionNames($actor), $directPermissionNames);
     }
 
     /**
@@ -214,7 +233,8 @@ final class RbacService
      */
     public function requiresTwoFactor(Operator $operator): bool
     {
-        return $this->operatorHasTwoFactorRole->handle($operator);
+        return $this->operatorHasTwoFactorRole
+            ->handle($operator);
     }
 
     /**
@@ -243,12 +263,16 @@ final class RbacService
         $names = array_map(fn (string $action): string => "{$module->alias}.{$action}", $actions);
         $menuPermission = in_array('read', $actions, true) ? "{$module->alias}.read" : $names[0];
 
-        $this->db->transaction(function () use ($module, $names, $menuPermission): void {
-            $this->findOrCreatePermissions->handle($names);
-            $this->forgetCache();
-            $this->givePermissionsToRole->handle(self::SUPERADMIN, $names);
-            $this->updateModulePermission->handle($module, [$menuPermission]);
-        });
+        $this->connectionInterface
+            ->transaction(function () use ($module, $names, $menuPermission): void {
+                $this->findOrCreatePermissions
+                    ->handle($names);
+                $this->forgetCache();
+                $this->givePermissionsToRole
+                    ->handle(self::SUPERADMIN, $names);
+                $this->updateModulePermission
+                    ->handle($module, [$menuPermission]);
+            });
 
         $this->forgetCache();
 
@@ -266,8 +290,10 @@ final class RbacService
     public function menuRows(): array
     {
         $rows = [];
+        $groups = $this->moduleGroupTree
+            ->handle();
 
-        foreach ($this->moduleGroupTree->handle() as $group) {
+        foreach ($groups as $group) {
             $rows[] = ['label' => $group->label, 'slug' => null, 'depth' => 0];
 
             foreach ($group->modules as $module) {
@@ -299,9 +325,30 @@ final class RbacService
      */
     public function forgetCache(): void
     {
-        $this->registrar->forgetCachedPermissions();
+        $this->permissionRegistrar
+            ->forgetCachedPermissions();
         $this->grantableMemo = [];
         $this->assignableMemo = [];
+    }
+
+    /**
+     * Uncached body of {@see self::grantablePermissionNames()}.
+     *
+     * @return Collection<int, string>
+     */
+    private function resolveGrantablePermissionNames(Operator $actor): Collection
+    {
+        if ($this->isSuperAdmin($actor)) {
+            $names = $this->permissionCatalogue
+                ->handle();
+
+            return new Collection($names);
+        }
+
+        $names = $this->operatorPermissionNames
+            ->handle($actor);
+
+        return new Collection($names);
     }
 
     /**
@@ -311,14 +358,16 @@ final class RbacService
      */
     private function resolveAssignableRoles(Operator $actor): EloquentCollection
     {
-        $roles = $this->rolesWithPermissions->handle();
+        $roles = $this->rolesWithPermissions
+            ->handle();
 
         if (! $this->isSuperAdmin($actor)) {
             $held = $this->grantablePermissionNames($actor);
 
             $roles = $roles
                 ->filter(fn (Role $role): bool => $role->name !== self::SUPERADMIN)
-                ->filter(fn (Role $role): bool => $this->holdsAll($held, $this->rolePermissionNames->handle($role)));
+                ->filter(fn (Role $role): bool => $this->holdsAll($held, $this->rolePermissionNames
+                    ->handle($role)));
         }
 
         return $roles->each(fn (Role $role): Role => $role->unsetRelation('permissions'))->values();

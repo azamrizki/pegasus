@@ -30,7 +30,7 @@ it('signs out an operator who no longer qualifies and sends them to the sign-in 
     'trashed' => [fn () => tap(Operator::factory()->create())->delete(), 'auth.inactive'],
 ]);
 
-it('answers 401 with the reason to a JSON request', function () {
+it('returns 401 with the reason to a JSON request', function () {
     $this->actingAs(Operator::factory()->blocked()->create())
         ->getJson('/_test/dashboard')
         ->assertUnauthorized()

@@ -3,13 +3,17 @@
 namespace App\Actions\Setting;
 
 use App\Models\Setting;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\ConnectionInterface;
 
 /**
  * Writes web configuration rows, one per key.
  */
 final class SaveSettings
 {
+    public function __construct(
+        private readonly ConnectionInterface $connectionInterface,
+    ) {}
+
     /**
      * Create or overwrite one row per key, all in one transaction.
      *
@@ -17,10 +21,11 @@ final class SaveSettings
      */
     public function handle(array $values): void
     {
-        DB::transaction(function () use ($values): void {
-            foreach ($values as $key => $value) {
-                Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
-            }
-        });
+        $this->connectionInterface
+            ->transaction(function () use ($values): void {
+                foreach ($values as $key => $value) {
+                    Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+                }
+            });
     }
 }

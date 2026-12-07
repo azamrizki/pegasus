@@ -27,7 +27,7 @@ it('refuses every address outside a non-empty access whitelist with 403', functi
     $this->withServerVariables(['REMOTE_ADDR' => '192.168.1.5'])->get('/_test/page')->assertOk();
 });
 
-it('answers 503 during maintenance but keeps the sign-in routes open', function () {
+it('returns 503 during maintenance but keeps the sign-in routes open', function () {
     app(SettingService::class)->set(['maintenance' => true]);
 
     $this->get('/_test/sign-in')->assertOk();

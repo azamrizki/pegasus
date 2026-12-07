@@ -11,7 +11,7 @@ use stdClass;
 final class FindJob
 {
     public function __construct(
-        private readonly JobRepository $jobs,
+        private readonly JobRepository $jobRepository,
     ) {}
 
     /**
@@ -19,7 +19,9 @@ final class FindJob
      */
     public function handle(string $id): ?stdClass
     {
-        $job = $this->jobs->getJobs([$id])->first();
+        $job = $this->jobRepository
+            ->getJobs([$id])
+            ->first();
 
         return $job instanceof stdClass ? $job : null;
     }

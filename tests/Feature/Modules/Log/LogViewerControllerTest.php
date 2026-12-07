@@ -166,7 +166,7 @@ describe('content', function () {
             ->and($entries[1])->toMatchArray(['level' => null, 'datetime' => null, 'message' => 'stray line']);
     });
 
-    it('answers 404 for anything but a listed log file', function (string $file) {
+    it('returns 404 for anything but a listed log file', function (string $file) {
         File::put($this->logStorage.'/.env', 'APP_KEY=secret');
         File::put($this->logStorage.'/outside.log', 'outside');
         logViewerFile('secret.txt', 'secret');

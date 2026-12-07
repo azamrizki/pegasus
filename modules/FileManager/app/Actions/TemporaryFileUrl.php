@@ -14,7 +14,7 @@ use Modules\FileManager\Support\StoragePath;
 final class TemporaryFileUrl
 {
     public function __construct(
-        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $disk,
+        #[Storage(FileManagerDisk::NAME)] private readonly FilesystemAdapter $filesystemAdapter,
     ) {}
 
     /**
@@ -23,8 +23,9 @@ final class TemporaryFileUrl
      */
     public function handle(StoragePath $file, DateTimeInterface $expiresAt): string
     {
-        return $this->disk->temporaryUrl($file->value, $expiresAt, [
-            'ResponseContentDisposition' => "attachment; filename*=UTF-8''".rawurlencode($file->name()),
-        ]);
+        return $this->filesystemAdapter
+            ->temporaryUrl($file->value, $expiresAt, [
+                'ResponseContentDisposition' => "attachment; filename*=UTF-8''".rawurlencode($file->name()),
+            ]);
     }
 }

@@ -11,7 +11,7 @@ use stdClass;
 final class ListSupervisors
 {
     public function __construct(
-        private readonly SupervisorRepository $supervisors,
+        private readonly SupervisorRepository $supervisorRepository,
     ) {}
 
     /**
@@ -21,6 +21,9 @@ final class ListSupervisors
      */
     public function handle(): array
     {
-        return array_values(array_filter((array) $this->supervisors->all(), fn (mixed $supervisor): bool => $supervisor instanceof stdClass));
+        $supervisors = $this->supervisorRepository
+            ->all();
+
+        return array_values(array_filter((array) $supervisors, fn (mixed $supervisor): bool => $supervisor instanceof stdClass));
     }
 }

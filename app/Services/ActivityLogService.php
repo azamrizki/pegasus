@@ -9,7 +9,7 @@ use App\Support\UserAgent;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -22,10 +22,11 @@ final readonly class ActivityLogService
     public const LOGIN_HISTORY_LIMIT = 20;
 
     public function __construct(
-        private CreateActivityLog $createLog,
+        private CreateActivityLog $createActivityLog,
         private RecentLoginAttempts $recentLoginAttempts,
-        private AuthFactory $auth,
+        private AuthFactory $authFactory,
         private Request $request,
+        private LoggerInterface $loggerInterface,
     ) {}
 
     /**
@@ -48,26 +49,35 @@ final readonly class ActivityLogService
         array $context = [],
         ?int $operatorId = null,
     ): ?OperatorLog {
-        $operatorId ??= $this->auth->guard()->id();
+        $operatorId ??= $this->authFactory
+            ->guard()
+            ->id();
 
         if ($operatorId === null) {
             return null;
         }
 
+        $ip = $this->request
+            ->ip();
+        $userAgent = $this->request
+            ->userAgent();
+
         try {
-            return $this->createLog->handle([
-                'operator_id' => (int) $operatorId,
-                'ip' => $this->request->ip(),
-                'user_agent' => $this->request->userAgent(),
-                'event' => $event,
-                'subject_type' => $subject?->getMorphClass(),
-                'subject_id' => $subject?->getKey(),
-                'before' => $before,
-                'after' => $after,
-                'context' => $context ?: null,
-            ]);
+            return $this->createActivityLog
+                ->handle([
+                    'operator_id' => (int) $operatorId,
+                    'ip' => $ip,
+                    'user_agent' => $userAgent,
+                    'event' => $event,
+                    'subject_type' => $subject?->getMorphClass(),
+                    'subject_id' => $subject?->getKey(),
+                    'before' => $before,
+                    'after' => $after,
+                    'context' => $context ?: null,
+                ]);
         } catch (Throwable $exception) {
-            Log::error('Activity log write failed: '.$exception->getMessage(), ['event' => $event, 'exception' => $exception]);
+            $this->loggerInterface
+                ->error('Activity log write failed: '.$exception->getMessage(), ['event' => $event, 'exception' => $exception]);
 
             return null;
         }
@@ -96,7 +106,9 @@ final readonly class ActivityLogService
      */
     public function loginHistory(int $operatorId): array
     {
-        $attempts = $this->recentLoginAttempts->handle($operatorId, self::LOGIN_HISTORY_LIMIT)->all();
+        $attempts = $this->recentLoginAttempts
+            ->handle($operatorId, self::LOGIN_HISTORY_LIMIT)
+            ->all();
 
         return array_map($this->loginAttempt(...), array_values($attempts));
     }

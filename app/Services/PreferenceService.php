@@ -12,7 +12,7 @@ use App\Models\Operator;
 final readonly class PreferenceService
 {
     public function __construct(
-        private OperatorPreferences $preferences,
+        private OperatorPreferences $operatorPreferences,
         private SavePreference $savePreference,
     ) {}
 
@@ -23,7 +23,8 @@ final readonly class PreferenceService
      */
     public function all(Operator $operator): array
     {
-        return $this->preferences->handle($operator);
+        return $this->operatorPreferences
+            ->handle($operator);
     }
 
     /**
@@ -39,6 +40,7 @@ final readonly class PreferenceService
      */
     public function set(Operator $operator, string $key, string $value): void
     {
-        $this->savePreference->handle($operator, $key, $value);
+        $this->savePreference
+            ->handle($operator, $key, $value);
     }
 }

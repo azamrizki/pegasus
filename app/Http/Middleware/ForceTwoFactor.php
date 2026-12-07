@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ForceTwoFactor
 {
     public function __construct(
-        private readonly RbacService $rbac,
+        private readonly RbacService $rbacService,
     ) {}
 
     /**
@@ -37,7 +37,10 @@ class ForceTwoFactor
             return $next($request);
         }
 
-        if ($this->rbac->requiresTwoFactor($operator)) {
+        $requiresTwoFactor = $this->rbacService
+            ->requiresTwoFactor($operator);
+
+        if ($requiresTwoFactor) {
             return redirect()->route('auth.two-factor.setup');
         }
 

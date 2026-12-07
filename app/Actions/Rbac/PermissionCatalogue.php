@@ -10,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
 final class PermissionCatalogue
 {
     public function __construct(
-        private readonly PermissionRegistrar $registrar,
+        private readonly PermissionRegistrar $permissionRegistrar,
     ) {}
 
     /**
@@ -20,6 +20,11 @@ final class PermissionCatalogue
      */
     public function handle(): array
     {
-        return array_values(array_filter($this->registrar->getPermissions()->pluck('name')->all(), is_string(...)));
+        $names = $this->permissionRegistrar
+            ->getPermissions()
+            ->pluck('name')
+            ->all();
+
+        return array_values(array_filter($names, is_string(...)));
     }
 }

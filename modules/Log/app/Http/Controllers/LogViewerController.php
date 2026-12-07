@@ -26,8 +26,11 @@ class LogViewerController extends Controller
      */
     public function index(): Response
     {
+        $files = $this->logViewerService
+            ->files();
+
         return $this->render('Log::Viewer', [
-            'files' => $this->logViewerService->files(),
+            'files' => $files,
             'levels' => LogViewerService::LEVELS,
         ]);
     }
@@ -39,6 +42,9 @@ class LogViewerController extends Controller
      */
     public function content(LogContentRequest $request): JsonResponse
     {
-        return response()->json($this->logViewerService->content($request->contentQuery()));
+        $content = $this->logViewerService
+            ->content($request->contentQuery());
+
+        return response()->json($content);
     }
 }

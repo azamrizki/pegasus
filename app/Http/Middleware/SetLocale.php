@@ -17,9 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
 class SetLocale
 {
     public function __construct(
-        private readonly PreferenceService $preferences,
-        private readonly ConfigRepository $config,
-        private readonly Application $app,
+        private readonly PreferenceService $preferenceService,
+        private readonly ConfigRepository $configRepository,
+        private readonly Application $application,
     ) {}
 
     /**
@@ -35,11 +35,20 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = $this->config->get('app.supported_locales', []);
-        $default = $this->config->get('app.locale');
+        $supported = $this->configRepository
+            ->get('app.supported_locales', []);
+        $default = $this->configRepository
+            ->get('app.locale');
         $operator = $request->user();
 
-        $locale = ($operator instanceof Operator ? $this->preferences->get($operator, 'locale') : null)
+        $preferredLocale = null;
+
+        if ($operator instanceof Operator) {
+            $preferredLocale = $this->preferenceService
+                ->get($operator, 'locale');
+        }
+
+        $locale = $preferredLocale
             ?? ($request->hasSession() ? $request->session()->get('locale') : null)
             ?? $default;
 
@@ -48,7 +57,8 @@ class SetLocale
         }
 
         if (is_string($locale)) {
-            $this->app->setLocale($locale);
+            $this->application
+                ->setLocale($locale);
         }
 
         return $next($request);

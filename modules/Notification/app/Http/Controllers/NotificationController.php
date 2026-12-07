@@ -24,7 +24,7 @@ class NotificationController extends Controller
     protected ?string $moduleAlias = 'notification';
 
     public function __construct(
-        private readonly NotificationMonitorService $monitor,
+        private readonly NotificationMonitorService $notificationMonitorService,
     ) {}
 
     /**
@@ -32,7 +32,10 @@ class NotificationController extends Controller
      */
     public function index(): Response
     {
-        return $this->render('Notification::Index', $this->monitor->stats());
+        $stats = $this->notificationMonitorService
+            ->stats();
+
+        return $this->render('Notification::Index', $stats);
     }
 
     /**
@@ -40,9 +43,12 @@ class NotificationController extends Controller
      */
     public function table(NotificationTableRequest $request): JsonResponse
     {
+        $rows = $this->notificationMonitorService
+            ->table($request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->monitor->table($request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -51,7 +57,8 @@ class NotificationController extends Controller
      */
     public function export(NotificationTableRequest $request): StreamedResponse
     {
-        return $this->monitor->export($request->filters(), $request->exportFormat());
+        return $this->notificationMonitorService
+            ->export($request->filters(), $request->exportFormat());
     }
 
     /**
@@ -59,7 +66,10 @@ class NotificationController extends Controller
      */
     public function stats(): JsonResponse
     {
-        return response()->json(['success' => true, ...$this->monitor->stats()]);
+        $stats = $this->notificationMonitorService
+            ->stats();
+
+        return response()->json(['success' => true, ...$stats]);
     }
 
     /**
@@ -67,7 +77,10 @@ class NotificationController extends Controller
      */
     public function show(Notification $notification): JsonResponse
     {
-        return response()->json(['success' => true, ...$this->monitor->detail($notification)]);
+        $detail = $this->notificationMonitorService
+            ->detail($notification);
+
+        return response()->json(['success' => true, ...$detail]);
     }
 
     /**
@@ -75,7 +88,10 @@ class NotificationController extends Controller
      */
     public function create(): Response
     {
-        return $this->render('Notification::Create', $this->monitor->composeOptions(), __('messages.notifications.compose.title'));
+        $composeOptions = $this->notificationMonitorService
+            ->composeOptions();
+
+        return $this->render('Notification::Create', $composeOptions, __('messages.notifications.compose.title'));
     }
 
     /**
@@ -83,7 +99,8 @@ class NotificationController extends Controller
      */
     public function store(SendNotificationRequest $request, #[CurrentUser] Operator $actor): RedirectResponse
     {
-        $sent = $this->monitor->send($actor, $request->notificationData());
+        $sent = $this->notificationMonitorService
+            ->send($actor, $request->notificationData());
 
         if ($sent === 0) {
             return back()->with('warning', __('messages.notifications.flash.noRecipients'));
@@ -97,7 +114,8 @@ class NotificationController extends Controller
      */
     public function destroy(Notification $notification): RedirectResponse
     {
-        $this->monitor->delete($notification);
+        $this->notificationMonitorService
+            ->delete($notification);
 
         return redirect()->route('notification.index')->with('success', __('messages.notifications.flash.deleted'));
     }

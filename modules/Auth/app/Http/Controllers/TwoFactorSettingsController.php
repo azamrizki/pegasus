@@ -32,13 +32,21 @@ class TwoFactorSettingsController extends Controller
     public function show(Request $request, #[CurrentUser] Operator $operator): Response
     {
         $recoveryCodes = $request->session()->get(self::RECOVERY_CODES_FLASH);
+        $isEnrolled = $this->twoFactorService
+            ->isEnrolled($operator);
+        $isRequired = $this->twoFactorService
+            ->isRequired($operator);
+        $pendingEnrollment = $this->twoFactorService
+            ->pendingEnrollment($operator);
+        $unusedRecoveryCodes = $this->twoFactorService
+            ->recoveryCodes($operator);
 
         return $this->render('settings/TwoFactor', [
-            'enabled' => $this->twoFactorService->isEnrolled($operator),
-            'required' => $this->twoFactorService->isRequired($operator),
-            'setup' => $this->twoFactorService->pendingEnrollment($operator),
+            'enabled' => $isEnrolled,
+            'required' => $isRequired,
+            'setup' => $pendingEnrollment,
             'recoveryCodes' => is_array($recoveryCodes) ? array_values(array_filter($recoveryCodes, is_string(...))) : null,
-            'recoveryCodesLeft' => count($this->twoFactorService->recoveryCodes($operator)),
+            'recoveryCodesLeft' => count($unusedRecoveryCodes),
         ], ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings']);
     }
 
@@ -47,7 +55,8 @@ class TwoFactorSettingsController extends Controller
      */
     public function enable(#[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->twoFactorService->beginEnrollment($operator);
+        $this->twoFactorService
+            ->beginEnrollment($operator);
 
         return redirect()->route('settings.two-factor');
     }
@@ -58,10 +67,14 @@ class TwoFactorSettingsController extends Controller
      */
     public function confirm(TwoFactorCodeRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->twoFactorService->confirm($operator, $request->string('code')->toString(), $request);
+        $this->twoFactorService
+            ->confirm($operator, $request->string('code')->toString(), $request);
+
+        $recoveryCodes = $this->twoFactorService
+            ->recoveryCodes($operator);
 
         return redirect()->route('settings.two-factor')
-            ->with(self::RECOVERY_CODES_FLASH, $this->twoFactorService->recoveryCodes($operator))
+            ->with(self::RECOVERY_CODES_FLASH, $recoveryCodes)
             ->with('success', __('messages.settings.2fa.confirmed'));
     }
 
@@ -70,7 +83,8 @@ class TwoFactorSettingsController extends Controller
      */
     public function cancel(#[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->twoFactorService->cancelEnrollment($operator);
+        $this->twoFactorService
+            ->cancelEnrollment($operator);
 
         return redirect()->route('settings.two-factor');
     }
@@ -80,7 +94,8 @@ class TwoFactorSettingsController extends Controller
      */
     public function disable(DisableTwoFactorRequest $request, #[CurrentUser] Operator $operator): RedirectResponse
     {
-        $this->twoFactorService->disable($operator);
+        $this->twoFactorService
+            ->disable($operator);
 
         return redirect()->route('settings.two-factor')->with('success', __('messages.settings.2fa.disabled'));
     }

@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Models\Operator;
 use Illuminate\Database\Seeder;
 
+/**
+ * Seeds the default superadmin and read-only operator accounts.
+ */
 class OperatorSeeder extends Seeder
 {
     /**

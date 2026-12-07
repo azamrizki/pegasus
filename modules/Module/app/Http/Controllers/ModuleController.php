@@ -37,9 +37,12 @@ class ModuleController extends Controller
      */
     public function table(TableRequest $request): JsonResponse
     {
+        $rows = $this->moduleService
+            ->table($request->filters(), $request->perPage());
+
         return response()->json([
             'success' => true,
-            'data' => $this->moduleService->table($request->filters(), $request->perPage()),
+            'data' => $rows,
         ]);
     }
 
@@ -48,7 +51,8 @@ class ModuleController extends Controller
      */
     public function export(TableRequest $request): StreamedResponse
     {
-        return $this->moduleService->export($request->filters(), $request->exportFormat());
+        return $this->moduleService
+            ->export($request->filters(), $request->exportFormat());
     }
 
     /**
@@ -56,7 +60,10 @@ class ModuleController extends Controller
      */
     public function sort(): Response
     {
-        return $this->render('Module::module/Sort', ['groups' => $this->moduleService->sortTree()], __('messages.module.sort.title'));
+        $groups = $this->moduleService
+            ->sortTree();
+
+        return $this->render('Module::module/Sort', ['groups' => $groups], __('messages.module.sort.title'));
     }
 
     /**
@@ -64,7 +71,8 @@ class ModuleController extends Controller
      */
     public function reorder(ReorderModuleRequest $request): RedirectResponse
     {
-        $this->moduleService->reorder($request->scope(), $request->containerId(), $request->orderedIds());
+        $this->moduleService
+            ->reorder($request->scope(), $request->containerId(), $request->orderedIds());
 
         return back()->with('success', __('messages.module.flash.reordered'));
     }
@@ -74,7 +82,10 @@ class ModuleController extends Controller
      */
     public function create(): Response
     {
-        return $this->render('Module::module/Create', $this->moduleService->formOptions(), __('messages.module.create.title'));
+        $formOptions = $this->moduleService
+            ->formOptions();
+
+        return $this->render('Module::module/Create', $formOptions, __('messages.module.create.title'));
     }
 
     /**
@@ -82,7 +93,8 @@ class ModuleController extends Controller
      */
     public function store(ModuleRequest $request): RedirectResponse
     {
-        ['module' => $module, 'provisioned' => $provisioned] = $this->moduleService->create($request->moduleData());
+        ['module' => $module, 'provisioned' => $provisioned] = $this->moduleService
+            ->create($request->moduleData());
 
         $message = $provisioned
             ? __('messages.module.flash.createdWithPermissions', ['alias' => (string) $module->alias])
@@ -96,9 +108,12 @@ class ModuleController extends Controller
      */
     public function edit(int $id): Response
     {
-        $module = $this->moduleService->editable($id);
+        $module = $this->moduleService
+            ->editable($id);
+        $formOptions = $this->moduleService
+            ->formOptions($id);
 
-        return $this->render('Module::module/Edit', ['module' => $module, ...$this->moduleService->formOptions($id)], $module['label']);
+        return $this->render('Module::module/Edit', ['module' => $module, ...$formOptions], $module['label']);
     }
 
     /**
@@ -106,7 +121,8 @@ class ModuleController extends Controller
      */
     public function update(ModuleRequest $request, int $id): RedirectResponse
     {
-        $this->moduleService->update($id, $request->moduleData());
+        $this->moduleService
+            ->update($id, $request->moduleData());
 
         return redirect()->route('module.index')->with('success', __('messages.module.flash.updated'));
     }
@@ -116,7 +132,8 @@ class ModuleController extends Controller
      */
     public function destroy(int $id): RedirectResponse
     {
-        $result = $this->moduleService->destroy($id);
+        $result = $this->moduleService
+            ->destroy($id);
 
         if ($result === 'has_children') {
             return back()->with('error', __('messages.module.flash.hasChildren'));
@@ -130,7 +147,8 @@ class ModuleController extends Controller
      */
     public function restore(int $id): RedirectResponse
     {
-        $this->moduleService->restore($id);
+        $this->moduleService
+            ->restore($id);
 
         return back()->with('success', __('messages.module.flash.restored'));
     }

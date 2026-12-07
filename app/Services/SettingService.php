@@ -44,9 +44,9 @@ final readonly class SettingService
     public function __construct(
         private StoredSettings $storedSettings,
         private SaveSettings $saveSettings,
-        private CacheRepository $cache,
-        private ConfigRepository $config,
-        private Application $app,
+        private CacheRepository $cacheRepository,
+        private ConfigRepository $configRepository,
+        private Application $application,
     ) {}
 
     /**
@@ -60,7 +60,9 @@ final readonly class SettingService
     public function all(): array
     {
         try {
-            $stored = $this->cache->rememberForever(self::CACHE_KEY, fn (): array => $this->storedSettings->handle());
+            $stored = $this->cacheRepository
+                ->rememberForever(self::CACHE_KEY, fn (): array => $this->storedSettings
+                    ->handle());
         } catch (Throwable) {
             $stored = [];
         }
@@ -98,9 +100,11 @@ final readonly class SettingService
             return;
         }
 
-        $this->saveSettings->handle($known);
+        $this->saveSettings
+            ->handle($known);
 
-        $this->cache->forget(self::CACHE_KEY);
+        $this->cacheRepository
+            ->forget(self::CACHE_KEY);
     }
 
     /**
@@ -127,14 +131,17 @@ final readonly class SettingService
     {
         ['locale' => $locale, 'timezone' => $timezone] = $this->all();
 
-        $supportedLocales = $this->config->get('app.supported_locales', []);
+        $supportedLocales = $this->configRepository
+            ->get('app.supported_locales', []);
 
         if ($locale !== null && is_array($supportedLocales) && in_array($locale, $supportedLocales, true)) {
-            $this->app->setLocale($locale);
+            $this->application
+                ->setLocale($locale);
         }
 
         if ($timezone !== null && in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
-            $this->config->set('app.timezone', $timezone);
+            $this->configRepository
+                ->set('app.timezone', $timezone);
             date_default_timezone_set($timezone);
         }
     }

@@ -11,7 +11,7 @@ use Laravel\Horizon\Jobs\RetryFailedJob;
 final class DispatchFailedJobRetry
 {
     public function __construct(
-        private readonly Dispatcher $bus,
+        private readonly Dispatcher $dispatcher,
     ) {}
 
     /**
@@ -19,6 +19,7 @@ final class DispatchFailedJobRetry
      */
     public function handle(string $id): void
     {
-        $this->bus->dispatch(new RetryFailedJob($id));
+        $this->dispatcher
+            ->dispatch(new RetryFailedJob($id));
     }
 }

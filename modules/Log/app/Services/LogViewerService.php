@@ -56,12 +56,15 @@ final readonly class LogViewerService
      */
     public function files(): array
     {
+        $logFiles = $this->listLogFiles
+            ->handle();
+
         return array_map(fn (array $file): array => [
             'name' => $file['name'],
             'size' => $file['size'],
             'size_label' => $this->sizeLabel($file['size']),
             'modified_at' => date('Y-m-d H:i:s', $file['modified']),
-        ], $this->listLogFiles->handle());
+        ], $logFiles);
     }
 
     /**
@@ -81,7 +84,8 @@ final readonly class LogViewerService
         $chunks = 0;
 
         do {
-            $chunk = $this->readLogChunk->handle($file['name'], $cursor, self::CHUNK_BYTES);
+            $chunk = $this->readLogChunk
+                ->handle($file['name'], $cursor, self::CHUNK_BYTES);
 
             if ($chunk === null) {
                 throw new NotFoundHttpException('Log file not found.');

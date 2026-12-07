@@ -2,7 +2,7 @@
 
 namespace Modules\FileManager\Providers;
 
-use Nwidart\Modules\Support\ModuleServiceProvider as BaseModuleServiceProvider;
+use App\Providers\BaseModuleServiceProvider;
 
 /**
  * Registers the FileManager module: the file browser of the `bucket` disk and the public
@@ -19,14 +19,4 @@ class FileManagerServiceProvider extends BaseModuleServiceProvider
      * The lowercase version of the module name.
      */
     protected string $nameLower = 'filemanager';
-
-    /**
-     * Provider classes to register.
-     *
-     * @var string[]
-     */
-    protected array $providers = [
-        EventServiceProvider::class,
-        RouteServiceProvider::class,
-    ];
 }

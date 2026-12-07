@@ -5,6 +5,9 @@ namespace App\Actions\Preference;
 use App\Models\Operator;
 use App\Models\OperatorPreference;
 
+/**
+ * Writes one row of `operator_preferences`.
+ */
 final class SavePreference
 {
     /**

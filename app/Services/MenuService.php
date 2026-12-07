@@ -6,7 +6,7 @@ use App\Actions\Menu\MenuGroups;
 use App\Actions\Menu\MenuModules;
 use App\Models\Module;
 use App\Models\ModuleGroup;
-use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Foundation\Application;
 
 /**
@@ -25,8 +25,8 @@ final readonly class MenuService
     public function __construct(
         private MenuGroups $menuGroups,
         private MenuModules $menuModules,
-        private Cache $cache,
-        private Application $app,
+        private CacheRepository $cacheRepository,
+        private Application $application,
     ) {}
 
     /**
@@ -37,11 +37,15 @@ final readonly class MenuService
      */
     public function tree(): array
     {
-        if ($this->app->environment('local')) {
+        $isLocal = $this->application
+            ->environment('local');
+
+        if ($isLocal) {
             return $this->build();
         }
 
-        return $this->cache->remember(self::CACHE_KEY, self::CACHE_TTL, $this->build(...));
+        return $this->cacheRepository
+            ->remember(self::CACHE_KEY, self::CACHE_TTL, $this->build(...));
     }
 
     /**
@@ -77,7 +81,8 @@ final readonly class MenuService
      */
     public function forget(): void
     {
-        $this->cache->forget(self::CACHE_KEY);
+        $this->cacheRepository
+            ->forget(self::CACHE_KEY);
     }
 
     /**
@@ -87,9 +92,16 @@ final readonly class MenuService
      */
     private function build(): array
     {
+        $groups = $this->menuGroups
+            ->handle()
+            ->all();
+        $modules = $this->menuModules
+            ->handle()
+            ->all();
+
         return [
-            'module_groups' => array_values(array_map(fn (ModuleGroup $group): array => $group->toArray(), $this->menuGroups->handle()->all())),
-            'modules' => array_values(array_map(fn (Module $module): array => $module->toArray(), $this->menuModules->handle()->all())),
+            'module_groups' => array_values(array_map(fn (ModuleGroup $group): array => $group->toArray(), $groups)),
+            'modules' => array_values(array_map(fn (Module $module): array => $module->toArray(), $modules)),
         ];
     }
 }

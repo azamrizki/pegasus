@@ -10,7 +10,7 @@ use Laravel\Horizon\Contracts\MetricsRepository;
 final class ListMeasuredJobs
 {
     public function __construct(
-        private readonly MetricsRepository $metrics,
+        private readonly MetricsRepository $metricsRepository,
     ) {}
 
     /**
@@ -20,6 +20,9 @@ final class ListMeasuredJobs
      */
     public function handle(): array
     {
-        return array_values(array_map(fn (mixed $job): string => (string) $job, (array) $this->metrics->measuredJobs()));
+        $measuredJobs = $this->metricsRepository
+            ->measuredJobs();
+
+        return array_values(array_map(fn (mixed $job): string => (string) $job, (array) $measuredJobs));
     }
 }

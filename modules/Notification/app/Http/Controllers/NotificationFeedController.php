@@ -18,7 +18,7 @@ use Modules\Notification\Services\NotificationInboxService;
 class NotificationFeedController extends Controller
 {
     public function __construct(
-        private readonly NotificationInboxService $inbox,
+        private readonly NotificationInboxService $notificationInboxService,
     ) {}
 
     /**
@@ -26,7 +26,10 @@ class NotificationFeedController extends Controller
      */
     public function index(#[CurrentUser] Operator $operator): JsonResponse
     {
-        return response()->json($this->inbox->latest($operator));
+        $latest = $this->notificationInboxService
+            ->latest($operator);
+
+        return response()->json($latest);
     }
 
     /**
@@ -34,7 +37,10 @@ class NotificationFeedController extends Controller
      */
     public function feed(NotificationFeedRequest $request, #[CurrentUser] Operator $operator): JsonResponse
     {
-        return response()->json($this->inbox->feed($operator, $request->unreadOnly(), $request->perPage()));
+        $feed = $this->notificationInboxService
+            ->feed($operator, $request->unreadOnly(), $request->perPage());
+
+        return response()->json($feed);
     }
 
     /**
@@ -44,7 +50,10 @@ class NotificationFeedController extends Controller
      */
     public function read(Notification $notification, #[CurrentUser] Operator $operator): JsonResponse
     {
-        return response()->json(['success' => true, 'unread' => $this->inbox->markRead($operator, $notification)]);
+        $unread = $this->notificationInboxService
+            ->markRead($operator, $notification);
+
+        return response()->json(['success' => true, 'unread' => $unread]);
     }
 
     /**
@@ -52,6 +61,9 @@ class NotificationFeedController extends Controller
      */
     public function readAll(#[CurrentUser] Operator $operator): JsonResponse
     {
-        return response()->json(['success' => true, 'marked' => $this->inbox->markAllRead($operator), 'unread' => 0]);
+        $marked = $this->notificationInboxService
+            ->markAllRead($operator);
+
+        return response()->json(['success' => true, 'marked' => $marked, 'unread' => 0]);
     }
 }

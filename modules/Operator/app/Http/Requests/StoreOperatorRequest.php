@@ -40,7 +40,7 @@ class StoreOperatorRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(RbacService $rbac): array
+    public function rules(RbacService $rbacService): array
     {
         $actor = $this->user();
         $actor = $actor instanceof Operator ? $actor : null;
@@ -48,9 +48,9 @@ class StoreOperatorRequest extends FormRequest
         return [
             'username' => ['required', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:operators,username'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'string', Rule::in($rbac->assignableRoles($actor)->map(fn (Role $role): string => (string) $role->name)->all())],
+            'role' => ['required', 'string', Rule::in($rbacService->assignableRoles($actor)->map(fn (Role $role): string => (string) $role->name)->all())],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string', 'distinct', Rule::in($rbac->grantablePermissionNames($actor)->all())],
+            'permissions.*' => ['string', 'distinct', Rule::in($rbacService->grantablePermissionNames($actor)->all())],
             'fullname' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:255', 'unique:operators,email'],
             'phone' => ['nullable', 'string', 'max:25'],

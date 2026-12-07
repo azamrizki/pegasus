@@ -29,17 +29,17 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final readonly class ModuleGroupService
 {
     public function __construct(
-        private ModuleGroupTableQuery $tableQuery,
+        private ModuleGroupTableQuery $moduleGroupTableQuery,
         private PaginateTable $paginateTable,
-        private FindModuleGroup $findGroup,
-        private ModuleGroupAliasTaken $aliasTaken,
-        private ModuleGroupHasModules $hasModules,
-        private NextModuleGroupOrder $nextOrder,
-        private CreateModuleGroup $createGroup,
-        private UpdateModuleGroup $updateGroup,
-        private DeleteMenuEntry $deleteEntry,
-        private RestoreMenuEntry $restoreEntry,
-        private TableExportService $export,
+        private FindModuleGroup $findModuleGroup,
+        private ModuleGroupAliasTaken $moduleGroupAliasTaken,
+        private ModuleGroupHasModules $moduleGroupHasModules,
+        private NextModuleGroupOrder $nextModuleGroupOrder,
+        private CreateModuleGroup $createModuleGroup,
+        private UpdateModuleGroup $updateModuleGroup,
+        private DeleteMenuEntry $deleteMenuEntry,
+        private RestoreMenuEntry $restoreMenuEntry,
+        private TableExportService $tableExportService,
     ) {}
 
     /**
@@ -50,7 +50,11 @@ final readonly class ModuleGroupService
      */
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->paginateTable->handle($this->tableQuery->handle($filters), $perPage);
+        $query = $this->moduleGroupTableQuery
+            ->handle($filters);
+
+        return $this->paginateTable
+            ->handle($query, $perPage);
     }
 
     /**
@@ -61,13 +65,18 @@ final readonly class ModuleGroupService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        return $this->export->download('module-group', $this->tableQuery->handle($filters), [
-            'messages.moduleGroup.columns.label' => fn (ModuleGroup $group): string => $group->label,
-            'messages.moduleGroup.columns.alias' => fn (ModuleGroup $group): string => $group->alias,
-            'messages.moduleGroup.columns.modules' => fn (ModuleGroup $group): int => (int) $group->getAttribute('modules_count'),
-            'messages.moduleGroup.columns.order' => fn (ModuleGroup $group): int => $group->order,
-            'messages.moduleGroup.columns.active' => fn (ModuleGroup $group): string => $this->export->activeText($group->active),
-        ], $format);
+        $query = $this->moduleGroupTableQuery
+            ->handle($filters);
+
+        return $this->tableExportService
+            ->download('module-group', $query, [
+                'messages.moduleGroup.columns.label' => fn (ModuleGroup $group): string => $group->label,
+                'messages.moduleGroup.columns.alias' => fn (ModuleGroup $group): string => $group->alias,
+                'messages.moduleGroup.columns.modules' => fn (ModuleGroup $group): int => (int) $group->getAttribute('modules_count'),
+                'messages.moduleGroup.columns.order' => fn (ModuleGroup $group): int => $group->order,
+                'messages.moduleGroup.columns.active' => fn (ModuleGroup $group): string => $this->tableExportService
+                    ->activeText($group->active),
+            ], $format);
     }
 
     /**
@@ -77,7 +86,8 @@ final readonly class ModuleGroupService
      */
     public function editable(int $id): array
     {
-        $group = $this->findGroup->handle($id);
+        $group = $this->findModuleGroup
+            ->handle($id);
 
         return ['id' => $group->id, 'alias' => $group->alias, 'label' => $group->label, 'active' => $group->active];
     }
@@ -91,12 +101,17 @@ final readonly class ModuleGroupService
      */
     public function create(array $data): ModuleGroup
     {
-        return $this->createGroup->handle([
-            'alias' => $this->availableAlias($data['label']),
-            'label' => Str::title($data['label']),
-            'active' => $data['active'],
-            'order' => $this->nextOrder->handle(),
-        ]);
+        $alias = $this->availableAlias($data['label']);
+        $order = $this->nextModuleGroupOrder
+            ->handle();
+
+        return $this->createModuleGroup
+            ->handle([
+                'alias' => $alias,
+                'label' => Str::title($data['label']),
+                'active' => $data['active'],
+                'order' => $order,
+            ]);
     }
 
     /**
@@ -108,13 +123,15 @@ final readonly class ModuleGroupService
      */
     public function update(int $id, array $data): void
     {
-        $group = $this->findGroup->handle($id);
+        $group = $this->findModuleGroup
+            ->handle($id);
 
-        $this->updateGroup->handle($group, [
-            'alias' => $this->availableAlias($data['label'], $group->id),
-            'label' => Str::title($data['label']),
-            'active' => $data['active'],
-        ]);
+        $this->updateModuleGroup
+            ->handle($group, [
+                'alias' => $this->availableAlias($data['label'], $group->id),
+                'label' => Str::title($data['label']),
+                'active' => $data['active'],
+            ]);
     }
 
     /**
@@ -125,19 +142,25 @@ final readonly class ModuleGroupService
      */
     public function destroy(int $id): string
     {
-        $group = $this->findGroup->handle($id, null);
+        $group = $this->findModuleGroup
+            ->handle($id, null);
 
         if (! $group->trashed()) {
-            $this->deleteEntry->handle($group, false);
+            $this->deleteMenuEntry
+                ->handle($group, false);
 
             return 'archived';
         }
 
-        if ($this->hasModules->handle($group)) {
+        $hasModules = $this->moduleGroupHasModules
+            ->handle($group);
+
+        if ($hasModules) {
             return 'has_modules';
         }
 
-        $this->deleteEntry->handle($group, true);
+        $this->deleteMenuEntry
+            ->handle($group, true);
 
         return 'deleted';
     }
@@ -147,7 +170,11 @@ final readonly class ModuleGroupService
      */
     public function restore(int $id): void
     {
-        $this->restoreEntry->handle($this->findGroup->handle($id, true));
+        $group = $this->findModuleGroup
+            ->handle($id, true);
+
+        $this->restoreMenuEntry
+            ->handle($group);
     }
 
     /**
@@ -164,7 +191,10 @@ final readonly class ModuleGroupService
             throw ValidationException::withMessages(['label' => __('messages.moduleGroup.validation.labelInvalid')]);
         }
 
-        if ($this->aliasTaken->handle($alias, $exceptId)) {
+        $aliasTaken = $this->moduleGroupAliasTaken
+            ->handle($alias, $exceptId);
+
+        if ($aliasTaken) {
             throw ValidationException::withMessages(['label' => __('messages.moduleGroup.validation.labelTaken')]);
         }
 

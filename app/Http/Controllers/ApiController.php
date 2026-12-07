@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 class ApiController extends Controller
 {
     public function __construct(
-        private readonly MenuService $menu,
+        private readonly MenuService $menuService,
         private readonly LangCatalog $langCatalog,
     ) {}
 
@@ -23,7 +23,10 @@ class ApiController extends Controller
      */
     public function modules(): JsonResponse
     {
-        return response()->json($this->menu->tree());
+        $tree = $this->menuService
+            ->tree();
+
+        return response()->json($tree);
     }
 
     /**
@@ -32,6 +35,9 @@ class ApiController extends Controller
      */
     public function lang(): JsonResponse
     {
-        return response()->json($this->langCatalog->all());
+        $catalogs = $this->langCatalog
+            ->all();
+
+        return response()->json($catalogs);
     }
 }

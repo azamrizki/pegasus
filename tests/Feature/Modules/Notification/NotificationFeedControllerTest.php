@@ -52,7 +52,7 @@ describe('index', function () {
         $this->actingAs($operator)->getJson(route('api.notifications'))->assertJsonCount(15, 'items')->assertJsonPath('unread', 17);
     });
 
-    it('refuses guests', function () {
+    it('returns 401 to guests', function () {
         $this->getJson(route('api.notifications'))->assertUnauthorized();
     });
 });
@@ -107,7 +107,7 @@ describe('feed', function () {
             ->assertJsonPath('last_page', 2);
     });
 
-    it('rejects an unknown filter', function () {
+    it('returns 422 for an unknown filter', function () {
         $this->actingAs(Operator::factory()->create())
             ->getJson(route('api.notifications.feed', ['filter' => 'everything']))
             ->assertUnprocessable()
@@ -127,7 +127,7 @@ describe('read', function () {
         expect(NotificationRead::query()->where('notification_id', $notification->id)->pluck('operator_id')->all())->toBe([$operator->id]);
     });
 
-    it('answers 404 for a notification addressed to somebody else and writes nothing', function () {
+    it('returns 404 for a notification addressed to somebody else and writes nothing', function () {
         $operator = Operator::factory()->create();
         $notification = feedNotification(Operator::factory()->create());
 
@@ -136,12 +136,12 @@ describe('read', function () {
         expect(NotificationRead::query()->count())->toBe(0);
     });
 
-    it('refuses guests', function () {
+    it('returns 401 to guests', function () {
         $this->postJson(route('api.notifications.read', feedNotification()))->assertUnauthorized();
     });
 });
 
-describe('read all', function () {
+describe('readAll', function () {
     it('marks everything the operator may see as read, and nothing else', function () {
         $operator = Operator::factory()->create();
         $other = Operator::factory()->create();

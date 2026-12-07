@@ -10,7 +10,7 @@ use Laravel\Horizon\Contracts\JobRepository;
 final class CountJobs
 {
     public function __construct(
-        private readonly JobRepository $jobs,
+        private readonly JobRepository $jobRepository,
     ) {}
 
     /**
@@ -21,12 +21,18 @@ final class CountJobs
     public function handle(string $list): int
     {
         return (int) match ($list) {
-            'recent' => $this->jobs->countRecent(),
-            'failed' => $this->jobs->countFailed(),
-            'pending' => $this->jobs->countPending(),
-            'completed' => $this->jobs->countCompleted(),
-            'silenced' => $this->jobs->countSilenced(),
-            'recently_failed' => $this->jobs->countRecentlyFailed(),
+            'recent' => $this->jobRepository
+                ->countRecent(),
+            'failed' => $this->jobRepository
+                ->countFailed(),
+            'pending' => $this->jobRepository
+                ->countPending(),
+            'completed' => $this->jobRepository
+                ->countCompleted(),
+            'silenced' => $this->jobRepository
+                ->countSilenced(),
+            'recently_failed' => $this->jobRepository
+                ->countRecentlyFailed(),
         };
     }
 }

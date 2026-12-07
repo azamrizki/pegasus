@@ -49,10 +49,10 @@ final readonly class NotificationMonitorService
     public const TARGETS = ['all', 'operators', 'roles'];
 
     public function __construct(
-        private NotificationService $notifications,
-        private TableExportService $tableExport,
-        private ActivityLogService $activityLog,
-        private ConnectionInterface $db,
+        private NotificationService $notificationService,
+        private TableExportService $tableExportService,
+        private ActivityLogService $activityLogService,
+        private ConnectionInterface $connectionInterface,
         private Translator $translator,
         private NotificationTableQuery $notificationTableQuery,
         private PaginateNotifications $paginateNotifications,
@@ -73,8 +73,12 @@ final readonly class NotificationMonitorService
      */
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
-        $recipients = $this->countRecipients->handle();
-        $page = $this->paginateNotifications->handle($this->notificationTableQuery->handle($filters, $recipients), $perPage);
+        $recipients = $this->countRecipients
+            ->handle();
+        $query = $this->notificationTableQuery
+            ->handle($filters, $recipients);
+        $page = $this->paginateNotifications
+            ->handle($query, $perPage);
 
         return $page->through(fn (Notification $notification): array => $this->tableRow($notification, $recipients));
     }
@@ -87,9 +91,11 @@ final readonly class NotificationMonitorService
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        $recipients = $this->countRecipients->handle();
-
-        return $this->tableExport->download(self::SLUG, $this->notificationTableQuery->handle($filters, $recipients), [
+        $recipients = $this->countRecipients
+            ->handle();
+        $query = $this->notificationTableQuery
+            ->handle($filters, $recipients);
+        $columns = [
             'messages.notifications.monitor.columns.when' => fn (Notification $notification): mixed => $notification->created_at,
             'messages.notifications.monitor.columns.type' => fn (Notification $notification): string => $notification->type,
             'messages.notifications.monitor.columns.title' => fn (Notification $notification): string => $notification->title,
@@ -101,7 +107,10 @@ final readonly class NotificationMonitorService
 
                 return min($this->readsCount($notification), $audience).' / '.$audience;
             },
-        ], $format);
+        ];
+
+        return $this->tableExportService
+            ->download(self::SLUG, $query, $columns, $format);
     }
 
     /**
@@ -111,8 +120,10 @@ final readonly class NotificationMonitorService
      */
     public function stats(): array
     {
-        $recipients = $this->countRecipients->handle();
-        $counts = $this->notificationCounts->handle($recipients, now()->subDay());
+        $recipients = $this->countRecipients
+            ->handle();
+        $counts = $this->notificationCounts
+            ->handle($recipients, now()->subDay());
         $deliveries = $counts['global_total'] * $recipients;
 
         return [
@@ -142,8 +153,14 @@ final readonly class NotificationMonitorService
      */
     public function detail(Notification $notification): array
     {
-        $audience = $this->notificationAudience->handle($notification, self::AUDIENCE_LIMIT);
-        $recipients = $notification->target === Notification::TARGET_GLOBAL ? $this->countRecipients->handle() : 1;
+        $audience = $this->notificationAudience
+            ->handle($notification, self::AUDIENCE_LIMIT);
+        $recipients = 1;
+
+        if ($notification->target === Notification::TARGET_GLOBAL) {
+            $recipients = $this->countRecipients
+                ->handle();
+        }
 
         return [
             'notification' => $notification->toPayload() + [
@@ -173,7 +190,10 @@ final readonly class NotificationMonitorService
      */
     public function composeOptions(): array
     {
-        return [...$this->recipientOptions->handle(), 'types' => self::TYPES];
+        $recipientOptions = $this->recipientOptions
+            ->handle();
+
+        return [...$recipientOptions, 'types' => self::TYPES];
     }
 
     /**
@@ -186,26 +206,31 @@ final readonly class NotificationMonitorService
      */
     public function send(Operator $actor, array $data): int
     {
-        $builder = $this->notifications->make($data['type'], $data['title'])
+        $builder = $this->notificationService
+            ->make($data['type'], $data['title'])
             ->description($data['description'])
             ->icon($data['icon'])
             ->link($data['link'])
             ->from($actor);
 
+        $roleHolderIds = $this->operatorIdsWithRoles
+            ->handle($data['target'] === 'roles' ? $data['roles'] : []);
+
         $sent = match ($data['target']) {
             'operators' => array_values($builder->to($data['operators'])->all()),
-            'roles' => array_values($builder->to($this->operatorIdsWithRoles->handle($data['roles']))->all()),
+            'roles' => array_values($builder->to($roleHolderIds)->all()),
             default => [$builder->toAll()],
         };
 
         if ($sent !== []) {
-            $this->activityLog->log('created', $sent[0], null, [
-                'type' => $data['type'],
-                'title' => $data['title'],
-                'target' => $data['target'],
-                'operators' => $data['operators'],
-                'roles' => $data['roles'],
-            ], ['recipients' => $data['target'] === 'all' ? null : count($sent)]);
+            $this->activityLogService
+                ->log('created', $sent[0], null, [
+                    'type' => $data['type'],
+                    'title' => $data['title'],
+                    'target' => $data['target'],
+                    'operators' => $data['operators'],
+                    'roles' => $data['roles'],
+                ], ['recipients' => $data['target'] === 'all' ? null : count($sent)]);
         }
 
         return count($sent);
@@ -218,9 +243,12 @@ final readonly class NotificationMonitorService
     {
         $before = $this->snapshot($notification);
 
-        $this->db->transaction(fn () => $this->deleteNotification->handle($notification));
+        $this->connectionInterface
+            ->transaction(fn () => $this->deleteNotification
+                ->handle($notification));
 
-        $this->activityLog->log('deleted', $notification, $before);
+        $this->activityLogService
+            ->log('deleted', $notification, $before);
     }
 
     /**
@@ -297,7 +325,8 @@ final readonly class NotificationMonitorService
      */
     private function translate(string $key): string
     {
-        $line = $this->translator->get($key);
+        $line = $this->translator
+            ->get($key);
 
         return is_string($line) ? $line : $key;
     }
