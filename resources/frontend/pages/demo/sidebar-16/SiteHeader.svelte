@@ -9,11 +9,11 @@
         BreadcrumbList,
         BreadcrumbPage,
         BreadcrumbSeparator,
-    } from '@/components/ui/breadcrumb';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
-    import { Separator } from '@/components/ui/separator';
-    import { useSidebar } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/breadcrumb';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Separator } from '@/frontend/components/ui/separator';
+    import { useSidebar } from '@/frontend/components/ui/sidebar';
 
     import SearchForm from './SearchForm.svelte';
 

@@ -3,7 +3,7 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { MessageScrollerDefaultScrollPosition } from '@/components/core/message-scroller';
+    import type { MessageScrollerDefaultScrollPosition } from '@/frontend/components/core/message-scroller';
 
     import {
         DEFAULT_SCROLL_EDGE_THRESHOLD,
@@ -11,7 +11,7 @@
         DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
         MessageScrollerController,
         setMessageScrollerContext,
-    } from '@/components/core/message-scroller';
+    } from '@/frontend/components/core/message-scroller';
 
     /**
      * define types

@@ -6,7 +6,7 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
     import type { SelectTriggerSize } from './types';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getSelectContext } from './context';
     import { createTypeahead, findNextItem, shouldShowPlaceholder } from './typeahead';

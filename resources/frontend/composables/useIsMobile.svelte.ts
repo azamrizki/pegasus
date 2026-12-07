@@ -1,9 +1,9 @@
 /**
  * define import
  */
-import type { MediaQueryState } from '@/composables/useMediaQuery.svelte';
+import type { MediaQueryState } from '@/frontend/composables/useMediaQuery.svelte';
 
-import { useMediaQuery } from '@/composables/useMediaQuery.svelte';
+import { useMediaQuery } from '@/frontend/composables/useMediaQuery.svelte';
 
 /**
  * define variable

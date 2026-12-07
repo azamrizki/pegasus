@@ -4,7 +4,7 @@
      */
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { Skeleton } from '@/components/ui/skeleton';
+    import { Skeleton } from '@/frontend/components/ui/skeleton';
 
     /**
      * define types

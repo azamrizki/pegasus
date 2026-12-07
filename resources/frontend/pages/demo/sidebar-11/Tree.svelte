@@ -4,9 +4,9 @@
      */
     import type { TreeItem } from './data';
 
-    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-    import { Icon } from '@/components/ui/icon';
-    import { SidebarMenuButton, SidebarMenuItem, SidebarMenuSub } from '@/components/ui/sidebar';
+    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { SidebarMenuButton, SidebarMenuItem, SidebarMenuSub } from '@/frontend/components/ui/sidebar';
 
     import { treeName } from './data';
     import Tree from './Tree.svelte';

@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { Toggle } from '@/components/ui/toggle';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Toggle } from '@/frontend/components/ui/toggle';
 </script>
 
 <Toggle size="lg" aria-label="Toggle italic">

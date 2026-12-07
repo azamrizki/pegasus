@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Card, CardContent } from '@/components/ui/card';
-    import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+    import { Card, CardContent } from '@/frontend/components/ui/card';
+    import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/frontend/components/ui/carousel';
 
     /**
      * define variable

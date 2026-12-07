@@ -2,12 +2,12 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent, BubbleGroup } from '@/components/ui/bubble';
-    import { Toaster, toast } from '@/components/ui/sonner';
+    import { Bubble, BubbleContent, BubbleGroup } from '@/frontend/components/ui/bubble';
+    import { Toaster, toast } from '@/frontend/components/ui/sonner';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
-    import { useSiteToaster } from '@/components/demo/sonner/siteToaster.svelte';
+    import { useSiteToaster } from '@/frontend/components/demo/sonner/siteToaster.svelte';
 
     /**
      * define initialization

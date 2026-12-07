@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from '@/components/ui/input-group';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from '@/frontend/components/ui/input-group';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="flex w-full max-w-md flex-col gap-4">

@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/frontend/components/ui/dialog';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
 </script>
 
 <Dialog>

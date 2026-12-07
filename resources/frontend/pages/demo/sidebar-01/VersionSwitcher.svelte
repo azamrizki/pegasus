@@ -3,9 +3,9 @@
      * define import
      */
     import { untrack } from 'svelte';
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
-    import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

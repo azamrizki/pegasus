@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getDialogContext } from '@/components/ui/dialog/context';
+    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
 
     /**
      * define types

@@ -4,9 +4,9 @@
      */
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getDialogContext } from '@/components/ui/dialog/context';
-    import { usePresence } from '@/composables/usePresence.svelte';
-    import { lockScroll } from '@/composables/useScrollLock';
+    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { lockScroll } from '@/frontend/composables/useScrollLock';
 
     /**
      * define types

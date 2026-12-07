@@ -2,14 +2,14 @@
     /**
      * define import
      */
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import {
         MessageScroller,
         MessageScrollerButton,
         MessageScrollerContent,
         MessageScrollerProvider,
         MessageScrollerViewport,
-    } from '@/components/ui/message-scroller';
+    } from '@/frontend/components/ui/message-scroller';
 
     import TranscriptOutline from './parts/TranscriptOutline.svelte';
     import TranscriptRow from './parts/TranscriptRow.svelte';

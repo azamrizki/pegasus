@@ -4,8 +4,8 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-    import { Icon } from '@/components/ui/icon';
+    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         Sidebar,
         SidebarContent,
@@ -17,7 +17,7 @@
         SidebarMenuButton,
         SidebarMenuItem,
         SidebarRail,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     import { data } from './data';
     import SearchForm from './SearchForm.svelte';

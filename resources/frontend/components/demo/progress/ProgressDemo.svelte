@@ -3,7 +3,7 @@
      * define import
      */
     import { onMount } from 'svelte';
-    import { Progress } from '@/components/ui/progress';
+    import { Progress } from '@/frontend/components/ui/progress';
 
     /**
      * define variable

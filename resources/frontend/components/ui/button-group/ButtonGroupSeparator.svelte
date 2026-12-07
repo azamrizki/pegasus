@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Separator } from '@/components/ui/separator';
+    import { Separator } from '@/frontend/components/ui/separator';
 
     /**
      * define types

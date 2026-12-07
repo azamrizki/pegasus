@@ -16,7 +16,7 @@
         ContextMenuSubContent,
         ContextMenuSubTrigger,
         ContextMenuTrigger,
-    } from '@/components/ui/context-menu';
+    } from '@/frontend/components/ui/context-menu';
 </script>
 
 <ContextMenu>

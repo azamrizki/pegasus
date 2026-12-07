@@ -4,17 +4,17 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
     import type { SheetSide } from './types';
 
     import { onMount } from 'svelte';
-    import { DialogPortal } from '@/components/ui/dialog';
-    import { getDialogContext } from '@/components/ui/dialog/context';
-    import { Icon } from '@/components/ui/icon';
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { focus, focusScope, useFocusGuards } from '@/composables/useFocusScope.svelte';
-    import { usePresence } from '@/composables/usePresence.svelte';
-    import { hideOthers } from '@/composables/useScrollLock';
+    import { DialogPortal } from '@/frontend/components/ui/dialog';
+    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { focus, focusScope, useFocusGuards } from '@/frontend/composables/useFocusScope.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { hideOthers } from '@/frontend/composables/useScrollLock';
 
     import SheetOverlay from './SheetOverlay.svelte';
 

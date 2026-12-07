@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup } from '@/components/ui/button-group';
-    import { Kbd, KbdGroup } from '@/components/ui/kbd';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup } from '@/frontend/components/ui/button-group';
+    import { Kbd, KbdGroup } from '@/frontend/components/ui/kbd';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 </script>
 
 <div class="flex flex-wrap gap-4">

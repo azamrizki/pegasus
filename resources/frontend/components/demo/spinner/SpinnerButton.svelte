@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="flex flex-col items-center gap-4">

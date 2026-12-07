@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
-    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
 </script>
 
 <Popover>

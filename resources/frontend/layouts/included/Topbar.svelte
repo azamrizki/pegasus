@@ -3,12 +3,12 @@
      * define import
      */
     import { onMount } from 'svelte';
-    import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
-    import { Separator } from '@/components/ui/separator';
-    import { SidebarTrigger } from '@/components/ui/sidebar';
-    import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+    import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/frontend/components/ui/breadcrumb';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Separator } from '@/frontend/components/ui/separator';
+    import { SidebarTrigger } from '@/frontend/components/ui/sidebar';
+    import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
 
     /**
      * define types

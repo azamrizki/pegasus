@@ -4,12 +4,12 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLButtonAttributes } from 'svelte/elements';
-    import type { MessageScrollerButtonDirection } from '@/components/core/message-scroller';
-    import type { ButtonSize, ButtonVariant } from '@/components/ui/button';
+    import type { MessageScrollerButtonDirection } from '@/frontend/components/core/message-scroller';
+    import type { ButtonSize, ButtonVariant } from '@/frontend/components/ui/button';
 
-    import { getMessageScrollerContext } from '@/components/core/message-scroller';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
+    import { getMessageScrollerContext } from '@/frontend/components/core/message-scroller';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types

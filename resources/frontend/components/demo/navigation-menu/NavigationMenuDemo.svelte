@@ -3,7 +3,7 @@
      * define import
      */
     import { MediaQuery } from 'svelte/reactivity';
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         NavigationMenu,
         NavigationMenuContent,
@@ -12,7 +12,7 @@
         NavigationMenuList,
         NavigationMenuTrigger,
         navigationMenuTriggerStyle,
-    } from '@/components/ui/navigation-menu';
+    } from '@/frontend/components/ui/navigation-menu';
 
     /**
      * define variable

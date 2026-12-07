@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { Button } from '@/components/ui/button';
+    import { Button } from '@/frontend/components/ui/button';
 
     import DialogClose from './DialogClose.svelte';
 

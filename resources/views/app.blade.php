@@ -19,7 +19,7 @@
 
         @fonts
 
-        @vite(['resources/frontend/css/app.css', 'resources/frontend/app.ts'])
+        @vite(['resources/assets/css/app.css', 'resources/frontend/app.ts'])
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>

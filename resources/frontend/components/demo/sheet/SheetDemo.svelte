@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
-    import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/frontend/components/ui/sheet';
 </script>
 
 <Sheet>

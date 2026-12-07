@@ -10,7 +10,7 @@
         SelectLabel,
         SelectTrigger,
         SelectValue,
-    } from '@/components/ui/select';
+    } from '@/frontend/components/ui/select';
 </script>
 
 <Select>

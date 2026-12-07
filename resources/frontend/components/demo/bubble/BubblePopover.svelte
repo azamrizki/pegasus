@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent, BubbleReactions } from '@/components/ui/bubble';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
-    import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+    import { Bubble, BubbleContent, BubbleReactions } from '@/frontend/components/ui/bubble';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/frontend/components/ui/popover';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-4 py-12">

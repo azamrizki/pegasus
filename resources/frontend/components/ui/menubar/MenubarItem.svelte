@@ -5,7 +5,7 @@
     import type { ComponentProps } from 'svelte';
     import type { MenuItemVariant } from './types';
 
-    import { MenuItem } from '@/components/core/menu';
+    import { MenuItem } from '@/frontend/components/core/menu';
 
     /**
      * define types

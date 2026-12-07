@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@/components/ui/attachment';
-    import { Icon } from '@/components/ui/icon';
+    import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@/frontend/components/ui/attachment';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <div class="mx-auto flex w-full max-w-sm flex-col gap-3 py-12">

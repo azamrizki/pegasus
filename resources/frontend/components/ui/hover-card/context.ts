@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { Popper } from '@/composables/usePopper.svelte';
+import type { Popper } from '@/frontend/composables/usePopper.svelte';
 
 import { createContext } from 'svelte';
 

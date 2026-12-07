@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-    import { Button } from '@/components/ui/button';
-    import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
+    import { Button } from '@/frontend/components/ui/button';
+    import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/frontend/components/ui/hover-card';
 </script>
 
 <HoverCard>

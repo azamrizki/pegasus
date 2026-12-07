@@ -7,7 +7,7 @@
     import type { SelectItemRecord } from './context';
 
     import { untrack } from 'svelte';
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getSelectContentContext, getSelectContext } from './context';
 

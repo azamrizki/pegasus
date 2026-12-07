@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
 </script>
 
 <div class="grid w-full max-w-sm gap-6">

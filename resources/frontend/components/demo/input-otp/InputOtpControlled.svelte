@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+    import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/frontend/components/ui/input-otp';
 
     /**
      * define variable

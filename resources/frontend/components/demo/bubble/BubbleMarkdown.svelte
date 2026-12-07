@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
 </script>
 
 <!--

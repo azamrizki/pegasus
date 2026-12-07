@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
+    import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/frontend/components/ui/item';
 
     /**
      * define variable

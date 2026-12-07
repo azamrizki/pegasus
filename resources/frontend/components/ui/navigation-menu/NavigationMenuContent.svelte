@@ -9,7 +9,7 @@
 
     import { onDestroy, untrack } from 'svelte';
     import { createAttachmentKey } from 'svelte/attachments';
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
 
     import NavigationMenuContentImpl from './NavigationMenuContentImpl.svelte';
 

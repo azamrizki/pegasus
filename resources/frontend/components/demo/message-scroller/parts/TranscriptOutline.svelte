@@ -4,8 +4,8 @@
      */
     import type { ChatMessage } from './chat.svelte';
 
-    import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-    import { useMessageScroller, useMessageScrollerVisibility } from '@/components/ui/message-scroller';
+    import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/frontend/components/ui/hover-card';
+    import { useMessageScroller, useMessageScrollerVisibility } from '@/frontend/components/ui/message-scroller';
 
     import { getTrimmedMessageText } from './chat.svelte';
 

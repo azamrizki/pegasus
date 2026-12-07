@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Checkbox } from '@/components/ui/checkbox';
-    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@/components/ui/field';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
+    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@/frontend/components/ui/field';
 </script>
 
 <div class="w-full max-w-md">

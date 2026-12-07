@@ -4,9 +4,9 @@
      */
     import type { ChatMessage } from './chat.svelte';
 
-    import { Button } from '@/components/ui/button';
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { useMessageScroller } from '@/components/ui/message-scroller';
+    import { Button } from '@/frontend/components/ui/button';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { useMessageScroller } from '@/frontend/components/ui/message-scroller';
 
     import { getTrimmedMessageText } from './chat.svelte';
 

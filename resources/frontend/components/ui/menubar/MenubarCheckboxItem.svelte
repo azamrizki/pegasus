@@ -4,8 +4,8 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { MenuCheckboxItem, MenuItemIndicator } from '@/components/core/menu';
-    import { Icon } from '@/components/ui/icon';
+    import { MenuCheckboxItem, MenuItemIndicator } from '@/frontend/components/core/menu';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types

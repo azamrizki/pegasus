@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+    import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/frontend/components/ui/accordion';
 </script>
 
 <Accordion type="single" collapsible class="w-full" defaultValue="item-1">

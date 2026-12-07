@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup } from '@/components/ui/button-group';
-    import { Icon } from '@/components/ui/icon';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup } from '@/frontend/components/ui/button-group';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <ButtonGroup orientation="vertical" aria-label="Media controls" class="h-fit">

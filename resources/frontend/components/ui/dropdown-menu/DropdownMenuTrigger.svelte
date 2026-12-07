@@ -6,8 +6,8 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
     import { createAttachmentKey } from 'svelte/attachments';
-    import { getMenuContext } from '@/components/core/menu';
-    import { composeEventHandlers } from '@/composables/useMenu.svelte';
+    import { getMenuContext } from '@/frontend/components/core/menu';
+    import { composeEventHandlers } from '@/frontend/composables/useMenu.svelte';
 
     import { getDropdownMenuContext } from './context';
 

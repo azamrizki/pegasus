@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Checkbox } from '@/components/ui/checkbox';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
 </script>
 
 <div class="items-top flex gap-2">

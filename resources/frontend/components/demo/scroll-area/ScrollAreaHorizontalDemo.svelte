@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+    import { ScrollArea, ScrollBar } from '@/frontend/components/ui/scroll-area';
 
     /**
      * define types

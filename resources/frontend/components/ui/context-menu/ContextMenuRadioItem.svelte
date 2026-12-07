@@ -4,8 +4,8 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { MenuItemIndicator, MenuRadioItem } from '@/components/core/menu';
-    import { Icon } from '@/components/ui/icon';
+    import { MenuItemIndicator, MenuRadioItem } from '@/frontend/components/core/menu';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types

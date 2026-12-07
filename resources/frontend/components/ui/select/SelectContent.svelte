@@ -4,13 +4,13 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/composables/usePopper.svelte';
+    import type { PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
     import type { SelectPosition } from './types';
 
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
     import { getSelectContext, setSelectContentContext } from './context';
 

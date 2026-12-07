@@ -4,14 +4,14 @@
      */
     import type { ChatMessage } from './parts/chat.svelte';
 
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import {
         MessageScroller,
         MessageScrollerButton,
         MessageScrollerContent,
         MessageScrollerProvider,
         MessageScrollerViewport,
-    } from '@/components/ui/message-scroller';
+    } from '@/frontend/components/ui/message-scroller';
 
     import MessageAnimated from './parts/MessageAnimated.svelte';
     import ScrollStateFooter from './parts/ScrollStateFooter.svelte';

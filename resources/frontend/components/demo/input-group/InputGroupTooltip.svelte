@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 </script>
 
 <div class="grid w-full max-w-sm gap-4">

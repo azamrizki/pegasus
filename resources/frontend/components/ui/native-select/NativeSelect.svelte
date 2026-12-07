@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLSelectAttributes } from 'svelte/elements';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types

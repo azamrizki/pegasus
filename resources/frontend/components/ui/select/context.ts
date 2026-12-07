@@ -2,8 +2,8 @@
  * define import
  */
 import type { Snippet } from 'svelte';
-import type { Direction } from '@/components/ui/direction';
-import type { Popper } from '@/composables/usePopper.svelte';
+import type { Direction } from '@/frontend/components/ui/direction';
+import type { Popper } from '@/frontend/composables/usePopper.svelte';
 import type { SelectPosition } from './types';
 
 import { createContext } from 'svelte';

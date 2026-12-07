@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/components/ui/command';
-    import { Icon } from '@/components/ui/icon';
+    import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/frontend/components/ui/command';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

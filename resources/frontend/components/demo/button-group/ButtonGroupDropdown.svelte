@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup } from '@/components/ui/button-group';
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup } from '@/frontend/components/ui/button-group';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <ButtonGroup>

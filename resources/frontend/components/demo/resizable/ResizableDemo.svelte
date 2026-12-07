@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+    import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/frontend/components/ui/resizable';
 </script>
 
 <ResizablePanelGroup orientation="horizontal" class="max-w-md rounded-lg border md:min-w-[450px]">

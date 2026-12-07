@@ -2,12 +2,12 @@
     /**
      * define import
      */
-    import type { ChartConfig } from '@/components/ui/chart';
+    import type { ChartConfig } from '@/frontend/components/ui/chart';
 
-    import { PolarGrid, PolarRadiusAxis, Radar, RadarChart } from '@/components/core/chart';
-    import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-    import { Icon } from '@/components/ui/icon';
+    import { PolarGrid, PolarRadiusAxis, Radar, RadarChart } from '@/frontend/components/core/chart';
+    import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/frontend/components/ui/chart';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

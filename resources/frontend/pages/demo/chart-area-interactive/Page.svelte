@@ -2,12 +2,12 @@
     /**
      * define import
      */
-    import type { ChartConfig } from '@/components/ui/chart';
+    import type { ChartConfig } from '@/frontend/components/ui/chart';
 
-    import { Area, AreaChart, CartesianGrid, XAxis } from '@/components/core/chart';
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-    import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    import { Area, AreaChart, CartesianGrid, XAxis } from '@/frontend/components/core/chart';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/frontend/components/ui/chart';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
 
     import { chartData } from './data';
 

@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import PaginationLink from './PaginationLink.svelte';
 

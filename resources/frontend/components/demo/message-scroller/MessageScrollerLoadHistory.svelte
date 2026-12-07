@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { Icon } from '@/components/ui/icon';
-    import { Marker, MarkerContent } from '@/components/ui/marker';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Marker, MarkerContent } from '@/frontend/components/ui/marker';
     import {
         MessageScroller,
         MessageScrollerButton,
@@ -13,15 +13,15 @@
         MessageScrollerItem,
         MessageScrollerProvider,
         MessageScrollerViewport,
-    } from '@/components/ui/message-scroller';
-    import { Toaster, toast } from '@/components/ui/sonner';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    } from '@/frontend/components/ui/message-scroller';
+    import { Toaster, toast } from '@/frontend/components/ui/sonner';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
     import TranscriptRow from './parts/TranscriptRow.svelte';
 
     import { ScriptedChat } from './parts/chat.svelte';
-    import { useSiteToaster } from '@/components/demo/sonner/siteToaster.svelte';
+    import { useSiteToaster } from '@/frontend/components/demo/sonner/siteToaster.svelte';
 
     /**
      * define initialization

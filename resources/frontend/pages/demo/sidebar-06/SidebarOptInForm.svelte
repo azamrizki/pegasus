@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-    import { SidebarInput } from '@/components/ui/sidebar';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { SidebarInput } from '@/frontend/components/ui/sidebar';
 </script>
 
 <Card class="gap-2 py-4 shadow-none">

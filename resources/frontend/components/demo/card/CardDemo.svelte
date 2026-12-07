@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
 </script>
 
 <Card class="w-full max-w-sm">

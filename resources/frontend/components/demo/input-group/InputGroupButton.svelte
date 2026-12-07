@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
-    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
 
     /**
      * define variable

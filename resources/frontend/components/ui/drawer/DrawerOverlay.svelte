@@ -5,8 +5,8 @@
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { usePresence } from '@/composables/usePresence.svelte';
-    import { lockScroll } from '@/composables/useScrollLock';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { lockScroll } from '@/frontend/composables/useScrollLock';
 
     import { getDrawerContext } from './context';
 

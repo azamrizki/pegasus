@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import type { ChartConfig } from '@/components/ui/chart';
+    import type { ChartConfig } from '@/frontend/components/ui/chart';
 
-    import { Pie, PieChart } from '@/components/core/chart';
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-    import { ChartContainer, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
+    import { Pie, PieChart } from '@/frontend/components/core/chart';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { ChartContainer, ChartLegend, ChartLegendContent } from '@/frontend/components/ui/chart';
 
     /**
      * define variable

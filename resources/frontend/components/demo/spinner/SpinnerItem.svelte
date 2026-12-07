@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '@/components/ui/item';
-    import { Progress } from '@/components/ui/progress';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '@/frontend/components/ui/item';
+    import { Progress } from '@/frontend/components/ui/progress';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="flex w-full max-w-md flex-col gap-4 [--radius:1rem]">

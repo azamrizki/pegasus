@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import type { TooltipContentProps, TooltipPayloadEntry } from '@/components/core/chart';
+    import type { TooltipContentProps, TooltipPayloadEntry } from '@/frontend/components/core/chart';
     import type { ChartTooltipFormatterProps } from './types';
     import type { Snippet } from 'svelte';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getChartConfig, getPayloadConfigFromPayload } from './context';
 

@@ -12,8 +12,8 @@
         AttachmentMedia,
         AttachmentTitle,
         AttachmentTrigger,
-    } from '@/components/ui/attachment';
-    import { Icon } from '@/components/ui/icon';
+    } from '@/frontend/components/ui/attachment';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

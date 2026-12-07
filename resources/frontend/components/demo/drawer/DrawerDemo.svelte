@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Bar, BarChart, ResponsiveContainer } from '@/components/core/chart';
-    import { Button } from '@/components/ui/button';
-    import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
-    import { Icon } from '@/components/ui/icon';
+    import { Bar, BarChart, ResponsiveContainer } from '@/frontend/components/core/chart';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/frontend/components/ui/drawer';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

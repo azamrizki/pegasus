@@ -6,7 +6,7 @@ export type {
     ResizableOrientation,
     ResizablePanelSize,
     ResizableSize,
-} from '@/composables/useResizable.svelte';
+} from '@/frontend/composables/useResizable.svelte';
 
 export { default as ResizableHandle } from './ResizableHandle.svelte';
 export { default as ResizablePanel } from './ResizablePanel.svelte';

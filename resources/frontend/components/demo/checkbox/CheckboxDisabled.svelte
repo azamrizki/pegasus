@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Checkbox } from '@/components/ui/checkbox';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
 </script>
 
 <div class="flex items-center space-x-2">

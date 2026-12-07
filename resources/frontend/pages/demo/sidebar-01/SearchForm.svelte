@@ -4,9 +4,9 @@
      */
     import type { HTMLFormAttributes } from 'svelte/elements';
 
-    import { Icon } from '@/components/ui/icon';
-    import { Label } from '@/components/ui/label';
-    import { SidebarGroup, SidebarGroupContent, SidebarInput } from '@/components/ui/sidebar';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Label } from '@/frontend/components/ui/label';
+    import { SidebarGroup, SidebarGroupContent, SidebarInput } from '@/frontend/components/ui/sidebar';
 
     /**
      * define props

@@ -4,8 +4,8 @@
      */
     import type { CalendarGroup } from './data';
 
-    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-    import { Icon } from '@/components/ui/icon';
+    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         SidebarGroup,
         SidebarGroupContent,
@@ -14,7 +14,7 @@
         SidebarMenuButton,
         SidebarMenuItem,
         SidebarSeparator,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

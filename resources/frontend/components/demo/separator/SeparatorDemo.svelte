@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Separator } from '@/components/ui/separator';
+    import { Separator } from '@/frontend/components/ui/separator';
 </script>
 
 <div>

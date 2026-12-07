@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import type { Modifiers } from '@/components/ui/calendar';
+    import type { Modifiers } from '@/frontend/components/ui/calendar';
 
-    import { Calendar, DateLib } from '@/components/ui/calendar';
+    import { Calendar, DateLib } from '@/frontend/components/ui/calendar';
 
     /**
      * define variable

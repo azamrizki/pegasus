@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
-    import { Message, MessageContent, MessageFooter } from '@/components/ui/message';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Message, MessageContent, MessageFooter } from '@/frontend/components/ui/message';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-8 py-12">

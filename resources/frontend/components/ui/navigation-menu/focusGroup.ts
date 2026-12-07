@@ -2,7 +2,7 @@
  * define import
  */
 import type { Attachment } from 'svelte/attachments';
-import type { Direction } from '@/components/ui/direction';
+import type { Direction } from '@/frontend/components/ui/direction';
 
 import { focusFirst } from './utils';
 

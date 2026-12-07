@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/components/ui/command';
-    import { Icon } from '@/components/ui/icon';
+    import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/frontend/components/ui/command';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <Command class="rounded-lg border shadow-md md:min-w-[450px]">

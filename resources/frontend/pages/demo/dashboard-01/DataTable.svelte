@@ -2,14 +2,14 @@
     /**
      * define import
      */
-    import type { CellContext, ColumnDef, HeaderContext, Renderable } from '@/composables/useDataTable.svelte';
+    import type { CellContext, ColumnDef, HeaderContext, Renderable } from '@/frontend/composables/useDataTable.svelte';
     import type { Item } from './data';
 
     import { untrack } from 'svelte';
-    import { useDataTable } from '@/composables/useDataTable.svelte';
-    import { Badge } from '@/components/ui/badge';
-    import { Button } from '@/components/ui/button';
-    import { Checkbox } from '@/components/ui/checkbox';
+    import { useDataTable } from '@/frontend/composables/useDataTable.svelte';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import {
         DropdownMenu,
         DropdownMenuCheckboxItem,
@@ -17,14 +17,14 @@
         DropdownMenuItem,
         DropdownMenuSeparator,
         DropdownMenuTrigger,
-    } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-    import { toast } from '@/components/ui/sonner';
-    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-    import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
+    import { toast } from '@/frontend/components/ui/sonner';
+    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
+    import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/frontend/components/ui/tabs';
 
     import TableCellViewer from './TableCellViewer.svelte';
     import { arrayMove, useSortableRows } from './useSortableRows.svelte';

@@ -4,10 +4,10 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { Direction } from '@/components/ui/direction';
+    import type { Direction } from '@/frontend/components/ui/direction';
 
-    import { useDirection } from '@/components/ui/direction';
-    import { useRovingFocus } from '@/composables/useRovingFocus.svelte';
+    import { useDirection } from '@/frontend/components/ui/direction';
+    import { useRovingFocus } from '@/frontend/composables/useRovingFocus.svelte';
 
     import { setMenubarContext } from './context';
 

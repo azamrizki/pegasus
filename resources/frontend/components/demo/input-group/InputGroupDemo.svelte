@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea } from '@/components/ui/input-group';
-    import { Separator } from '@/components/ui/separator';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea } from '@/frontend/components/ui/input-group';
+    import { Separator } from '@/frontend/components/ui/separator';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 </script>
 
 <div class="grid w-full max-w-sm gap-6">

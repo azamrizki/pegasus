@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Item, ItemContent, ItemMedia, ItemTitle } from '@/frontend/components/ui/item';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]">

@@ -3,7 +3,7 @@
      * define import
      */
     import type { ChatMessage } from './chat.svelte';
-    import type { MessageScrollerDefaultScrollPosition } from '@/components/ui/message-scroller';
+    import type { MessageScrollerDefaultScrollPosition } from '@/frontend/components/ui/message-scroller';
 
     import {
         MessageScroller,
@@ -11,7 +11,7 @@
         MessageScrollerContent,
         MessageScrollerViewport,
         useMessageScroller,
-    } from '@/components/ui/message-scroller';
+    } from '@/frontend/components/ui/message-scroller';
 
     import TranscriptRow from './TranscriptRow.svelte';
 

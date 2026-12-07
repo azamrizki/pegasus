@@ -5,9 +5,9 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { useIsMobile } from '@/composables/useIsMobile.svelte';
+    import { useIsMobile } from '@/frontend/composables/useIsMobile.svelte';
 
-    import { TooltipProvider } from '@/components/ui/tooltip';
+    import { TooltipProvider } from '@/frontend/components/ui/tooltip';
 
     import {
         SIDEBAR_COOKIE_MAX_AGE,

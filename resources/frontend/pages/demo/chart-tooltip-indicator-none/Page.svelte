@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import type { ChartConfig } from '@/components/ui/chart';
+    import type { ChartConfig } from '@/frontend/components/ui/chart';
 
-    import { Bar, BarChart, XAxis } from '@/components/core/chart';
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-    import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+    import { Bar, BarChart, XAxis } from '@/frontend/components/core/chart';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/frontend/components/ui/chart';
 
     /**
      * define variable

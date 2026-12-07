@@ -6,9 +6,9 @@
      * `[&_svg:not([class*='size-'])]:size-4` beats them by specificity (the icons render at 16px), while
      * here the Button's rule sits in @layer components and any utility would win over it.
      */
-    import { Button } from '@/components/ui/button';
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
+    import { Button } from '@/frontend/components/ui/button';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * stand-in for next-themes' setTheme: toggles the `dark` class on <html> and remembers the choice

@@ -2,20 +2,20 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupButton } from '@/frontend/components/ui/input-group';
     import {
         MessageScroller,
         MessageScrollerButton,
         MessageScrollerContent,
         MessageScrollerProvider,
         MessageScrollerViewport,
-    } from '@/components/ui/message-scroller';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    } from '@/frontend/components/ui/message-scroller';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
     import MessageAnimated from './parts/MessageAnimated.svelte';
 

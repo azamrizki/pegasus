@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Label } from '@/components/ui/label';
+    import { Label } from '@/frontend/components/ui/label';
 
     /**
      * define types

@@ -6,7 +6,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
     import type { SidebarCollapsible, SidebarSide, SidebarVariant } from './types';
 
-    import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+    import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
 
     import { SIDEBAR_WIDTH_MOBILE, getSidebarContext } from './context';
 

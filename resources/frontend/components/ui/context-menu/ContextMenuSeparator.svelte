@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { MenuSeparator } from '@/components/core/menu';
+    import { MenuSeparator } from '@/frontend/components/core/menu';
 
     /**
      * define types

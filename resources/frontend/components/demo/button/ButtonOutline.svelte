@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
+    import { Button } from '@/frontend/components/ui/button';
 </script>
 
 <Button variant="outline">Outline</Button>

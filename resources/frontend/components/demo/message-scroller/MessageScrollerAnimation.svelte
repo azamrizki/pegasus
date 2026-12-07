@@ -4,18 +4,18 @@
      */
     import type { MessageAnimationId } from './parts/animations';
 
-    import { Button } from '@/components/ui/button';
-    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-    import { Icon } from '@/components/ui/icon';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         MessageScroller,
         MessageScrollerButton,
         MessageScrollerContent,
         MessageScrollerProvider,
         MessageScrollerViewport,
-    } from '@/components/ui/message-scroller';
-    import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    } from '@/frontend/components/ui/message-scroller';
+    import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
 
     import MessageAnimated from './parts/MessageAnimated.svelte';
 

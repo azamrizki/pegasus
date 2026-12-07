@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+    import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
     /**
      * define variable

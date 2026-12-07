@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
 
-    import { Menu } from '@/components/core/menu';
+    import { Menu } from '@/frontend/components/core/menu';
 
     import { getMenubarContext, setMenubarMenuContext } from './context';
 

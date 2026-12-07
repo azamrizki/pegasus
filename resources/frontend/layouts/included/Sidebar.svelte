@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import type { IconName } from '@/components/ui/icon';
+    import type { IconName } from '@/frontend/components/ui/icon';
 
-    import { blockExamples, demoGroups } from '@/components/demo/registry';
-    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-    import { Icon } from '@/components/ui/icon';
+    import { blockExamples, demoGroups } from '@/frontend/components/demo/registry';
+    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         Sidebar,
         SidebarContent,
@@ -22,7 +22,7 @@
         SidebarMenuSubItem,
         SidebarRail,
         useSidebar,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     import NavUser from './NavUser.svelte';
 

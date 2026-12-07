@@ -5,14 +5,14 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/composables/usePopper.svelte';
+    import type { PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
     import type { Point } from './grace';
 
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
     import { getTooltipContext } from './context';
     import { getGraceArea, isPointInPolygon } from './grace';

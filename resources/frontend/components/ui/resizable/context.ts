@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { ResizableGroup } from '@/composables/useResizable.svelte';
+import type { ResizableGroup } from '@/frontend/composables/useResizable.svelte';
 
 import { createContext } from 'svelte';
 

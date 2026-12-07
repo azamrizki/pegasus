@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSet, FieldTitle } from '@/components/ui/field';
-    import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSet, FieldTitle } from '@/frontend/components/ui/field';
+    import { RadioGroup, RadioGroupItem } from '@/frontend/components/ui/radio-group';
 </script>
 
 <div class="w-full max-w-md">

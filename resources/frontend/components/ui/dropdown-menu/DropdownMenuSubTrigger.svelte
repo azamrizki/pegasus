@@ -4,8 +4,8 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { MenuSubTrigger } from '@/components/core/menu';
-    import { Icon } from '@/components/ui/icon';
+    import { MenuSubTrigger } from '@/frontend/components/core/menu';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types

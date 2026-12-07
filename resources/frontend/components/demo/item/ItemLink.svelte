@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/frontend/components/ui/item';
 </script>
 
 <div class="flex w-full max-w-md flex-col gap-4">

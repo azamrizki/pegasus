@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
     import { getAccordionContext, getAccordionItemContext } from './context';
 
     /**

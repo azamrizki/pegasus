@@ -3,10 +3,10 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { Direction } from '@/components/ui/direction';
+    import type { Direction } from '@/frontend/components/ui/direction';
 
-    import { useDirection } from '@/components/ui/direction';
-    import { usePopper } from '@/composables/usePopper.svelte';
+    import { useDirection } from '@/frontend/components/ui/direction';
+    import { usePopper } from '@/frontend/composables/usePopper.svelte';
 
     import { setMenuContext, setMenuRootContext } from './context';
 

@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Input } from '@/components/ui/input';
+    import { Input } from '@/frontend/components/ui/input';
 </script>
 
 <Input type="email" placeholder="Email" />

@@ -3,9 +3,9 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { Direction } from '@/components/ui/direction';
+    import type { Direction } from '@/frontend/components/ui/direction';
 
-    import { Menu } from '@/components/core/menu';
+    import { Menu } from '@/frontend/components/core/menu';
 
     import { setDropdownMenuContext } from './context';
 

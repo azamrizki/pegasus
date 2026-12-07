@@ -4,14 +4,14 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
 
     import { onMount } from 'svelte';
-    import { Icon } from '@/components/ui/icon';
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { focus, focusScope, useFocusGuards } from '@/composables/useFocusScope.svelte';
-    import { usePresence } from '@/composables/usePresence.svelte';
-    import { hideOthers } from '@/composables/useScrollLock';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { focus, focusScope, useFocusGuards } from '@/frontend/composables/useFocusScope.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { hideOthers } from '@/frontend/composables/useScrollLock';
 
     import DialogClose from './DialogClose.svelte';
     import DialogOverlay from './DialogOverlay.svelte';

@@ -7,7 +7,7 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
     import { createAttachmentKey } from 'svelte/attachments';
-    import { getDialogContext } from '@/components/ui/dialog/context';
+    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
 
     /**
      * define types

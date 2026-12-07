@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
 </script>
 
 <div class="grid w-full max-w-sm items-center gap-3">

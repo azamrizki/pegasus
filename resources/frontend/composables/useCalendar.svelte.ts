@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { DateLib } from '@/components/ui/calendar/dateLib';
+import type { DateLib } from '@/frontend/components/ui/calendar/dateLib';
 import type {
     CalendarDay,
     CalendarMode,
@@ -12,7 +12,7 @@ import type {
     DropdownOption,
     Matcher,
     Modifiers,
-} from '@/components/ui/calendar/types';
+} from '@/frontend/components/ui/calendar/types';
 
 import {
     addDays,
@@ -21,7 +21,7 @@ import {
     differenceInCalendarDays,
     isSameDay,
     rangeIncludesDate,
-} from '@/components/ui/calendar/dateLib';
+} from '@/frontend/components/ui/calendar/dateLib';
 
 /**
  * define types

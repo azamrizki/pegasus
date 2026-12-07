@@ -5,8 +5,8 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
     import { untrack } from 'svelte';
-    import { Icon } from '@/components/ui/icon';
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
     import { getRadioGroupContext } from './context';
 
     /**

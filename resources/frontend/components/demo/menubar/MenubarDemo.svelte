@@ -16,7 +16,7 @@
         MenubarSubContent,
         MenubarSubTrigger,
         MenubarTrigger,
-    } from '@/components/ui/menubar';
+    } from '@/frontend/components/ui/menubar';
 </script>
 
 <Menubar>

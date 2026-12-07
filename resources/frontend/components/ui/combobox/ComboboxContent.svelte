@@ -4,13 +4,13 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { Align, Side } from '@/composables/usePopper.svelte';
+    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
     import type { ComboboxAnchorRef } from './types';
 
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
     import { getComboboxContext, setComboboxPopupContext } from './context';
     import { VISUALLY_HIDDEN } from './utils';

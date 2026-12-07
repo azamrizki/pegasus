@@ -1,4 +1,4 @@
-import type { AppRelease, Auth, Flash } from '@/types/auth';
+import type { AppRelease, Auth, Flash } from '@/frontend/types/auth';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {

@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-    import { Icon } from '@/components/ui/icon';
+    import { Alert, AlertDescription, AlertTitle } from '@/frontend/components/ui/alert';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <div class="grid w-full max-w-xl items-start gap-4">

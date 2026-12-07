@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import type { LegendContentProps } from '@/components/core/chart';
+    import type { LegendContentProps } from '@/frontend/components/core/chart';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getChartConfig, getPayloadConfigFromPayload } from './context';
 

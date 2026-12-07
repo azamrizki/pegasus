@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <Empty class="w-full">

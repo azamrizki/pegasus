@@ -10,9 +10,9 @@
         AttachmentDescription,
         AttachmentMedia,
         AttachmentTitle,
-    } from '@/components/ui/attachment';
-    import { Icon } from '@/components/ui/icon';
-    import { Spinner } from '@/components/ui/spinner';
+    } from '@/frontend/components/ui/attachment';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="mx-auto flex w-full max-w-sm flex-col gap-2 py-12">

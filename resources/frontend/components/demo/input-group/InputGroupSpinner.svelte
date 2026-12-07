@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/frontend/components/ui/input-group';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="grid w-full max-w-sm gap-4">

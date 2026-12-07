@@ -6,13 +6,13 @@
  */
 :is(.ui-sidebar-container, .ui-sidebar-mobile):has(.app-sidebar-header) {
     /** padding-box: the photo stops inside the border, so no sharp sliver shows through the border line */
-    background: url('@/images/sidebar-light.webp') center / cover no-repeat padding-box;
+    background: url('@/assets/images/sidebar-light.webp') center / cover no-repeat padding-box;
 
     /** Hover and active rows tint the glass instead of covering it */
     --sidebar-accent: oklch(1 0 0 / 55%);
 
     .dark & {
-        background-image: url('@/images/sidebar-dark.webp');
+        background-image: url('@/assets/images/sidebar-dark.webp');
         --sidebar-accent: oklch(1 0 0 / 10%);
     }
 }

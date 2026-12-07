@@ -2,13 +2,13 @@
     /**
      * define import
      */
-    import type { IconName } from '@/components/ui/icon';
+    import type { IconName } from '@/frontend/components/ui/icon';
 
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
-    import { Message, MessageContent, MessageFooter } from '@/components/ui/message';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Message, MessageContent, MessageFooter } from '@/frontend/components/ui/message';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
     /**
      * define types

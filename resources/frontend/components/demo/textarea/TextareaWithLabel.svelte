@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Label } from '@/components/ui/label';
-    import { Textarea } from '@/components/ui/textarea';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 </script>
 
 <div class="grid w-full gap-3">

@@ -6,7 +6,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
     import type { ComboboxItemRecord } from './context';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getComboboxContext } from './context';
 

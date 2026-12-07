@@ -9,8 +9,8 @@
         BreadcrumbList,
         BreadcrumbPage,
         BreadcrumbSeparator,
-    } from '@/components/ui/breadcrumb';
-    import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/breadcrumb';
+    import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/frontend/components/ui/sidebar';
 
     import AppSidebar from './AppSidebar.svelte';
 </script>

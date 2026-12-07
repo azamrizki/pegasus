@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { IconName } from '@/components/ui/icon';
+    import type { IconName } from '@/frontend/components/ui/icon';
 
     import {
         Breadcrumb,
@@ -11,10 +11,10 @@
         BreadcrumbList,
         BreadcrumbPage,
         BreadcrumbSeparator,
-    } from '@/components/ui/breadcrumb';
-    import { Button } from '@/components/ui/button';
-    import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-    import { Icon } from '@/components/ui/icon';
+    } from '@/frontend/components/ui/breadcrumb';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/frontend/components/ui/dialog';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         Sidebar,
         SidebarContent,
@@ -24,7 +24,7 @@
         SidebarMenuButton,
         SidebarMenuItem,
         SidebarProvider,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

@@ -6,9 +6,9 @@
 
     import { page } from '@inertiajs/svelte';
 
-    import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-    import Sidebar from '@/layouts/included/Sidebar.svelte';
-    import Topbar from '@/layouts/included/Topbar.svelte';
+    import { SidebarInset, SidebarProvider } from '@/frontend/components/ui/sidebar';
+    import Sidebar from '@/frontend/layouts/included/Sidebar.svelte';
+    import Topbar from '@/frontend/layouts/included/Topbar.svelte';
 
     /**
      * define types

@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Input } from '@/components/ui/input';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Input } from '@/frontend/components/ui/input';
 </script>
 
 <div class="flex w-full max-w-sm items-center gap-2">

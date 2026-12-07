@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-    import { Icon } from '@/components/ui/icon';
+    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <div class="grid gap-8 md:grid-cols-2">

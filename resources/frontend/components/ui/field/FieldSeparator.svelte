@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { Separator } from '@/components/ui/separator';
+    import { Separator } from '@/frontend/components/ui/separator';
 
     /**
      * define types

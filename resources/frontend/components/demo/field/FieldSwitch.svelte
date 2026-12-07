@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
-    import { Switch } from '@/components/ui/switch';
+    import { Field, FieldContent, FieldDescription, FieldLabel } from '@/frontend/components/ui/field';
+    import { Switch } from '@/frontend/components/ui/switch';
 </script>
 
 <div class="w-full max-w-md">

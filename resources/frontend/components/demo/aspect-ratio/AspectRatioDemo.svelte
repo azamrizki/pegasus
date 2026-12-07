@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { AspectRatio } from '@/components/ui/aspect-ratio';
+    import { AspectRatio } from '@/frontend/components/ui/aspect-ratio';
 </script>
 
 <AspectRatio ratio={16 / 9} class="rounded-lg bg-muted">

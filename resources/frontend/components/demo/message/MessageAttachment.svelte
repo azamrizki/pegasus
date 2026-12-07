@@ -10,10 +10,10 @@
         AttachmentDescription,
         AttachmentMedia,
         AttachmentTitle,
-    } from '@/components/ui/attachment';
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Icon } from '@/components/ui/icon';
-    import { Message, MessageContent } from '@/components/ui/message';
+    } from '@/frontend/components/ui/attachment';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Message, MessageContent } from '@/frontend/components/ui/message';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-8 py-12">

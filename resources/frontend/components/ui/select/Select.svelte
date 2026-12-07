@@ -3,12 +3,12 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { Direction } from '@/components/ui/direction';
+    import type { Direction } from '@/frontend/components/ui/direction';
     import type { SelectItemRecord, SelectUserSelection } from './context';
 
     import { untrack } from 'svelte';
-    import { useDirection } from '@/components/ui/direction';
-    import { usePopper } from '@/composables/usePopper.svelte';
+    import { useDirection } from '@/frontend/components/ui/direction';
+    import { usePopper } from '@/frontend/composables/usePopper.svelte';
 
     import { setSelectContext } from './context';
     import { shouldShowPlaceholder } from './typeahead';

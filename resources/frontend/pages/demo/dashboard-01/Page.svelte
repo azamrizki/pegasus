@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-    import { Toaster } from '@/components/ui/sonner';
-    import { useSiteToaster } from '@/components/demo/sonner/siteToaster.svelte';
+    import { SidebarInset, SidebarProvider } from '@/frontend/components/ui/sidebar';
+    import { Toaster } from '@/frontend/components/ui/sonner';
+    import { useSiteToaster } from '@/frontend/components/demo/sonner/siteToaster.svelte';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
     import AppSidebar from './AppSidebar.svelte';
     import ChartAreaInteractive from './ChartAreaInteractive.svelte';

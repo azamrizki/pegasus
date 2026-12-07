@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { IconName } from '@/components/ui/icon';
+    import type { IconName } from '@/frontend/components/ui/icon';
 
     import {
         Attachment,
@@ -13,8 +13,8 @@
         AttachmentGroup,
         AttachmentMedia,
         AttachmentTitle,
-    } from '@/components/ui/attachment';
-    import { Icon } from '@/components/ui/icon';
+    } from '@/frontend/components/ui/attachment';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types

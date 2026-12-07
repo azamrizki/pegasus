@@ -4,8 +4,8 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { MenuSubContent } from '@/components/core/menu';
-    import { menuCssVars } from '@/composables/useMenu.svelte';
+    import { MenuSubContent } from '@/frontend/components/core/menu';
+    import { menuCssVars } from '@/frontend/composables/useMenu.svelte';
 
     /**
      * define types

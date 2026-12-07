@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import {
         DropdownMenu,
         DropdownMenuContent,
@@ -11,12 +11,12 @@
         DropdownMenuItem,
         DropdownMenuLabel,
         DropdownMenuTrigger,
-    } from '@/components/ui/dropdown-menu';
-    import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-    import { Icon } from '@/components/ui/icon';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
-    import { Textarea } from '@/components/ui/textarea';
+    } from '@/frontend/components/ui/dropdown-menu';
+    import { Field, FieldGroup, FieldLabel } from '@/frontend/components/ui/field';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 
     /**
      * define variable

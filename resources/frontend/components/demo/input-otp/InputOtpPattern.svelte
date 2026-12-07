@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { InputOTP, InputOTPGroup, InputOTPSlot, REGEXP_ONLY_DIGITS_AND_CHARS } from '@/components/ui/input-otp';
+    import { InputOTP, InputOTPGroup, InputOTPSlot, REGEXP_ONLY_DIGITS_AND_CHARS } from '@/frontend/components/ui/input-otp';
 </script>
 
 <InputOTP maxLength={6} pattern={REGEXP_ONLY_DIGITS_AND_CHARS}>

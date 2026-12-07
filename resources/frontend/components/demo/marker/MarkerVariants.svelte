@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Marker, MarkerContent } from '@/components/ui/marker';
+    import { Marker, MarkerContent } from '@/frontend/components/ui/marker';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-8 py-12">

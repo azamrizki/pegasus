@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 </script>
 
 <NativeSelect>

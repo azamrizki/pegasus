@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Label } from '@/components/ui/label';
-    import { Switch } from '@/components/ui/switch';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Switch } from '@/frontend/components/ui/switch';
 </script>
 
 <div class="flex items-center space-x-2">

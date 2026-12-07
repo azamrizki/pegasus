@@ -2,13 +2,13 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent, BubbleReactions } from '@/components/ui/bubble';
-    import { Button } from '@/components/ui/button';
-    import { Toaster, toast } from '@/components/ui/sonner';
+    import { Bubble, BubbleContent, BubbleReactions } from '@/frontend/components/ui/bubble';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Toaster, toast } from '@/frontend/components/ui/sonner';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
-    import { useSiteToaster } from '@/components/demo/sonner/siteToaster.svelte';
+    import { useSiteToaster } from '@/frontend/components/demo/sonner/siteToaster.svelte';
 
     /**
      * define initialization

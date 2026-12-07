@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import type { CellContext, ColumnDef, HeaderContext, Renderable } from '@/composables/useDataTable.svelte';
+    import type { CellContext, ColumnDef, HeaderContext, Renderable } from '@/frontend/composables/useDataTable.svelte';
 
-    import { useDataTable } from '@/composables/useDataTable.svelte';
-    import { Button } from '@/components/ui/button';
-    import { Checkbox } from '@/components/ui/checkbox';
+    import { useDataTable } from '@/frontend/composables/useDataTable.svelte';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import {
         DropdownMenu,
         DropdownMenuCheckboxItem,
@@ -15,10 +15,10 @@
         DropdownMenuLabel,
         DropdownMenuSeparator,
         DropdownMenuTrigger,
-    } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
-    import { Input } from '@/components/ui/input';
-    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+    } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
     /**
      * define types

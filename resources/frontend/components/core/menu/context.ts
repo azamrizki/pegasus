@@ -1,9 +1,9 @@
 /**
  * define import
  */
-import type { Direction } from '@/components/ui/direction';
-import type { CheckedState, MenuContentState } from '@/composables/useMenu.svelte';
-import type { Popper } from '@/composables/usePopper.svelte';
+import type { Direction } from '@/frontend/components/ui/direction';
+import type { CheckedState, MenuContentState } from '@/frontend/composables/useMenu.svelte';
+import type { Popper } from '@/frontend/composables/usePopper.svelte';
 
 import { createContext } from 'svelte';
 

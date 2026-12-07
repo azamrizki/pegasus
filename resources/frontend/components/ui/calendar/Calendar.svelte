@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ButtonVariant } from '@/components/ui/button';
+    import type { ButtonVariant } from '@/frontend/components/ui/button';
     import type {
         CalendarClassNames,
         CalendarComponents,
@@ -18,10 +18,10 @@
         Matcher,
         Modifiers,
     } from './types';
-    import type { MoveBy, MoveDir } from '@/composables/useCalendar.svelte';
+    import type { MoveBy, MoveDir } from '@/frontend/composables/useCalendar.svelte';
 
-    import { useCalendar } from '@/composables/useCalendar.svelte';
-    import { Icon } from '@/components/ui/icon';
+    import { useCalendar } from '@/frontend/composables/useCalendar.svelte';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import CalendarDayButton from './CalendarDayButton.svelte';
 

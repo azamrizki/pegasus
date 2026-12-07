@@ -2,13 +2,13 @@
     /**
      * define import
      */
-    import type { IconName } from '@/components/ui/icon';
+    import type { IconName } from '@/frontend/components/ui/icon';
 
     import { onMount } from 'svelte';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
-    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-    import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
+    import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

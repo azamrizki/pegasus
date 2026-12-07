@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { IconName } from '@/components/ui/icon';
+import type { IconName } from '@/frontend/components/ui/icon';
 
 /**
  * define types

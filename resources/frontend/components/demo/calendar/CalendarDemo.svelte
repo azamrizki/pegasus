@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Calendar } from '@/components/ui/calendar';
+    import { Calendar } from '@/frontend/components/ui/calendar';
 
     /**
      * define variable

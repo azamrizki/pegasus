@@ -5,11 +5,11 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
     import type { NavigationMenuItemContext, NavigationMenuLayerHandlers } from './context';
 
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { getTabbables } from '@/composables/useFocusScope.svelte';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { getTabbables } from '@/frontend/composables/useFocusScope.svelte';
 
     import { FocusGroup } from './focusGroup';
     import { ROOT_CONTENT_DISMISS, focusFirst } from './utils';

@@ -6,12 +6,12 @@
     import type { ComponentProps } from 'svelte';
     import type { MessageAnimationPreset } from './animations';
     import type { ChatMessage } from './chat.svelte';
-    import type { BubbleVariant } from '@/components/ui/bubble';
+    import type { BubbleVariant } from '@/frontend/components/ui/bubble';
 
     import { untrack } from 'svelte';
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Message, MessageContent } from '@/components/ui/message';
-    import { MessageScrollerItem } from '@/components/ui/message-scroller';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Message, MessageContent } from '@/frontend/components/ui/message';
+    import { MessageScrollerItem } from '@/frontend/components/ui/message-scroller';
 
     import { MESSAGE_ANIMATIONS } from './animations';
     import { getParagraphs } from './chat.svelte';

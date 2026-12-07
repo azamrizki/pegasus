@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+    import { SidebarInset, SidebarProvider } from '@/frontend/components/ui/sidebar';
 
     import AppSidebar from './AppSidebar.svelte';
     import SiteHeader from './SiteHeader.svelte';

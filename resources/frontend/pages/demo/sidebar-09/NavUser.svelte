@@ -4,7 +4,7 @@
      */
     import type { User } from './data';
 
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
     import {
         DropdownMenu,
         DropdownMenuContent,
@@ -13,9 +13,9 @@
         DropdownMenuLabel,
         DropdownMenuSeparator,
         DropdownMenuTrigger,
-    } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
-    import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

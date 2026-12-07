@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { Marker, MarkerContent, MarkerIcon } from '@/components/ui/marker';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Marker, MarkerContent, MarkerIcon } from '@/frontend/components/ui/marker';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-12 py-12">

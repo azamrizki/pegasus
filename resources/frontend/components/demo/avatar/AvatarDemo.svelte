@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
 </script>
 
 <div class="flex flex-row flex-wrap items-center gap-12">

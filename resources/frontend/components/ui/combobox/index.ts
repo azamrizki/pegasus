@@ -17,5 +17,5 @@ export { default as ComboboxList } from './ComboboxList.svelte';
 export { default as ComboboxSeparator } from './ComboboxSeparator.svelte';
 export { default as ComboboxTrigger } from './ComboboxTrigger.svelte';
 export { default as ComboboxValue } from './ComboboxValue.svelte';
-export { useComboboxAnchor } from '@/composables/useComboboxAnchor.svelte';
+export { useComboboxAnchor } from '@/frontend/composables/useComboboxAnchor.svelte';
 export type { ComboboxAnchorRef, ComboboxChangeReason, ComboboxFilter, ComboboxItemGroup } from './types';

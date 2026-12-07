@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         Sidebar,
         SidebarContent,
@@ -15,7 +15,7 @@
         SidebarMenuItem,
         SidebarRail,
         SidebarSeparator,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     import Calendars from './Calendars.svelte';
     import { data } from './data';

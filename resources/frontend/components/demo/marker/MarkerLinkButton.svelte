@@ -4,13 +4,13 @@
      */
     import type { ClassValue } from 'svelte/elements';
 
-    import { Icon } from '@/components/ui/icon';
-    import { Marker, MarkerContent, MarkerIcon } from '@/components/ui/marker';
-    import { Toaster, toast } from '@/components/ui/sonner';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Marker, MarkerContent, MarkerIcon } from '@/frontend/components/ui/marker';
+    import { Toaster, toast } from '@/frontend/components/ui/sonner';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
-    import { useSiteToaster } from '@/components/demo/sonner/siteToaster.svelte';
+    import { useSiteToaster } from '@/frontend/components/demo/sonner/siteToaster.svelte';
 
     /**
      * define initialization

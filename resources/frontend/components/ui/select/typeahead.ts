@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import { wrapArray } from '@/composables/useMenu.svelte';
+import { wrapArray } from '@/frontend/composables/useMenu.svelte';
 
 /**
  * define types

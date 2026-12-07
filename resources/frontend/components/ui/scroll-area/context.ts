@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { Direction } from '@/components/ui/direction';
+import type { Direction } from '@/frontend/components/ui/direction';
 
 import { createContext } from 'svelte';
 

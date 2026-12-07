@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/frontend/components/ui/command';
     import {
         DropdownMenu,
         DropdownMenuContent,
@@ -16,8 +16,8 @@
         DropdownMenuSubContent,
         DropdownMenuSubTrigger,
         DropdownMenuTrigger,
-    } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
+    } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

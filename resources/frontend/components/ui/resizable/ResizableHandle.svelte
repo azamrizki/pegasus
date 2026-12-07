@@ -4,7 +4,7 @@
      */
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
     import { getResizableGroupContext } from './context';
 
     /**

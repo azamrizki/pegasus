@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Badge } from '@/components/ui/badge';
-    import { Spinner } from '@/components/ui/spinner';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="flex items-center gap-4 [--radius:1.2rem]">

@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { ButtonGroup, ButtonGroupText } from '@/components/ui/button-group';
-    import { Icon } from '@/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-    import { Label } from '@/components/ui/label';
+    import { ButtonGroup, ButtonGroupText } from '@/frontend/components/ui/button-group';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import { Label } from '@/frontend/components/ui/label';
 </script>
 
 <div class="grid w-full max-w-sm gap-6">

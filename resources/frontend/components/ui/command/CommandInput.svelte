@@ -5,7 +5,7 @@
     import type { HTMLInputAttributes } from 'svelte/elements';
 
     import { tick } from 'svelte';
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getCommandContext } from './context';
 

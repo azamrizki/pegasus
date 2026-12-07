@@ -2,12 +2,12 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Checkbox } from '@/components/ui/checkbox';
-    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@/components/ui/field';
-    import { Input } from '@/components/ui/input';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-    import { Textarea } from '@/components/ui/textarea';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
+    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@/frontend/components/ui/field';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 
     /**
      * define variable

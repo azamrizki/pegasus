@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
 
-    import { MenuSub } from '@/components/core/menu';
+    import { MenuSub } from '@/frontend/components/core/menu';
 
     /**
      * define types

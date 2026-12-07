@@ -7,8 +7,8 @@
     import type { ComboboxChipRecord } from './context';
 
     import { tick } from 'svelte';
-    import { Button } from '@/components/ui/button';
-    import { Icon } from '@/components/ui/icon';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { getComboboxChipsContext, getComboboxContext } from './context';
 

@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
     import {
         Sidebar,
         SidebarContent,
@@ -16,7 +16,7 @@
         SidebarMenuSub,
         SidebarMenuSubButton,
         SidebarMenuSubItem,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     import { data } from './data';
 

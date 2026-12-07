@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
+    import { Button } from '@/frontend/components/ui/button';
     import {
         DropdownMenu,
         DropdownMenuCheckboxItem,
@@ -10,7 +10,7 @@
         DropdownMenuLabel,
         DropdownMenuSeparator,
         DropdownMenuTrigger,
-    } from '@/components/ui/dropdown-menu';
+    } from '@/frontend/components/ui/dropdown-menu';
 
     /**
      * define variable

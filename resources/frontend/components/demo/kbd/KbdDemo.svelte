@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Kbd, KbdGroup } from '@/components/ui/kbd';
+    import { Kbd, KbdGroup } from '@/frontend/components/ui/kbd';
 </script>
 
 <div class="flex flex-col items-center gap-4">

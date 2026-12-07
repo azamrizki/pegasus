@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Spinner } from '@/components/ui/spinner';
+    import { Spinner } from '@/frontend/components/ui/spinner';
 </script>
 
 <div class="flex items-center gap-6">

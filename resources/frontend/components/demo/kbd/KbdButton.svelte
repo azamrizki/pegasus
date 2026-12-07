@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Kbd } from '@/components/ui/kbd';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Kbd } from '@/frontend/components/ui/kbd';
 </script>
 
 <div class="flex flex-wrap items-center gap-4">

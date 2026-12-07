@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
-    import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
 </script>
 
 <ToggleGroup type="multiple" variant="outline">

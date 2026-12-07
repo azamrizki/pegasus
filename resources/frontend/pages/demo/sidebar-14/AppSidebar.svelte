@@ -18,7 +18,7 @@
         SidebarMenuSubButton,
         SidebarMenuSubItem,
         SidebarRail,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     import { data } from './data';
 

@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Textarea } from '@/components/ui/textarea';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 </script>
 
 <Textarea placeholder="Type your message here." disabled />

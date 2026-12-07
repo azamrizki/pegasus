@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Field, FieldDescription, FieldTitle } from '@/components/ui/field';
-    import { Slider } from '@/components/ui/slider';
+    import { Field, FieldDescription, FieldTitle } from '@/frontend/components/ui/field';
+    import { Slider } from '@/frontend/components/ui/slider';
 
     /**
      * define variable

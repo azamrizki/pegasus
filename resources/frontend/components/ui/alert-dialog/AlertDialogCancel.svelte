@@ -5,10 +5,10 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLButtonAttributes } from 'svelte/elements';
-    import type { ButtonSize, ButtonVariant } from '@/components/ui/button';
+    import type { ButtonSize, ButtonVariant } from '@/frontend/components/ui/button';
 
-    import { Button } from '@/components/ui/button';
-    import { getDialogContext } from '@/components/ui/dialog/context';
+    import { Button } from '@/frontend/components/ui/button';
+    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
 
     import { getAlertDialogContentContext } from './context';
 

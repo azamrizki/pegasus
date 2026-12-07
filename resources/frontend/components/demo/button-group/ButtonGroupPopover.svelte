@@ -2,12 +2,12 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup } from '@/components/ui/button-group';
-    import { Icon } from '@/components/ui/icon';
-    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-    import { Separator } from '@/components/ui/separator';
-    import { Textarea } from '@/components/ui/textarea';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup } from '@/frontend/components/ui/button-group';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
+    import { Separator } from '@/frontend/components/ui/separator';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 </script>
 
 <ButtonGroup>

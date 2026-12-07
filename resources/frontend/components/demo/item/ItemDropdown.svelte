@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-    import { Button } from '@/components/ui/button';
-    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-    import { Icon } from '@/components/ui/icon';
-    import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
+    import { Button } from '@/frontend/components/ui/button';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/frontend/components/ui/item';
 
     /**
      * define variable

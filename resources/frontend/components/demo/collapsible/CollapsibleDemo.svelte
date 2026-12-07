@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-    import { Icon } from '@/components/ui/icon';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

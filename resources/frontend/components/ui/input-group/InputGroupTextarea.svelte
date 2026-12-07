@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Textarea } from '@/components/ui/textarea';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 
     /**
      * define types

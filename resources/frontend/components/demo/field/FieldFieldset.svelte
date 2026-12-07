@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-    import { Input } from '@/components/ui/input';
+    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/frontend/components/ui/field';
+    import { Input } from '@/frontend/components/ui/input';
 </script>
 
 <div class="w-full max-w-md space-y-6">

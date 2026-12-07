@@ -5,11 +5,11 @@
     import type { Attachment } from 'svelte/attachments';
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { Direction } from '@/components/ui/direction';
+    import type { Direction } from '@/frontend/components/ui/direction';
     import type { ScrollAreaMetrics, ScrollAreaOrientation, ScrollAreaScrollbarSlot, ScrollAreaType } from './context';
 
     import { onDestroy } from 'svelte';
-    import { useDirection } from '@/components/ui/direction';
+    import { useDirection } from '@/frontend/components/ui/direction';
     import { setScrollAreaContext } from './context';
 
     import ScrollBar from './ScrollBar.svelte';

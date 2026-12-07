@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent, BubbleReactions } from '@/components/ui/bubble';
+    import { Bubble, BubbleContent, BubbleReactions } from '@/frontend/components/ui/bubble';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-12 py-12">

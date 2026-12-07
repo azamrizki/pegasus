@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import LoginForm from './LoginForm.svelte';
 </script>

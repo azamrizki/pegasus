@@ -7,7 +7,7 @@
     import type { ComboboxChangeReason, ComboboxFilter } from './types';
 
     import { tick, untrack } from 'svelte';
-    import { usePopper } from '@/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/composables/usePopper.svelte';
 
     import { setComboboxContext } from './context';
     import {

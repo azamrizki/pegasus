@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
 
-    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
 
     import Command from './Command.svelte';
 

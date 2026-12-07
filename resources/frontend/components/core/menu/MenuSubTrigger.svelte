@@ -5,7 +5,7 @@
     import type { ComponentProps } from 'svelte';
 
     import { onDestroy } from 'svelte';
-    import { SUB_OPEN_KEYS, composeEventHandlers, whenMouse } from '@/composables/useMenu.svelte';
+    import { SUB_OPEN_KEYS, composeEventHandlers, whenMouse } from '@/frontend/composables/useMenu.svelte';
 
     import MenuItemImpl from './MenuItemImpl.svelte';
     import { getMenuContentContext, getMenuContext, getMenuRootContext, getMenuSubContext } from './context';

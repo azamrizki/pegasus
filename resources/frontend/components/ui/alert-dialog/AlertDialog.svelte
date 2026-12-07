@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
 
-    import { Dialog } from '@/components/ui/dialog';
+    import { Dialog } from '@/frontend/components/ui/dialog';
 
     /**
      * define types

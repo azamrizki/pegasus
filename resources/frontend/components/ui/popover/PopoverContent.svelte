@@ -4,16 +4,16 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/composables/usePopper.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
 
     import { onMount } from 'svelte';
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { focus, focusScope, useFocusGuards } from '@/composables/useFocusScope.svelte';
-    import { usePresence } from '@/composables/usePresence.svelte';
-    import { hideOthers, lockScroll } from '@/composables/useScrollLock';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { focus, focusScope, useFocusGuards } from '@/frontend/composables/useFocusScope.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { hideOthers, lockScroll } from '@/frontend/composables/useScrollLock';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
     import { getPopoverContext } from './context';
 

@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-    import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/components/ui/bubble';
-    import { Marker, MarkerContent } from '@/components/ui/marker';
-    import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/components/ui/message';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
+    import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from '@/frontend/components/ui/bubble';
+    import { Marker, MarkerContent } from '@/frontend/components/ui/marker';
+    import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/frontend/components/ui/message';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-6 py-12">

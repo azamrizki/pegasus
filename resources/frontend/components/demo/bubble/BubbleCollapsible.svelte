@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Button } from '@/components/ui/button';
-    import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible';
-    import { Icon } from '@/components/ui/icon';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Collapsible, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define variable

@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@/components/ui/field';
-    import { Input } from '@/components/ui/input';
-    import { Textarea } from '@/components/ui/textarea';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@/frontend/components/ui/field';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 </script>
 
 <div class="w-full max-w-4xl">

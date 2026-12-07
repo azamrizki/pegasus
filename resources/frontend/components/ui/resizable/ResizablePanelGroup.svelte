@@ -4,9 +4,9 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ResizableLayout, ResizableOrientation } from '@/composables/useResizable.svelte';
+    import type { ResizableLayout, ResizableOrientation } from '@/frontend/composables/useResizable.svelte';
 
-    import { ResizableGroup } from '@/composables/useResizable.svelte';
+    import { ResizableGroup } from '@/frontend/composables/useResizable.svelte';
     import { setResizableGroupContext } from './context';
 
     /**

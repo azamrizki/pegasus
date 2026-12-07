@@ -3,9 +3,9 @@
  */
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
-import type { Direction } from '@/components/ui/direction';
-import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
-import type { Orientation } from '@/composables/useRovingFocus.svelte';
+import type { Direction } from '@/frontend/components/ui/direction';
+import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+import type { Orientation } from '@/frontend/composables/useRovingFocus.svelte';
 import type { FocusGroup } from './focusGroup';
 
 import { createContext } from 'svelte';

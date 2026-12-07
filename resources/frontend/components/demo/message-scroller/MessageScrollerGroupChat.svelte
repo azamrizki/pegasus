@@ -2,14 +2,14 @@
     /**
      * define import
      */
-    import type { BubbleVariant } from '@/components/ui/bubble';
+    import type { BubbleVariant } from '@/frontend/components/ui/bubble';
 
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Button } from '@/components/ui/button';
-    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { Icon } from '@/components/ui/icon';
-    import { Marker, MarkerContent } from '@/components/ui/marker';
-    import { Message, MessageContent, MessageHeader } from '@/components/ui/message';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Marker, MarkerContent } from '@/frontend/components/ui/marker';
+    import { Message, MessageContent, MessageHeader } from '@/frontend/components/ui/message';
     import {
         MessageScroller,
         MessageScrollerButton,
@@ -17,8 +17,8 @@
         MessageScrollerItem,
         MessageScrollerProvider,
         MessageScrollerViewport,
-    } from '@/components/ui/message-scroller';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    } from '@/frontend/components/ui/message-scroller';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
     /**
      * define types

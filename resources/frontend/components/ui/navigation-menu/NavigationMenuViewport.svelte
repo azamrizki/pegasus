@@ -6,7 +6,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { onDestroy, untrack } from 'svelte';
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
 
     import NavigationMenuViewportItem from './NavigationMenuViewportItem.svelte';
 

@@ -2,13 +2,13 @@
     /**
      * define import
      */
-    import type { PieSectorShapeProps } from '@/components/core/chart';
-    import type { ChartConfig } from '@/components/ui/chart';
+    import type { PieSectorShapeProps } from '@/frontend/components/core/chart';
+    import type { ChartConfig } from '@/frontend/components/ui/chart';
 
-    import { Label, Pie, PieChart, Sector } from '@/components/core/chart';
-    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-    import { ChartContainer, ChartStyle, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    import { Label, Pie, PieChart, Sector } from '@/frontend/components/core/chart';
+    import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { ChartContainer, ChartStyle, ChartTooltip, ChartTooltipContent } from '@/frontend/components/ui/chart';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
 
     /**
      * define variable

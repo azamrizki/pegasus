@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Textarea } from '@/components/ui/textarea';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 </script>
 
 <div class="grid w-full gap-2">

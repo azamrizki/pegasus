@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup, ButtonGroupSeparator as Separator } from '@/components/ui/button-group';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup, ButtonGroupSeparator as Separator } from '@/frontend/components/ui/button-group';
 </script>
 
 <ButtonGroup>

@@ -1,8 +1,8 @@
 /**
  * define import
  */
-import type { TooltipPayloadEntry } from '@/components/core/chart';
-import type { IconName } from '@/components/ui/icon';
+import type { TooltipPayloadEntry } from '@/frontend/components/core/chart';
+import type { IconName } from '@/frontend/components/ui/icon';
 import type { Component } from 'svelte';
 
 /**

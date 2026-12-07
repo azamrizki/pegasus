@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Toaster, toast } from '@/components/ui/sonner';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Toaster, toast } from '@/frontend/components/ui/sonner';
 
-    import Portal from '@/components/core/Portal.svelte';
+    import Portal from '@/frontend/components/core/Portal.svelte';
 
     import { useSiteToaster } from './siteToaster.svelte';
 

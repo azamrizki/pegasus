@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup } from '@/components/ui/button-group';
-    import { Icon } from '@/components/ui/icon';
-    import { Input } from '@/components/ui/input';
-    import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup } from '@/frontend/components/ui/button-group';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
+    import { Select, SelectContent, SelectItem, SelectTrigger } from '@/frontend/components/ui/select';
 
     /**
      * define variable

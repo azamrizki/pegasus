@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
-    import { usePopper } from '@/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/composables/usePopper.svelte';
 
     import { setHoverCardContext } from './context';
 

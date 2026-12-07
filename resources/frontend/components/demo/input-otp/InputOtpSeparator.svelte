@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@/components/ui/input-otp';
+    import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@/frontend/components/ui/input-otp';
 </script>
 
 <InputOTP maxLength={6}>

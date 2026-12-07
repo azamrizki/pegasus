@@ -4,11 +4,11 @@
      */
     import { page } from '@inertiajs/svelte';
 
-    import { Button } from '@/components/ui/button';
-    import { Card, CardContent } from '@/components/ui/card';
-    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
-    import { Icon } from '@/components/ui/icon';
-    import { Input } from '@/components/ui/input';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardContent } from '@/frontend/components/ui/card';
+    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/frontend/components/ui/field';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
 
     /**
      * define variable

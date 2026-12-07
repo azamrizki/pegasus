@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Skeleton } from '@/components/ui/skeleton';
+    import { Skeleton } from '@/frontend/components/ui/skeleton';
 </script>
 
 <div class="flex items-center space-x-4">

@@ -2,7 +2,7 @@
     /**
      * define layout
      */
-    import AppLayout from '@/layouts/AppLayout.svelte';
+    import AppLayout from '@/frontend/layouts/AppLayout.svelte';
 
     export const layout = AppLayout;
 </script>

@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from '@/components/ui/input-group';
+    import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from '@/frontend/components/ui/input-group';
 </script>
 
 <div class="grid w-full max-w-sm gap-6">

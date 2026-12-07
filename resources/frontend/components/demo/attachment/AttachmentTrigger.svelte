@@ -11,9 +11,9 @@
         AttachmentMedia,
         AttachmentTitle,
         AttachmentTrigger,
-    } from '@/components/ui/attachment';
-    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-    import { Icon } from '@/components/ui/icon';
+    } from '@/frontend/components/ui/attachment';
+    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/frontend/components/ui/dialog';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <div class="mx-auto w-full max-w-sm py-12">

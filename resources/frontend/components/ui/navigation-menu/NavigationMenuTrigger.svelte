@@ -7,7 +7,7 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
     import { createAttachmentKey } from 'svelte/attachments';
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import { VISUALLY_HIDDEN_STYLE, navigationMenuTriggerStyle, whenMouse } from './utils';
 

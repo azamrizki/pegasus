@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
-    import { Textarea } from '@/components/ui/textarea';
+    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet } from '@/frontend/components/ui/field';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 </script>
 
 <div class="w-full max-w-md">

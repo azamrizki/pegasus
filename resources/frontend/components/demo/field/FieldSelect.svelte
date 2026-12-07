@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    import { Field, FieldDescription, FieldLabel } from '@/frontend/components/ui/field';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
 </script>
 
 <div class="w-full max-w-md">

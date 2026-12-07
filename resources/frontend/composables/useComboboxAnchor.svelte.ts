@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { ComboboxAnchorRef } from '@/components/ui/combobox';
+import type { ComboboxAnchorRef } from '@/frontend/components/ui/combobox';
 
 /**
  * A reactive box for the element ComboboxContent should anchor to (shadcn's useComboboxAnchor, a React ref):

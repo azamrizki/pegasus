@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Button } from '@/components/ui/button';
+    import { Button } from '@/frontend/components/ui/button';
 
     /**
      * define types

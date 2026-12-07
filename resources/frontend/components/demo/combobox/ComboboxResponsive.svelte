@@ -2,11 +2,11 @@
     /**
      * define import
      */
-    import { Button } from '@/components/ui/button';
-    import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-    import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
-    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-    import { useMediaQuery } from '@/composables/useMediaQuery.svelte';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/frontend/components/ui/command';
+    import { Drawer, DrawerContent, DrawerTrigger } from '@/frontend/components/ui/drawer';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
+    import { useMediaQuery } from '@/frontend/composables/useMediaQuery.svelte';
 
     /**
      * define types

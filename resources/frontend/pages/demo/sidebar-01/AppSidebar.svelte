@@ -15,7 +15,7 @@
         SidebarMenuButton,
         SidebarMenuItem,
         SidebarRail,
-    } from '@/components/ui/sidebar';
+    } from '@/frontend/components/ui/sidebar';
 
     import { data } from './data';
     import SearchForm from './SearchForm.svelte';

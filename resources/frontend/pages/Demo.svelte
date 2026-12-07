@@ -2,7 +2,7 @@
     /**
      * define layout
      */
-    import AppLayout from '@/layouts/AppLayout.svelte';
+    import AppLayout from '@/frontend/layouts/AppLayout.svelte';
 
     export const layout = AppLayout;
 </script>
@@ -11,36 +11,36 @@
     /**
      * define import
      */
-    import type { CheckedState } from '@/components/ui/checkbox';
-    import type { BadgeVariant } from '@/components/ui/badge';
-    import type { IconName } from '@/components/ui/icon';
+    import type { CheckedState } from '@/frontend/components/ui/checkbox';
+    import type { BadgeVariant } from '@/frontend/components/ui/badge';
+    import type { IconName } from '@/frontend/components/ui/icon';
 
     import { SvelteSet } from 'svelte/reactivity';
-    import { demoGroups } from '@/components/demo/registry';
-    import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-    import { Badge } from '@/components/ui/badge';
-    import { Button } from '@/components/ui/button';
-    import { ButtonGroup } from '@/components/ui/button-group';
-    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { Checkbox } from '@/components/ui/checkbox';
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
-    import { Icon } from '@/components/ui/icon';
-    import { Input } from '@/components/ui/input';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-    import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
-    import { Kbd } from '@/components/ui/kbd';
-    import { Label } from '@/components/ui/label';
-    import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-    import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
-    import { Progress } from '@/components/ui/progress';
-    import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-    import { Slider } from '@/components/ui/slider';
-    import { Switch } from '@/components/ui/switch';
-    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-    import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-    import { Textarea } from '@/components/ui/textarea';
+    import { demoGroups } from '@/frontend/components/demo/registry';
+    import { Alert, AlertDescription, AlertTitle } from '@/frontend/components/ui/alert';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonGroup } from '@/frontend/components/ui/button-group';
+    import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { Checkbox } from '@/frontend/components/ui/checkbox';
+    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
+    import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/frontend/components/ui/field';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
+    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/frontend/components/ui/item';
+    import { Kbd } from '@/frontend/components/ui/kbd';
+    import { Label } from '@/frontend/components/ui/label';
+    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
+    import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/frontend/components/ui/pagination';
+    import { Progress } from '@/frontend/components/ui/progress';
+    import { RadioGroup, RadioGroupItem } from '@/frontend/components/ui/radio-group';
+    import { Slider } from '@/frontend/components/ui/slider';
+    import { Switch } from '@/frontend/components/ui/switch';
+    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
+    import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/frontend/components/ui/tabs';
+    import { Textarea } from '@/frontend/components/ui/textarea';
 
     /**
      * define types

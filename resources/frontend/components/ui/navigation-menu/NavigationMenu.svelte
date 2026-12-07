@@ -4,13 +4,13 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { Direction } from '@/components/ui/direction';
-    import type { Orientation } from '@/composables/useRovingFocus.svelte';
+    import type { Direction } from '@/frontend/components/ui/direction';
+    import type { Orientation } from '@/frontend/composables/useRovingFocus.svelte';
     import type { NavigationMenuTrigger, NavigationMenuViewportContent } from './context';
 
     import { onDestroy, untrack } from 'svelte';
     import { SvelteMap } from 'svelte/reactivity';
-    import { useDirection } from '@/components/ui/direction';
+    import { useDirection } from '@/frontend/components/ui/direction';
 
     import NavigationMenuViewport from './NavigationMenuViewport.svelte';
 

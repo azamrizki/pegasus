@@ -3,11 +3,11 @@
      * define import
      */
     import type { ChatMessage } from './parts/chat.svelte';
-    import type { MessageScrollerDefaultScrollPosition } from '@/components/ui/message-scroller';
+    import type { MessageScrollerDefaultScrollPosition } from '@/frontend/components/ui/message-scroller';
 
-    import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { MessageScrollerProvider } from '@/components/ui/message-scroller';
-    import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { MessageScrollerProvider } from '@/frontend/components/ui/message-scroller';
+    import { Tabs, TabsList, TabsTrigger } from '@/frontend/components/ui/tabs';
 
     import OpeningPositionScroller from './parts/OpeningPositionScroller.svelte';
 

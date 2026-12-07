@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Message, MessageContent } from '@/components/ui/message';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Message, MessageContent } from '@/frontend/components/ui/message';
 </script>
 
 <!-- The docs render the reply through a Markdown component (streamdown); the rendered markup is written out by hand. -->

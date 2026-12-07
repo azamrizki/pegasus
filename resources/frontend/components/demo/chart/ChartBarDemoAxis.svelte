@@ -2,10 +2,10 @@
     /**
      * define import
      */
-    import type { ChartConfig } from '@/components/ui/chart';
+    import type { ChartConfig } from '@/frontend/components/ui/chart';
 
-    import { Bar, BarChart, CartesianGrid, XAxis } from '@/components/core/chart';
-    import { ChartContainer } from '@/components/ui/chart';
+    import { Bar, BarChart, CartesianGrid, XAxis } from '@/frontend/components/core/chart';
+    import { ChartContainer } from '@/frontend/components/ui/chart';
 
     /**
      * define variable

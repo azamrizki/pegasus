@@ -4,17 +4,17 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/composables/usePopper.svelte';
-    import type { Presence } from '@/composables/usePresence.svelte';
+    import type { PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
+    import type { Presence } from '@/frontend/composables/usePresence.svelte';
     import type { SelectItemRecord } from './context';
     import type { SelectPosition } from './types';
 
     import { onMount, untrack } from 'svelte';
-    import { dismissableLayer } from '@/composables/useDismissableLayer.svelte';
-    import { focusScope, useFocusGuards } from '@/composables/useFocusScope.svelte';
-    import { composeEventHandlers } from '@/composables/useMenu.svelte';
-    import { hideOthers, lockScroll } from '@/composables/useScrollLock';
+    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
+    import { focusScope, useFocusGuards } from '@/frontend/composables/useFocusScope.svelte';
+    import { composeEventHandlers } from '@/frontend/composables/useMenu.svelte';
+    import { hideOthers, lockScroll } from '@/frontend/composables/useScrollLock';
 
     import { getSelectContext, setSelectContentContext } from './context';
     import { createTypeahead, findNextItem } from './typeahead';

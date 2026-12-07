@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { CardFooter } from '@/components/ui/card';
-    import { useMessageScrollerScrollable } from '@/components/ui/message-scroller';
+    import { CardFooter } from '@/frontend/components/ui/card';
+    import { useMessageScrollerScrollable } from '@/frontend/components/ui/message-scroller';
 
     /**
      * define initialization

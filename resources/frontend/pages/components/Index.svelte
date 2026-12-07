@@ -4,7 +4,7 @@
      */
     import { page } from '@inertiajs/svelte';
 
-    import Showcase from '@/components/demo/Showcase.svelte';
+    import Showcase from '@/frontend/components/demo/Showcase.svelte';
 
     /**
      * define variable

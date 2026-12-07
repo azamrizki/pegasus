@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Message, MessageContent, MessageFooter, MessageHeader } from '@/components/ui/message';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Message, MessageContent, MessageFooter, MessageHeader } from '@/frontend/components/ui/message';
 </script>
 
 <div class="flex w-full max-w-sm flex-col gap-8 py-12">

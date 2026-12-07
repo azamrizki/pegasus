@@ -4,8 +4,8 @@
      */
     import type { NavItem } from './data';
 
-    import { Icon } from '@/components/ui/icon';
-    import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

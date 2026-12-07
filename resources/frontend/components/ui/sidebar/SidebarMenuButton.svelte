@@ -6,7 +6,7 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
     import type { SidebarMenuButtonSize, SidebarMenuButtonVariant } from './types';
 
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
     import { getSidebarContext } from './context';
 

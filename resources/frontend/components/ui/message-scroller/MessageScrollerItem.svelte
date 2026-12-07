@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getMessageScrollerContext } from '@/components/core/message-scroller';
+    import { getMessageScrollerContext } from '@/frontend/components/core/message-scroller';
 
     /**
      * define types

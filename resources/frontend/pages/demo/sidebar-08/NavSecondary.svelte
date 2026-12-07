@@ -5,8 +5,8 @@
     import type { ComponentProps } from 'svelte';
     import type { NavSecondaryItem } from './data';
 
-    import { Icon } from '@/components/ui/icon';
-    import { SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/frontend/components/ui/sidebar';
 
     /**
      * define types

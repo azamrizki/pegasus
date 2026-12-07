@@ -5,7 +5,7 @@
     import type { Attachment } from 'svelte/attachments';
     import type { NavigationMenuViewportContent } from './context';
 
-    import { usePresence } from '@/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/composables/usePresence.svelte';
 
     import NavigationMenuContentImpl from './NavigationMenuContentImpl.svelte';
 

@@ -5,7 +5,7 @@
     import type { ToasterProps } from './types';
 
     import { createSubscriber } from 'svelte/reactivity';
-    import { Icon } from '@/components/ui/icon';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     import Sonner from './Sonner.svelte';
 

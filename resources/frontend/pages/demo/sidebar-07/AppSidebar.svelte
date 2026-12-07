@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '@/components/ui/sidebar';
+    import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '@/frontend/components/ui/sidebar';
 
     import { data } from './data';
     import NavMain from './NavMain.svelte';

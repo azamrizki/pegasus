@@ -4,9 +4,9 @@
      */
     import type { ChatMessage } from './chat.svelte';
 
-    import { Bubble, BubbleContent } from '@/components/ui/bubble';
-    import { Message, MessageContent } from '@/components/ui/message';
-    import { MessageScrollerItem } from '@/components/ui/message-scroller';
+    import { Bubble, BubbleContent } from '@/frontend/components/ui/bubble';
+    import { Message, MessageContent } from '@/frontend/components/ui/message';
+    import { MessageScrollerItem } from '@/frontend/components/ui/message-scroller';
 
     import { getParagraphs } from './chat.svelte';
 

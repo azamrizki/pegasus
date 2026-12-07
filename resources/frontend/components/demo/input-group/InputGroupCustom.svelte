@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { InputGroup, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group';
+    import { InputGroup, InputGroupAddon, InputGroupButton } from '@/frontend/components/ui/input-group';
 </script>
 
 <!--

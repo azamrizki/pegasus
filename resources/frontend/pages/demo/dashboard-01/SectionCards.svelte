@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import { Badge } from '@/components/ui/badge';
-    import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-    import { Icon } from '@/components/ui/icon';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { Icon } from '@/frontend/components/ui/icon';
 </script>
 
 <div

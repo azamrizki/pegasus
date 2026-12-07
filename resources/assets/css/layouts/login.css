@@ -22,10 +22,10 @@
     .login-picture {
         @apply relative hidden md:block;
 
-        background: url('@/images/login-light.webp') center / cover no-repeat;
+        background: url('@/assets/images/login-light.webp') center / cover no-repeat;
 
         .dark & {
-            background-image: url('@/images/login-dark.webp');
+            background-image: url('@/assets/images/login-dark.webp');
         }
     }
 

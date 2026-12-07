@@ -4,9 +4,9 @@
      */
     import type { HTMLFormAttributes } from 'svelte/elements';
 
-    import { Button } from '@/components/ui/button';
-    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
-    import { Input } from '@/components/ui/input';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/frontend/components/ui/field';
+    import { Input } from '@/frontend/components/ui/input';
 
     /**
      * define types

@@ -4,10 +4,10 @@
      */
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { Direction } from '@/components/ui/direction';
+    import type { Direction } from '@/frontend/components/ui/direction';
 
     import { untrack } from 'svelte';
-    import { useDirection } from '@/components/ui/direction';
+    import { useDirection } from '@/frontend/components/ui/direction';
 
     /**
      * define types

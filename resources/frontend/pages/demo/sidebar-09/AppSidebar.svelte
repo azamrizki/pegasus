@@ -5,8 +5,8 @@
     import type { ComponentProps } from 'svelte';
     import type { Mail, NavItem } from './data';
 
-    import { Icon } from '@/components/ui/icon';
-    import { Label } from '@/components/ui/label';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Label } from '@/frontend/components/ui/label';
     import {
         Sidebar,
         SidebarContent,
@@ -19,9 +19,9 @@
         SidebarMenuButton,
         SidebarMenuItem,
         useSidebar,
-    } from '@/components/ui/sidebar';
-    import { Switch } from '@/components/ui/switch';
-    import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+    } from '@/frontend/components/ui/sidebar';
+    import { Switch } from '@/frontend/components/ui/switch';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
     import { data } from './data';
     import NavUser from './NavUser.svelte';

@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import { Label } from '@/components/ui/label';
-    import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+    import { Label } from '@/frontend/components/ui/label';
+    import { RadioGroup, RadioGroupItem } from '@/frontend/components/ui/radio-group';
 </script>
 
 <RadioGroup defaultValue="comfortable">

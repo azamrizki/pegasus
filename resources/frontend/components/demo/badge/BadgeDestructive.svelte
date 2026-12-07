@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import { Badge } from '@/components/ui/badge';
+    import { Badge } from '@/frontend/components/ui/badge';
 </script>
 
 <Badge variant="destructive">Destructive</Badge>
