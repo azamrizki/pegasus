@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
 import inertia from '@inertiajs/vite';
@@ -6,6 +8,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { google } from 'laravel-vite-plugin/fonts';
+import type { Plugin } from 'vite';
 import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
 
 const isSvelteCheck = process.argv.some((argument) => argument.includes('svelte-check'));
@@ -15,8 +18,43 @@ if (isSvelteCheck) {
 }
 
 // Vite listens on every interface; browsers on other machines reach it through APP_URL's host.
-const env = loadEnv('', process.cwd(), ['APP_URL', 'VITE_HMR_HOST']);
+const env = loadEnv('', process.cwd(), ['APP_URL', 'VITE_HMR_HOST', 'VITE_SSL_DIR']);
 const publicHost = env.VITE_HMR_HOST || new URL(env.APP_URL || 'http://localhost').hostname;
+
+// Certificate folder for the HTTPS dev server: VITE_SSL_DIR, else ssl/<base domain> (filled by scripts/copy-ssl).
+const sslDir = path.resolve(
+    import.meta.dirname,
+    env.VITE_SSL_DIR || `ssl/${publicHost.split('.').slice(-2).join('.')}`,
+);
+
+/**
+ * Serves the dev server over HTTPS when privkey.pem and fullchain.pem are in sslDir, so an https APP_URL loads
+ * the assets and the HMR socket (wss) without mixed-content errors. Without them the dev server stays on HTTP.
+ */
+function devHttps(): Plugin {
+    return {
+        name: 'pegasus:dev-https',
+        apply: 'serve',
+        config() {
+            const keyPath = path.join(sslDir, 'privkey.pem');
+            const certPath = path.join(sslDir, 'fullchain.pem');
+
+            if (!fs.existsSync(keyPath) || !fs.existsSync(certPath)) {
+                return;
+            }
+
+            try {
+                return { server: { https: { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) } } };
+            } catch (error) {
+                throw new Error(
+                    `Cannot read the TLS certificate in ${sslDir}; the user running Vite must be able to read ` +
+                        `privkey.pem and fullchain.pem (copy them with scripts/copy-ssl). ${(error as Error).message}`,
+                    { cause: error },
+                );
+            }
+        },
+    };
+}
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -37,6 +75,7 @@ export default defineConfig({
         inertia({ ssr: 'resources/frontend/app.ts' }),
         tailwindcss(),
         svelte(),
+        devHttps(),
         wayfinder({
             path: 'resources/frontend',
             formVariants: true,
@@ -59,6 +98,7 @@ export default defineConfig({
                 '**/.cursor/**',
                 '**/.junie/**',
                 '**/.nextboard-trash/**',
+                '**/ssl/**',
                 '**/storage/**',
                 '**/vendor/**',
             ],
