@@ -60,6 +60,7 @@ it('falls back to the default of a key whose stored value has the wrong type', f
 
 it('returns the defaults and caches nothing when the settings table is missing', function () {
     Schema::drop('settings');
+    Cache::forget(SettingService::CACHE_KEY);
 
     $settings = app(SettingService::class)->all();
 
