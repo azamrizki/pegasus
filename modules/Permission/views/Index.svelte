@@ -14,10 +14,6 @@
     import type { TableColumn } from '@/frontend/composables/useTable.svelte';
 
     import { router } from '@inertiajs/svelte';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldLabel } from '@/frontend/components/ui/field';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { useCan } from '@/frontend/composables/useCan';
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
@@ -25,7 +21,11 @@
 
     import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import DataTable from '@/frontend/components/table/DataTable.svelte';
+    import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { Button } from '@/frontend/components/ui/button';
+    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -50,17 +50,23 @@
         sortColumn: 'name',
         sortDir: 'asc',
         filters: { action: '' },
+        filterLabels: {
+            action: { label: 'permission.fields.action', format: (value) => t(`permission.actions.${String(value)}`) },
+        },
     });
 
     /**
      * define variable
+     *
+     * The row menu is left out for operators who can neither edit nor delete, so no empty ⋯ menu shows.
      */
     const id = $props.id();
     const permissionActions = ['read', 'create', 'update', 'delete'];
     const columns: TableColumn<Row>[] = [
-        { key: 'name', label: 'common.name', class: 'permission-name-cell' },
-        { key: 'guard_name', label: 'permission.columns.guard' },
+        { key: 'name', label: 'common.name', class: 'permission-name-cell', copy: true },
+        { key: 'guard_name', label: 'permission.columns.guard', hidden: true },
     ];
+    const hasMenu = $derived(can('permission.update') || can('permission.delete'));
 
     /**
      * open the edit form of a permission
@@ -85,8 +91,28 @@
 
 <AppHead title={t('permission.title')} />
 
+{#snippet rowMenu({ row }: { row: Row })}
+    <DropdownMenuLabel>{row.name}</DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    {#if can('permission.update')}
+        <DropdownMenuItem onSelect={() => edit(row)}>
+            <Icon name="pencil" />
+            {t('common.edit')}
+        </DropdownMenuItem>
+    {/if}
+    {#if can('permission.delete')}
+        {#if can('permission.update')}
+            <DropdownMenuSeparator />
+        {/if}
+        <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
+            <Icon name="trash-2" />
+            {t('common.delete')}
+        </DropdownMenuItem>
+    {/if}
+{/snippet}
+
 <div class="permission-page">
-    <DataTable {table} {columns} exportable>
+    <DataTable {table} {columns} exportable numbered menu={hasMenu ? rowMenu : undefined}>
         {#snippet toolbar()}
             {#if can('permission.create')}
                 <Button size="sm" onclick={() => router.visit(PermissionController.create.url())}>
@@ -96,27 +122,14 @@
             {/if}
         {/snippet}
         {#snippet filters(table)}
-            <Field>
-                <FieldLabel for="{id}-action">{t('permission.fields.action')}</FieldLabel>
+            <DataTableFilter label="permission.fields.action" name="action" for="{id}-action">
                 <NativeSelect id="{id}-action" bind:value={table.filters.action}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     {#each permissionActions as action (action)}
                         <NativeSelectOption value={action}>{t(`permission.actions.${action}`)}</NativeSelectOption>
                     {/each}
                 </NativeSelect>
-            </Field>
-        {/snippet}
-        {#snippet actions({ row })}
-            {#if can('permission.update')}
-                <Button size="icon-sm" variant="ghost" aria-label={t('common.edit')} onclick={() => edit(row)}>
-                    <Icon name="pencil" />
-                </Button>
-            {/if}
-            {#if can('permission.delete')}
-                <Button size="icon-sm" variant="ghost" aria-label={t('common.delete')} onclick={() => destroy(row)}>
-                    <Icon name="trash-2" />
-                </Button>
-            {/if}
+            </DataTableFilter>
         {/snippet}
     </DataTable>
 </div>

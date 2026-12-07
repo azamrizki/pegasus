@@ -1,6 +1,6 @@
 /**
  * Notification module pages (modules/Notification/views). Nested under one page class, @apply only.
- *   index:  notification-stat-*, notification-breakdown-*, table cells
+ *   index:  notification-stat-*, notification-breakdown-*, table cells; .notification-menu-label (row menu, in a portal)
  *   create: notification-icon-*, notification-target*, notification-picker-*
  *   detail: .notification-detail (the sheet renders in a portal, outside the page)
  */
@@ -47,20 +47,8 @@
         @apply whitespace-nowrap text-muted-foreground;
     }
 
-    .notification-center-cell {
-        @apply text-center;
-    }
-
     .notification-title-cell {
-        @apply flex max-w-md flex-col;
-    }
-
-    .notification-title-text {
-        @apply font-medium;
-    }
-
-    .notification-title-desc {
-        @apply truncate text-xs text-muted-foreground;
+        @apply max-w-md;
     }
 
     .notification-read {
@@ -126,6 +114,10 @@
     .notification-picker-empty {
         @apply text-sm text-muted-foreground;
     }
+}
+
+.notification-menu-label {
+    @apply max-w-64 truncate;
 }
 
 .notification-detail {

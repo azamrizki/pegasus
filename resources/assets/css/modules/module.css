@@ -19,10 +19,6 @@
         @apply font-normal text-muted-foreground;
     }
 
-    .module-table-id {
-        @apply w-12 text-muted-foreground tabular-nums;
-    }
-
     .module-table-icon {
         @apply inline-flex items-center gap-2 text-muted-foreground;
 
@@ -32,15 +28,11 @@
     }
 
     .module-table-url {
-        @apply rounded bg-muted px-1.5 py-0.5 font-mono text-xs;
+        @apply font-mono text-xs;
     }
 
     .module-table-muted {
         @apply text-muted-foreground;
-    }
-
-    .module-table-actions {
-        @apply flex items-center justify-end gap-1;
     }
 
     .module-permission-picker {

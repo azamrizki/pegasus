@@ -2,7 +2,7 @@
  * Demo — the demo admin page at /demo that puts every ported component in context.
  */
 .demo {
-    @apply flex w-full flex-col gap-4 p-4;
+    @apply flex w-full flex-col gap-4;
 
     section {
         @apply scroll-mt-20;

@@ -11,22 +11,21 @@
     /**
      * define import
      */
-    import type { TableColumn } from '@/frontend/composables/useTable.svelte';
+    import type { FilterValue, TableColumn } from '@/frontend/composables/useTable.svelte';
 
-    import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldLabel } from '@/frontend/components/ui/field';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
-    import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
-    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import OperatorLogController from '@/frontend/actions/Modules/Log/Http/Controllers/OperatorLogController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import DataTable from '@/frontend/components/table/DataTable.svelte';
+    import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { DropdownMenuItem } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { Input } from '@/frontend/components/ui/input';
+    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
+    import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
+    import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
     /**
      * define types
@@ -70,7 +69,7 @@
     /**
      * define initialization
      */
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const table = useTable<Row>({
         url: OperatorLogController.index.url(),
         tableUrl: OperatorLogController.table.url(),
@@ -78,6 +77,12 @@
         sortColumn: 'created_at',
         sortDir: 'desc',
         filters: { event: '', operator_id: '', date_from: '', date_to: '' },
+        filterLabels: {
+            event: { label: 'log.operator.columns.event', format: (value) => eventLabel(String(value)) },
+            operator_id: { label: 'log.operator.columns.operator', format: operatorLabel },
+            date_from: { label: 'log.operator.filter.dateFrom', format: dateLabel },
+            date_to: { label: 'log.operator.filter.dateTo', format: dateLabel },
+        },
     });
 
     /**
@@ -90,10 +95,11 @@
 
     const columns: TableColumn<Row>[] = [
         { key: 'created_at', label: 'log.operator.columns.when', class: 'log-operator-muted' },
-        { key: 'operator', label: 'log.operator.columns.operator', sortable: false, cell: operatorCell },
-        { key: 'ip', label: 'log.operator.columns.ip', class: 'log-operator-mono' },
+        { key: 'operator.username', label: 'log.operator.columns.operator', sortable: false, sub: 'operator.fullname', copy: true },
+        { key: 'ip', label: 'log.operator.columns.ip', class: 'log-operator-mono', copy: true },
         { key: 'event', label: 'log.operator.columns.event', cell: eventCell },
         { key: 'subject', label: 'log.operator.columns.subject', sortKey: 'subject_type', cell: subjectCell },
+        { key: 'browser', label: 'log.operator.drawer.device', sortable: false, sub: 'os', hidden: true },
     ];
 
     /**
@@ -106,6 +112,22 @@
     }
 
     /**
+     * the name of the operator picked in the operator filter, for its chip
+     */
+    function operatorLabel(value: FilterValue): string {
+        return operators.find((operator) => String(operator.id) === String(value))?.label ?? String(value);
+    }
+
+    /**
+     * a filter date (YYYY-MM-DD) written out in the active locale, for its chip
+     */
+    function dateLabel(value: FilterValue): string {
+        const [year, month, day] = String(value).split('-').map(Number);
+        if (!year || !month || !day) return String(value);
+        return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(year, month - 1, day));
+    }
+
+    /**
      * open the detail drawer of a row
      */
     function openDetail(row: Row) {
@@ -114,27 +136,12 @@
     }
 </script>
 
-{#snippet operatorCell({ row }: { row: Row })}
-    {#if row.operator}
-        <span class="log-operator-name">{row.operator.fullname || row.operator.username}</span>
-    {:else}
-        <span class="data-table-blank">—</span>
-    {/if}
-{/snippet}
-
 {#snippet eventCell({ row }: { row: Row })}
     <Badge variant="outline" class="log-event-badge" data-event={row.event}>{eventLabel(row.event)}</Badge>
 {/snippet}
 
 {#snippet subjectCell({ row }: { row: Row })}
-    {#if row.subject}
-        <span class="log-operator-name">{row.subject.name}</span>
-        {#if row.subject.id}
-            <span class="log-operator-muted">#{row.subject.id}</span>
-        {/if}
-    {:else}
-        <span class="data-table-blank">—</span>
-    {/if}
+    <DataTableCell value={row.subject?.name} sub={row.subject?.id ? `#${row.subject.id}` : null} />
 {/snippet}
 
 <AppHead title={t('log.operator.title')} />
@@ -142,37 +149,34 @@
 <div class="log-operator-page">
     <DataTable {table} {columns} exportable>
         {#snippet filters(table)}
-            <Field>
-                <FieldLabel for="{id}-event">{t('log.operator.columns.event')}</FieldLabel>
+            <DataTableFilter label="log.operator.columns.event" name="event" for="{id}-event">
                 <NativeSelect id="{id}-event" bind:value={table.filters.event}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     {#each events as event (event)}
                         <NativeSelectOption value={event}>{eventLabel(event)}</NativeSelectOption>
                     {/each}
                 </NativeSelect>
-            </Field>
-            <Field>
-                <FieldLabel for="{id}-operator">{t('log.operator.columns.operator')}</FieldLabel>
+            </DataTableFilter>
+            <DataTableFilter label="log.operator.columns.operator" name="operator_id" for="{id}-operator">
                 <NativeSelect id="{id}-operator" bind:value={table.filters.operator_id}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     {#each operators as operator (operator.id)}
                         <NativeSelectOption value={String(operator.id)}>{operator.label}</NativeSelectOption>
                     {/each}
                 </NativeSelect>
-            </Field>
-            <Field>
-                <FieldLabel for="{id}-date-from">{t('log.operator.filter.dateFrom')}</FieldLabel>
-                <Input id="{id}-date-from" type="date" bind:value={table.filters.date_from} />
-            </Field>
-            <Field>
-                <FieldLabel for="{id}-date-to">{t('log.operator.filter.dateTo')}</FieldLabel>
-                <Input id="{id}-date-to" type="date" min={String(table.filters.date_from ?? '') || undefined} bind:value={table.filters.date_to} />
-            </Field>
+            </DataTableFilter>
+            <DataTableFilter label="log.operator.filter.period" name={['date_from', 'date_to']} span={2} for="{id}-date-from">
+                <div class="log-operator-period">
+                    <Input id="{id}-date-from" type="date" aria-label={t('log.operator.filter.dateFrom')} title={t('log.operator.filter.dateFrom')} max={String(table.filters.date_to ?? '') || undefined} bind:value={table.filters.date_from} />
+                    <Input id="{id}-date-to" type="date" aria-label={t('log.operator.filter.dateTo')} title={t('log.operator.filter.dateTo')} min={String(table.filters.date_from ?? '') || undefined} bind:value={table.filters.date_to} />
+                </div>
+            </DataTableFilter>
         {/snippet}
-        {#snippet actions({ row })}
-            <Button size="icon-sm" variant="ghost" aria-label={t('common.view')} title={t('common.view')} onclick={() => openDetail(row)}>
+        {#snippet menu({ row })}
+            <DropdownMenuItem onSelect={() => openDetail(row)}>
                 <Icon name="tabler:eye" />
-            </Button>
+                {t('common.view')}
+            </DropdownMenuItem>
         {/snippet}
     </DataTable>
 </div>

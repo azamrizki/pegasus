@@ -40,8 +40,23 @@
     }
 }
 
+/** The header's height, for content that sticks below it (DataTable): h-16, h-12 while the sidebar is collapsed to icons. */
+.ui-sidebar-wrapper {
+    --app-header-height: 4rem;
+
+    &:has([data-collapsible='icon']) {
+        --app-header-height: 3rem;
+    }
+}
+
+/** The content column may shrink below its widest child, so a wide table scrolls inside its card, not the page. */
+[data-slot='sidebar-inset'] {
+    @apply min-w-0;
+}
+
+/** Every page sits inside the same padding, so cards (and the DataTable's sticky block) keep off the edges. */
 .app-content {
-    @apply flex flex-1 flex-col;
+    @apply flex min-w-0 flex-1 flex-col p-4 md:p-6;
 }
 
 /** Contained width (header toggle, saved in localStorage): the page sits centred in a 80rem column. */

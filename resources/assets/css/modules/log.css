@@ -35,10 +35,6 @@
 }
 
 .log-operator-page {
-    .log-operator-name {
-        @apply font-medium;
-    }
-
     .log-operator-muted {
         @apply whitespace-nowrap text-muted-foreground;
     }
@@ -46,6 +42,14 @@
     .log-operator-mono {
         @apply font-mono text-xs;
     }
+}
+
+/**
+ * The operator log period filter (date from / date to side by side): also drawn in the mobile filter sheet, which is
+ * portalled to <body>, so it is not nested under the page class.
+ */
+.log-operator-period {
+    @apply grid grid-cols-2 gap-2;
 }
 
 /**

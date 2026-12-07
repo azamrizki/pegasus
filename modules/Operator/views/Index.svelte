@@ -19,12 +19,14 @@
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
+    import { useToast } from '@/frontend/composables/useToast';
+    import { copyText } from '@/frontend/utils/clipboard';
 
     import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
-    import DataTable from '@/frontend/components/table/DataTable.svelte';
+    import { DataTable, DataTableFilter } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldLabel } from '@/frontend/components/ui/field';
+    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
@@ -39,11 +41,15 @@
     const { t } = useI18n();
     const can = useCan();
     const confirm = useConfirm();
+    const toast = useToast();
     const table = useTable<Row>({
         url: OperatorController.index.url(),
         sortColumn: 'created_at',
         sortDir: 'desc',
         filters: { active: '' },
+        filterLabels: {
+            active: { label: 'common.status', format: (value) => t(value === '1' ? 'common.active' : 'common.inactive') },
+        },
         canSelect: (row) => row.id !== page.props.auth?.user?.id && (row.can_update || row.can_delete),
     });
 
@@ -55,10 +61,10 @@
     const currentId = $derived(page.props.auth?.user?.id ?? null);
 
     const columns: TableColumn<Row>[] = [
-        { key: 'username', label: 'operator.columns.username', class: 'operator-username' },
-        { key: 'fullname', label: 'operator.columns.fullname' },
-        { key: 'roles', label: 'operator.columns.role', sortable: false, cell: roles },
-        { key: 'email', label: 'operator.columns.email' },
+        { key: 'username', label: 'operator.columns.username', sub: 'fullname', copy: true, class: 'operator-username' },
+        { key: 'fullname', label: 'operator.columns.fullname', hidden: true },
+        { key: 'roles', label: 'operator.columns.role', sortable: false, cell: roles, text: (row) => row.roles.map((role) => role.name).join(', ') },
+        { key: 'email', label: 'operator.columns.email', copy: true },
         { key: 'active', label: 'operator.columns.status', sortable: false, cell: status },
         { key: 'created_at', label: 'operator.columns.created' },
     ];
@@ -70,6 +76,24 @@
         if (row.deleted_at) return 'archived';
         if (row.blocked) return 'blocked';
         return row.active ? 'active' : 'inactive';
+    }
+
+    /**
+     * the row menu's items the signed-in operator may use; a row without any gets a "Copy" item instead
+     */
+    function rowActions(row: Row) {
+        const edit = can('operator.update') && !row.deleted_at && row.can_update;
+        const restorable = can('operator.delete') && Boolean(row.deleted_at);
+        const removable = can('operator.delete') && row.can_delete && row.id !== currentId;
+        return { edit, restorable, removable, none: !edit && !restorable && !removable };
+    }
+
+    /**
+     * copy a row's username to the clipboard
+     */
+    async function copyUsername(row: Row) {
+        if (await copyText(row.username)) toast.success(t('table.valueCopied'));
+        else toast.error(t('table.copyFailed'));
     }
 
     /**
@@ -155,7 +179,7 @@
 {/snippet}
 
 <div class="operator-page">
-    <DataTable {table} {columns} exportable archivable selectable={can('operator.update')}>
+    <DataTable {table} {columns} exportable archivable numbered selectable={can('operator.update')}>
         {#snippet toolbar()}
             {#if can('operator.create')}
                 <Button size="sm" onclick={() => router.visit(OperatorController.create.url())}>
@@ -165,14 +189,13 @@
             {/if}
         {/snippet}
         {#snippet filters(table)}
-            <Field>
-                <FieldLabel for="operator-filter-active">{t('common.status')}</FieldLabel>
+            <DataTableFilter label="common.status" name="active" for="operator-filter-active">
                 <NativeSelect id="operator-filter-active" bind:value={table.filters.active}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     <NativeSelectOption value="1">{t('common.active')}</NativeSelectOption>
                     <NativeSelectOption value="0">{t('common.inactive')}</NativeSelectOption>
                 </NativeSelect>
-            </Field>
+            </DataTableFilter>
         {/snippet}
         {#snippet bulk({ keys, clear })}
             <Button size="sm" variant="outline" onclick={() => setActive(keys, true, clear)}>
@@ -190,24 +213,37 @@
                 </Button>
             {/if}
         {/snippet}
-        {#snippet actions({ row })}
-            <div class="operator-actions">
-                {#if can('operator.update') && !row.deleted_at && row.can_update}
-                    <Button size="icon-sm" variant="ghost" aria-label={t('common.edit')} title={t('common.edit')} onclick={() => router.visit(OperatorController.edit.url(row.id))}>
-                        <Icon name="pencil" />
-                    </Button>
+        {#snippet menu({ row })}
+            {@const allowed = rowActions(row)}
+            <DropdownMenuLabel>{row.username}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {#if allowed.edit}
+                <DropdownMenuItem onSelect={() => router.visit(OperatorController.edit.url(row.id))}>
+                    <Icon name="pencil" />
+                    {t('common.edit')}
+                </DropdownMenuItem>
+            {/if}
+            {#if allowed.restorable}
+                <DropdownMenuItem onSelect={() => restore(row)}>
+                    <Icon name="rotate-ccw" />
+                    {t('common.restore')}
+                </DropdownMenuItem>
+            {/if}
+            {#if allowed.none}
+                <DropdownMenuItem onSelect={() => copyUsername(row)}>
+                    <Icon name="copy" />
+                    {t('table.copyValue')}
+                </DropdownMenuItem>
+            {/if}
+            {#if allowed.removable}
+                {#if allowed.edit || allowed.restorable}
+                    <DropdownMenuSeparator />
                 {/if}
-                {#if can('operator.delete') && row.deleted_at}
-                    <Button size="icon-sm" variant="ghost" aria-label={t('common.restore')} title={t('common.restore')} onclick={() => restore(row)}>
-                        <Icon name="rotate-ccw" />
-                    </Button>
-                {/if}
-                {#if can('operator.delete') && row.can_delete && row.id !== currentId}
-                    <Button size="icon-sm" variant="ghost" aria-label={t('common.delete')} title={t('common.delete')} onclick={() => destroy(row)}>
-                        <Icon name="trash-2" />
-                    </Button>
-                {/if}
-            </div>
+                <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
+                    <Icon name={row.deleted_at ? 'trash-2' : 'archive'} />
+                    {t(row.deleted_at ? 'common.delete' : 'operator.confirm.archiveConfirm')}
+                </DropdownMenuItem>
+            {/if}
         {/snippet}
     </DataTable>
 </div>

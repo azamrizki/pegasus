@@ -1,92 +1,50 @@
 /**
- * DataTable — the list view of CRUD modules (components/table): toolbar, filter panel, bulk bar, table on
- * desktop and cards on mobile, pagination. Laid out like shadcn's data-table example.
+ * DataTable — the list view of modules (components/table): filter panel, applied-filter chips, and a table card
+ * whose top block (toolbar, info bar, column header) sticks a little below the app header while the page scrolls,
+ * with a bottom bar (side scrollbar, info bar) stuck to the bottom of the viewport. Cards and a bottom sheet on
+ * mobile. The sticky offsets read --app-header-height (layouts/header.css).
  */
 .data-table {
-    @apply flex flex-col gap-4;
+    --data-table-gap: --spacing(3);
+    --data-table-top: calc(var(--app-header-height, 4rem) + var(--data-table-gap));
 
-    .data-table-toolbar {
-        @apply flex flex-wrap items-center gap-2;
+    @apply flex min-w-0 flex-col gap-4;
+
+    /* shared bits */
+    .data-table-muted {
+        @apply text-muted-foreground;
     }
 
-    .data-table-search {
-        @apply relative w-full sm:max-w-xs;
-
-        [data-slot='input'] {
-            @apply pl-8;
-        }
+    .data-table-sep {
+        @apply h-4 w-px shrink-0 bg-border;
     }
 
-    .data-table-search-icon {
-        @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
-    }
-
-    .data-table-tools {
-        @apply flex flex-wrap items-center gap-2 sm:ml-auto;
-    }
-
-    .data-table-button-label {
-        @apply hidden lg:inline;
-    }
-
-    .data-table-filter-count {
-        @apply h-5 min-w-5 rounded-full px-1;
-    }
-
-    .data-table-archive {
-        @apply flex items-center gap-2 text-sm;
-    }
-
-    .data-table-filters {
-        @apply flex flex-col gap-4 rounded-lg border bg-muted/30 p-4;
-    }
-
-    .data-table-filter-fields {
-        @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
-    }
-
-    .data-table-filter-actions {
-        @apply flex justify-end gap-2;
-    }
-
-    .data-table-bulk {
-        @apply flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm;
-    }
-
-    .data-table-bulk-count {
-        @apply font-medium;
-    }
-
-    .data-table-bulk-actions {
-        @apply ml-auto flex flex-wrap items-center gap-2;
-    }
-
-    .data-table-frame {
-        @apply overflow-hidden rounded-lg border transition-opacity data-[loading=true]:opacity-60;
-    }
-
-    .data-table-head {
-        @apply bg-muted;
-    }
-
-    .data-table-sort {
-        @apply -ml-3 h-8;
-    }
-
-    .data-table-sort-idle {
-        @apply text-muted-foreground/60;
-    }
-
-    .data-table-select {
-        @apply w-10;
-    }
-
-    .data-table-actions {
-        @apply w-px text-right whitespace-nowrap;
+    .data-table-link {
+        @apply text-sm whitespace-nowrap text-muted-foreground underline underline-offset-4 hover:text-foreground;
     }
 
     .data-table-blank {
         @apply text-muted-foreground;
+    }
+
+    .data-table-grow {
+        @apply min-w-0 flex-1;
+    }
+
+    .data-table-truncate {
+        @apply truncate;
+    }
+
+    .data-table-button-label {
+        @apply hidden xl:inline;
+    }
+
+    .data-table-count {
+        @apply rounded-full;
+    }
+
+    .data-table-dirty {
+        @apply inline-block size-1.5 shrink-0 rounded-full bg-amber-500;
     }
 
     .data-table-skeleton {
@@ -94,35 +52,427 @@
     }
 
     .data-table-empty {
-        @apply rounded-lg border border-dashed;
+        @apply border-0;
     }
 
-    .data-table-cards {
-        @apply flex flex-col gap-3 transition-opacity data-[loading=true]:opacity-60;
+    /* filter panel */
+    .data-table-filters {
+        @apply flex flex-col rounded-xl border bg-card text-card-foreground;
     }
 
-    .data-table-cards-select {
-        @apply flex items-center gap-2 px-1 text-sm text-muted-foreground;
+    .data-table-filters-head {
+        @apply flex items-center justify-between gap-4 px-4 py-2.5;
     }
 
-    .data-table-card {
-        @apply relative flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm data-[state=selected]:border-primary/50 data-[state=selected]:bg-muted/50;
+    .data-table-filters-title {
+        @apply flex min-w-0 items-center gap-2 text-sm font-semibold;
 
-        .data-table-skeleton {
-            @apply h-4;
+        > svg {
+            @apply size-4 text-muted-foreground;
         }
     }
 
-    .data-table-card-select {
-        @apply absolute top-4 right-4;
+    .data-table-filters-hint {
+        @apply ml-1 truncate text-xs font-normal text-muted-foreground;
     }
 
-    .data-table-card-fields {
-        @apply grid gap-2;
+    .data-table-filters-tools {
+        @apply flex items-center gap-1;
     }
 
-    .data-table-card-field {
-        @apply grid grid-cols-[8rem_1fr] gap-2;
+    .data-table-filters-grid {
+        @apply grid grid-cols-2 gap-4 border-t p-4 lg:grid-cols-4;
+    }
+
+    .data-table-filters-foot {
+        @apply flex items-center justify-between gap-4 rounded-b-xl border-t bg-muted/40 px-4 py-3;
+    }
+
+    .data-table-pending {
+        @apply inline-flex items-center gap-2 text-[0.8125rem] text-amber-600 dark:text-amber-400;
+    }
+
+    .data-table-filters-actions {
+        @apply flex items-center gap-2;
+    }
+
+    .data-table-kbd-inverse [data-slot='kbd'] {
+        @apply bg-primary-foreground/20 text-primary-foreground;
+    }
+
+    /* chips */
+    .data-table-chips {
+        @apply flex flex-wrap items-center gap-2 text-[0.8125rem];
+
+        &[data-scroll] {
+            @apply -mx-4 flex-nowrap overflow-x-auto px-4 [scrollbar-width:none];
+        }
+    }
+
+    .data-table-chips-lead {
+        @apply text-muted-foreground;
+    }
+
+    .data-table-chip {
+        @apply inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-dashed bg-background pr-1 pl-2.5 whitespace-nowrap;
+
+        button {
+            @apply inline-flex rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground;
+        }
+
+        svg {
+            @apply size-3;
+        }
+    }
+
+    .data-table-chip-label {
+        @apply font-medium text-muted-foreground;
+    }
+
+    /* the table card */
+    .data-table-card {
+        @apply relative flex flex-col rounded-xl border bg-card text-card-foreground;
+    }
+
+    .data-table-sticky {
+        @apply sticky z-20 -m-px rounded-t-xl border border-b-0 bg-card;
+        top: var(--data-table-top);
+
+        /* hides the rows that scroll up through the gap between the app header and the card */
+        &::before {
+            @apply pointer-events-none absolute -inset-x-px bottom-full bg-background content-[''];
+            height: calc(var(--data-table-gap) + 1px);
+        }
+    }
+
+    .data-table-progress {
+        @apply absolute inset-x-0 -top-px z-10 h-0.5 overflow-hidden rounded-t-xl;
+
+        i {
+            @apply absolute inset-y-0 w-1/3 rounded-full bg-primary;
+            animation: data-table-progress 1.1s ease-in-out infinite;
+        }
+    }
+
+    .data-table-toolbar {
+        @apply flex min-h-15 items-center gap-2 px-4 py-3;
+    }
+
+    .data-table-search {
+        @apply w-full max-w-sm min-w-0;
+
+        [type='search']::-webkit-search-cancel-button {
+            @apply appearance-none;
+        }
+    }
+
+    .data-table-search-key {
+        @apply hidden lg:flex;
+    }
+
+    .data-table-tools {
+        @apply ml-auto flex shrink-0 items-center gap-2;
+    }
+
+    .data-table-per-page {
+        @apply hidden items-center gap-2 text-sm lg:flex;
+
+        [data-slot='label'] {
+            @apply font-normal text-muted-foreground;
+        }
+    }
+
+    .data-table-per-page-trigger {
+        @apply w-20;
+    }
+
+    .data-table-archive {
+        @apply flex items-center gap-2 px-1 text-sm whitespace-nowrap;
+    }
+
+    .data-table-refresh-now {
+        @apply relative overflow-hidden tabular-nums;
+    }
+
+    .data-table-refresh-count {
+        @apply text-[0.8125rem] text-muted-foreground;
+    }
+
+    .data-table-refresh-bar {
+        @apply absolute inset-x-0 bottom-0 h-0.5 bg-muted;
+
+        &::after {
+            @apply absolute inset-y-0 left-0 bg-primary/60 content-[''];
+            width: var(--progress);
+        }
+    }
+
+    .data-table-info {
+        @apply flex min-h-12 items-center justify-between gap-4 border-t px-4 py-2 text-sm;
+
+        b {
+            @apply font-semibold tabular-nums;
+        }
+    }
+
+    .data-table-info-main {
+        @apply flex min-w-0 items-center gap-3 whitespace-nowrap;
+    }
+
+    .data-table-hint {
+        @apply hidden items-center gap-1.5 xl:inline-flex;
+    }
+
+    .data-table-bulk {
+        @apply gap-2;
+    }
+
+    .data-table-bulk-count {
+        @apply mr-1 font-medium;
+    }
+
+    .data-table-pager {
+        @apply flex shrink-0 items-center gap-1.5;
+    }
+
+    .data-table-page-input {
+        @apply mx-1.5 inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap tabular-nums;
+
+        [data-slot='input'] {
+            @apply h-8 w-14 px-1 text-center tabular-nums;
+        }
+    }
+
+    /* the header copy in the sticky block follows the body's side scroll */
+    .data-table-head {
+        @apply overflow-hidden;
+    }
+
+    .data-table-header {
+        @apply bg-muted;
+
+        th {
+            @apply overflow-hidden border-y;
+        }
+
+        tr {
+            @apply border-0 hover:bg-transparent;
+        }
+    }
+
+    .data-table-body {
+        @apply overflow-x-auto transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    .data-table-card[data-loading='true'] .data-table-body {
+        @apply pointer-events-none opacity-55;
+    }
+
+    /* the zero-height header inside the body table: it only gives the columns their width */
+    .data-table-sizer {
+        tr {
+            @apply border-0 [visibility:collapse];
+        }
+    }
+
+    .data-table-grid {
+        th:first-child,
+        td:first-child {
+            @apply pl-4;
+        }
+
+        th:last-child,
+        td:last-child {
+            @apply pr-4;
+        }
+
+        [data-align='right'] {
+            @apply text-right;
+        }
+
+        [data-align='center'] {
+            @apply text-center;
+        }
+
+        tbody td {
+            @apply h-14;
+        }
+    }
+
+    .data-table-head-label {
+        @apply font-medium;
+    }
+
+    .data-table-sort {
+        @apply -ml-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 font-medium hover:bg-accent;
+
+        svg {
+            @apply size-3.5 opacity-40;
+        }
+
+        &[data-active] svg {
+            @apply opacity-100;
+        }
+    }
+
+    [data-align='right'] .data-table-sort {
+        @apply -mr-2 ml-0;
+    }
+
+    .data-table-select {
+        @apply w-10;
+    }
+
+    .data-table-number {
+        @apply w-12 text-muted-foreground tabular-nums;
+    }
+
+    .data-table-actions {
+        @apply w-px text-right whitespace-nowrap;
+    }
+
+    .data-table-kebab[data-state='open'] {
+        @apply bg-accent;
+    }
+
+    /* one cell shape: a main line and a muted second line */
+    .data-table-cell {
+        @apply flex min-w-0 flex-col justify-center gap-0.5;
+    }
+
+    .data-table-cell-main {
+        @apply flex h-5 items-center gap-1 text-sm leading-5 tabular-nums;
+    }
+
+    .data-table-cell-strong {
+        @apply font-medium;
+    }
+
+    .data-table-cell-mono {
+        @apply font-medium tracking-[0.01em] [font-variant-numeric:tabular-nums_slashed-zero];
+    }
+
+    .data-table-cell-text {
+        @apply truncate;
+    }
+
+    .data-table-cell-sub {
+        @apply flex h-4 items-center gap-1 text-xs leading-4 whitespace-nowrap text-muted-foreground;
+
+        svg {
+            @apply size-3 shrink-0;
+        }
+    }
+
+    .data-table-copy {
+        @apply inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-0 hover:bg-accent hover:text-foreground focus-visible:opacity-100;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    tr:hover .data-table-copy,
+    .data-table-item .data-table-copy {
+        @apply opacity-100;
+    }
+
+    /* totals */
+    .data-table-totals {
+        @apply bg-muted/50 font-normal;
+
+        td {
+            @apply h-11 tabular-nums;
+        }
+
+        tr + tr td {
+            @apply border-t border-dashed;
+        }
+
+        tr:last-child {
+            @apply border-b-0;
+        }
+
+        b {
+            @apply font-semibold;
+        }
+    }
+
+    .data-table-totals-label {
+        @apply font-medium;
+
+        span {
+            @apply font-normal text-muted-foreground;
+        }
+    }
+
+    .data-table-blank-state {
+        @apply border-t;
+    }
+
+    .data-table-bottom {
+        @apply sticky bottom-0 z-20 -m-px rounded-b-xl border border-t bg-card shadow-[0_-4px_12px_-6px_rgb(0_0_0/0.12)];
+
+        .data-table-info {
+            @apply border-t-0;
+        }
+    }
+
+    .data-table-scrollbar {
+        @apply mx-4 mt-1 overflow-x-auto;
+
+        div {
+            @apply h-px;
+        }
+    }
+
+    /* mobile */
+    &.data-table-mobile {
+        @apply gap-3;
+
+        .data-table-search {
+            @apply max-w-none;
+        }
+    }
+
+    .data-table-mobile-tools {
+        @apply flex items-center gap-2;
+    }
+
+    .data-table-mobile-summary {
+        @apply flex items-center justify-between gap-2 text-[0.8125rem] text-muted-foreground;
+
+        b {
+            @apply font-medium text-foreground tabular-nums;
+        }
+    }
+
+    .data-table-mobile-bulk {
+        @apply flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm;
+    }
+
+    .data-table-cards {
+        @apply flex flex-col gap-2.5 transition-opacity data-[loading=true]:opacity-55;
+    }
+
+    .data-table-item {
+        @apply flex items-start gap-3 rounded-lg border bg-card p-3.5 text-sm data-[state=selected]:border-primary/50 data-[state=selected]:bg-muted/50;
+    }
+
+    .data-table-item-select {
+        @apply mt-0.5;
+    }
+
+    .data-table-item-body {
+        @apply flex min-w-0 flex-1 flex-col gap-2;
+    }
+
+    .data-table-item-fields {
+        @apply grid gap-1.5;
+    }
+
+    .data-table-item-field {
+        @apply grid grid-cols-[7rem_1fr] gap-2 text-[0.8125rem];
 
         dt {
             @apply text-muted-foreground;
@@ -133,39 +483,129 @@
         }
     }
 
-    .data-table-card-actions {
-        @apply flex justify-end gap-2 border-t pt-3;
+    .data-table-item-menu {
+        @apply -my-1 -mr-1.5;
     }
 
-    .data-table-pagination {
-        @apply flex flex-col-reverse items-center justify-between gap-4 px-2 sm:flex-row;
+    .data-table-item-actions {
+        @apply flex items-center gap-1;
     }
 
-    .data-table-summary {
-        @apply flex-1 text-sm text-muted-foreground;
+    .data-table-mobile-pager {
+        @apply sticky bottom-0 z-10 -mx-4 flex justify-center border-t bg-background p-2.5;
+    }
+}
+
+/* parts rendered in a portal (menus, popover, sheet) */
+.data-table-menu {
+    @apply min-w-48;
+}
+
+.data-table-views {
+    @apply flex w-80 flex-col gap-3 p-3;
+}
+
+.data-table-views-title {
+    @apply text-sm font-medium;
+}
+
+.data-table-views-list {
+    @apply flex max-h-60 flex-col gap-0.5 overflow-y-auto;
+
+    li {
+        @apply flex items-center gap-1;
+    }
+}
+
+.data-table-views-item {
+    @apply flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent;
+
+    svg {
+        @apply size-4 shrink-0 text-muted-foreground;
     }
 
-    .data-table-pager {
-        @apply flex w-full items-center gap-6 sm:w-fit lg:gap-8;
+    span {
+        @apply truncate;
+    }
+}
+
+.data-table-views-empty {
+    @apply text-[0.8125rem] text-muted-foreground;
+}
+
+.data-table-views-form {
+    @apply flex items-center gap-2 border-t pt-3;
+}
+
+.data-table-sheet {
+    @apply max-h-[88vh] rounded-t-2xl;
+}
+
+.data-table-sheet-form {
+    @apply flex min-h-0 flex-1 flex-col;
+}
+
+.data-table-sheet-body {
+    @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2;
+
+    .data-table-archive {
+        @apply flex items-center gap-2 text-sm;
+    }
+}
+
+.data-table-sheet-row {
+    @apply flex items-center gap-2;
+}
+
+.data-table-sheet-foot {
+    @apply flex-row border-t;
+}
+
+.data-table-grow {
+    @apply min-w-0 flex-1;
+}
+
+/* a filter field, in the panel grid and in the sheet; its control fills the field */
+.data-table-filter {
+    @apply flex min-w-0 flex-col gap-2;
+
+    > [data-slot='native-select-wrapper'],
+    > [data-slot='select-trigger'],
+    .data-table-sheet-row [data-slot='select-trigger'] {
+        @apply w-full;
     }
 
-    .data-table-per-page {
-        @apply hidden items-center gap-2 text-sm font-medium lg:flex;
+    &[data-span='2'] {
+        @apply col-span-2;
     }
 
-    .data-table-per-page-trigger {
-        @apply w-20;
+    &[data-span='4'] {
+        @apply col-span-2 lg:col-span-4;
     }
 
-    .data-table-page {
-        @apply flex w-fit items-center justify-center text-sm font-medium;
+    .data-table-sheet & {
+        @apply col-span-1;
+    }
+}
+
+.data-table-filter-label {
+    @apply flex items-center gap-1.5;
+
+    .data-table-dirty {
+        @apply inline-block size-1.5 rounded-full bg-amber-500;
+    }
+}
+
+.data-table-filter-hint {
+    @apply ml-auto text-xs text-muted-foreground;
+}
+
+@keyframes data-table-progress {
+    from {
+        left: -33%;
     }
 
-    .data-table-nav {
-        @apply ml-auto flex items-center gap-2 sm:ml-0;
-    }
-
-    .data-table-nav-edge {
-        @apply hidden size-8 lg:flex;
+    to {
+        left: 100%;
     }
 }

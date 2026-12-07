@@ -14,19 +14,21 @@
     import type { TableColumn } from '@/frontend/composables/useTable.svelte';
 
     import { router } from '@inertiajs/svelte';
-    import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldLabel } from '@/frontend/components/ui/field';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { useCan } from '@/frontend/composables/useCan';
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
+    import { useToast } from '@/frontend/composables/useToast';
+    import { copyText } from '@/frontend/utils/clipboard';
 
     import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import DataTable from '@/frontend/components/table/DataTable.svelte';
+    import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Button } from '@/frontend/components/ui/button';
+    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -50,6 +52,7 @@
     const { t } = useI18n();
     const can = useCan();
     const confirm = useConfirm();
+    const toast = useToast();
     const table = useTable<Row>({
         url: RoleController.index.url(),
         tableUrl: RoleController.table.url(),
@@ -57,6 +60,12 @@
         sortColumn: 'name',
         sortDir: 'asc',
         filters: { requires_2fa: '' },
+        filterLabels: {
+            requires_2fa: {
+                label: 'role.fields.twoFactor',
+                format: (value) => t(value === '1' ? 'role.filter.required' : 'role.filter.notRequired'),
+            },
+        },
     });
 
     /**
@@ -65,21 +74,29 @@
     const id = $props.id();
     const permissionActions: PermissionAction[] = ['read', 'create', 'update', 'delete'];
     const columns: TableColumn<Row>[] = [
-        { key: 'id', label: 'role.columns.index', cell: rowNumber },
-        { key: 'name', label: 'common.name', class: 'role-name-cell' },
-        { key: 'operators_count', label: 'role.columns.operators', sortable: false, class: 'role-center-cell', headClass: 'role-center-cell' },
-        ...permissionActions.map((action) => ({
-            key: `permissions_summary.${action}`,
-            label: `role.columns.${action}`,
-            sortable: false,
-            class: 'role-center-cell',
-            headClass: 'role-center-cell',
-            cell: summary,
-        })),
-        { key: 'requires_2fa', label: 'role.columns.twofa', sortable: false, class: 'role-center-cell', headClass: 'role-center-cell', cell: twoFactor },
-        { key: 'active', label: 'common.status', sortable: false, class: 'role-center-cell', headClass: 'role-center-cell', cell: status },
+        { key: 'name', label: 'common.name', copy: true, class: 'role-name-cell' },
+        { key: 'operators_count', label: 'role.columns.operators', sortable: false, align: 'center' },
+        ...permissionActions.map(
+            (action): TableColumn<Row> => ({
+                key: `permissions_summary.${action}`,
+                label: `role.columns.${action}`,
+                sortable: false,
+                align: 'center',
+                cell: summary,
+            }),
+        ),
+        { key: 'requires_2fa', label: 'role.columns.twofa', sortable: false, align: 'center', cell: twoFactor },
+        { key: 'active', label: 'common.status', sortable: false, align: 'center', cell: status },
         { key: 'created_at', label: 'common.created', class: 'role-muted-cell' },
     ];
+
+    /**
+     * copy a role's name to the clipboard (the menu item of a role the operator may not manage)
+     */
+    async function copyName(row: Row) {
+        if (await copyText(row.name)) toast.success(t('table.valueCopied'));
+        else toast.error(t('table.copyFailed'));
+    }
 
     /**
      * open the edit form of a role
@@ -101,10 +118,6 @@
         if (ok) router.delete(RoleController.destroy.url(row.id), { preserveScroll: true, onSuccess: () => table.reload() });
     }
 </script>
-
-{#snippet rowNumber({ index }: { index: number })}
-    {(table.meta.from ?? 1) + index}
-{/snippet}
 
 {#snippet summary({ value }: { value: unknown })}
     {#if value === 'all'}
@@ -129,7 +142,7 @@
 <AppHead title={t('role.title')} />
 
 <div class="role-page">
-    <DataTable {table} {columns} exportable>
+    <DataTable {table} {columns} exportable numbered>
         {#snippet toolbar()}
             {#if can('role.create')}
                 <Button size="sm" onclick={() => router.visit(RoleController.create.url())}>
@@ -139,25 +152,39 @@
             {/if}
         {/snippet}
         {#snippet filters(table)}
-            <Field>
-                <FieldLabel for="{id}-requires-2fa">{t('role.fields.twoFactor')}</FieldLabel>
+            <DataTableFilter label="role.fields.twoFactor" name="requires_2fa" for="{id}-requires-2fa">
                 <NativeSelect id="{id}-requires-2fa" bind:value={table.filters.requires_2fa}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     <NativeSelectOption value="1">{t('role.filter.required')}</NativeSelectOption>
                     <NativeSelectOption value="0">{t('role.filter.notRequired')}</NativeSelectOption>
                 </NativeSelect>
-            </Field>
+            </DataTableFilter>
         {/snippet}
-        {#snippet actions({ row })}
-            {#if row.manageable && can('role.update')}
-                <Button size="icon-sm" variant="ghost" aria-label={t('common.edit')} onclick={() => edit(row)}>
+        {#snippet menu({ row })}
+            {@const editable = row.manageable && can('role.update')}
+            {@const deletable = row.manageable && can('role.delete')}
+            <DropdownMenuLabel>{row.name}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {#if editable}
+                <DropdownMenuItem onSelect={() => edit(row)}>
                     <Icon name="pencil" />
-                </Button>
+                    {t('common.edit')}
+                </DropdownMenuItem>
             {/if}
-            {#if row.manageable && can('role.delete')}
-                <Button size="icon-sm" variant="ghost" aria-label={t('common.delete')} onclick={() => destroy(row)}>
+            {#if !editable && !deletable}
+                <DropdownMenuItem onSelect={() => copyName(row)}>
+                    <Icon name="copy" />
+                    {t('table.copyValue')}
+                </DropdownMenuItem>
+            {/if}
+            {#if deletable}
+                {#if editable}
+                    <DropdownMenuSeparator />
+                {/if}
+                <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
                     <Icon name="trash-2" />
-                </Button>
+                    {t('common.delete')}
+                </DropdownMenuItem>
             {/if}
         {/snippet}
     </DataTable>

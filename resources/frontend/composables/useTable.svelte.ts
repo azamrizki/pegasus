@@ -16,7 +16,7 @@ export type ExportFormat = 'csv' | 'xlsx';
 export type FilterValue = string | number | boolean | null | undefined;
 export type RowKey = string | number;
 
-/** what a cell snippet (and the row actions snippet) receives */
+/** what a cell snippet (and the row actions / menu snippets) receives */
 export interface TableCellContext<TRow> {
     row: TRow;
     value: unknown;
@@ -28,8 +28,14 @@ export interface TableCellContext<TRow> {
  * - `key`: the row field shown (dot paths such as `role.name` work) and the default sort column.
  * - `label`: an i18n key, translated by the table.
  * - `sortable` (default true): the header toggles `sortColumn` = `sortKey ?? key` on the server.
- * - `cell`: a snippet for custom content; without it the raw value is shown verbatim (dates included), `—` when empty.
- * - `class` / `headClass`: extra classes on the cells / the header cell; `hideOnMobile` drops the field from the cards.
+ * - `cell`: a snippet for custom content. Without it the value is shown (through `format` when given), `—` when
+ *   empty; `sub` adds a muted second line (another field's dot path) and `copy` a copy button on hover.
+ * - `align`: `right` for amounts; `class` / `headClass`: extra classes on the cells / the header cell.
+ * - `hidden`: hidden until the user shows it in the Columns menu; `hideable: false` keeps it out of that menu.
+ * - `total`: the footer sums the column for the page, and shows the server's total for every filtered row
+ *   (`summary.totals[key]`, sent by the module's `tableSummary()`).
+ * - `text`: the plain text used by "Copy rows" (default: the formatted value).
+ * - `hideOnMobile` drops the field from the cards.
  */
 export interface TableColumn<TRow> {
     key: string;
@@ -37,8 +43,16 @@ export interface TableColumn<TRow> {
     sortable?: boolean;
     sortKey?: string;
     cell?: Snippet<[TableCellContext<TRow>]>;
+    format?: (value: unknown, row?: TRow) => string;
+    sub?: string;
+    copy?: boolean;
+    align?: 'left' | 'center' | 'right';
     class?: string;
     headClass?: string;
+    hidden?: boolean;
+    hideable?: boolean;
+    total?: boolean;
+    text?: (row: TRow) => string;
     hideOnMobile?: boolean;
 }
 
@@ -50,6 +64,33 @@ export interface TablePage {
     total: number;
     from: number | null;
     to: number | null;
+}
+
+/** what the server says about the whole view: the row count without filters and the column totals */
+export interface TableSummary {
+    /** null when no filter or search is active (it would equal the total) */
+    unfiltered: number | null;
+    totals: Record<string, number>;
+}
+
+/** how a filter shows in the "Showing results for" chips: an i18n key, or a key plus a value formatter */
+export type FilterLabel = string | { label: string; format?: (value: FilterValue) => string };
+
+/** a saved combination of search, sort and filters, kept in the browser */
+export interface SavedView {
+    id: string;
+    name: string;
+    search: string;
+    sortColumn: string;
+    sortDir: SortDir;
+    filters: Record<string, FilterValue>;
+}
+
+/** an applied filter as a chip */
+export interface FilterChip {
+    key: string;
+    label: string;
+    value: string;
 }
 
 export interface UseTableOptions<TRow> {
@@ -65,8 +106,14 @@ export interface UseTableOptions<TRow> {
     /** rows per page (default 25) and the choices offered */
     perPage?: number;
     perPageOptions?: number[];
-    /** initial filter values; every non-empty one is sent as a query parameter of its own */
+    /** the default filter values ("Reset to defaults" goes back to them); every non-empty one is sent as a query parameter */
     filters?: Record<string, FilterValue>;
+    /** chip labels of the filters; a filter without one shows its key */
+    filterLabels?: Record<string, FilterLabel>;
+    /** reload every N seconds (0 = off, the default); the user can change it, and it pauses while rows are selected */
+    autoRefresh?: number;
+    /** where the browser keeps the column choice, saved views and the panel state (default: the url) */
+    storageKey?: string;
     /** the row identity used for selection (default `row.id`) */
     rowKey?: (row: TRow) => RowKey;
     /** whether a row can be selected for bulk actions (default: every row) */
@@ -78,7 +125,15 @@ export interface UseTableOptions<TRow> {
 interface TableResponse<TRow> {
     success?: boolean;
     data?: TablePage & { data: TRow[] };
+    summary?: Partial<TableSummary>;
     message?: string;
+}
+
+interface StoredState {
+    columns?: Record<string, boolean>;
+    views?: SavedView[];
+    filtersOpen?: boolean;
+    refresh?: number;
 }
 
 /**
@@ -86,17 +141,25 @@ interface TableResponse<TRow> {
  */
 const RESERVED = ['page', 'perPage', 'search', 'sortColumn', 'sortDir', 'archive', 'format'];
 const SEARCH_DEBOUNCE = 350;
+const STORAGE_PREFIX = 'pegasus.table:';
+export const REFRESH_OPTIONS = [0, 15, 30, 60, 300];
 
 /**
  * Table — the state of one server-side table: query (search, sort, paging, filters, archive), the current page of
- * rows, and the row selection. Created by useTable(); handed to `<DataTable {table}>`.
+ * rows, the row selection, and the per-browser choices (visible columns, saved views, auto refresh). Created by
+ * useTable(); handed to `<DataTable {table}>`.
+ *
+ * Filters have two copies: `filters` is the draft the filter fields bind to, `applied` is what the rows were
+ * loaded with. `dirtyKeys` lists the fields changed but not applied yet.
  */
 export class Table<TRow> {
     readonly options: UseTableOptions<TRow>;
     readonly perPageOptions: number[];
+    readonly defaults: Record<string, FilterValue>;
 
     rows = $state.raw<TRow[]>([]);
     meta = $state.raw<TablePage>({ current_page: 1, last_page: 1, per_page: 25, total: 0, from: null, to: null });
+    summary = $state.raw<TableSummary>({ unfiltered: null, totals: {} });
     loading = $state(false);
     loaded = $state(false);
     failed = $state(false);
@@ -108,8 +171,15 @@ export class Table<TRow> {
     perPage = $state(25);
     archive = $state(false);
     filters = $state<Record<string, FilterValue>>({});
+    applied = $state.raw<Record<string, FilterValue>>({});
 
     selection = $state.raw<Map<RowKey, TRow>>(new Map());
+
+    columnVisibility = $state.raw<Record<string, boolean>>({});
+    views = $state.raw<SavedView[]>([]);
+    filtersOpen = $state(true);
+    refresh = $state(0);
+    refreshLeft = $state(0);
 
     readonly selectedRows = $derived([...this.selection.values()]);
     readonly selectedKeys = $derived([...this.selection.keys()]);
@@ -118,11 +188,24 @@ export class Table<TRow> {
         this.selectableRows.length > 0 && this.selectableRows.every((row) => this.isSelected(row)),
     );
     readonly someSelected = $derived(this.selection.size > 0 && !this.allSelected);
-    readonly activeFilters = $derived(Object.values(this.filters).filter((value) => !isEmpty(value)).length);
+    readonly activeFilters = $derived(Object.values(this.applied).filter((value) => !isEmpty(value)).length);
+    readonly dirtyKeys = $derived(
+        [...new Set([...Object.keys(this.filters), ...Object.keys(this.applied)])].filter(
+            (key) => normalize(this.filters[key]) !== normalize(this.applied[key]),
+        ),
+    );
+    readonly dirty = $derived(this.dirtyKeys.length > 0);
+    readonly chips = $derived(
+        Object.entries(this.applied)
+            .filter(([, value]) => !isEmpty(value))
+            .map(([key, value]): FilterChip => this.chipOf(key, value)),
+    );
 
     #controller: AbortController | null = null;
     #timer: ReturnType<typeof setTimeout> | null = null;
-    #t = useI18n().t;
+    #ticker: ReturnType<typeof setInterval> | null = null;
+    #i18n = useI18n();
+    #t = this.#i18n.t;
     #toast = useToast();
 
     constructor(options: UseTableOptions<TRow>) {
@@ -131,7 +214,11 @@ export class Table<TRow> {
         this.sortColumn = options.sortColumn ?? 'created_at';
         this.sortDir = options.sortDir ?? 'desc';
         this.perPage = options.perPage ?? this.perPageOptions[0];
+        this.defaults = { ...options.filters };
         this.filters = { ...options.filters };
+        this.applied = { ...options.filters };
+        this.refresh = options.autoRefresh ?? 0;
+        this.refreshLeft = this.refresh;
     }
 
     /**
@@ -149,7 +236,7 @@ export class Table<TRow> {
     }
 
     /**
-     * the query describing the current view; exports leave out the paging
+     * the query describing the current view (applied filters only); exports leave out the paging
      */
     params(paging = true): URLSearchParams {
         const params = new URLSearchParams();
@@ -161,10 +248,18 @@ export class Table<TRow> {
         params.set('sortColumn', this.sortColumn);
         params.set('sortDir', this.sortDir);
         params.set('archive', this.archive ? '1' : '0');
-        for (const [key, value] of Object.entries(this.filters)) {
+        for (const [key, value] of Object.entries(this.applied)) {
             if (!isEmpty(value)) params.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
         }
         return params;
+    }
+
+    /**
+     * a link to this page that opens the same view (the table reads it back on mount)
+     */
+    shareUrl(): string {
+        if (typeof window === 'undefined') return '';
+        return `${window.location.origin}${window.location.pathname}?${this.params().toString()}`;
     }
 
     /**
@@ -184,6 +279,7 @@ export class Table<TRow> {
         for (const [key, value] of params) {
             if (!RESERVED.includes(key)) this.filters[key] = value;
         }
+        this.applied = { ...this.filters };
     }
 
     /**
@@ -214,6 +310,7 @@ export class Table<TRow> {
             const { data, ...meta } = body.data;
             this.rows = data;
             this.meta = meta;
+            this.summary = { unfiltered: body.summary?.unfiltered ?? null, totals: body.summary?.totals ?? {} };
             this.selection = new Map();
             this.failed = false;
             this.loaded = true;
@@ -234,6 +331,7 @@ export class Table<TRow> {
             if (this.#controller === controller) {
                 this.loading = false;
                 this.#controller = null;
+                this.refreshLeft = this.refresh;
             }
         }
     };
@@ -270,10 +368,20 @@ export class Table<TRow> {
     };
 
     /**
+     * set the sort column and direction at once (the mobile sheet)
+     */
+    setSort = (column: string, dir: SortDir) => {
+        this.sortColumn = column;
+        this.sortDir = dir;
+        this.page = 1;
+        void this.load();
+    };
+
+    /**
      * open a page, clamped to the existing ones
      */
     goTo = (page: number) => {
-        const next = Math.max(1, Math.min(page, this.meta.last_page || 1));
+        const next = Math.max(1, Math.min(Math.trunc(page) || 1, this.meta.last_page || 1));
         if (next === this.page && this.loaded) return;
         this.page = next;
         void this.load();
@@ -298,22 +406,48 @@ export class Table<TRow> {
     };
 
     /**
-     * merge filter values (when given) and load the first page
+     * merge filter values into the draft (when given), apply the draft and load the first page
      */
     applyFilters = (values: Record<string, FilterValue> = {}) => {
         this.filters = { ...this.filters, ...values };
+        this.applied = { ...this.filters };
         this.page = 1;
         void this.load();
     };
 
     /**
-     * clear every filter and load the first page
+     * put back the default filters and load the first page
      */
     resetFilters = () => {
-        this.filters = Object.fromEntries(Object.keys(this.filters).map((key) => [key, undefined]));
-        this.page = 1;
-        void this.load();
+        const keys = new Set([...Object.keys(this.filters), ...Object.keys(this.defaults)]);
+        this.applyFilters(Object.fromEntries([...keys].map((key) => [key, this.defaults[key]])));
     };
+
+    /**
+     * clear every filter, defaults included, and load the first page
+     */
+    clearFilters = () => {
+        this.applyFilters(Object.fromEntries(Object.keys(this.filters).map((key) => [key, undefined])));
+    };
+
+    /**
+     * drop one applied filter (its chip's ×)
+     */
+    removeFilter = (key: string) => {
+        this.applyFilters({ [key]: undefined });
+    };
+
+    /**
+     * throw away the draft changes
+     */
+    discardFilters = () => {
+        this.filters = { ...this.applied };
+    };
+
+    /**
+     * whether a filter field differs from what is applied
+     */
+    isDirty = (...keys: string[]): boolean => keys.some((key) => this.dirtyKeys.includes(key));
 
     /**
      * download the rows of the current view (no paging) as CSV or Excel, keeping the server's file name
@@ -346,6 +480,11 @@ export class Table<TRow> {
             this.#toast.error(this.#t('common.exportFailed'));
         }
     };
+
+    /**
+     * a number in the app locale (the same on the server and in the browser)
+     */
+    formatNumber = (value: number): string => new Intl.NumberFormat(this.#i18n.locale).format(value);
 
     /**
      * the identity of a row
@@ -388,12 +527,148 @@ export class Table<TRow> {
     };
 
     /**
-     * stop the pending search and request (the page is going away)
+     * whether a column shows: the user's choice, else its `hidden` default
+     */
+    isVisible = (column: TableColumn<TRow>): boolean => this.columnVisibility[column.key] ?? !column.hidden;
+
+    /**
+     * show or hide a column and remember it
+     */
+    setVisible = (key: string, visible: boolean) => {
+        this.columnVisibility = { ...this.columnVisibility, [key]: visible };
+        this.#store();
+    };
+
+    /**
+     * forget the column choice
+     */
+    resetColumns = () => {
+        this.columnVisibility = {};
+        this.#store();
+    };
+
+    /**
+     * open or close the filter panel and remember it
+     */
+    setFiltersOpen = (open: boolean) => {
+        this.filtersOpen = open;
+        this.#store();
+    };
+
+    /**
+     * save the current search, sort and applied filters under a name (an existing name is replaced)
+     */
+    saveView = (name: string) => {
+        const view: SavedView = {
+            id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+            name: name.trim(),
+            search: this.search,
+            sortColumn: this.sortColumn,
+            sortDir: this.sortDir,
+            filters: { ...this.applied },
+        };
+        if (!view.name) return;
+        this.views = [...this.views.filter((saved) => saved.name !== view.name), view];
+        this.#store();
+    };
+
+    /**
+     * open a saved view
+     */
+    applyView = (view: SavedView) => {
+        this.search = view.search;
+        this.sortColumn = view.sortColumn;
+        this.sortDir = view.sortDir;
+        const keys = new Set([...Object.keys(this.filters), ...Object.keys(view.filters)]);
+        this.applyFilters(Object.fromEntries([...keys].map((key) => [key, view.filters[key]])));
+    };
+
+    /**
+     * forget a saved view
+     */
+    deleteView = (id: string) => {
+        this.views = this.views.filter((view) => view.id !== id);
+        this.#store();
+    };
+
+    /**
+     * change the auto refresh interval (seconds, 0 = off) and remember it
+     */
+    setRefresh = (seconds: number) => {
+        this.refresh = seconds;
+        this.refreshLeft = seconds;
+        this.#store();
+    };
+
+    /**
+     * read the browser's saved choices and start the auto refresh clock (browser only, from onMount)
+     */
+    restore = () => {
+        try {
+            const stored = JSON.parse(localStorage.getItem(this.#storageKey) ?? '{}') as StoredState;
+            if (stored.columns) this.columnVisibility = stored.columns;
+            if (Array.isArray(stored.views)) this.views = stored.views;
+            if (typeof stored.filtersOpen === 'boolean') this.filtersOpen = stored.filtersOpen;
+            if (typeof stored.refresh === 'number' && REFRESH_OPTIONS.includes(stored.refresh)) {
+                this.refresh = stored.refresh;
+                this.refreshLeft = stored.refresh;
+            }
+        } catch {
+            /** unreadable storage: keep the defaults */
+        }
+
+        this.#ticker = setInterval(this.#tick, 1000);
+    };
+
+    /**
+     * stop the pending search, request and clock (the page is going away)
      */
     dispose = () => {
         if (this.#timer) clearTimeout(this.#timer);
+        if (this.#ticker) clearInterval(this.#ticker);
         this.#controller?.abort();
     };
+
+    /**
+     * one second of the auto refresh clock; it waits while loading, while rows are selected and while the tab is hidden
+     */
+    #tick = () => {
+        if (!this.refresh || this.loading || this.selection.size || document.hidden) return;
+        this.refreshLeft = Math.max(0, this.refreshLeft - 1);
+        if (this.refreshLeft === 0) void this.load();
+    };
+
+    /**
+     * the chip of one applied filter
+     */
+    chipOf(key: string, value: FilterValue): FilterChip {
+        const label = this.options.filterLabels?.[key];
+        const name = typeof label === 'string' ? label : (label?.label ?? key);
+        const format = typeof label === 'object' ? label.format : undefined;
+        return { key, label: this.#t(name), value: format ? format(value) : String(value) };
+    }
+
+    get #storageKey(): string {
+        return STORAGE_PREFIX + (this.options.storageKey ?? this.options.url);
+    }
+
+    /**
+     * write the browser's choices
+     */
+    #store() {
+        if (typeof localStorage === 'undefined') return;
+        const state: StoredState = {
+            columns: this.columnVisibility,
+            views: this.views,
+            filtersOpen: this.filtersOpen,
+            refresh: this.refresh,
+        };
+        try {
+            localStorage.setItem(this.#storageKey, JSON.stringify(state));
+        } catch {
+            /** storage full or blocked: the choice lasts for this page only */
+        }
+    }
 }
 
 /**
@@ -401,6 +676,14 @@ export class Table<TRow> {
  */
 function isEmpty(value: FilterValue): boolean {
     return value === null || value === undefined || value === '';
+}
+
+/**
+ * a filter value as compared by the dirty check: empty values are all alike, the rest compare as text
+ */
+function normalize(value: FilterValue): string {
+    if (isEmpty(value)) return '';
+    return typeof value === 'boolean' ? (value ? '1' : '0') : String(value);
 }
 
 /**
@@ -416,16 +699,33 @@ export function cellValue(row: unknown, key: string): unknown {
 }
 
 /**
+ * the text of a cell: the column's formatter, else the raw value ('' when empty)
+ */
+export function cellText<TRow>(column: TableColumn<TRow>, row: TRow): string {
+    if (column.text) return column.text(row);
+    const value = cellValue(row, column.key);
+    if (column.format) return column.format(value, row);
+    if (value === null || value === undefined) return '';
+    return typeof value === 'object' ? JSON.stringify(value) : String(value as string | number | boolean);
+}
+
+/**
  * useTable — a server-side table bound to the helios-style JSON endpoints of a module:
  * `GET <url>/table?page=&perPage=&search=&sortColumn=&sortDir=&archive=0|1&<filters>` answering
- * `{ success: true, data: <LengthAwarePaginator> }`, and `GET <url>/export?format=csv|xlsx&<same view>`.
+ * `{ success: true, data: <LengthAwarePaginator>, summary: { unfiltered, totals } }`, and
+ * `GET <url>/export?format=csv|xlsx&<same view>`.
  * Call it during component init: it reads the initial view from the address bar and loads once mounted.
  * See components/table/DataTable.svelte for a full page example.
+ *
+ * ```ts
+ * const table = useTable<Row>({ url: '/operator', filters: { active: '' }, filterLabels: { active: 'common.status' } });
+ * ```
  */
 export function useTable<TRow>(options: UseTableOptions<TRow>): Table<TRow> {
     const table = new Table<TRow>(options);
 
     onMount(() => {
+        table.restore();
         table.readUrl(window.location.search);
         if (options.autoload !== false) void table.load();
         return table.dispose;

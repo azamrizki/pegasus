@@ -28,10 +28,6 @@
         }
     }
 
-    .operator-actions {
-        @apply flex items-center justify-end gap-1;
-    }
-
     .operator-card-title {
         @apply flex items-center gap-2;
 

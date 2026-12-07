@@ -15,13 +15,6 @@
     import type { NotificationRow, NotificationStats } from './partials/types';
 
     import { router } from '@inertiajs/svelte';
-    import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Field, FieldLabel } from '@/frontend/components/ui/field';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
-    import { Progress } from '@/frontend/components/ui/progress';
     import { useCan } from '@/frontend/composables/useCan';
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
@@ -29,7 +22,14 @@
 
     import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import DataTable from '@/frontend/components/table/DataTable.svelte';
+    import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
+    import { Progress } from '@/frontend/components/ui/progress';
     import NotificationDetail from './partials/NotificationDetail.svelte';
 
     /**
@@ -58,6 +58,11 @@
         sortColumn: 'created_at',
         sortDir: 'desc',
         filters: { type: '', target: '', state: '' },
+        filterLabels: {
+            type: { label: 'notifications.monitor.columns.type', format: (value) => t(`notifications.type.${String(value)}`) },
+            target: { label: 'notifications.monitor.columns.target', format: (value) => t(`notifications.target.${String(value)}`) },
+            state: { label: 'notifications.monitor.filter.state', format: () => t('notifications.monitor.filter.unreadOnly') },
+        },
     });
 
     /**
@@ -68,10 +73,10 @@
     let refreshing = $state(false);
     const columns: TableColumn<NotificationRow>[] = [
         { key: 'created_at', label: 'notifications.monitor.columns.when', class: 'notification-muted-cell' },
-        { key: 'type', label: 'notifications.monitor.columns.type', class: 'notification-center-cell', headClass: 'notification-center-cell', cell: typeBadge },
+        { key: 'type', label: 'notifications.monitor.columns.type', align: 'center', cell: typeBadge },
         { key: 'title', label: 'notifications.monitor.columns.title', cell: titleCell },
-        { key: 'target', label: 'notifications.monitor.columns.target', class: 'notification-center-cell', headClass: 'notification-center-cell', cell: targetBadge },
-        { key: 'reads_count', label: 'notifications.monitor.columns.read', sortable: false, class: 'notification-center-cell', headClass: 'notification-center-cell', cell: readProgress },
+        { key: 'target', label: 'notifications.monitor.columns.target', align: 'center', cell: targetBadge },
+        { key: 'reads_count', label: 'notifications.monitor.columns.read', sortable: false, align: 'center', cell: readProgress },
     ];
 
     /**
@@ -104,12 +109,7 @@
 {/snippet}
 
 {#snippet titleCell({ row }: { row: NotificationRow })}
-    <span class="notification-title-cell">
-        <span class="notification-title-text">{row.title}</span>
-        {#if row.description}
-            <span class="notification-title-desc">{row.description}</span>
-        {/if}
-    </span>
+    <DataTableCell class="notification-title-cell" value={row.title} sub={row.description} strong />
 {/snippet}
 
 {#snippet targetBadge({ row }: { row: NotificationRow })}
@@ -214,38 +214,39 @@
             {/if}
         {/snippet}
         {#snippet filters(table)}
-            <Field>
-                <FieldLabel for="{id}-type">{t('notifications.monitor.columns.type')}</FieldLabel>
+            <DataTableFilter label="notifications.monitor.columns.type" name="type" for="{id}-type">
                 <NativeSelect id="{id}-type" bind:value={table.filters.type}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     <NativeSelectOption value="alert">{t('notifications.type.alert')}</NativeSelectOption>
                     <NativeSelectOption value="info">{t('notifications.type.info')}</NativeSelectOption>
                 </NativeSelect>
-            </Field>
-            <Field>
-                <FieldLabel for="{id}-target">{t('notifications.monitor.columns.target')}</FieldLabel>
+            </DataTableFilter>
+            <DataTableFilter label="notifications.monitor.columns.target" name="target" for="{id}-target">
                 <NativeSelect id="{id}-target" bind:value={table.filters.target}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     <NativeSelectOption value="global">{t('notifications.target.global')}</NativeSelectOption>
                     <NativeSelectOption value="operator">{t('notifications.target.operator')}</NativeSelectOption>
                 </NativeSelect>
-            </Field>
-            <Field>
-                <FieldLabel for="{id}-state">{t('notifications.monitor.filter.state')}</FieldLabel>
+            </DataTableFilter>
+            <DataTableFilter label="notifications.monitor.filter.state" name="state" for="{id}-state">
                 <NativeSelect id="{id}-state" bind:value={table.filters.state}>
                     <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
                     <NativeSelectOption value="unread">{t('notifications.monitor.filter.unreadOnly')}</NativeSelectOption>
                 </NativeSelect>
-            </Field>
+            </DataTableFilter>
         {/snippet}
-        {#snippet actions({ row })}
-            <Button size="icon-sm" variant="ghost" aria-label={t('common.view')} onclick={() => detail?.show(row.id)}>
+        {#snippet menu({ row })}
+            <DropdownMenuLabel class="notification-menu-label">{row.title}</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => detail?.show(row.id)}>
                 <Icon name="tabler:eye" />
-            </Button>
+                {t('common.view')}
+            </DropdownMenuItem>
             {#if can('notification.delete')}
-                <Button size="icon-sm" variant="ghost" aria-label={t('common.delete')} onclick={() => destroy(row)}>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
                     <Icon name="trash-2" />
-                </Button>
+                    {t('common.delete')}
+                </DropdownMenuItem>
             {/if}
         {/snippet}
     </DataTable>
