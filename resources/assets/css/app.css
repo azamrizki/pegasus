@@ -71,6 +71,7 @@
 /** App components */
 @import './components/table.css';
 @import './components/permission-matrix.css';
+@import './components/notification.css';
 
 /** Layouts — app chrome and pages */
 @import './layouts/sidebar.css';
@@ -81,12 +82,19 @@
 @import './layouts/demo.css';
 @import './layouts/login.css';
 @import './layouts/crud.css';
+@import './layouts/settings.css';
+@import './layouts/changelog.css';
 
 /** Module pages — one file per module, owned by that module */
 @import './modules/operator.css';
 @import './modules/role.css';
 @import './modules/permission.css';
 @import './modules/module.css';
+@import './modules/log.css';
+@import './modules/notification.css';
+@import './modules/monitoring.css';
+@import './modules/web-config.css';
+@import './modules/file-manager.css';
 
 @source '../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../../storage/framework/views/*.php';

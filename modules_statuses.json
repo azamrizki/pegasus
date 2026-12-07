@@ -3,5 +3,10 @@
     "Operator": true,
     "Role": true,
     "Permission": true,
-    "Module": true
+    "Module": true,
+    "Log": true,
+    "Notification": true,
+    "Monitoring": true,
+    "WebConfig": true,
+    "FileManager": true
 }

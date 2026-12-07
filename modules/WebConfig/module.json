@@ -1,0 +1,9 @@
+{
+    "name": "WebConfig",
+    "alias": "webconfig",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": ["Modules\\WebConfig\\Providers\\WebConfigServiceProvider"],
+    "files": []
+}

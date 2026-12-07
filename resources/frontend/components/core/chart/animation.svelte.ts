@@ -115,10 +115,10 @@ export class ChartAnimation<T> {
     }
 
     /**
-     * cancel the current run
+     * cancel the current run; on the server (SSR teardown) no frame was ever requested
      */
     #stop(): void {
-        cancelAnimationFrame(this.#frame);
+        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.#frame);
         clearTimeout(this.#timer);
     }
 

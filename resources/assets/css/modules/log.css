@@ -1,0 +1,278 @@
+/**
+ * Log module pages (modules/Log/views): operator log and log viewer. Nested under one page class, @apply only.
+ */
+
+/**
+ * Colour of an audit event badge, by event name (operator log table and drawer).
+ */
+.log-event-badge {
+    &[data-event='login'] {
+        @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+    }
+
+    &[data-event='logout'] {
+        @apply border-zinc-500/30 bg-zinc-500/10 text-zinc-600 dark:text-zinc-400;
+    }
+
+    &[data-event='login_failed'] {
+        @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+    }
+
+    &[data-event='created'],
+    &[data-event='restored'] {
+        @apply border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400;
+    }
+
+    &[data-event='updated'],
+    &[data-event='reordered'] {
+        @apply border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400;
+    }
+
+    &[data-event='deleted'],
+    &[data-event='force_deleted'] {
+        @apply border-destructive/30 bg-destructive/10 text-destructive;
+    }
+}
+
+.log-operator-page {
+    .log-operator-name {
+        @apply font-medium;
+    }
+
+    .log-operator-muted {
+        @apply whitespace-nowrap text-muted-foreground;
+    }
+
+    .log-operator-mono {
+        @apply font-mono text-xs;
+    }
+}
+
+/**
+ * The operator log detail drawer: portalled to <body>, so it is not nested under the page class.
+ */
+.log-detail-sheet {
+    @apply overflow-y-auto sm:max-w-xl;
+
+    .log-operator-name {
+        @apply font-medium;
+    }
+
+    .log-operator-muted {
+        @apply ml-1 text-muted-foreground;
+    }
+
+    .log-operator-mono {
+        @apply font-mono;
+    }
+
+    .log-detail {
+        @apply flex flex-col gap-6 px-4 pb-6;
+    }
+
+    .log-detail-meta {
+        @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+
+        dt {
+            @apply text-xs text-muted-foreground;
+        }
+
+        dd {
+            @apply mt-0.5 text-sm;
+        }
+
+        .log-detail-wide {
+            @apply sm:col-span-2;
+        }
+
+        .log-detail-agent {
+            @apply font-mono text-xs break-all text-muted-foreground;
+        }
+    }
+
+    .log-detail-section {
+        @apply flex flex-col gap-2;
+    }
+
+    .log-detail-label {
+        @apply text-xs font-medium tracking-wide text-muted-foreground uppercase;
+    }
+
+    .log-detail-empty {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .log-changes {
+        @apply text-xs;
+
+        td {
+            @apply align-top font-mono break-all whitespace-pre-wrap;
+        }
+
+        .log-changes-field {
+            @apply font-medium;
+        }
+
+        .log-changes-before {
+            @apply text-muted-foreground;
+        }
+
+        tr[data-changed] {
+            .log-changes-before {
+                @apply text-destructive;
+            }
+
+            .log-changes-after {
+                @apply text-emerald-600 dark:text-emerald-400;
+            }
+        }
+    }
+
+    .log-json {
+        @apply max-h-80 overflow-auto rounded-md border bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap;
+    }
+}
+
+/**
+ * Log viewer: file list on the left (stacked on top below md), entries of the picked file on the right.
+ */
+.log-viewer {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-[16rem_1fr];
+
+    .log-viewer-files {
+        @apply flex max-h-60 flex-col gap-1 overflow-y-auto rounded-xl border bg-card p-2 md:max-h-[calc(100vh-12rem)];
+    }
+
+    .log-viewer-file {
+        @apply flex flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent;
+
+        &.active {
+            @apply bg-accent text-accent-foreground;
+        }
+    }
+
+    .log-viewer-file-name {
+        @apply flex w-full min-w-0 items-center gap-2 font-medium;
+
+        svg {
+            @apply size-4 shrink-0 text-muted-foreground;
+        }
+
+        span {
+            @apply truncate;
+        }
+    }
+
+    .log-viewer-file-meta {
+        @apply pl-6 text-xs text-muted-foreground;
+    }
+
+    .log-viewer-main {
+        @apply flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card;
+    }
+
+    .log-viewer-toolbar {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b p-3;
+    }
+
+    .log-viewer-current {
+        @apply flex min-w-0 items-center gap-2 text-sm font-medium;
+
+        svg {
+            @apply size-4 shrink-0 text-muted-foreground;
+        }
+    }
+
+    .log-viewer-meta {
+        @apply font-normal whitespace-nowrap text-muted-foreground;
+    }
+
+    .log-viewer-filters {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .log-viewer-search {
+        @apply relative;
+
+        svg {
+            @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
+        }
+
+        input {
+            @apply h-8 w-56 pl-8;
+        }
+    }
+
+    .log-viewer-content {
+        @apply max-h-[calc(100vh-14rem)] min-h-60 overflow-y-auto;
+    }
+
+    .log-viewer-empty {
+        @apply p-6 text-center text-sm text-muted-foreground;
+    }
+
+    .log-viewer-hint {
+        @apply px-6 pb-2 text-center text-xs text-muted-foreground;
+    }
+
+    .log-viewer-footer {
+        @apply flex justify-center border-t p-3;
+    }
+
+    .log-viewer-start {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .log-entries {
+        @apply divide-y;
+    }
+
+    .log-entry-head {
+        @apply flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 disabled:cursor-default disabled:hover:bg-transparent;
+    }
+
+    .log-entry-chevron {
+        @apply size-4 shrink-0 text-muted-foreground;
+    }
+
+    .log-entry-time {
+        @apply shrink-0 font-mono text-xs text-muted-foreground;
+    }
+
+    .log-entry-env {
+        @apply hidden shrink-0 text-xs text-muted-foreground sm:inline;
+    }
+
+    .log-entry-message {
+        @apply min-w-0 flex-1 truncate font-mono text-xs;
+    }
+
+    .log-entry-details {
+        @apply max-h-96 overflow-auto border-t bg-muted/40 px-4 py-3 font-mono text-xs whitespace-pre-wrap break-all;
+    }
+
+    .log-level {
+        @apply w-20 shrink-0 justify-center uppercase;
+
+        &[data-level='emergency'],
+        &[data-level='alert'],
+        &[data-level='critical'],
+        &[data-level='error'] {
+            @apply border-destructive/30 bg-destructive/10 text-destructive;
+        }
+
+        &[data-level='warning'] {
+            @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+
+        &[data-level='notice'],
+        &[data-level='info'] {
+            @apply border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400;
+        }
+
+        &[data-level='debug'],
+        &[data-level='raw'] {
+            @apply bg-muted text-muted-foreground;
+        }
+    }
+}

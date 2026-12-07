@@ -1,0 +1,30 @@
+{
+    "name": "pegasus/webconfig",
+    "description": "",
+    "authors": [
+        {
+            "name": "Azam Rizki",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\WebConfig\\": "app/",
+            "Modules\\WebConfig\\Database\\Factories\\": "database/factories/",
+            "Modules\\WebConfig\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\WebConfig\\Tests\\": "tests/"
+        }
+    }
+}

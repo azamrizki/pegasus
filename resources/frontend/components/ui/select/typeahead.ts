@@ -24,7 +24,7 @@ export function createTypeahead(onSearchChange: (search: string) => void): Typea
     /** store the buffer and restart its reset timer */
     const update = (value: string) => {
         search = value;
-        window.clearTimeout(timer);
+        clearTimeout(timer);
         if (value !== '') timer = window.setTimeout(() => update(''), 1000);
     };
 
@@ -39,7 +39,7 @@ export function createTypeahead(onSearchChange: (search: string) => void): Typea
         },
         reset: () => {
             search = '';
-            window.clearTimeout(timer);
+            clearTimeout(timer);
         },
     };
 }

@@ -1,0 +1,179 @@
+/**
+ * Settings pages (pages/settings): profile, password, two-factor, sessions and preferences, inside the section
+ * layout (pages/settings/partials/SettingsLayout.svelte). The nav is a scrollable tab row on mobile and a left
+ * column from lg up.
+ */
+.settings {
+    @apply flex flex-col gap-6;
+
+    .settings-heading {
+        @apply flex flex-col gap-1;
+    }
+
+    .settings-title {
+        @apply text-xl font-semibold tracking-tight;
+    }
+
+    .settings-description {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .settings-body {
+        @apply flex flex-col gap-6 lg:flex-row lg:items-start;
+    }
+
+    .settings-nav {
+        @apply -mx-1 flex shrink-0 gap-1 overflow-x-auto border-b px-1 pb-2 lg:mx-0 lg:w-52 lg:flex-col lg:border-b-0 lg:px-0 lg:pb-0;
+    }
+
+    .settings-nav-link {
+        @apply flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground;
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .settings-content {
+        @apply flex min-w-0 flex-1 flex-col gap-6;
+    }
+
+    .settings-card-title {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .settings-danger {
+        @apply border-destructive/40;
+    }
+
+    .settings-stack {
+        @apply flex flex-col gap-5;
+    }
+
+    .settings-actions {
+        @apply flex flex-wrap items-center gap-3;
+    }
+
+    .settings-note {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .settings-status {
+        @apply flex items-start gap-3 rounded-lg border p-4;
+
+        &[data-state='on'] {
+            @apply border-emerald-500/30 bg-emerald-500/5;
+
+            .settings-status-icon {
+                @apply text-emerald-600 dark:text-emerald-400;
+            }
+        }
+
+        &[data-state='off'] .settings-status-icon {
+            @apply text-muted-foreground;
+        }
+
+        .settings-status-icon {
+            @apply mt-0.5 size-5 shrink-0;
+        }
+
+        .settings-status-title {
+            @apply text-sm font-medium;
+        }
+
+        .settings-status-description {
+            @apply text-sm text-muted-foreground;
+        }
+    }
+
+    .settings-secret {
+        @apply rounded-md bg-muted px-3 py-2 font-mono text-sm break-all;
+    }
+
+    .settings-open-app {
+        @apply self-start;
+    }
+
+    .settings-recovery {
+        @apply flex flex-col gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4;
+
+        .settings-recovery-title {
+            @apply flex items-center gap-2 text-sm font-medium;
+
+            svg {
+                @apply size-4;
+            }
+        }
+
+        .settings-recovery-description {
+            @apply text-sm text-muted-foreground;
+        }
+
+        .settings-recovery-codes {
+            @apply grid grid-cols-2 gap-2 font-mono text-sm sm:grid-cols-4;
+
+            li {
+                @apply rounded-md bg-background px-2 py-1 text-center;
+            }
+        }
+    }
+
+    .settings-list {
+        @apply flex flex-col divide-y;
+    }
+
+    .settings-list-item {
+        @apply flex items-center gap-3 py-3 first:pt-0 last:pb-0;
+
+        &[data-status='success'] .settings-list-icon {
+            @apply text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-status='failed'] .settings-list-icon {
+            @apply text-destructive;
+        }
+    }
+
+    .settings-list-icon {
+        @apply size-5 shrink-0 text-muted-foreground;
+    }
+
+    .settings-list-meta {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    .settings-list-title {
+        @apply flex flex-wrap items-center gap-2 text-sm font-medium;
+    }
+
+    .settings-list-detail {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .settings-options {
+        @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+    }
+
+    .settings-option {
+        @apply flex flex-col items-center gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-muted aria-checked:border-primary aria-checked:bg-muted aria-checked:ring-1 aria-checked:ring-primary;
+
+        .settings-option-icon {
+            @apply size-5;
+        }
+
+        .settings-option-code {
+            @apply font-mono text-xs font-semibold uppercase;
+        }
+
+        .settings-option-label {
+            @apply font-medium;
+        }
+    }
+}
+
+/**
+ * Password-confirm dialogs of the settings pages: they render in a portal, outside `.settings`.
+ */
+.settings-dialog-form {
+    @apply flex flex-col gap-4;
+}

@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Services;
+
+use App\Actions\Profile\DeleteOperatorAccount;
+use App\Actions\Profile\UpdateOperatorPassword;
+use App\Actions\Profile\UpdateOperatorProfile;
+use App\Models\Operator;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Session\Session;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The signed-in operator's own account: profile details, password, preferences and deleting the account.
+ *
+ * Attribute changes are audited by the model's LogsActivity trait. A password change signs the other
+ * devices out on their next request (the `AuthenticateSession` middleware compares password hashes),
+ * while the device that made the change gets the new hash stored after its response.
+ *
+ * @phpstan-type ProfileData array{fullname: string, email: string|null, phone: string|null}
+ */
+final readonly class ProfileService
+{
+    /** Preference keys the settings accept. */
+    public const PREFERENCE_KEYS = ['locale', 'theme'];
+
+    /** Values of the `theme` preference. */
+    public const THEMES = ['light', 'dark', 'system'];
+
+    /** Session key the SetLocale middleware reads after the operator's stored preference. */
+    public const SESSION_LOCALE = 'locale';
+
+    public function __construct(
+        private UpdateOperatorProfile $updateProfile,
+        private UpdateOperatorPassword $updatePassword,
+        private DeleteOperatorAccount $deleteAccount,
+        private PreferenceService $preferences,
+        private AuthFactory $auth,
+        private Translator $translator,
+    ) {}
+
+    /**
+     * Save the operator's full name, email and phone. The username cannot change.
+     *
+     * @param  ProfileData  $data
+     */
+    public function updateProfile(Operator $operator, array $data): void
+    {
+        $this->updateProfile->handle($operator, $data);
+    }
+
+    /**
+     * Replace the operator's password; the current one was already checked by the request.
+     */
+    public function updatePassword(Operator $operator, string $password): void
+    {
+        $this->updatePassword->handle($operator, $password);
+    }
+
+    /**
+     * Store the given preferences. A new `locale` also goes into the session, so SetLocale applies it
+     * on the very next request (and keeps it should the stored preference be unreadable).
+     *
+     * @param  array<string, string>  $preferences  Validated `key => value` pairs, any subset of {@see self::PREFERENCE_KEYS}.
+     */
+    public function updatePreferences(Operator $operator, array $preferences, Session $session): void
+    {
+        foreach ($preferences as $key => $value) {
+            $this->preferences->set($operator, $key, $value);
+        }
+
+        if (isset($preferences['locale'])) {
+            $session->put(self::SESSION_LOCALE, $preferences['locale']);
+        }
+    }
+
+    /**
+     * Archive the operator's own account and end the session. An account flagged as undeletable
+     * (`can_delete` off) is refused; the password was already checked by the request.
+     *
+     * @throws ValidationException
+     */
+    public function deleteAccount(Operator $operator, Session $session): void
+    {
+        if ($operator->can_delete === false) {
+            throw ValidationException::withMessages([
+                'password' => $this->translator->get('messages.settings.account.protected'),
+            ]);
+        }
+
+        $this->deleteAccount->handle($operator);
+
+        $this->auth->guard('web')->logout();
+
+        $session->invalidate();
+        $session->regenerateToken();
+    }
+}

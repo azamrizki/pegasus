@@ -1,0 +1,109 @@
+/**
+ * Notification bell and drawer in the topbar (layouts/included/Notification*.svelte).
+ */
+.notification-bell {
+    @apply relative;
+
+    .notification-bell-badge {
+        @apply absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-xs leading-none font-semibold text-white tabular-nums;
+    }
+}
+
+/** The bell menu: fixed width, no padding of its own so the list runs edge to edge */
+.notification-menu {
+    @apply w-80 p-0 sm:w-96;
+
+    .notification-menu-head {
+        @apply flex items-center justify-between gap-2 border-b px-3 py-2;
+    }
+
+    .notification-menu-title {
+        @apply inline-flex items-center gap-2 text-sm font-semibold;
+    }
+
+    .notification-menu-list {
+        @apply max-h-96 overflow-y-auto;
+    }
+
+    .notification-menu-foot {
+        @apply flex w-full items-center justify-center gap-1 border-t px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground;
+
+        svg {
+            @apply size-4;
+        }
+    }
+}
+
+.notification-empty {
+    @apply flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-muted-foreground;
+
+    .notification-empty-icon {
+        @apply size-6 opacity-60;
+    }
+}
+
+/** One notification: icon tinted by type, unread ones highlighted with a dot */
+.notification-item {
+    @apply relative flex w-full items-start gap-3 border-b px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-accent/60;
+
+    &[data-unread] {
+        @apply bg-accent/30;
+    }
+
+    .notification-item-icon {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary;
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    &[data-type='alert'] .notification-item-icon {
+        @apply bg-destructive/10 text-destructive;
+    }
+
+    .notification-item-body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5 pr-3;
+    }
+
+    .notification-item-title {
+        @apply truncate text-sm font-medium;
+    }
+
+    .notification-item-desc {
+        @apply line-clamp-2 text-xs text-muted-foreground;
+    }
+
+    .notification-item-meta {
+        @apply mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground;
+    }
+
+    .notification-item-link {
+        @apply size-3.5;
+    }
+
+    .notification-item-dot {
+        @apply absolute top-3.5 right-3 size-2 rounded-full bg-primary;
+    }
+}
+
+/** The history drawer: toolbar on top, the list scrolls, the footer stays at the bottom */
+.notification-drawer {
+    @apply gap-0 sm:max-w-md;
+
+    .notification-drawer-toolbar {
+        @apply flex items-center justify-between gap-2 border-y px-4 py-2;
+    }
+
+    .notification-drawer-list {
+        @apply min-h-0 flex-1 overflow-y-auto;
+    }
+
+    .notification-drawer-sentinel {
+        @apply h-px;
+    }
+
+    .notification-drawer-status {
+        @apply flex justify-center py-3 text-xs text-muted-foreground;
+    }
+}

@@ -108,7 +108,7 @@
         onTriggerLeave: () => {
             if (disableHoverableContent) handleClose();
             else {
-                window.clearTimeout(openTimer);
+                clearTimeout(openTimer);
                 openTimer = 0;
             }
         },
@@ -134,7 +134,7 @@
      * open now (focus, or a pointer within the skip window)
      */
     function handleOpen() {
-        window.clearTimeout(openTimer);
+        clearTimeout(openTimer);
         openTimer = 0;
         wasOpenDelayed = false;
         setOpen(true);
@@ -144,7 +144,7 @@
      * close now and drop a pending open
      */
     function handleClose() {
-        window.clearTimeout(openTimer);
+        clearTimeout(openTimer);
         openTimer = 0;
         setOpen(false);
     }
@@ -153,7 +153,7 @@
      * open after the delay
      */
     function handleDelayedOpen() {
-        window.clearTimeout(openTimer);
+        clearTimeout(openTimer);
         openTimer = window.setTimeout(() => {
             wasOpenDelayed = true;
             setOpen(true);

@@ -1,0 +1,9 @@
+{
+    "name": "Monitoring",
+    "alias": "monitoring",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": ["Modules\\Monitoring\\Providers\\MonitoringServiceProvider"],
+    "files": []
+}

@@ -1,0 +1,306 @@
+/**
+ * FileManager module page (modules/FileManager/views). The browser nests under one page class, @apply only;
+ * dialogs and the upload panel render outside it (portals, fixed panel), so their classes stand alone.
+ */
+.file-manager-page {
+    @apply gap-0 overflow-hidden py-0;
+
+    .fm-toolbar {
+        @apply flex flex-col gap-3 border-b px-4 py-3 lg:flex-row lg:items-center lg:justify-between;
+    }
+
+    .fm-breadcrumb {
+        @apply min-w-0;
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .fm-actions {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .fm-search {
+        @apply h-8 w-full sm:w-56;
+    }
+
+    .fm-button-label {
+        @apply hidden sm:inline;
+    }
+
+    .fm-statusbar {
+        @apply flex min-h-12 flex-wrap items-center gap-2 border-b px-4 py-2 text-sm text-muted-foreground;
+    }
+
+    .fm-selected {
+        @apply mr-2 font-medium text-foreground;
+    }
+
+    .fm-summary {
+        @apply inline-flex items-center gap-1.5 text-xs;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .fm-dropzone {
+        @apply relative min-h-80 p-4;
+
+        &[data-dragging='true'] {
+            @apply bg-primary/5;
+        }
+    }
+
+    .fm-drop-hint {
+        @apply pointer-events-none absolute inset-2 z-10 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/80 text-sm font-medium text-primary;
+
+        svg {
+            @apply size-5;
+        }
+    }
+
+    .fm-grid {
+        @apply grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6;
+    }
+
+    .fm-skeleton {
+        @apply flex flex-col gap-2 rounded-lg border p-2;
+    }
+
+    .fm-skeleton-thumb {
+        @apply aspect-square w-full;
+    }
+
+    .fm-skeleton-line {
+        @apply h-3 w-3/4;
+    }
+
+    .fm-card {
+        @apply relative rounded-lg border bg-card transition-colors hover:bg-accent/50;
+
+        &[data-selected='true'] {
+            @apply border-primary bg-primary/5;
+        }
+
+        &:hover .fm-card-check,
+        &:hover .fm-card-menu {
+            @apply opacity-100;
+        }
+    }
+
+    .fm-card-check {
+        @apply absolute top-2 left-2 z-10 bg-background opacity-0 transition-opacity focus-visible:opacity-100 data-[state=checked]:opacity-100;
+    }
+
+    .fm-card-menu {
+        @apply absolute top-1 right-1 z-10 opacity-0 transition-opacity has-[[data-state=open]]:opacity-100 has-focus-visible:opacity-100;
+    }
+
+    .fm-entry-menu {
+        @apply bg-background/80;
+    }
+
+    .fm-card-open {
+        @apply flex w-full flex-col gap-2 rounded-lg p-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50;
+    }
+
+    .fm-thumb {
+        @apply flex aspect-square w-full items-center justify-center overflow-hidden rounded-md bg-muted;
+
+        img {
+            @apply size-full object-cover;
+        }
+
+        .fm-type {
+            @apply size-14 rounded-xl;
+
+            svg {
+                @apply size-7;
+            }
+        }
+    }
+
+    .fm-card-info {
+        @apply flex min-w-0 flex-col px-0.5;
+    }
+
+    .fm-name {
+        @apply truncate text-sm font-medium;
+    }
+
+    .fm-meta {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .fm-type {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground;
+
+        svg {
+            @apply size-4;
+        }
+
+        &[data-tint='folder'] {
+            @apply bg-amber-500/10 text-amber-500;
+        }
+
+        &[data-tint='pdf'] {
+            @apply bg-red-500/10 text-red-500;
+        }
+
+        &[data-tint='archive'] {
+            @apply bg-violet-500/10 text-violet-500;
+        }
+
+        &[data-tint='video'] {
+            @apply bg-pink-500/10 text-pink-500;
+        }
+
+        &[data-tint='audio'] {
+            @apply bg-cyan-500/10 text-cyan-500;
+        }
+
+        &[data-tint='sheet'] {
+            @apply bg-emerald-500/10 text-emerald-500;
+        }
+
+        &[data-tint='doc'] {
+            @apply bg-blue-500/10 text-blue-500;
+        }
+    }
+
+    .fm-table {
+        .fm-col-check {
+            @apply w-10;
+        }
+
+        .fm-col-size {
+            @apply w-28 text-muted-foreground;
+        }
+
+        .fm-col-modified {
+            @apply hidden w-44 text-muted-foreground md:table-cell;
+        }
+
+        .fm-col-menu {
+            @apply w-12 text-right;
+        }
+    }
+
+    .fm-row-open {
+        @apply flex max-w-full min-w-0 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50;
+    }
+
+    .fm-row-thumb {
+        @apply size-8 shrink-0 rounded-md object-cover;
+    }
+}
+
+.fm-file-input {
+    @apply hidden;
+}
+
+.fm-drop-area {
+    @apply flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors outline-none hover:border-primary/60 hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50;
+
+    &[data-dragging='true'] {
+        @apply border-primary bg-primary/5;
+    }
+
+    .fm-drop-icon {
+        @apply flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary;
+
+        svg {
+            @apply size-7;
+        }
+    }
+
+    .fm-drop-title {
+        @apply text-sm font-medium;
+    }
+
+    .fm-drop-text {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .fm-drop-browse {
+        @apply font-medium text-primary underline-offset-4 hover:underline;
+    }
+}
+
+.fm-name-form {
+    @apply flex flex-col gap-4;
+}
+
+.fm-preview {
+    @apply sm:max-w-3xl;
+
+    .fm-preview-title {
+        @apply truncate pr-6;
+    }
+
+    .fm-preview-frame {
+        @apply flex max-h-[70vh] items-center justify-center overflow-hidden rounded-md bg-muted;
+
+        img {
+            @apply max-h-[70vh] max-w-full object-contain;
+        }
+    }
+}
+
+.fm-uploads {
+    @apply fixed right-4 bottom-4 z-40 w-[calc(100vw-2rem)] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg sm:w-90;
+
+    .fm-uploads-header {
+        @apply flex items-center gap-1 border-b bg-muted/50 py-1.5 pr-1.5 pl-4;
+    }
+
+    .fm-uploads-title {
+        @apply flex-1 truncate text-sm font-medium;
+    }
+
+    .fm-uploads-list {
+        @apply max-h-72 overflow-y-auto;
+    }
+
+    .fm-upload {
+        @apply flex items-center gap-3 px-4 py-2.5;
+
+        & + .fm-upload {
+            @apply border-t;
+        }
+
+        .fm-upload-status svg {
+            @apply size-4 text-muted-foreground;
+        }
+
+        &[data-status='done'] .fm-upload-status svg {
+            @apply text-emerald-500;
+        }
+
+        &[data-status='error'] .fm-upload-status svg {
+            @apply text-destructive;
+        }
+    }
+
+    .fm-upload-main {
+        @apply flex min-w-0 flex-1 flex-col gap-1.5;
+    }
+
+    .fm-upload-name {
+        @apply truncate text-sm;
+    }
+
+    .fm-upload-error {
+        @apply truncate text-xs text-destructive;
+    }
+
+    .fm-upload-bar {
+        @apply h-1;
+    }
+
+    .fm-upload-pct {
+        @apply w-10 text-right text-xs text-muted-foreground tabular-nums;
+    }
+}

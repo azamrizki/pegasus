@@ -37,13 +37,13 @@ export function createTooltipProvider(options: () => TooltipProviderOptions): [T
         },
         onOpen: () => {
             if (options().skipDelayDuration <= 0) return;
-            window.clearTimeout(skipDelayTimer);
+            clearTimeout(skipDelayTimer);
             isOpenDelayed = false;
         },
         onClose: () => {
             const { skipDelayDuration } = options();
             if (skipDelayDuration <= 0) return;
-            window.clearTimeout(skipDelayTimer);
+            clearTimeout(skipDelayTimer);
             skipDelayTimer = window.setTimeout(() => (isOpenDelayed = true), skipDelayDuration);
         },
         onPointerInTransitChange: (inTransit) => {

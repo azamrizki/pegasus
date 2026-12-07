@@ -1,0 +1,30 @@
+{
+    "name": "pegasus/filemanager",
+    "description": "",
+    "authors": [
+        {
+            "name": "Azam Rizki",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\FileManager\\": "app/",
+            "Modules\\FileManager\\Database\\Factories\\": "database/factories/",
+            "Modules\\FileManager\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\FileManager\\Tests\\": "tests/"
+        }
+    }
+}

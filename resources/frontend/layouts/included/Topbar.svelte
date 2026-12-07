@@ -4,7 +4,7 @@
      */
     import type { PageHeader } from '@/frontend/types';
 
-    import { Link, page } from '@inertiajs/svelte';
+    import { Link, page, router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import { toIconName } from '@/frontend/utils/icon';
 
@@ -13,6 +13,8 @@
     import { Separator } from '@/frontend/components/ui/separator';
     import { SidebarTrigger } from '@/frontend/components/ui/sidebar';
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
+    import LocaleSwitcher from '@/frontend/layouts/included/LocaleSwitcher.svelte';
+    import NotificationBell from '@/frontend/layouts/included/NotificationBell.svelte';
     import ThemeToggle from '@/frontend/layouts/included/ThemeToggle.svelte';
 
     /**
@@ -53,6 +55,13 @@
         document.documentElement.dataset.layout = next;
         localStorage.setItem('layout', next);
     }
+
+    /**
+     * store the picked locale; the response carries the new `locale` and its translations
+     */
+    function changeLocale(locale: string) {
+        router.put('/settings/preferences', { locale }, { preserveScroll: true });
+    }
 </script>
 
 <header class="app-header">
@@ -91,6 +100,10 @@
                 <Icon name="minimize-2" />
             </ToggleGroupItem>
         </ToggleGroup>
+        <LocaleSwitcher onchange={changeLocale} />
         <ThemeToggle />
+        {#if page.props.auth.user}
+            <NotificationBell />
+        {/if}
     </div>
 </header>

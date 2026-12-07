@@ -1,18 +1,237 @@
 /**
- * Dashboard — the app's starting page at /: empty placeholder panels, the same as shadcn's sidebar-07 content.
+ * Dashboard — the app's starting page at /: stat cards, the signup chart beside the role donut, and the recent
+ * audit feed. Accents ride on `data-accent` / `data-trend` / `data-event`, and the progress width on `--progress`.
  */
 .dashboard {
-    @apply flex flex-1 flex-col gap-4 p-4;
+    @apply flex flex-1 flex-col gap-4;
 
-    .dashboard-tiles {
-        @apply grid auto-rows-min gap-4 md:grid-cols-3;
+    .dashboard-stats {
+        @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
     }
 
-    .dashboard-tile {
-        @apply aspect-video rounded-xl bg-muted/50;
+    .dashboard-stat {
+        @apply py-0;
+
+        --stat-accent: var(--color-indigo-500);
+
+        &[data-accent='emerald'] {
+            --stat-accent: var(--color-emerald-500);
+        }
+
+        &[data-accent='sky'] {
+            --stat-accent: var(--color-sky-500);
+        }
+
+        &[data-accent='amber'] {
+            --stat-accent: var(--color-amber-500);
+        }
     }
 
-    .dashboard-panel {
-        @apply min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min;
+    .dashboard-stat-body {
+        @apply flex flex-col gap-3 py-5;
+    }
+
+    .dashboard-stat-head {
+        @apply flex items-center justify-between gap-2;
+    }
+
+    .dashboard-stat-label {
+        @apply text-sm font-medium text-muted-foreground;
+    }
+
+    .dashboard-stat-icon {
+        @apply flex size-9 items-center justify-center rounded-lg bg-(--stat-accent)/10 text-(--stat-accent);
+
+        svg {
+            @apply size-5;
+        }
+    }
+
+    .dashboard-stat-value {
+        @apply text-3xl font-semibold tracking-tight tabular-nums;
+    }
+
+    .dashboard-stat-progress {
+        @apply h-1.5 overflow-hidden rounded-full bg-muted;
+    }
+
+    .dashboard-stat-progress-fill {
+        @apply h-full w-(--progress) rounded-full bg-(--stat-accent) transition-[width];
+    }
+
+    .dashboard-stat-meta {
+        @apply flex items-center gap-1.5 text-xs text-muted-foreground;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .dashboard-stat-live {
+        @apply size-2 animate-pulse rounded-full bg-(--stat-accent);
+    }
+
+    .dashboard-stat-delta {
+        @apply inline-flex items-center gap-0.5 font-medium;
+
+        &[data-trend='up'] {
+            @apply text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-trend='down'] {
+            @apply text-destructive;
+        }
+    }
+
+    .dashboard-row {
+        @apply grid gap-4 xl:grid-cols-3;
+    }
+
+    .dashboard-chart {
+        @apply xl:col-span-2;
+    }
+
+    .dashboard-chart-body {
+        @apply flex flex-col gap-4;
+    }
+
+    .dashboard-chart-summary {
+        @apply flex gap-6;
+
+        div {
+            @apply flex flex-col;
+        }
+
+        dt {
+            @apply text-xs text-muted-foreground;
+        }
+
+        dd {
+            @apply text-lg font-semibold tabular-nums;
+        }
+    }
+
+    .dashboard-chart-skeleton {
+        @apply h-62.5 w-full;
+    }
+
+    .dashboard-chart-canvas {
+        @apply aspect-auto h-62.5 w-full;
+    }
+
+    .dashboard-roles-canvas {
+        @apply mx-auto aspect-square max-h-62.5;
+    }
+
+    .dashboard-roles-total {
+        @apply fill-foreground text-3xl font-bold;
+    }
+
+    .dashboard-roles-caption {
+        @apply fill-muted-foreground;
+    }
+
+    .dashboard-legend {
+        @apply mt-4 flex flex-col gap-2;
+    }
+
+    .dashboard-legend-item {
+        @apply flex items-center gap-2 text-sm;
+    }
+
+    .dashboard-legend-dot {
+        @apply size-2.5 shrink-0 rounded-full bg-(--legend-color);
+    }
+
+    .dashboard-legend-name {
+        @apply flex-1 truncate;
+    }
+
+    .dashboard-legend-count {
+        @apply font-medium tabular-nums;
+    }
+
+    .dashboard-legend-percent {
+        @apply w-10 text-right text-muted-foreground tabular-nums;
+    }
+
+    .dashboard-empty {
+        @apply flex flex-col items-center justify-center gap-2 py-10 text-sm text-muted-foreground;
+
+        svg {
+            @apply size-8;
+        }
+    }
+
+    .dashboard-activity-count {
+        @apply inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .dashboard-feed {
+        @apply flex flex-col divide-y;
+    }
+
+    .dashboard-feed-item {
+        @apply flex items-center gap-3 py-3 first:pt-0 last:pb-0;
+
+        --event-accent: var(--color-zinc-500);
+
+        &[data-event='created'] {
+            --event-accent: var(--color-emerald-500);
+        }
+
+        &[data-event='updated'] {
+            --event-accent: var(--color-amber-500);
+        }
+
+        &[data-event='deleted'],
+        &[data-event='force_deleted'],
+        &[data-event='login_failed'] {
+            --event-accent: var(--color-red-500);
+        }
+
+        &[data-event='restored'] {
+            --event-accent: var(--color-violet-500);
+        }
+
+        &[data-event='login'] {
+            --event-accent: var(--color-sky-500);
+        }
+    }
+
+    .dashboard-feed-icon {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-(--event-accent)/10 text-(--event-accent);
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .dashboard-feed-body {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+
+    .dashboard-feed-title {
+        @apply truncate text-sm font-medium;
+    }
+
+    .dashboard-feed-event {
+        @apply font-normal text-muted-foreground;
+    }
+
+    .dashboard-feed-subject {
+        @apply inline-flex w-fit items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground;
+
+        svg {
+            @apply size-3;
+        }
+    }
+
+    .dashboard-feed-time {
+        @apply shrink-0 text-xs text-muted-foreground tabular-nums;
     }
 }

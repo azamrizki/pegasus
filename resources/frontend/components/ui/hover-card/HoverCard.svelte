@@ -51,8 +51,8 @@
     let isPointerDownOnContent = false;
 
     onDestroy(() => {
-        window.clearTimeout(openTimer);
-        window.clearTimeout(closeTimer);
+        clearTimeout(openTimer);
+        clearTimeout(closeTimer);
     });
 
     /**
@@ -64,11 +64,11 @@
         },
         popper,
         onOpen: () => {
-            window.clearTimeout(closeTimer);
+            clearTimeout(closeTimer);
             openTimer = window.setTimeout(() => setOpen(true), openDelay);
         },
         onClose: () => {
-            window.clearTimeout(openTimer);
+            clearTimeout(openTimer);
             if (!hasSelection && !isPointerDownOnContent)
                 closeTimer = window.setTimeout(() => setOpen(false), closeDelay);
         },

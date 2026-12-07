@@ -48,7 +48,7 @@
      * cancel a pending hover open
      */
     function clearOpenTimer() {
-        if (openTimer) window.clearTimeout(openTimer);
+        if (openTimer) clearTimeout(openTimer);
         openTimer = null;
     }
 
@@ -111,7 +111,7 @@
                 ],
                 side,
             });
-            window.clearTimeout(content.state.pointerGraceTimer);
+            clearTimeout(content.state.pointerGraceTimer);
             content.state.pointerGraceTimer = window.setTimeout(() => content.state.setGraceIntent(null), 300);
         } else {
             content.state.onTriggerLeave(event);
@@ -135,7 +135,7 @@
 
     onDestroy(() => {
         clearOpenTimer();
-        window.clearTimeout(content.state.pointerGraceTimer);
+        clearTimeout(content.state.pointerGraceTimer);
         content.state.setGraceIntent(null);
     });
 </script>

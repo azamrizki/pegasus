@@ -1,0 +1,30 @@
+{
+    "name": "pegasus/monitoring",
+    "description": "",
+    "authors": [
+        {
+            "name": "Azam Rizki",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Monitoring\\": "app/",
+            "Modules\\Monitoring\\Database\\Factories\\": "database/factories/",
+            "Modules\\Monitoring\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Monitoring\\Tests\\": "tests/"
+        }
+    }
+}

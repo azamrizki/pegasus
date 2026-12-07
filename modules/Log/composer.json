@@ -1,0 +1,30 @@
+{
+    "name": "pegasus/log",
+    "description": "",
+    "authors": [
+        {
+            "name": "Azam Rizki",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Log\\": "app/",
+            "Modules\\Log\\Database\\Factories\\": "database/factories/",
+            "Modules\\Log\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Log\\Tests\\": "tests/"
+        }
+    }
+}

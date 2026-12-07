@@ -1,0 +1,183 @@
+<?php
+
+namespace Modules\Log\Services;
+
+use App\Models\Operator;
+use App\Models\OperatorLog;
+use App\Services\TableExportService;
+use App\Support\UserAgent;
+use Illuminate\Database\Eloquent\Casts\ArrayObject;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Modules\Log\Actions\OperatorLogAuthors;
+use Modules\Log\Actions\OperatorLogEvents;
+use Modules\Log\Actions\OperatorLogTableQuery;
+use Modules\Log\Actions\PaginateOperatorLogs;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * The operator log: the audit trail written by ActivityLogService, read-only. Lists it with filters,
+ * exports it, and shapes each row for the detail drawer (before/after diff, context).
+ *
+ * @phpstan-type TableFilters array{search: string|null, event: string|null, operator_id: int|null, date_from: string|null, date_to: string|null, sortColumn: string|null, sortDir: string|null}
+ * @phpstan-type Change array{field: string, before: string|null, after: string|null, changed: bool}
+ * @phpstan-type TableRow array{id: int, created_at: string|null, event: string, ip: string|null, user_agent: string|null, browser: string|null, os: string|null, operator: array{id: int, username: string, fullname: string|null}|null, subject: array{type: string, name: string, id: int|null}|null, changes: list<Change>, context: string|null}
+ * @phpstan-type FilterOptions array{events: list<string>, operators: list<array{id: int, label: string}>}
+ */
+final readonly class OperatorLogService
+{
+    /** Module slug: export file name and audit context. */
+    public const SLUG = 'log-operator';
+
+    public function __construct(
+        private TableExportService $tableExport,
+        private OperatorLogTableQuery $tableQuery,
+        private PaginateOperatorLogs $paginateLogs,
+        private OperatorLogEvents $logEvents,
+        private OperatorLogAuthors $logAuthors,
+    ) {}
+
+    /**
+     * The choices of the table's filters: the events present in the log and the operators who wrote it.
+     *
+     * @return FilterOptions
+     */
+    public function filterOptions(): array
+    {
+        return [
+            'events' => $this->logEvents->handle(),
+            'operators' => array_values($this->logAuthors->handle()->map(fn (Operator $operator): array => [
+                'id' => $operator->id,
+                'label' => $operator->fullname ? "{$operator->fullname} ({$operator->username})" : $operator->username,
+            ])->all()),
+        ];
+    }
+
+    /**
+     * One page of the operator log table.
+     *
+     * @param  TableFilters  $filters
+     * @return LengthAwarePaginator<int, TableRow>
+     */
+    public function table(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->paginateLogs->handle($this->tableQuery->handle($filters), $perPage)
+            ->through(fn (OperatorLog $log): array => $this->tableRow($log));
+    }
+
+    /**
+     * Every log row the table currently matches (same search, filters and sort, no paging) as CSV or XLSX.
+     * The before/after snapshots stay out: they are a per-row drill-down.
+     *
+     * @param  TableFilters  $filters
+     */
+    public function export(array $filters, string $format): StreamedResponse
+    {
+        return $this->tableExport->download(self::SLUG, $this->tableQuery->handle($filters), [
+            'messages.log.operator.columns.when' => fn (OperatorLog $log): mixed => $log->created_at,
+            'messages.log.operator.columns.operator' => fn (OperatorLog $log): ?string => $this->operatorName($log),
+            'messages.log.operator.columns.ip' => fn (OperatorLog $log): ?string => $log->ip,
+            'messages.log.operator.columns.event' => fn (OperatorLog $log): string => $log->event,
+            'messages.log.operator.columns.subject' => fn (OperatorLog $log): ?string => $this->subjectText($log),
+        ], $format);
+    }
+
+    /**
+     * One row of the operator log table JSON, carrying everything the detail drawer shows.
+     *
+     * @return TableRow
+     */
+    private function tableRow(OperatorLog $log): array
+    {
+        $operator = $log->operator;
+
+        return [
+            'id' => $log->id,
+            'created_at' => $log->created_at?->format('Y-m-d H:i:s'),
+            'event' => $log->event,
+            'ip' => $log->ip,
+            'user_agent' => $log->user_agent,
+            ...UserAgent::parse($log->user_agent),
+            'operator' => $operator === null ? null : [
+                'id' => $operator->id,
+                'username' => $operator->username,
+                'fullname' => $operator->fullname,
+            ],
+            'subject' => $log->subject_type === null ? null : [
+                'type' => $log->subject_type,
+                'name' => class_basename($log->subject_type),
+                'id' => $log->subject_id,
+            ],
+            'changes' => $this->changes($log->before, $log->after),
+            'context' => $log->context === null || $log->context->count() === 0 ? null : $this->json($log->context->getArrayCopy(), true),
+        ];
+    }
+
+    /**
+     * The before/after snapshots side by side, one line per attribute in the order they were logged. A side
+     * without the attribute is null; values are shown as text (JSON for arrays).
+     *
+     * @param  ArrayObject<string, mixed>|null  $before
+     * @param  ArrayObject<string, mixed>|null  $after
+     * @return list<Change>
+     */
+    private function changes(?ArrayObject $before, ?ArrayObject $after): array
+    {
+        $old = $before?->getArrayCopy() ?? [];
+        $new = $after?->getArrayCopy() ?? [];
+        $changes = [];
+
+        foreach (array_keys($old + $new) as $field) {
+            $beforeText = array_key_exists($field, $old) ? $this->text($old[$field]) : null;
+            $afterText = array_key_exists($field, $new) ? $this->text($new[$field]) : null;
+
+            $changes[] = ['field' => (string) $field, 'before' => $beforeText, 'after' => $afterText, 'changed' => $beforeText !== $afterText];
+        }
+
+        return $changes;
+    }
+
+    /**
+     * One snapshot value as text.
+     */
+    private function text(mixed $value): string
+    {
+        return match (true) {
+            $value === null => 'null',
+            is_bool($value) => $value ? 'true' : 'false',
+            is_scalar($value) => (string) $value,
+            default => $this->json($value, false),
+        };
+    }
+
+    /**
+     * JSON text of a value, pretty-printed on request, unicode and slashes left readable.
+     */
+    private function json(mixed $value, bool $pretty): string
+    {
+        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR;
+
+        return (string) json_encode($value, $pretty ? $flags | JSON_PRETTY_PRINT : $flags);
+    }
+
+    /**
+     * The operator's full name, or the username when there is none.
+     */
+    private function operatorName(OperatorLog $log): ?string
+    {
+        $operator = $log->operator;
+
+        return $operator === null ? null : ($operator->fullname ?: $operator->username);
+    }
+
+    /**
+     * The subject as the table shows it: `Role #3`.
+     */
+    private function subjectText(OperatorLog $log): ?string
+    {
+        if ($log->subject_type === null) {
+            return null;
+        }
+
+        return trim(class_basename($log->subject_type).($log->subject_id ? ' #'.$log->subject_id : ''));
+    }
+}

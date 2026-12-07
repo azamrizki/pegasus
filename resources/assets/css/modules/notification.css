@@ -1,0 +1,189 @@
+/**
+ * Notification module pages (modules/Notification/views). Nested under one page class, @apply only.
+ *   index:  notification-stat-*, notification-breakdown-*, table cells
+ *   create: notification-icon-*, notification-target*, notification-picker-*
+ *   detail: .notification-detail (the sheet renders in a portal, outside the page)
+ */
+.notification-page {
+    @apply flex flex-col gap-4;
+
+    .notification-stat-grid {
+        @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
+    }
+
+    .notification-stat-label {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .notification-stat-value {
+        @apply mt-1 text-2xl font-semibold tabular-nums;
+    }
+
+    .notification-stat-hint {
+        @apply mt-1 text-xs text-muted-foreground;
+    }
+
+    .notification-panel-grid {
+        @apply grid gap-4 lg:grid-cols-3;
+    }
+
+    .notification-panel-main {
+        @apply lg:col-span-2;
+    }
+
+    .notification-breakdown {
+        @apply flex flex-col gap-3 text-sm;
+    }
+
+    .notification-breakdown-row {
+        @apply flex items-center justify-between gap-2;
+    }
+
+    .notification-breakdown-value {
+        @apply font-medium tabular-nums;
+    }
+
+    .notification-muted-cell {
+        @apply whitespace-nowrap text-muted-foreground;
+    }
+
+    .notification-center-cell {
+        @apply text-center;
+    }
+
+    .notification-title-cell {
+        @apply flex max-w-md flex-col;
+    }
+
+    .notification-title-text {
+        @apply font-medium;
+    }
+
+    .notification-title-desc {
+        @apply truncate text-xs text-muted-foreground;
+    }
+
+    .notification-read {
+        @apply font-medium text-muted-foreground tabular-nums;
+
+        &[data-complete] {
+            @apply text-primary;
+        }
+    }
+
+    .notification-icon-input {
+        @apply flex items-center gap-2;
+    }
+
+    .notification-icon-preview {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary;
+
+        &[data-type='alert'] {
+            @apply bg-destructive/10 text-destructive;
+        }
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .notification-targets {
+        @apply flex flex-wrap gap-x-6 gap-y-2;
+    }
+
+    .notification-target {
+        @apply flex items-center gap-2;
+    }
+
+    .notification-picker {
+        @apply flex flex-col gap-3 rounded-md border p-3;
+
+        &[data-invalid] {
+            @apply border-destructive;
+        }
+    }
+
+    .notification-picker-search {
+        @apply relative;
+
+        input {
+            @apply pl-8;
+        }
+    }
+
+    .notification-picker-search-icon {
+        @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
+    }
+
+    .notification-picker-list {
+        @apply grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3;
+    }
+
+    .notification-picker-item {
+        @apply flex items-center gap-2;
+    }
+
+    .notification-picker-empty {
+        @apply text-sm text-muted-foreground;
+    }
+}
+
+.notification-detail {
+    @apply sm:max-w-lg;
+
+    .notification-detail-loading {
+        @apply flex justify-center py-8;
+    }
+
+    .notification-detail-body {
+        @apply flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4;
+    }
+
+    .notification-detail-grid {
+        @apply grid gap-4 text-sm sm:grid-cols-2;
+
+        dt {
+            @apply text-xs text-muted-foreground;
+        }
+
+        dd {
+            @apply mt-1 break-words;
+        }
+    }
+
+    .notification-detail-wide {
+        @apply sm:col-span-2;
+    }
+
+    .notification-detail-strong {
+        @apply font-medium;
+    }
+
+    .notification-detail-mono {
+        @apply font-mono text-xs;
+    }
+
+    .notification-detail-section {
+        @apply flex flex-col gap-2;
+    }
+
+    .notification-detail-head {
+        @apply flex items-center justify-between text-sm font-medium;
+    }
+
+    .notification-detail-muted {
+        @apply text-xs font-normal text-muted-foreground;
+    }
+
+    .notification-detail-list {
+        @apply flex max-h-60 flex-col divide-y overflow-y-auto rounded-md border;
+    }
+
+    .notification-detail-member {
+        @apply flex items-center justify-between gap-2 px-3 py-2 text-sm;
+    }
+
+    .notification-detail-empty {
+        @apply px-3 py-4 text-center text-sm text-muted-foreground;
+    }
+}

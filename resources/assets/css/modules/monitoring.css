@@ -1,0 +1,159 @@
+/**
+ * Monitoring module pages (modules/Monitoring/views): the Horizon dashboard. Nested under one page class,
+ * @apply only.
+ *   status bar:  horizon-statusbar, horizon-status[data-status]
+ *   dashboard:   horizon-cards, horizon-card-*, horizon-meta-*
+ *   panels:      horizon-panel (workload, job lists, tags) and its table cells
+ *   metrics:     horizon-metrics-lists, horizon-metric-item[data-active|data-static], horizon-chart
+ */
+.horizon {
+    @apply flex flex-col gap-4;
+
+    .horizon-statusbar {
+        @apply flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm;
+    }
+
+    .horizon-status {
+        @apply inline-flex items-center gap-2 rounded-md bg-muted px-3 py-1 text-sm font-semibold text-muted-foreground;
+
+        &[data-status='running'] {
+            @apply bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-status='paused'] {
+            @apply bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+    }
+
+    .horizon-status-dot {
+        @apply size-2 rounded-full bg-current;
+    }
+
+    .horizon-statusbar-metrics {
+        @apply flex flex-wrap items-center gap-4 text-sm text-muted-foreground;
+
+        span {
+            @apply inline-flex items-center gap-1.5;
+        }
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .horizon-statusbar-failed {
+        @apply text-destructive;
+    }
+
+    .horizon-tabs {
+        @apply max-w-full justify-start overflow-x-auto;
+    }
+
+    .horizon-dashboard {
+        @apply flex flex-col gap-4;
+    }
+
+    .horizon-cards {
+        @apply grid grid-cols-2 gap-4 lg:grid-cols-4;
+    }
+
+    .horizon-card-body {
+        @apply flex items-center gap-3;
+    }
+
+    .horizon-card-icon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground;
+
+        svg {
+            @apply size-5;
+        }
+    }
+
+    .horizon-card-label {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .horizon-card-value {
+        @apply text-xl font-semibold tabular-nums;
+
+        &[data-danger] {
+            @apply text-destructive;
+        }
+    }
+
+    .horizon-card-hint {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .horizon-meta {
+        @apply grid grid-cols-1 gap-3 sm:grid-cols-3;
+    }
+
+    .horizon-meta-row {
+        @apply flex items-center justify-between gap-2 sm:flex-col sm:items-start;
+    }
+
+    .horizon-meta-label {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .horizon-meta-value {
+        @apply font-mono text-sm font-medium;
+    }
+
+    .horizon-panel-title {
+        @apply text-sm font-medium;
+    }
+
+    .horizon-strong {
+        @apply font-medium;
+    }
+
+    .horizon-muted {
+        @apply whitespace-nowrap text-muted-foreground;
+    }
+
+    .horizon-center {
+        @apply text-center;
+    }
+
+    .horizon-end {
+        @apply text-right;
+    }
+
+    .horizon-metrics {
+        @apply flex flex-col gap-4;
+    }
+
+    .horizon-metrics-lists {
+        @apply grid grid-cols-1 gap-4 lg:grid-cols-2;
+    }
+
+    .horizon-metric-list {
+        @apply max-h-80 divide-y overflow-y-auto;
+    }
+
+    .horizon-metric-item {
+        @apply flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted;
+
+        svg {
+            @apply size-4 shrink-0 text-muted-foreground;
+        }
+
+        &[data-active] {
+            @apply bg-muted font-medium;
+        }
+
+        &[data-static] {
+            @apply cursor-default hover:bg-transparent;
+        }
+    }
+
+    .horizon-chart {
+        @apply aspect-auto h-75 w-full;
+    }
+
+    .horizon-chart-state {
+        @apply flex h-75 items-center justify-center text-muted-foreground;
+    }
+}

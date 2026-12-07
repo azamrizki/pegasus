@@ -63,7 +63,7 @@ export function Autoplay(userOptions: Partial<AutoplayOptions> = {}): AutoplayPl
 
     /** start the timer for the current snap's delay */
     function setTimer() {
-        window.clearTimeout(timerId);
+        clearTimeout(timerId);
         timerId = window.setTimeout(next, delay[api.selectedScrollSnap()]);
         timerStartTime = new Date().getTime();
         api.emit('autoplay:timerset');
@@ -71,7 +71,7 @@ export function Autoplay(userOptions: Partial<AutoplayOptions> = {}): AutoplayPl
 
     /** cancel the timer */
     function clearTimer() {
-        window.clearTimeout(timerId);
+        clearTimeout(timerId);
         timerId = 0;
         timerStartTime = null;
         api.emit('autoplay:timerstopped');

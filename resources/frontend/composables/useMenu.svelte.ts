@@ -205,7 +205,7 @@ export class MenuContentState {
      */
     #updateSearch(value: string) {
         this.search = value;
-        window.clearTimeout(this.#searchTimer);
+        clearTimeout(this.#searchTimer);
         if (value !== '') this.#searchTimer = window.setTimeout(() => this.#updateSearch(''), 1000);
     }
 
@@ -213,7 +213,7 @@ export class MenuContentState {
      * forget the typeahead buffer (focus left the content, or it unmounted)
      */
     clearSearch() {
-        window.clearTimeout(this.#searchTimer);
+        clearTimeout(this.#searchTimer);
         this.search = '';
     }
 
@@ -273,7 +273,7 @@ export class MenuContentState {
      */
     destroy() {
         this.clearSearch();
-        window.clearTimeout(this.pointerGraceTimer);
+        clearTimeout(this.pointerGraceTimer);
     }
 }
 

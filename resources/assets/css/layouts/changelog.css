@@ -1,0 +1,207 @@
+/**
+ * Changelog page (pages/Changelog.svelte): the running build on top, then every release on a timeline. Section
+ * accents ride on `data-accent` through `--accent`.
+ */
+.changelog {
+    @apply flex flex-col gap-6;
+
+    [data-accent] {
+        --accent: var(--color-zinc-500);
+    }
+
+    [data-accent='rose'] {
+        --accent: var(--color-rose-500);
+    }
+
+    [data-accent='emerald'] {
+        --accent: var(--color-emerald-500);
+    }
+
+    [data-accent='amber'] {
+        --accent: var(--color-amber-500);
+    }
+
+    [data-accent='sky'] {
+        --accent: var(--color-sky-500);
+    }
+
+    [data-accent='violet'] {
+        --accent: var(--color-violet-500);
+    }
+
+    [data-accent='pink'] {
+        --accent: var(--color-pink-500);
+    }
+
+    .changelog-hero-body {
+        @apply flex flex-col gap-6 md:flex-row md:items-end md:justify-between;
+    }
+
+    .changelog-hero-main {
+        @apply flex flex-col gap-1;
+    }
+
+    .changelog-hero-label {
+        @apply text-xs font-medium tracking-wide text-muted-foreground uppercase;
+    }
+
+    .changelog-hero-version {
+        @apply text-4xl font-bold tracking-tight;
+    }
+
+    .changelog-hero-description {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .changelog-hero-meta {
+        @apply flex flex-wrap gap-x-6 gap-y-3;
+    }
+
+    .changelog-hero-stat {
+        @apply grid grid-cols-[auto_1fr] items-center gap-x-2 text-sm;
+
+        svg {
+            @apply row-span-2 size-5 text-muted-foreground;
+        }
+
+        dt {
+            @apply text-xs text-muted-foreground;
+        }
+
+        dd {
+            @apply font-medium;
+        }
+    }
+
+    .changelog-timeline {
+        @apply flex flex-col;
+    }
+
+    .changelog-release {
+        @apply relative flex gap-4 pb-6 last:pb-0;
+    }
+
+    .changelog-rail {
+        @apply relative flex w-4 shrink-0 justify-center before:absolute before:top-0 before:bottom-[-1.5rem] before:w-px before:bg-border;
+    }
+
+    .changelog-release:last-child .changelog-rail {
+        @apply before:bottom-0;
+    }
+
+    .changelog-dot {
+        @apply relative mt-6 size-3 rounded-full border-2 border-background bg-muted-foreground;
+    }
+
+    .changelog-release[data-current] .changelog-dot {
+        @apply bg-primary ring-4 ring-primary/20;
+    }
+
+    .changelog-card {
+        @apply min-w-0 flex-1;
+    }
+
+    .changelog-card-body {
+        @apply flex flex-col gap-5;
+    }
+
+    .changelog-head {
+        @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .changelog-head-main {
+        @apply flex flex-wrap items-center gap-3;
+    }
+
+    .changelog-version {
+        @apply text-xl font-semibold tracking-tight;
+    }
+
+    .changelog-badge {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary;
+    }
+
+    .changelog-badge-pulse {
+        @apply size-1.5 animate-pulse rounded-full bg-primary;
+    }
+
+    .changelog-date {
+        @apply inline-flex items-center gap-1 text-sm text-muted-foreground;
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .changelog-summary {
+        @apply flex flex-wrap gap-2;
+    }
+
+    .changelog-chip {
+        @apply inline-flex items-center gap-1 rounded-full bg-(--accent)/10 px-2 py-0.5 text-xs font-medium text-(--accent);
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .changelog-section {
+        @apply flex flex-col gap-2;
+    }
+
+    .changelog-section-title {
+        @apply flex items-center gap-2 text-sm font-semibold;
+    }
+
+    .changelog-section-badge {
+        @apply flex size-6 items-center justify-center rounded-md bg-(--accent)/10 text-(--accent);
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .changelog-section-count {
+        @apply rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground;
+    }
+
+    .changelog-entries {
+        @apply flex flex-col gap-1.5 pl-8;
+    }
+
+    .changelog-entry {
+        @apply flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm;
+    }
+
+    .changelog-entry-mark {
+        @apply size-1.5 shrink-0 translate-y-[-0.125rem] rounded-full bg-(--accent);
+    }
+
+    .changelog-scope {
+        @apply rounded bg-muted px-1.5 font-mono text-xs;
+    }
+
+    .changelog-hash {
+        @apply font-mono text-xs text-muted-foreground;
+    }
+
+    .changelog-none {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .changelog-empty {
+        @apply flex flex-col items-center gap-2 rounded-xl border border-dashed py-16 text-center;
+
+        svg {
+            @apply size-10 text-muted-foreground;
+        }
+    }
+
+    .changelog-empty-title {
+        @apply font-medium;
+    }
+
+    .changelog-empty-hint {
+        @apply font-mono text-sm text-muted-foreground;
+    }
+}

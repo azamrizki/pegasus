@@ -83,9 +83,9 @@
     });
 
     onDestroy(() => {
-        window.clearTimeout(openTimer);
-        window.clearTimeout(closeTimer);
-        window.clearTimeout(skipDelayTimer);
+        clearTimeout(openTimer);
+        clearTimeout(closeTimer);
+        clearTimeout(skipDelayTimer);
     });
 
     /**
@@ -94,7 +94,7 @@
     function setValue(next: string) {
         if (next === value) return;
         value = next;
-        window.clearTimeout(skipDelayTimer);
+        clearTimeout(skipDelayTimer);
         if (next !== '') {
             if (skipDelayDuration > 0) isOpenDelayed = false;
         } else {
@@ -107,7 +107,7 @@
      * close shortly after the pointer left, so it can travel from a trigger to its content
      */
     function startCloseTimer() {
-        window.clearTimeout(closeTimer);
+        clearTimeout(closeTimer);
         closeTimer = window.setTimeout(() => setValue(''), 150);
     }
 
@@ -115,7 +115,7 @@
      * open an item now
      */
     function handleOpen(itemValue: string) {
-        window.clearTimeout(closeTimer);
+        clearTimeout(closeTimer);
         setValue(itemValue);
     }
 
@@ -124,10 +124,10 @@
      */
     function handleDelayedOpen(itemValue: string) {
         if (value === itemValue) {
-            window.clearTimeout(closeTimer);
+            clearTimeout(closeTimer);
         } else {
             openTimer = window.setTimeout(() => {
-                window.clearTimeout(closeTimer);
+                clearTimeout(closeTimer);
                 setValue(itemValue);
             }, delayDuration);
         }
@@ -181,15 +181,15 @@
             return () => untrack(() => (triggers = triggers.filter((other) => other !== trigger)));
         },
         onTriggerEnter: (itemValue) => {
-            window.clearTimeout(openTimer);
+            clearTimeout(openTimer);
             if (isOpenDelayed) handleDelayedOpen(itemValue);
             else handleOpen(itemValue);
         },
         onTriggerLeave: () => {
-            window.clearTimeout(openTimer);
+            clearTimeout(openTimer);
             startCloseTimer();
         },
-        onContentEnter: () => window.clearTimeout(closeTimer),
+        onContentEnter: () => clearTimeout(closeTimer),
         onContentLeave: startCloseTimer,
         onItemSelect: (itemValue) => setValue(value === itemValue ? '' : itemValue),
         onItemDismiss: () => setValue(''),

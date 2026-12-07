@@ -1,0 +1,32 @@
+/**
+ * WebConfig module page (modules/WebConfig/views). Nested under one page class, @apply only.
+ */
+.web-config-page {
+    .web-config-title {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .web-config-status {
+        @apply text-muted-foreground;
+
+        &[data-active='true'] {
+            @apply border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+    }
+
+    .web-config-ip {
+        @apply inline-flex items-center gap-1 text-xs font-normal text-muted-foreground;
+    }
+
+    .web-config-ip-list {
+        @apply w-full;
+    }
+
+    .web-config-recovery {
+        @apply flex items-start gap-2 text-sm text-muted-foreground;
+    }
+
+    .web-config-select {
+        @apply w-full;
+    }
+}

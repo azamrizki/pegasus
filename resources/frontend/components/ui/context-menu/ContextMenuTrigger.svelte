@@ -83,7 +83,7 @@
      * stop a pending long press
      */
     function clearLongPress() {
-        window.clearTimeout(longPressTimer);
+        clearTimeout(longPressTimer);
     }
 
     /**

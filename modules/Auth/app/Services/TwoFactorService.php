@@ -4,11 +4,13 @@ namespace Modules\Auth\Services;
 
 use App\Models\Operator;
 use App\Services\ActivityLogService;
+use App\Services\RbacService;
 use App\Support\AuthThrottle;
 use Illuminate\Config\Repository as Config;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Auth\Actions\ClearTwoFactor;
 use Modules\Auth\Actions\ConfirmTwoFactorEnrollment;
 use Modules\Auth\Actions\ConsumeRecoveryCode;
 use Modules\Auth\Actions\CountLoginAttempt;
@@ -18,7 +20,8 @@ use PragmaRX\Google2FA\Google2FA;
 
 /**
  * TOTP two-factor authentication: the sign-in challenge (authenticator or one-time recovery
- * code) and the forced enrollment of operators whose role requires 2FA.
+ * code), the forced enrollment of operators whose role requires 2FA, and the self-service
+ * enable / confirm / cancel / disable flow of the settings page.
  */
 final readonly class TwoFactorService
 {
@@ -32,7 +35,9 @@ final readonly class TwoFactorService
         private ConsumeRecoveryCode $consumeRecoveryCode,
         private StartTwoFactorEnrollment $startEnrollment,
         private ConfirmTwoFactorEnrollment $confirmEnrollment,
+        private ClearTwoFactor $clearTwoFactor,
         private ActivityLogService $activityLog,
+        private RbacService $rbac,
         private Google2FA $google2fa,
         private Config $config,
     ) {}
@@ -155,6 +160,86 @@ final readonly class TwoFactorService
         AuthThrottle::clear($throttleKey);
 
         $this->confirmEnrollment->handle($operator);
+    }
+
+    /**
+     * Whether a role of the operator requires 2FA, so it cannot be switched off.
+     */
+    public function isRequired(Operator $operator): bool
+    {
+        return $this->rbac->requiresTwoFactor($operator);
+    }
+
+    /**
+     * The enrollment the operator started from the settings page and has not confirmed yet, or null.
+     * Unlike {@see self::enrollment()} nothing is created; the recovery codes are only handed out once
+     * the enrollment is confirmed.
+     *
+     * @return array{secret: string, otpauthUri: string}|null
+     */
+    public function pendingEnrollment(Operator $operator): ?array
+    {
+        $secret = $operator->totp_secret;
+
+        if ($this->isEnrolled($operator) || $secret === null) {
+            return null;
+        }
+
+        return [
+            'secret' => $secret,
+            'otpauthUri' => $this->google2fa->getQRCodeUrl($this->config->string('app.name'), $operator->username, $secret),
+        ];
+    }
+
+    /**
+     * Start an enrollment from the settings page with a fresh secret and recovery codes, replacing any
+     * unconfirmed one. Does nothing once 2FA is confirmed.
+     */
+    public function beginEnrollment(Operator $operator): void
+    {
+        if ($this->isEnrolled($operator)) {
+            return;
+        }
+
+        $this->startEnrollment->handle($operator, $this->google2fa->generateSecretKey(), $this->generateRecoveryCodes());
+    }
+
+    /**
+     * Drop an unconfirmed enrollment. Does nothing once 2FA is confirmed: switching it off goes
+     * through {@see self::disable()}.
+     */
+    public function cancelEnrollment(Operator $operator): void
+    {
+        if ($this->isEnrolled($operator)) {
+            return;
+        }
+
+        $this->clearTwoFactor->handle($operator);
+    }
+
+    /**
+     * Switch 2FA off; the password was already checked by the request. Refused while a role of the
+     * operator requires 2FA, since the sign-in gate would only send them back to enroll.
+     *
+     * @throws ValidationException
+     */
+    public function disable(Operator $operator): void
+    {
+        if ($this->isRequired($operator)) {
+            throw ValidationException::withMessages(['password' => __('messages.settings.2fa.required')]);
+        }
+
+        $this->clearTwoFactor->handle($operator);
+    }
+
+    /**
+     * The operator's unused recovery codes.
+     *
+     * @return list<string>
+     */
+    public function recoveryCodes(Operator $operator): array
+    {
+        return $operator->totp_recovery_codes ?? [];
     }
 
     /**

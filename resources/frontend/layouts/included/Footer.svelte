@@ -2,8 +2,10 @@
     /**
      * define import
      */
-    import { page } from '@inertiajs/svelte';
+    import { Link, page } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
+
+    import ChangelogController from '@/frontend/actions/App/Http/Controllers/ChangelogController';
 
     /**
      * define types
@@ -36,7 +38,7 @@
     <p class="app-footer-copyright">{t('footer.copyright', { year, app: appName })}</p>
     {#if release?.version}
         <div class="app-footer-build" title={release.released_at ?? undefined}>
-            <span class="app-footer-version">v{release.version}</span>
+            <Link href={ChangelogController.index.url()} class="app-footer-version" title={t('changelog.view')}>v{release.version}</Link>
             {#if release.commit}
                 <span class="app-footer-commit">{release.commit}</span>
             {/if}
