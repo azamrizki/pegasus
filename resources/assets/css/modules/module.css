@@ -1,0 +1,174 @@
+/**
+ * module module pages (modules/Module/views). Nested under one page class, @apply only.
+ *
+ * <div class="crud-page module-page">        every page of the module
+ *   table cells: module-table-*                the Modules / Module Groups DataTables
+ *   form: module-permission-*                  the permission picker of the module form
+ *   sort: module-sort-*                        the nested drag-and-drop list of the sort page
+ */
+.module-page {
+    .module-card-title {
+        @apply flex items-center gap-2;
+
+        svg {
+            @apply size-5 text-muted-foreground;
+        }
+    }
+
+    .module-card-subtle {
+        @apply font-normal text-muted-foreground;
+    }
+
+    .module-table-id {
+        @apply w-12 text-muted-foreground tabular-nums;
+    }
+
+    .module-table-icon {
+        @apply inline-flex items-center gap-2 text-muted-foreground;
+
+        svg {
+            @apply size-4 shrink-0 text-foreground;
+        }
+    }
+
+    .module-table-url {
+        @apply rounded bg-muted px-1.5 py-0.5 font-mono text-xs;
+    }
+
+    .module-table-muted {
+        @apply text-muted-foreground;
+    }
+
+    .module-table-actions {
+        @apply flex items-center justify-end gap-1;
+    }
+
+    .module-permission-picker {
+        @apply flex flex-col gap-3 rounded-md border p-3;
+
+        &[data-invalid] {
+            @apply border-destructive;
+        }
+    }
+
+    .module-permission-search {
+        @apply relative;
+
+        input {
+            @apply pl-8;
+        }
+    }
+
+    .module-permission-search-icon {
+        @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
+    }
+
+    .module-permission-list {
+        @apply grid max-h-80 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3;
+    }
+
+    .module-permission-group {
+        @apply flex flex-col gap-2 rounded-md bg-muted/40 p-2.5;
+    }
+
+    .module-permission-slug {
+        @apply font-mono text-xs font-medium text-muted-foreground;
+    }
+
+    .module-permission-items {
+        @apply flex flex-wrap gap-x-4 gap-y-2;
+    }
+
+    .module-permission-item {
+        @apply flex items-center gap-2;
+    }
+
+    .module-permission-empty {
+        @apply col-span-full py-4 text-center text-sm text-muted-foreground;
+    }
+
+    .module-sort-empty {
+        @apply py-8 text-center text-sm text-muted-foreground;
+    }
+
+    .module-sort-groups {
+        @apply flex flex-col gap-3;
+    }
+
+    .module-sort-group {
+        @apply overflow-hidden rounded-lg border bg-card;
+    }
+
+    .module-sort-modules {
+        @apply border-t;
+    }
+
+    .module-sort-module {
+        @apply border-b last:border-b-0;
+    }
+
+    .module-sort-children {
+        @apply mb-2 ml-9 border-l;
+    }
+
+    .module-sort-row {
+        @apply flex items-center gap-2 px-3 py-1.5;
+    }
+
+    .module-sort-group-header {
+        @apply bg-muted/50 py-2;
+    }
+
+    /** the drop marker: a primary line inside the top (before) or bottom (after) edge of the hovered item */
+    .module-sort-group,
+    .module-sort-module,
+    .module-sort-child {
+        &[data-dragging] > .module-sort-row {
+            @apply opacity-50;
+        }
+
+        &[data-drop='before'] {
+            @apply shadow-[inset_0_2px_0_0_var(--color-primary)];
+        }
+
+        &[data-drop='after'] {
+            @apply shadow-[inset_0_-2px_0_0_var(--color-primary)];
+        }
+    }
+
+    .module-sort-handle {
+        @apply flex cursor-grab items-center text-muted-foreground active:cursor-grabbing;
+
+        &[draggable='false'] {
+            @apply cursor-not-allowed opacity-50;
+        }
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .module-sort-icon {
+        @apply size-4 shrink-0 text-muted-foreground;
+    }
+
+    .module-sort-group-label {
+        @apply text-sm font-semibold;
+    }
+
+    .module-sort-label {
+        @apply truncate text-sm;
+    }
+
+    .module-sort-count {
+        @apply ml-auto text-xs text-muted-foreground;
+    }
+
+    .module-sort-label + .module-sort-arrows {
+        @apply ml-auto;
+    }
+
+    .module-sort-arrows {
+        @apply flex shrink-0 items-center gap-0.5;
+    }
+}

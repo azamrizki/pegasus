@@ -1,0 +1,54 @@
+/**
+ * operator module pages (modules/Operator/views). Nested under one page class, @apply only.
+ */
+.operator-page {
+    .operator-username {
+        @apply font-medium;
+    }
+
+    .operator-roles {
+        @apply flex flex-wrap gap-1;
+    }
+
+    .operator-status {
+        &[data-status='active'] {
+            @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-status='inactive'] {
+            @apply bg-muted text-muted-foreground;
+        }
+
+        &[data-status='blocked'] {
+            @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+
+        &[data-status='archived'] {
+            @apply border-destructive/30 bg-destructive/10 text-destructive;
+        }
+    }
+
+    .operator-actions {
+        @apply flex items-center justify-end gap-1;
+    }
+
+    .operator-card-title {
+        @apply flex items-center gap-2;
+
+        svg {
+            @apply size-5 text-muted-foreground;
+        }
+    }
+
+    .operator-card-subtle {
+        @apply font-normal text-muted-foreground;
+    }
+
+    .operator-select {
+        @apply w-full;
+    }
+
+    .operator-form-hint {
+        @apply text-xs text-muted-foreground;
+    }
+}

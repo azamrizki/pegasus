@@ -1,0 +1,16 @@
+/**
+ * permission module pages (modules/Permission/views). Nested under one page class, @apply only.
+ */
+.permission-page {
+    .permission-name-cell {
+        @apply font-medium;
+    }
+
+    .permission-form-subtitle {
+        @apply ml-1 font-normal text-muted-foreground;
+    }
+
+    .permission-form-hint {
+        @apply inline-flex items-center gap-1 text-xs text-muted-foreground md:ml-auto;
+    }
+}

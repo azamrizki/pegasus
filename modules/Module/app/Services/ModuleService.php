@@ -1,0 +1,344 @@
+<?php
+
+namespace Modules\Module\Services;
+
+use App\Actions\Rbac\ModuleGroupTree;
+use App\Actions\Rbac\PermissionsByName;
+use App\Models\Module;
+use App\Models\ModuleGroup;
+use App\Models\Permission;
+use App\Services\ActivityLogService;
+use App\Services\MenuService;
+use App\Services\RbacService;
+use App\Services\TableExportService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Modules\Module\Actions\ConvertModuleToParent;
+use Modules\Module\Actions\CountReorderableEntries;
+use Modules\Module\Actions\CreateModule;
+use Modules\Module\Actions\DeleteMenuEntry;
+use Modules\Module\Actions\FindModule;
+use Modules\Module\Actions\ModuleAliasTaken;
+use Modules\Module\Actions\ModuleGroupOptions;
+use Modules\Module\Actions\ModuleHasChildren;
+use Modules\Module\Actions\ModuleTableQuery;
+use Modules\Module\Actions\NextModuleOrder;
+use Modules\Module\Actions\PaginateTable;
+use Modules\Module\Actions\ParentModuleOptions;
+use Modules\Module\Actions\RestoreMenuEntry;
+use Modules\Module\Actions\SaveMenuOrder;
+use Modules\Module\Actions\UpdateModule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Menu entries: the DataTable and its export, the create and edit forms (with the permission
+ * namespace a new routed entry is given), archiving, and the sidebar order of groups, entries
+ * and sub-menus. The model events write the audit rows and drop the menu cache; plain bulk
+ * updates (the order) do both here.
+ *
+ * @phpstan-type TableFilters array{search: string|null, active: bool|null, archive: bool, sortColumn: string|null, sortDir: string|null}
+ * @phpstan-type ModuleData array{parent_id: int|null, module_groups_id: int|null, name: string, label: string, icon: string|null, url: string|null, route_name: string|null, permission: list<string>, external: bool, active: bool}
+ * @phpstan-type Option array{id: int, label: string}
+ * @phpstan-type SortItem array{id: int, label: string, icon: string|null}
+ */
+final readonly class ModuleService
+{
+    public function __construct(
+        private ModuleTableQuery $tableQuery,
+        private PaginateTable $paginateTable,
+        private FindModule $findModule,
+        private ModuleGroupOptions $groupOptions,
+        private ParentModuleOptions $parentOptions,
+        private PermissionsByName $permissionsByName,
+        private NextModuleOrder $nextOrder,
+        private ModuleAliasTaken $aliasTaken,
+        private ModuleHasChildren $hasChildren,
+        private CreateModule $createModule,
+        private UpdateModule $updateModule,
+        private ConvertModuleToParent $convertToParent,
+        private DeleteMenuEntry $deleteEntry,
+        private RestoreMenuEntry $restoreEntry,
+        private ModuleGroupTree $moduleGroupTree,
+        private CountReorderableEntries $countReorderable,
+        private SaveMenuOrder $saveOrder,
+        private RbacService $rbac,
+        private TableExportService $export,
+        private ActivityLogService $activityLog,
+        private MenuService $menu,
+        private ConnectionInterface $db,
+    ) {}
+
+    /**
+     * One page of the DataTable.
+     *
+     * @param  TableFilters  $filters
+     * @return LengthAwarePaginator<int, Module>
+     */
+    public function table(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->paginateTable->handle($this->tableQuery->handle($filters), $perPage);
+    }
+
+    /**
+     * Every row the DataTable matches (same search, filter, archive and sort, no paging) as a
+     * CSV or XLSX download with the table's columns.
+     *
+     * @param  TableFilters  $filters
+     */
+    public function export(array $filters, string $format): StreamedResponse
+    {
+        return $this->export->download('module', $this->tableQuery->handle($filters), [
+            'messages.module.columns.label' => fn (Module $module): string => $module->label,
+            'messages.module.columns.name' => fn (Module $module): string => $module->name,
+            'messages.module.columns.icon' => fn (Module $module): ?string => $module->icon,
+            'messages.module.columns.group' => fn (Module $module): ?string => $this->placementLabel($module),
+            'messages.module.columns.url' => fn (Module $module): ?string => $module->url,
+            'messages.module.columns.order' => fn (Module $module): int => $module->order,
+            'messages.module.columns.active' => fn (Module $module): string => $this->export->activeText($module->active),
+        ], $format);
+    }
+
+    /**
+     * The choices of the create and edit forms. The edited entry is left out of the parents.
+     *
+     * @return array{groupOptions: list<Option>, parentOptions: list<Option>, permissionOptions: list<string>}
+     */
+    public function formOptions(?int $exceptId = null): array
+    {
+        return [
+            'groupOptions' => array_values($this->groupOptions->handle()->map(fn (ModuleGroup $group): array => ['id' => $group->id, 'label' => $group->label])->all()),
+            'parentOptions' => array_values($this->parentOptions->handle($exceptId)->map(fn (Module $module): array => ['id' => $module->id, 'label' => $module->label])->all()),
+            'permissionOptions' => array_values($this->permissionsByName->handle()->map(fn (Permission $permission): string => $permission->name)->all()),
+        ];
+    }
+
+    /**
+     * The values of the edit form of a live entry.
+     *
+     * @return array{id: int, parent_id: int|null, module_groups_id: int|null, name: string, alias: string|null, label: string, icon: string|null, url: string|null, route_name: string|null, permission: list<string>, external: bool, active: bool}
+     */
+    public function editable(int $id): array
+    {
+        $module = $this->findModule->handle($id);
+
+        return [
+            'id' => $module->id,
+            'parent_id' => $module->parent_id,
+            'module_groups_id' => $module->module_groups_id,
+            'name' => $module->name,
+            'alias' => $module->alias,
+            'label' => $module->label,
+            'icon' => $module->icon,
+            'url' => $module->url,
+            'route_name' => $module->route_name,
+            'permission' => array_values($module->permission?->getArrayCopy() ?? []),
+            'external' => $module->external,
+            'active' => $module->active,
+        ];
+    }
+
+    /**
+     * Create an entry at the end of its branch. A sub-menu turns its parent into a plain
+     * container; a routed entry with no permission picked gets its own `<alias>.*` namespace,
+     * handed to superadmin.
+     *
+     * @param  ModuleData  $data
+     * @return array{module: Module, provisioned: bool}
+     *
+     * @throws ValidationException
+     */
+    public function create(array $data): array
+    {
+        $alias = $this->availableAlias($data['name']);
+        [$parentId, $groupId] = $this->placement($data);
+
+        $module = $this->db->transaction(function () use ($data, $alias, $parentId, $groupId): Module {
+            $module = $this->createModule->handle([
+                ...$data,
+                'parent_id' => $parentId,
+                'module_groups_id' => $groupId,
+                'alias' => $alias,
+                'label' => Str::title($data['label']),
+                'order' => $this->nextOrder->handle($parentId, $groupId),
+            ]);
+
+            if ($parentId !== null) {
+                $this->convertToParent->handle($parentId);
+            }
+
+            return $module;
+        });
+
+        return ['module' => $module, 'provisioned' => $this->rbac->provisionModulePermissions($module)];
+    }
+
+    /**
+     * Save the edit form. An entry that moves to another branch goes to its end; one that stays
+     * keeps its place. A parent cannot become a sub-menu, so the menu stays two levels deep.
+     *
+     * @param  ModuleData  $data
+     *
+     * @throws ValidationException
+     */
+    public function update(int $id, array $data): void
+    {
+        $module = $this->findModule->handle($id);
+        $alias = $this->availableAlias($data['name'], $module->id);
+        [$parentId, $groupId] = $this->placement($data);
+
+        if ($parentId !== null && $this->hasChildren->handle($module)) {
+            throw ValidationException::withMessages(['parent_id' => __('messages.module.validation.parentHasChildren')]);
+        }
+
+        $moved = $parentId !== $module->parent_id || $groupId !== $module->module_groups_id;
+
+        $this->db->transaction(function () use ($module, $data, $alias, $parentId, $groupId, $moved): void {
+            $this->updateModule->handle($module, [
+                ...$data,
+                'parent_id' => $parentId,
+                'module_groups_id' => $groupId,
+                'alias' => $alias,
+                'label' => Str::title($data['label']),
+                'order' => $moved ? $this->nextOrder->handle($parentId, $groupId) : $module->order,
+            ]);
+
+            if ($parentId !== null) {
+                $this->convertToParent->handle($parentId);
+            }
+        });
+    }
+
+    /**
+     * Archive a live entry, or permanently delete an archived one. A parent that still has
+     * sub-menus (archived ones included) is never permanently deleted.
+     *
+     * @return 'archived'|'deleted'|'has_children'
+     */
+    public function destroy(int $id): string
+    {
+        $module = $this->findModule->handle($id, null);
+
+        if (! $module->trashed()) {
+            $this->deleteEntry->handle($module, false);
+
+            return 'archived';
+        }
+
+        if ($this->hasChildren->handle($module)) {
+            return 'has_children';
+        }
+
+        $this->deleteEntry->handle($module, true);
+
+        return 'deleted';
+    }
+
+    /**
+     * Bring an archived entry back.
+     */
+    public function restore(int $id): void
+    {
+        $this->restoreEntry->handle($this->findModule->handle($id, true));
+    }
+
+    /**
+     * The menu as the sort page draws it: groups, their top-level entries and each entry's
+     * sub-menus, all in their current order.
+     *
+     * @return list<array{id: int, label: string, modules: list<array{id: int, label: string, icon: string|null, children: list<SortItem>}>}>
+     */
+    public function sortTree(): array
+    {
+        return array_values($this->moduleGroupTree->handle()->map(fn (ModuleGroup $group): array => [
+            'id' => $group->id,
+            'label' => $group->label,
+            'modules' => array_values($group->modules->map(fn (Module $module): array => [
+                ...$this->sortItem($module),
+                'children' => array_values($module->children->map($this->sortItem(...))->all()),
+            ])->all()),
+        ])->all());
+    }
+
+    /**
+     * Save a new sibling order for one level. Every id must belong to the named container, so
+     * a crafted request can neither reorder across levels nor re-parent an entry.
+     *
+     * @param  'group'|'module'|'child'  $scope
+     * @param  list<int>  $ids
+     *
+     * @throws ValidationException
+     */
+    public function reorder(string $scope, ?int $containerId, array $ids): void
+    {
+        if ($this->countReorderable->handle($scope, $containerId, $ids) !== count($ids)) {
+            throw ValidationException::withMessages(['ordered_ids' => __('messages.module.validation.reorderScope')]);
+        }
+
+        $this->saveOrder->handle($scope, $ids);
+        $this->menu->forget();
+
+        $this->activityLog->log('reordered', context: ['scope' => $scope, 'container_id' => $containerId, 'ordered_ids' => $ids]);
+    }
+
+    /**
+     * Where the form puts the entry: under its parent (no group of its own), or at the top of a group.
+     *
+     * @param  ModuleData  $data
+     * @return array{0: int|null, 1: int|null}
+     */
+    private function placement(array $data): array
+    {
+        return $data['parent_id'] !== null ? [$data['parent_id'], null] : [null, $data['module_groups_id']];
+    }
+
+    /**
+     * The alias derived from the name (`Log Viewer` -> `log-viewer`), refused when empty or used
+     * by another entry: it names the entry's permissions and its page header.
+     *
+     * @throws ValidationException
+     */
+    private function availableAlias(string $name, ?int $exceptId = null): string
+    {
+        $alias = Str::slug(Str::lower($name));
+
+        if ($alias === '') {
+            throw ValidationException::withMessages(['name' => __('messages.module.validation.nameInvalid')]);
+        }
+
+        if ($this->aliasTaken->handle($alias, $exceptId)) {
+            throw ValidationException::withMessages(['name' => __('messages.module.validation.aliasTaken', ['alias' => $alias])]);
+        }
+
+        return $alias;
+    }
+
+    /**
+     * The group label of a top-level entry, or `under <parent>` for a sub-menu, as the table shows it.
+     */
+    private function placementLabel(Module $module): ?string
+    {
+        if ($module->group !== null) {
+            return $module->group->label;
+        }
+
+        if ($module->parent === null) {
+            return null;
+        }
+
+        $under = __('messages.module.columns.under');
+
+        return str_replace('{label}', $module->parent->label, is_string($under) ? $under : '{label}');
+    }
+
+    /**
+     * One row of the sort page.
+     *
+     * @return SortItem
+     */
+    private function sortItem(Module $module): array
+    {
+        return ['id' => $module->id, 'label' => $module->label, 'icon' => $module->icon];
+    }
+}

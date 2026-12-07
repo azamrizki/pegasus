@@ -1,3 +1,7 @@
 {
-    "Auth": true
+    "Auth": true,
+    "Operator": true,
+    "Role": true,
+    "Permission": true,
+    "Module": true
 }

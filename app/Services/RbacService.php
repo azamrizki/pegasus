@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Actions\Rbac\FindOrCreatePermissions;
 use App\Actions\Rbac\GivePermissionsToRole;
 use App\Actions\Rbac\ModuleGroupTree;
+use App\Actions\Rbac\OperatorDirectPermissionNames;
 use App\Actions\Rbac\OperatorHasRole;
 use App\Actions\Rbac\OperatorHasTwoFactorRole;
 use App\Actions\Rbac\OperatorPermissionNames;
@@ -60,6 +61,7 @@ final class RbacService
         private readonly OperatorPermissionNames $operatorPermissionNames,
         private readonly OperatorHasRole $operatorHasRole,
         private readonly OperatorRoleNames $operatorRoleNames,
+        private readonly OperatorDirectPermissionNames $operatorDirectPermissionNames,
         private readonly RolePermissionNames $rolePermissionNames,
         private readonly PermissionsByName $permissionsByName,
         private readonly RolesWithPermissions $rolesWithPermissions,
@@ -163,8 +165,9 @@ final class RbacService
 
     /**
      * Whether the actor may edit an operator. An operator holding a role the
-     * actor cannot assign is off-limits, so nobody demotes a superadmin from a
-     * lesser account.
+     * actor cannot assign, or a direct permission the actor cannot grant, is
+     * off-limits: nobody demotes a superadmin from a lesser account, and saving
+     * the form cannot strip a grant the picker never showed.
      */
     public function canManageOperator(?Operator $actor, Operator $operator): bool
     {
@@ -178,7 +181,8 @@ final class RbacService
 
         $assignable = $this->assignableRoles($actor)->map(fn (Role $role): string => $role->name);
 
-        return $this->holdsAll($assignable, $this->operatorRoleNames->handle($operator));
+        return $this->holdsAll($assignable, $this->operatorRoleNames->handle($operator))
+            && $this->holdsAll($this->grantablePermissionNames($actor), $this->operatorDirectPermissionNames->handle($operator));
     }
 
     /**
@@ -201,7 +205,7 @@ final class RbacService
     public function ensureCanManageOperator(Operator $actor, Operator $operator): void
     {
         if (! $this->canManageOperator($actor, $operator)) {
-            throw new AuthorizationException('This operator outranks you.');
+            throw new AuthorizationException('This operator outranks you or holds permissions you do not hold.');
         }
     }
 

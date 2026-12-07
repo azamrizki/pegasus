@@ -1,0 +1,30 @@
+{
+    "name": "pegasus/operator",
+    "description": "",
+    "authors": [
+        {
+            "name": "Azam Rizki",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Operator\\": "app/",
+            "Modules\\Operator\\Database\\Factories\\": "database/factories/",
+            "Modules\\Operator\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Operator\\Tests\\": "tests/"
+        }
+    }
+}

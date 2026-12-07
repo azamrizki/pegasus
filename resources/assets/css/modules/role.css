@@ -1,0 +1,32 @@
+/**
+ * role module pages (modules/Role/views). Nested under one page class, @apply only.
+ */
+.role-page {
+    .role-name-cell {
+        @apply font-medium;
+    }
+
+    .role-center-cell {
+        @apply text-center;
+    }
+
+    .role-muted-cell {
+        @apply text-muted-foreground;
+    }
+
+    .role-blank {
+        @apply text-muted-foreground;
+    }
+
+    .role-form-subtitle {
+        @apply ml-1 font-normal text-muted-foreground;
+    }
+
+    .role-form-switch {
+        @apply items-start self-center;
+    }
+
+    .role-form-hint {
+        @apply inline-flex items-center gap-1 text-xs text-muted-foreground md:ml-auto;
+    }
+}

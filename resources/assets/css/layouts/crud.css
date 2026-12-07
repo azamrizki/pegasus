@@ -1,0 +1,36 @@
+/**
+ * CRUD pages — shared by every module's Index/Create/Edit screens so they read alike.
+ *
+ * <div class="crud-page">                        page column
+ *   <Card class="crud-card">                     the form card
+ *     <form class="crud-form">                   12-column grid on md+, one column below
+ *       <Field class="crud-field-half">          half width on md+ (crud-field-full is the default span)
+ *       <div class="crud-form-actions">          submit / cancel row, always full width
+ */
+.crud-page {
+    @apply flex flex-col gap-4;
+
+    .crud-card {
+        @apply w-full;
+    }
+
+    .crud-form {
+        @apply grid grid-cols-1 gap-5 md:grid-cols-12;
+
+        > * {
+            @apply md:col-span-12;
+        }
+
+        .crud-field-half {
+            @apply md:col-span-6;
+        }
+
+        .crud-field-third {
+            @apply md:col-span-4;
+        }
+
+        .crud-form-actions {
+            @apply flex flex-wrap items-center gap-3 pt-1 md:col-span-12;
+        }
+    }
+}

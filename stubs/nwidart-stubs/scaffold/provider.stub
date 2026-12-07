@@ -2,10 +2,10 @@
 
 namespace $NAMESPACE$;
 
-use Nwidart\Modules\Support\ModuleServiceProvider;
+use Nwidart\Modules\Support\ModuleServiceProvider as BaseModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 
-class $CLASS$ extends ModuleServiceProvider
+class $CLASS$ extends BaseModuleServiceProvider
 {
     /**
      * The name of the module.

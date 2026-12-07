@@ -1,0 +1,101 @@
+/**
+ * PermissionMatrix (components/form/PermissionMatrix.svelte): resource x action checkbox grid.
+ *
+ * Header rows own no permission of their own, so they carry no checkbox: a sidebar group (depth 0) is a filled
+ * section band, a container menu (depth 1) a lighter sub-heading inside it. Row indentation follows the sidebar.
+ */
+.permission-matrix {
+    @apply flex flex-col gap-2;
+
+    .permission-matrix-top {
+        @apply flex flex-wrap items-center justify-between gap-2;
+    }
+
+    .permission-matrix-label {
+        @apply text-sm leading-snug font-medium;
+    }
+
+    .permission-matrix-scroll {
+        @apply w-full overflow-x-auto rounded-md border bg-background;
+    }
+
+    .permission-matrix-table {
+        @apply w-full border-collapse text-sm;
+
+        thead {
+            @apply bg-muted/50;
+        }
+
+        th,
+        td {
+            @apply border-b px-3 py-2;
+        }
+
+        tbody tr:last-child {
+            th,
+            td {
+                @apply border-b-0;
+            }
+        }
+    }
+
+    .permission-matrix-row {
+        @apply transition-colors hover:bg-muted/50;
+    }
+
+    .permission-matrix-head {
+        @apply inline-flex items-center gap-2 select-none;
+    }
+
+    .permission-matrix-corner {
+        @apply text-left text-xs font-medium text-muted-foreground;
+    }
+
+    .permission-matrix-col-head {
+        @apply text-center text-xs font-medium tracking-wide text-muted-foreground uppercase;
+
+        .permission-matrix-head {
+            @apply justify-center;
+        }
+    }
+
+    .permission-matrix-row-head {
+        @apply text-left font-normal;
+
+        &[data-depth='1'] {
+            @apply pl-6;
+        }
+
+        &[data-depth='2'] {
+            @apply pl-10;
+        }
+    }
+
+    .permission-matrix-cell {
+        @apply text-center;
+
+        [data-slot='checkbox'] {
+            @apply align-middle;
+        }
+    }
+
+    .permission-matrix-dash {
+        @apply text-muted-foreground/50;
+    }
+
+    .permission-matrix-empty {
+        @apply py-6 text-center text-muted-foreground;
+    }
+
+    .permission-matrix-group-row .permission-matrix-row-head {
+        @apply bg-muted py-1.5 text-xs font-semibold tracking-widest text-muted-foreground uppercase select-none;
+    }
+
+    .permission-matrix-parent-row .permission-matrix-row-head {
+        @apply py-1.5 text-xs font-semibold select-none;
+    }
+
+    &[data-disabled] .permission-matrix-head {
+        @apply opacity-70;
+    }
+}

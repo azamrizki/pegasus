@@ -81,6 +81,15 @@ it('decides whether the actor may manage an operator', function () {
         ->and($this->rbac->canManageOperator($superadmin, $actor))->toBeTrue();
 });
 
+it('refuses an operator holding a direct permission the actor cannot grant', function () {
+    $actor = Operator::factory()->withPermissions(['operator.read', 'operator.update'])->create();
+    $contained = Operator::factory()->withPermissions(['operator.read'])->create();
+    $wider = Operator::factory()->withPermissions(['operator.delete'])->create();
+
+    expect($this->rbac->canManageOperator($actor, $contained))->toBeTrue()
+        ->and($this->rbac->canManageOperator($actor, $wider))->toBeFalse();
+});
+
 it('throws when the actor may not manage the role', function () {
     $actor = Operator::factory()->withPermissions(['operator.read'])->create();
     $wider = Role::factory()->withPermissions(['operator.delete'])->create();
