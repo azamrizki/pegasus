@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+##
+## Laravel Reverb — credential generator
+## Generates random REVERB_APP_ID / REVERB_APP_KEY / REVERB_APP_SECRET and
+## writes them into .env. By default only fills blanks; pass --force to
+## overwrite existing values.
+##
+
+set -e
+
+## Always operate from the project root (parent of the script directory).
+cd "$(dirname "$0")/.."
+
+GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
+RED="\033[0;31m"
+CYAN="\033[0;36m"
+RESET="\033[0m"
+
+info()    { echo -e "${CYAN}[INFO]${RESET} $1"; }
+success() { echo -e "${GREEN}[OK]${RESET} $1"; }
+warn()    { echo -e "${YELLOW}[WARN]${RESET} $1"; }
+error()   { echo -e "${RED}[ERROR]${RESET} $1"; exit 1; }
+
+FORCE=0
+[ "$1" = "--force" ] && FORCE=1
+
+[ -f .env ] || error ".env not found — run scripts/setup first."
+
+## 20-char alphanumeric token (pusher-protocol style key/secret).
+rand_token() { LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c 20; }
+
+## Set KEY in .env; skips non-empty values unless FORCE=1.
+set_reverb() {
+    local key="$1" val="$2" cur
+    cur="$(grep -E "^${key}=" .env | head -n1 | cut -d= -f2-)"
+    if [ -n "$cur" ] && [ "$FORCE" -eq 0 ]; then
+        warn "$key already set, keeping it (use --force to overwrite)"
+        return
+    fi
+    sed -i "s/^${key}=.*/${key}=${val}/" .env
+    success "$key set"
+}
+
+## App ID is a random 7-digit number; key/secret are random tokens.
+set_reverb REVERB_APP_ID     "$(( (RANDOM * RANDOM) % 9000000 + 1000000 ))"
+set_reverb REVERB_APP_KEY    "$(rand_token)"
+set_reverb REVERB_APP_SECRET "$(rand_token)"
+
+info "Done. VITE_REVERB_APP_KEY references REVERB_APP_KEY automatically."

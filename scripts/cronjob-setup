@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+
+##
+## Laravel Scheduler — Cronjob Setup Script
+##
+## Adds the Laravel scheduler cron entry for this project.
+##   - Run without sudo        → DRY-RUN preview (prints the entry, changes nothing).
+##   - Run with sudo           → applies the crontab entry for the target user.
+##   - Flag --custom           → prompts interactively for cron user / PHP binary.
+##                               Without --custom, defaults are used (no prompts).
+##
+
+set -e
+
+## Always resolve the project root (parent of this script directory).
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+BOLD="\033[1m"
+GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
+RED="\033[0;31m"
+CYAN="\033[0;36m"
+RESET="\033[0m"
+
+info()    { echo -e "${CYAN}[INFO]${RESET} $1"; }
+success() { echo -e "${GREEN}[OK]${RESET} $1"; }
+warn()    { echo -e "${YELLOW}[WARN]${RESET} $1"; }
+error()   { echo -e "${RED}[ERROR]${RESET} $1"; exit 1; }
+step()    { echo -e "\n${BOLD}── $1 ──${RESET}"; }
+
+## ── Argument parsing ─────────────────────────────
+
+CUSTOM=0
+for arg in "$@"; do
+    case "$arg" in
+        --custom) CUSTOM=1 ;;
+        -h|--help)
+            cat <<EOF
+Usage: $0 [--custom]
+
+  (no flag)   use defaults — no prompts
+  --custom    interactively override cron user / PHP binary
+
+Run with sudo to apply; run without sudo for a dry-run preview.
+EOF
+            exit 0
+            ;;
+        *) error "Unknown argument: $arg (use --help)" ;;
+    esac
+done
+
+## ── Mode detection ───────────────────────────────
+
+DRY_RUN=0
+if [ "$(id -u)" -ne 0 ]; then
+    DRY_RUN=1
+    warn "Not running as root — entering DRY-RUN mode (no changes will be applied)."
+    info "Re-run with: ${CYAN}sudo $0${RESET} to deploy."
+fi
+
+## ── Pre-flight checks ────────────────────────────
+
+step "Checking prerequisites"
+
+command -v php >/dev/null 2>&1 || error "PHP is not installed."
+command -v crontab >/dev/null 2>&1 || error "crontab is not installed."
+
+PHP_BIN="$(command -v php)"
+success "PHP binary: $PHP_BIN"
+success "Project root: $PROJECT_ROOT"
+
+if [ ! -f "$PROJECT_ROOT/artisan" ]; then
+    error "artisan not found at $PROJECT_ROOT/artisan — wrong project root?"
+fi
+
+## ── Derive defaults ──────────────────────────────
+
+DEFAULT_USER="$(stat -c '%U' "$PROJECT_ROOT")"
+if ! id "$DEFAULT_USER" >/dev/null 2>&1; then
+    DEFAULT_USER="${SUDO_USER:-$USER}"
+fi
+
+## ── Gather configuration ─────────────────────────
+
+if [ "$CUSTOM" -eq 1 ]; then
+    step "Configuring cron (custom)"
+
+    read -p "  Cron user [$DEFAULT_USER]: " CRON_USER
+    CRON_USER=${CRON_USER:-$DEFAULT_USER}
+
+    read -p "  PHP binary [$PHP_BIN]: " CUSTOM_PHP
+    PHP_BIN=${CUSTOM_PHP:-$PHP_BIN}
+else
+    CRON_USER="$DEFAULT_USER"
+    info "Using defaults (pass --custom to override)"
+fi
+
+if ! id "$CRON_USER" >/dev/null 2>&1; then
+    if [ "$DRY_RUN" -eq 1 ]; then
+        warn "User '$CRON_USER' does not exist on this host (would fail in real run)."
+    else
+        error "User '$CRON_USER' does not exist."
+    fi
+fi
+
+SCHEDULE_LOG="${PROJECT_ROOT}/storage/logs/schedule.log"
+
+CRON_CMD="* * * * * cd ${PROJECT_ROOT} && ${PHP_BIN} artisan schedule:run >> ${SCHEDULE_LOG} 2>&1"
+
+## ── Check if entry already exists ───────────────
+
+entry_exists() {
+    crontab -u "$CRON_USER" -l 2>/dev/null | grep -F "$PROJECT_ROOT" | grep -qF "schedule:run"
+}
+
+## ── Dry-run: print entry and exit ────────────────
+
+if [ "$DRY_RUN" -eq 1 ]; then
+    step "DRY-RUN preview"
+    echo ""
+    echo -e "${BOLD}Cron user:${RESET}  ${CYAN}${CRON_USER}${RESET}"
+    echo -e "${BOLD}PHP binary:${RESET} ${CYAN}${PHP_BIN}${RESET}"
+    echo -e "${BOLD}Log file:${RESET}   ${CYAN}${SCHEDULE_LOG}${RESET}"
+    echo ""
+    echo -e "${BOLD}─── Cron entry that would be added ───${RESET}"
+    echo "$CRON_CMD"
+    echo -e "${BOLD}──────────────────────────────────────${RESET}"
+    echo ""
+    echo -e "${BOLD}Actions that would be performed:${RESET}"
+    echo -e "  1. create ${CYAN}${SCHEDULE_LOG}${RESET} owned by ${CYAN}${CRON_USER}${RESET} (if missing)"
+    echo -e "  2. install the logrotate policy via ${CYAN}scripts/logrotate-setup${RESET}"
+    echo -e "  3. check for existing schedule:run entry for ${CYAN}${PROJECT_ROOT}${RESET}"
+    echo -e "  4. if not found: add cron entry for user ${CYAN}${CRON_USER}${RESET}"
+    echo -e "  5. if already found: skip (no duplicate)"
+    echo ""
+    info "Re-run with sudo to apply."
+    exit 0
+fi
+
+## ── Prepare log file ─────────────────────────────
+
+step "Preparing scheduler log"
+
+mkdir -p "$(dirname "$SCHEDULE_LOG")"
+touch "$SCHEDULE_LOG"
+chown "$CRON_USER" "$SCHEDULE_LOG"
+chmod 664 "$SCHEDULE_LOG"
+
+success "Log file ready: $SCHEDULE_LOG"
+
+## The cron entry appends forever, so rotation is not optional — install the
+## shared logrotate policy in the same run.
+if [ -x "$PROJECT_ROOT/scripts/logrotate-setup" ]; then
+    "$PROJECT_ROOT/scripts/logrotate-setup" --user "$CRON_USER" --quiet
+    success "Log rotation policy installed"
+else
+    warn "scripts/logrotate-setup not found — $SCHEDULE_LOG will grow unbounded."
+fi
+
+## ── Apply cron entry ─────────────────────────────
+
+step "Adding cron entry for $CRON_USER"
+
+if entry_exists; then
+    warn "A schedule:run entry for ${PROJECT_ROOT} already exists in ${CRON_USER}'s crontab — skipping."
+    success "Cron entry already in place"
+    exit 0
+fi
+
+(crontab -u "$CRON_USER" -l 2>/dev/null; echo "$CRON_CMD") | crontab -u "$CRON_USER" -
+
+success "Cron entry added"
+
+## ── Done ─────────────────────────────────────────
+
+echo ""
+echo -e "${GREEN}${BOLD}Cronjob setup complete!${RESET}"
+echo ""
+echo -e "  View crontab: ${CYAN}sudo crontab -u ${CRON_USER} -l${RESET}"
+echo -e "  Run manually: ${CYAN}cd ${PROJECT_ROOT} && php artisan schedule:run${RESET}"
+echo -e "  List jobs:    ${CYAN}php artisan schedule:list${RESET}"
+echo -e "  Tail log:     ${CYAN}tail -f ${SCHEDULE_LOG}${RESET}"
+echo ""

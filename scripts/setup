@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+
+##
+## Pegasus — Interactive Setup Script
+## Guides you through the full installation. Safe to re-run: current .env values
+## are offered as defaults, APP_KEY and the Reverb credentials are only filled
+## when blank, and migrations/seeders never drop data.
+##
+
+set -e
+
+## Always operate from the project root (parent of the script directory).
+cd "$(dirname "$0")/.."
+
+BOLD="\033[1m"
+GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
+RED="\033[0;31m"
+CYAN="\033[0;36m"
+RESET="\033[0m"
+
+info()    { echo -e "${CYAN}[INFO]${RESET} $1"; }
+success() { echo -e "${GREEN}[OK]${RESET} $1"; }
+warn()    { echo -e "${YELLOW}[WARN]${RESET} $1"; }
+error()   { echo -e "${RED}[ERROR]${RESET} $1"; exit 1; }
+step()    { echo -e "\n${BOLD}── $1 ──${RESET}"; }
+
+## Current value of KEY in .env, without surrounding quotes.
+get_env() {
+    grep -E "^$1=" .env | head -n1 | cut -d= -f2- | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
+}
+
+## Set KEY=VALUE in .env (appended when missing). Values with spaces or special
+## characters are single-quoted, so dotenv reads them literally. The file is
+## rewritten in place to keep its permissions.
+set_env() {
+    local key="$1" value="$2" content
+    if [[ "$value" =~ [^A-Za-z0-9_./:@+-] ]]; then
+        [[ "$value" == *"'"* ]] && error "$key cannot contain a single quote (')."
+        value="'$value'"
+    fi
+    content="$(KEY="$key" VALUE="$value" awk '
+        BEGIN { k = ENVIRON["KEY"]; v = ENVIRON["VALUE"]; done = 0 }
+        index($0, k "=") == 1 { print k "=" v; done = 1; next }
+        { print }
+        END { if (!done) print k "=" v }
+    ' .env)"
+    printf '%s\n' "$content" > .env
+}
+
+## Prompt with the current .env value as the default.
+ask() {
+    local label="$1" key="$2" fallback="$3" current reply
+    current="$(get_env "$key")"
+    current="${current:-$fallback}"
+    read -rp "  $label [$current]: " reply
+    set_env "$key" "${reply:-$current}"
+}
+
+## ── Pre-flight checks ────────────────────────────
+
+step "Checking prerequisites"
+
+command -v php       >/dev/null 2>&1 || error "PHP is not installed."
+command -v composer  >/dev/null 2>&1 || error "Composer is not installed."
+command -v node      >/dev/null 2>&1 || error "Node.js is not installed."
+command -v pnpm      >/dev/null 2>&1 || error "pnpm is not installed. Run: corepack enable pnpm"
+
+php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' || error "PHP 8.3 or newer is required."
+
+success "PHP $(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
+success "Composer $(composer --version 2>/dev/null | grep -oP '\d+\.\d+\.\d+' | head -n1)"
+success "Node.js $(node -v)"
+success "pnpm $(pnpm -v)"
+
+for ext in pdo_pgsql redis; do
+    php -m | grep -qix "$ext" || warn "PHP extension '$ext' is not loaded (needed for the default PostgreSQL / Redis setup)."
+done
+
+## ── Environment setup ────────────────────────────
+
+step "Setting up environment"
+
+if [ ! -f .env ]; then
+    cp .env.example .env
+    success "Created .env from .env.example"
+else
+    warn ".env already exists, keeping it (current values are the defaults below)"
+fi
+
+echo ""
+info "Application"
+ask "App name" APP_NAME "Pegasus"
+ask "App URL (https://<domain> for the HTTPS dev server)" APP_URL "http://localhost:8000"
+
+echo ""
+info "Database connection (PostgreSQL)"
+ask "Database host" DB_HOST "127.0.0.1"
+ask "Database port" DB_PORT "5432"
+ask "Database name" DB_DATABASE "laravel"
+ask "Database username" DB_USERNAME "postgres"
+
+read -rsp "  Database password (blank keeps the current one): " DB_PASSWORD
+echo ""
+[ -n "$DB_PASSWORD" ] && set_env DB_PASSWORD "$DB_PASSWORD"
+
+success "Settings saved to .env"
+
+## ── Install dependencies ─────────────────────────
+
+step "Installing PHP dependencies"
+composer install --no-interaction --prefer-dist
+success "Composer dependencies installed"
+
+step "Installing frontend dependencies"
+pnpm install
+success "Frontend dependencies installed"
+
+## ── Application setup ────────────────────────────
+
+step "Application key"
+if [ -z "$(get_env APP_KEY)" ]; then
+    php artisan key:generate --force
+    success "Application key generated"
+else
+    warn "APP_KEY already set, keeping it (a new key would invalidate sessions and encrypted data)"
+fi
+
+step "Reverb credentials"
+scripts/reverb-id
+
+step "Running database migrations and seeders"
+php artisan migrate --seed --force
+success "Database ready (roles, permissions, menu and default operators)"
+
+## ── Build frontend ───────────────────────────────
+
+step "Building frontend assets"
+pnpm run build
+success "Frontend build complete"
+
+## ── Done ─────────────────────────────────────────
+
+APP_URL="$(get_env APP_URL)"
+LOGIN_URL="${APP_URL:-http://localhost:8000}/auth/login"
+
+echo ""
+echo -e "${GREEN}${BOLD}Setup complete!${RESET}"
+echo ""
+echo -e "  Start developing:      ${CYAN}composer run dev${RESET}  (server, Vite, Horizon, Reverb, logs)"
+echo -e "  Create an operator:    ${CYAN}php artisan operator:create${RESET}"
+echo -e "  Login at:              ${CYAN}${LOGIN_URL}${RESET}"
+echo ""
+echo -e "  ${BOLD}HTTPS dev server${RESET} (when APP_URL is https):"
+echo -e "    ${CYAN}scripts/copy-ssl /etc/letsencrypt/live/<domain>${RESET}"
+echo ""
+echo -e "  ${BOLD}Server daemons${RESET} (run without sudo first for a dry-run preview):"
+echo -e "    Horizon + Reverb:    ${CYAN}sudo scripts/supervisor-setup${RESET}"
+echo -e "    Scheduler (cron):    ${CYAN}sudo scripts/cronjob-setup${RESET}"
+echo -e "    Log rotation:        ${CYAN}sudo scripts/logrotate-setup${RESET}"
+echo -e "    Vite under PM2:      ${CYAN}pm2 start ecosystem.config.cjs${RESET}"
+echo -e "    Reverb over HTTPS:   ${CYAN}scripts/nginx/reverb-location.conf${RESET} (nginx :443 server block)"
+echo ""

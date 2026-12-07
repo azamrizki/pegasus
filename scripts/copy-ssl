@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#
+# Copy TLS certificate files into the project's ./ssl directory so the app
+# (the Vite dev server, see VITE_SSL_DIR in .env) can read them without root-only access.
+#
+# The files inside a Let's Encrypt live/ folder are symlinks into archive/,
+# which is root-owned, so we dereference them (cp -L) and re-own the copies
+# to the user running the project.
+#
+# Usage:
+#   scripts/copy-ssl SOURCE_DIR
+#
+# SOURCE_DIR is required (e.g. /etc/letsencrypt/live/example.com).
+#
+# When moving to a new machine, just run this script again with the certificate
+# source folder to refresh ./ssl.
+
+set -euo pipefail
+
+# Source certificate directory (required first argument).
+if [ "$#" -lt 1 ] || [ -z "${1:-}" ]; then
+  echo "Error: source directory is required." >&2
+  echo "Usage: $0 SOURCE_DIR" >&2
+  exit 1
+fi
+SOURCE_DIR="$1"
+
+# Destination is ./ssl/<source-basename> next to this script, regardless of cwd
+# (e.g. source .../live/example.com -> ./ssl/example.com).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEST_DIR="$SCRIPT_DIR/../ssl/$(basename "$SOURCE_DIR")"
+
+# Certificate files to copy (skipped silently if absent).
+FILES=(privkey.pem fullchain.pem cert.pem chain.pem)
+
+# Only escalate with sudo when the private key is not already readable.
+SUDO=""
+if [ ! -r "$SOURCE_DIR/privkey.pem" ]; then
+  SUDO="sudo"
+fi
+
+# The copies should be owned by the human running the script, not root.
+OWNER="${SUDO_USER:-$(id -un)}"
+
+echo "Source : $SOURCE_DIR"
+echo "Dest   : $DEST_DIR"
+echo "Owner  : $OWNER"
+
+if ! $SUDO test -d "$SOURCE_DIR"; then
+  echo "Error: source directory '$SOURCE_DIR' not found or not readable." >&2
+  exit 1
+fi
+
+mkdir -p "$DEST_DIR"
+
+for f in "${FILES[@]}"; do
+  if $SUDO test -e "$SOURCE_DIR/$f"; then
+    # -L follows the live/ symlinks so the real certificate content is copied.
+    $SUDO cp -L "$SOURCE_DIR/$f" "$DEST_DIR/$f"
+    echo "  copied $f"
+  else
+    echo "  skip   $f (not found)"
+  fi
+done
+
+# Hand the copies to the project user and restrict the private key.
+$SUDO chown "$OWNER:" "$DEST_DIR"/*.pem
+$SUDO chmod 644 "$DEST_DIR"/*.pem
+$SUDO chmod 600 "$DEST_DIR/privkey.pem"
+
+echo "Done. Certificates are in $DEST_DIR"

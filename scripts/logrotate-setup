@@ -1,0 +1,201 @@
+#!/usr/bin/env bash
+
+##
+## Pegasus — Log Rotation Setup Script
+##
+## Installs a single logrotate policy for this project's long-lived log files:
+##
+##   - storage/logs/schedule.log    → written by the cron scheduler entry
+##   - storage/logs/pm2-*.log       → written by the PM2 ecosystem (out + error)
+##
+## Files NOT covered here, on purpose:
+##   - storage/logs/laravel-*.log   → Laravel's `daily` channel prunes itself
+##                                    (LOG_DAILY_DAYS, default 14)
+##   - storage/logs/{horizon,reverb}.log
+##                                  → supervisor rotates its own child logs
+##                                    (stdout_logfile_maxbytes/backups)
+##
+## `copytruncate` is used because cron and PM2 hold the log file open; both
+## append (O_APPEND) so truncating in place is safe and needs no restart.
+##
+##   - Run without sudo  → DRY-RUN preview (prints the policy, changes nothing).
+##   - Run with sudo     → writes /etc/logrotate.d/<app-slug> and validates it.
+##
+## Flags:
+##   --user <name>   own the rotated files as this user (default: project owner)
+##   --quiet         only report failures — used when called by a sibling script
+##
+
+set -e
+
+## Always resolve the project root (parent of this script directory).
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+BOLD="\033[1m"
+GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
+RED="\033[0;31m"
+CYAN="\033[0;36m"
+RESET="\033[0m"
+
+QUIET=0
+
+info()    { [ "$QUIET" -eq 1 ] || echo -e "${CYAN}[INFO]${RESET} $1"; }
+success() { [ "$QUIET" -eq 1 ] || echo -e "${GREEN}[OK]${RESET} $1"; }
+warn()    { echo -e "${YELLOW}[WARN]${RESET} $1"; }
+error()   { echo -e "${RED}[ERROR]${RESET} $1"; exit 1; }
+step()    { [ "$QUIET" -eq 1 ] || echo -e "\n${BOLD}── $1 ──${RESET}"; }
+
+## ── Argument parsing ─────────────────────────────
+
+RUN_USER_ARG=""
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --user)   shift; RUN_USER_ARG="${1:-}" ;;
+        --user=*) RUN_USER_ARG="${1#*=}" ;;
+        --quiet)  QUIET=1 ;;
+        -h|--help)
+            cat <<EOF
+Usage: $0 [options]
+
+  --user <name>   own the rotated files as this user (default: project owner)
+  --quiet         only report failures (for use by sibling setup scripts)
+
+Run with sudo to apply; run without sudo for a dry-run preview.
+EOF
+            exit 0
+            ;;
+        *) error "Unknown argument: $1 (use --help)" ;;
+    esac
+    shift
+done
+
+## ── Mode detection ───────────────────────────────
+
+DRY_RUN=0
+if [ "$(id -u)" -ne 0 ]; then
+    DRY_RUN=1
+    warn "Not running as root — entering DRY-RUN mode (no changes will be applied)."
+    info "Re-run with: ${CYAN}sudo $0${RESET} to deploy."
+fi
+
+## ── Pre-flight checks ────────────────────────────
+
+step "Checking prerequisites"
+
+if ! command -v logrotate >/dev/null 2>&1; then
+    if [ "$DRY_RUN" -eq 1 ]; then
+        warn "logrotate is not installed (would be installed via apt in real run)."
+    else
+        warn "logrotate is not installed — installing via apt."
+        apt-get update -y
+        apt-get install -y logrotate
+        success "logrotate installed"
+    fi
+fi
+
+if [ ! -f "$PROJECT_ROOT/artisan" ]; then
+    error "artisan not found at $PROJECT_ROOT/artisan — wrong project root?"
+fi
+
+success "Project root: $PROJECT_ROOT"
+
+## ── Derive defaults ──────────────────────────────
+
+## App slug from APP_NAME in .env, fallback to project folder name.
+APP_NAME_RAW=""
+if [ -f "$PROJECT_ROOT/.env" ]; then
+    APP_NAME_RAW="$(grep -E '^APP_NAME=' "$PROJECT_ROOT/.env" | head -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")"
+fi
+if [ -z "$APP_NAME_RAW" ]; then
+    APP_NAME_RAW="$(basename "$PROJECT_ROOT")"
+fi
+APP_SLUG="$(echo "$APP_NAME_RAW" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')"
+APP_SLUG=${APP_SLUG:-app}
+
+CONF_FILE="/etc/logrotate.d/${APP_SLUG}"
+LOG_DIR="${PROJECT_ROOT}/storage/logs"
+
+## Rotated files are owned by the user that writes them: the project owner by
+## default (same user the cron entry and PM2 daemon run as).
+DEFAULT_USER="${RUN_USER_ARG:-$(stat -c '%U' "$PROJECT_ROOT")}"
+if ! id "$DEFAULT_USER" >/dev/null 2>&1; then
+    DEFAULT_USER="${SUDO_USER:-$USER}"
+fi
+RUN_USER="$DEFAULT_USER"
+RUN_GROUP="$(id -gn "$RUN_USER" 2>/dev/null || echo "$RUN_USER")"
+
+## ── Build the policy ─────────────────────────────
+
+CONFIG_CONTENT="# Managed by scripts/logrotate-setup — edits will be overwritten.
+# App: ${APP_NAME_RAW}
+#
+# laravel-*.log is rotated by Laravel's own \`daily\` channel (LOG_DAILY_DAYS).
+# horizon.log / reverb.log are rotated by supervisor (stdout_logfile_maxbytes).
+
+${LOG_DIR}/schedule.log
+${LOG_DIR}/pm2-*.log {
+    daily
+    rotate 14
+    maxsize 20M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    su ${RUN_USER} ${RUN_GROUP}
+    create 0664 ${RUN_USER} ${RUN_GROUP}
+}"
+
+## ── Dry-run: print policy and exit ───────────────
+
+if [ "$DRY_RUN" -eq 1 ]; then
+    step "DRY-RUN preview"
+    echo ""
+    echo -e "${BOLD}Config file:${RESET} ${CYAN}${CONF_FILE}${RESET}"
+    echo -e "${BOLD}Log owner:${RESET}   ${CYAN}${RUN_USER}:${RUN_GROUP}${RESET}"
+    echo ""
+    echo -e "${BOLD}─── Policy that would be written ───${RESET}"
+    echo "$CONFIG_CONTENT"
+    echo -e "${BOLD}────────────────────────────────────${RESET}"
+    echo ""
+    echo -e "${BOLD}Actions that would be performed:${RESET}"
+    echo -e "  1. write policy to ${CYAN}${CONF_FILE}${RESET}"
+    echo -e "  2. validate with ${CYAN}logrotate --debug ${CONF_FILE}${RESET}"
+    echo ""
+    info "Re-run with sudo to apply."
+    exit 0
+fi
+
+## ── Write and validate ───────────────────────────
+
+step "Writing $CONF_FILE"
+
+echo "$CONFIG_CONTENT" > "$CONF_FILE"
+chmod 644 "$CONF_FILE"
+success "Logrotate policy written"
+
+## `--debug` is a no-op dry run: it parses the file and reports syntax errors
+## without rotating anything.
+if ! logrotate --debug "$CONF_FILE" >/dev/null 2>&1; then
+    warn "logrotate reported a problem parsing $CONF_FILE:"
+    logrotate --debug "$CONF_FILE" || true
+    error "Policy is invalid — fix or remove $CONF_FILE."
+fi
+success "Policy validated"
+
+## ── Done ─────────────────────────────────────────
+
+if [ "$QUIET" -eq 1 ]; then
+    exit 0
+fi
+
+echo ""
+echo -e "${GREEN}${BOLD}Log rotation setup complete!${RESET}"
+echo ""
+echo -e "  Policy:       ${CYAN}${CONF_FILE}${RESET}"
+echo -e "  Test run:     ${CYAN}sudo logrotate --debug ${CONF_FILE}${RESET}"
+echo -e "  Force rotate: ${CYAN}sudo logrotate --force ${CONF_FILE}${RESET}"
+echo -e "  State:        ${CYAN}sudo cat /var/lib/logrotate/status | grep ${APP_SLUG}${RESET}"
+echo ""

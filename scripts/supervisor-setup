@@ -1,0 +1,342 @@
+#!/usr/bin/env bash
+
+##
+## Pegasus — Supervisor Deployment Script
+##
+## Interactively manages the long-running queue/WebSocket daemons under a single
+## supervisor config file. You choose which features to enable; both program
+## blocks live in ONE file (/etc/supervisor/conf.d/<app-slug>.conf):
+##
+##   - Horizon  → `php artisan horizon`      (Redis queue worker + dashboard)
+##   - Reverb   → `php artisan reverb:start`  (WebSocket server, Pusher protocol)
+##
+## Disabling a feature removes its block and stops the process on the next
+## supervisor update — the single config file is always the source of truth.
+##
+##   - Run without sudo  → DRY-RUN preview (prints the config, changes nothing).
+##   - Run with sudo     → applies the config and (re)starts the enabled programs.
+##
+## Feature selection is interactive by default. Pass flags to skip the prompts:
+##   --horizon / --no-horizon   --reverb / --no-reverb
+##   --user <name>              run programs as this user (default: www-data)
+##
+
+set -e
+
+## Always resolve the project root (parent of this script directory).
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+BOLD="\033[1m"
+GREEN="\033[0;32m"
+YELLOW="\033[0;33m"
+RED="\033[0;31m"
+CYAN="\033[0;36m"
+RESET="\033[0m"
+
+info()    { echo -e "${CYAN}[INFO]${RESET} $1"; }
+success() { echo -e "${GREEN}[OK]${RESET} $1"; }
+warn()    { echo -e "${YELLOW}[WARN]${RESET} $1"; }
+error()   { echo -e "${RED}[ERROR]${RESET} $1"; exit 1; }
+step()    { echo -e "\n${BOLD}── $1 ──${RESET}"; }
+
+## ── Argument parsing ─────────────────────────────
+
+## Empty means "ask interactively"; a flag forces the choice (1/0).
+ENABLE_HORIZON=""
+ENABLE_REVERB=""
+RUN_USER_ARG=""
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --horizon)     ENABLE_HORIZON=1 ;;
+        --no-horizon)  ENABLE_HORIZON=0 ;;
+        --reverb)      ENABLE_REVERB=1 ;;
+        --no-reverb)   ENABLE_REVERB=0 ;;
+        --user)        shift; RUN_USER_ARG="${1:-}" ;;
+        --user=*)      RUN_USER_ARG="${1#*=}" ;;
+        -h|--help)
+            cat <<EOF
+Usage: $0 [options]
+
+  (no flag)        ask interactively which features to enable
+  --horizon        enable Horizon            --no-horizon   disable Horizon
+  --reverb         enable Reverb             --no-reverb    disable Reverb
+  --user <name>    run programs as this user (default: www-data)
+
+Run with sudo to apply; run without sudo for a dry-run preview.
+Both features are written into a single config file: <app-slug>.conf
+EOF
+            exit 0
+            ;;
+        *) error "Unknown argument: $1 (use --help)" ;;
+    esac
+    shift
+done
+
+## ── Mode detection ───────────────────────────────
+
+DRY_RUN=0
+if [ "$(id -u)" -ne 0 ]; then
+    DRY_RUN=1
+    warn "Not running as root — entering DRY-RUN mode (no changes will be applied)."
+    info "Re-run with: ${CYAN}sudo $0${RESET} to deploy."
+fi
+
+## ── Pre-flight checks ────────────────────────────
+
+step "Checking prerequisites"
+
+command -v php >/dev/null 2>&1 || error "PHP is not installed."
+
+if ! command -v supervisorctl >/dev/null 2>&1; then
+    if [ "$DRY_RUN" -eq 1 ]; then
+        warn "supervisor is not installed (would be installed via apt in real run)."
+    else
+        warn "supervisor is not installed — installing via apt."
+        apt-get update -y
+        apt-get install -y supervisor
+        systemctl enable supervisor
+        systemctl start supervisor
+        success "supervisor installed and started"
+    fi
+fi
+
+PHP_BIN="$(command -v php)"
+success "PHP binary: $PHP_BIN"
+success "Project root: $PROJECT_ROOT"
+
+if [ ! -f "$PROJECT_ROOT/artisan" ]; then
+    error "artisan not found at $PROJECT_ROOT/artisan — wrong project root?"
+fi
+
+## ── Derive defaults ──────────────────────────────
+
+## App slug from APP_NAME in .env, fallback to project folder name.
+APP_NAME_RAW=""
+if [ -f "$PROJECT_ROOT/.env" ]; then
+    APP_NAME_RAW="$(grep -E '^APP_NAME=' "$PROJECT_ROOT/.env" | head -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")"
+fi
+if [ -z "$APP_NAME_RAW" ]; then
+    APP_NAME_RAW="$(basename "$PROJECT_ROOT")"
+fi
+APP_SLUG="$(echo "$APP_NAME_RAW" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')"
+APP_SLUG=${APP_SLUG:-app}
+
+CONF_FILE="/etc/supervisor/conf.d/${APP_SLUG}.conf"
+HORIZON_PROGRAM="${APP_SLUG}-horizon"
+REVERB_PROGRAM="${APP_SLUG}-reverb"
+HORIZON_LOG="${PROJECT_ROOT}/storage/logs/horizon.log"
+REVERB_LOG="${PROJECT_ROOT}/storage/logs/reverb.log"
+
+## Run user: --user flag wins, else www-data, else the invoking user.
+DEFAULT_USER="${RUN_USER_ARG:-www-data}"
+if ! id "$DEFAULT_USER" >/dev/null 2>&1; then
+    DEFAULT_USER="${SUDO_USER:-$USER}"
+fi
+
+## ── Feature selection (interactive unless flags given) ──
+
+step "Selecting features"
+
+## Read prompts from the controlling terminal when one is openable (so a piped
+## installer like `curl ... | sudo bash` can still ask questions); otherwise
+## fall back to stdin.
+if { : </dev/tty; } 2>/dev/null; then TTY=/dev/tty; else TTY=/dev/stdin; fi
+
+## Prompt for a yes/no when the value was not forced via a flag.
+## All human-facing output goes to stderr so $(...) captures only 0/1.
+ask_enable() {
+    local label="$1" current="$2" default_yn="$3" reply
+    if [ -n "$current" ]; then
+        if [ "$current" -eq 1 ]; then
+            info "$label: ${GREEN}enabled${RESET} (from flag)" >&2
+        else
+            info "$label: ${YELLOW}disabled${RESET} (from flag)" >&2
+        fi
+        echo "$current"
+        return
+    fi
+    local hint="[Y/n]"; [ "$default_yn" = "n" ] && hint="[y/N]"
+    read -p "  Enable ${label}? ${hint}: " reply <"$TTY" >&2
+    reply=${reply:-$default_yn}
+    [[ "$reply" =~ ^[Yy]$ ]] && echo 1 || echo 0
+}
+
+ENABLE_HORIZON="$(ask_enable Horizon "$ENABLE_HORIZON" y)"
+ENABLE_REVERB="$(ask_enable Reverb "$ENABLE_REVERB" y)"
+
+if [ "$ENABLE_HORIZON" -eq 0 ] && [ "$ENABLE_REVERB" -eq 0 ]; then
+    error "Nothing to do — at least one feature must be enabled."
+fi
+
+## Run user prompt (skipped when forced via --user).
+if [ -n "$RUN_USER_ARG" ]; then
+    RUN_USER="$DEFAULT_USER"
+    info "Run user: $RUN_USER (from flag)"
+else
+    read -p "  Run programs as user [$DEFAULT_USER]: " RUN_USER <"$TTY"
+    RUN_USER=${RUN_USER:-$DEFAULT_USER}
+fi
+
+if ! id "$RUN_USER" >/dev/null 2>&1; then
+    if [ "$DRY_RUN" -eq 1 ]; then
+        warn "User '$RUN_USER' does not exist on this host (would fail in real run)."
+    else
+        error "User '$RUN_USER' does not exist."
+    fi
+fi
+
+## ── Build the single shared config ───────────────
+
+## Log rotation is supervisor's own (stdout_logfile_maxbytes/backups) rather
+## than logrotate: supervisor owns the file descriptor and reopens on rotate,
+## so no copytruncate dance is needed. 20MB x 5 caps each program at ~100MB.
+## scripts/logrotate-setup deliberately skips these two files for that reason.
+LOG_MAXBYTES="20MB"
+LOG_BACKUPS=5
+
+## Horizon holds no per-process state, so a graceful 3600s drain is safe.
+## Reverb keeps connections in memory; a short stop is fine (clients reconnect).
+build_horizon_block() {
+    cat <<EOF
+[program:${HORIZON_PROGRAM}]
+process_name=%(program_name)s
+command=${PHP_BIN} ${PROJECT_ROOT}/artisan horizon
+directory=${PROJECT_ROOT}
+autostart=true
+autorestart=true
+user=${RUN_USER}
+redirect_stderr=true
+stdout_logfile=${HORIZON_LOG}
+stdout_logfile_maxbytes=${LOG_MAXBYTES}
+stdout_logfile_backups=${LOG_BACKUPS}
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=3600
+EOF
+}
+
+build_reverb_block() {
+    cat <<EOF
+[program:${REVERB_PROGRAM}]
+process_name=%(program_name)s
+command=${PHP_BIN} ${PROJECT_ROOT}/artisan reverb:start
+directory=${PROJECT_ROOT}
+autostart=true
+autorestart=true
+user=${RUN_USER}
+redirect_stderr=true
+stdout_logfile=${REVERB_LOG}
+stdout_logfile_maxbytes=${LOG_MAXBYTES}
+stdout_logfile_backups=${LOG_BACKUPS}
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=10
+EOF
+}
+
+CONFIG_CONTENT="; Managed by scripts/supervisor-setup — edits will be overwritten.
+; App: ${APP_NAME_RAW}"
+[ "$ENABLE_HORIZON" -eq 1 ] && CONFIG_CONTENT="${CONFIG_CONTENT}
+
+$(build_horizon_block)"
+[ "$ENABLE_REVERB" -eq 1 ] && CONFIG_CONTENT="${CONFIG_CONTENT}
+
+$(build_reverb_block)"
+
+## Programs to (re)start vs. ensure stopped after the update.
+ENABLED_PROGRAMS=()
+[ "$ENABLE_HORIZON" -eq 1 ] && ENABLED_PROGRAMS+=("$HORIZON_PROGRAM")
+[ "$ENABLE_REVERB" -eq 1 ] && ENABLED_PROGRAMS+=("$REVERB_PROGRAM")
+
+## ── Dry-run: print config and exit ───────────────
+
+if [ "$DRY_RUN" -eq 1 ]; then
+    step "DRY-RUN preview"
+    echo ""
+    echo -e "${BOLD}Config file:${RESET}  ${CYAN}${CONF_FILE}${RESET}  (single shared file)"
+    echo -e "${BOLD}Run user:${RESET}     ${CYAN}${RUN_USER}${RESET}"
+    echo -e "${BOLD}Horizon:${RESET}      $([ "$ENABLE_HORIZON" -eq 1 ] && echo -e "${GREEN}enabled${RESET}  → ${HORIZON_PROGRAM}" || echo -e "${YELLOW}disabled${RESET}")"
+    echo -e "${BOLD}Reverb:${RESET}       $([ "$ENABLE_REVERB" -eq 1 ] && echo -e "${GREEN}enabled${RESET}  → ${REVERB_PROGRAM}" || echo -e "${YELLOW}disabled${RESET}")"
+    echo ""
+    echo -e "${BOLD}─── Config that would be written ───${RESET}"
+    echo "$CONFIG_CONTENT"
+    echo -e "${BOLD}────────────────────────────────────${RESET}"
+    echo ""
+    echo -e "${BOLD}Actions that would be performed:${RESET}"
+    echo -e "  1. write config to ${CYAN}${CONF_FILE}${RESET}"
+    echo -e "  2. create/chown log files for enabled programs → ${RUN_USER}:${RUN_USER}"
+    echo -e "  3. ${CYAN}supervisorctl reread && supervisorctl update${RESET}"
+    echo -e "  4. start/restart: ${CYAN}${ENABLED_PROGRAMS[*]}${RESET}"
+    [ "$ENABLE_HORIZON" -eq 0 ] || [ "$ENABLE_REVERB" -eq 0 ] && \
+        echo -e "  5. disabled programs are dropped by ${CYAN}update${RESET} (stopped + removed)"
+    echo ""
+    info "Re-run with sudo to apply."
+    if [ "$ENABLE_REVERB" -eq 1 ]; then
+        echo ""
+        warn "Reverb still needs the nginx reverse proxy to be reachable over HTTPS."
+        info "See ${CYAN}${PROJECT_ROOT}/scripts/nginx/reverb-location.conf${RESET}"
+    fi
+    exit 0
+fi
+
+## ── Write the single config file ─────────────────
+
+step "Writing $CONF_FILE"
+
+## Remove the legacy split file from the old per-feature reverb script so the
+## program is not defined twice once both blocks live in the shared file.
+LEGACY_REVERB_CONF="/etc/supervisor/conf.d/${APP_SLUG}-reverb.conf"
+if [ -f "$LEGACY_REVERB_CONF" ]; then
+    rm -f "$LEGACY_REVERB_CONF"
+    info "Removed legacy config $LEGACY_REVERB_CONF"
+fi
+
+echo "$CONFIG_CONTENT" > "$CONF_FILE"
+success "Supervisor config written"
+
+## ── Ensure log files are writable by run user ────
+
+[ "$ENABLE_HORIZON" -eq 1 ] && LOGS_TO_PREP=("$HORIZON_LOG") || LOGS_TO_PREP=()
+[ "$ENABLE_REVERB" -eq 1 ] && LOGS_TO_PREP+=("$REVERB_LOG")
+for log in "${LOGS_TO_PREP[@]}"; do
+    mkdir -p "$(dirname "$log")"
+    touch "$log"
+    chown "$RUN_USER":"$RUN_USER" "$log"
+done
+
+## ── Reload supervisor & sync program states ──────
+
+step "Reloading supervisor"
+
+supervisorctl reread
+supervisorctl update
+
+for program in "${ENABLED_PROGRAMS[@]}"; do
+    supervisorctl restart "$program" >/dev/null 2>&1 || supervisorctl start "$program"
+    success "$program is running"
+done
+
+## ── Done ─────────────────────────────────────────
+
+echo ""
+echo -e "${GREEN}${BOLD}Supervisor deployment complete!${RESET}"
+echo ""
+echo -e "  Status:   ${CYAN}sudo supervisorctl status${RESET}"
+echo -e "  Config:   ${CYAN}${CONF_FILE}${RESET}"
+if [ "$ENABLE_HORIZON" -eq 1 ]; then
+    echo ""
+    echo -e "  ${BOLD}Horizon${RESET}"
+    echo -e "    Logs:      ${CYAN}tail -f ${HORIZON_LOG}${RESET}"
+    echo -e "    Dashboard: ${CYAN}/horizon${RESET} (in browser)"
+    echo -e "    Redeploy:  ${CYAN}php artisan horizon:terminate${RESET}  (supervisor restarts it)"
+fi
+if [ "$ENABLE_REVERB" -eq 1 ]; then
+    echo ""
+    echo -e "  ${BOLD}Reverb${RESET}"
+    echo -e "    Logs:     ${CYAN}tail -f ${REVERB_LOG}${RESET}"
+    echo -e "    Redeploy: ${CYAN}php artisan reverb:restart${RESET}"
+    echo -e "    ${YELLOW}HTTPS:${RESET} add the nginx location block to the app's :443 server block:"
+    echo -e "      ${CYAN}${PROJECT_ROOT}/scripts/nginx/reverb-location.conf${RESET}"
+fi
+echo ""
