@@ -1,0 +1,88 @@
+/**
+ * StatCard and StatGrid (components/stat): the summary cards above a data table. Three lines that never wrap: title
+ * and tinted icon, the value, and a meta line (delta pill, note, extra). Tones ride on `data-tone`. The grid is one
+ * snapping, swipeable row on mobile, 2 columns from md, 4 from xl.
+ *
+ * The off-scale font sizes of the approved design are theme tokens here, so they stay utilities (`text-stat-title`).
+ */
+@theme {
+    --text-stat-prefix: 0.6875rem;
+    --text-stat-title: 0.8125rem;
+    --text-stat-value: 1.375rem;
+    --text-stat-value--line-height: 1.75rem;
+}
+
+.stat-grid {
+    @apply flex snap-x snap-mandatory gap-3 overflow-x-auto md:grid md:snap-none md:grid-cols-2 md:overflow-visible xl:grid-cols-4;
+
+    > * {
+        @apply w-[78%] shrink-0 snap-start md:w-auto;
+    }
+}
+
+.stat-card {
+    @apply min-w-0 gap-2.5 px-4.5 py-4 shadow-none;
+
+    .stat-card-top {
+        @apply flex h-7 items-center justify-between gap-2;
+    }
+
+    .stat-card-title {
+        @apply truncate text-stat-title font-medium text-muted-foreground;
+    }
+
+    .stat-card-icon {
+        @apply flex size-7 shrink-0 items-center justify-center rounded-md;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .stat-card-value {
+        @apply flex items-baseline overflow-hidden text-stat-value font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums;
+    }
+
+    .stat-card-prefix {
+        @apply mr-1.5 text-stat-prefix font-medium tracking-[0.04em] text-muted-foreground;
+    }
+
+    .stat-card-meta {
+        @apply flex h-5 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap text-muted-foreground;
+    }
+
+    .stat-card-delta {
+        @apply inline-flex h-5 shrink-0 items-center gap-0.5 rounded-sm px-1.5 font-medium tabular-nums;
+    }
+
+    .stat-card-note {
+        @apply min-w-0 truncate;
+    }
+
+    .stat-card-extra {
+        @apply ml-auto shrink-0 tabular-nums;
+    }
+
+    .stat-card-icon,
+    .stat-card-delta {
+        &[data-tone='success'] {
+            @apply bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-tone='destructive'] {
+            @apply bg-destructive/10 text-destructive;
+        }
+
+        &[data-tone='warning'] {
+            @apply bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+
+        &[data-tone='info'] {
+            @apply bg-sky-500/10 text-sky-600 dark:text-sky-400;
+        }
+
+        &[data-tone='neutral'] {
+            @apply bg-muted text-muted-foreground;
+        }
+    }
+}

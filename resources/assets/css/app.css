@@ -70,6 +70,7 @@
 
 /** App components */
 @import './components/table.css';
+@import './components/stat-card.css';
 @import './components/permission-matrix.css';
 @import './components/notification.css';
 
