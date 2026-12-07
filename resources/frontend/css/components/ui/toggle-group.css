@@ -1,0 +1,14 @@
+/**
+ * ToggleGroup — shadcn/ui new-york-v4. Items also carry .ui-toggle (toggleVariants); this file loads after
+ * toggle.css, so the item rules below override its sizes like tailwind-merge does in shadcn.
+ */
+@layer components {
+    .ui-toggle-group {
+        @apply flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs;
+    }
+
+    .ui-toggle-group-item {
+        @apply w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10;
+        @apply data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l;
+    }
+}

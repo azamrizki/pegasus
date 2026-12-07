@@ -5,9 +5,9 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
-/resources/js/actions
-/resources/js/routes
-/resources/js/wayfinder
+/resources/frontend/actions
+/resources/frontend/routes
+/resources/frontend/wayfinder
 /storage/*.key
 /storage/pail
 /vendor

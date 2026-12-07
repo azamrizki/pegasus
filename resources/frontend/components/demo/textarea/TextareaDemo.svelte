@@ -1,0 +1,8 @@
+<script lang="ts">
+    /**
+     * define import
+     */
+    import { Textarea } from '@/components/ui/textarea';
+</script>
+
+<Textarea placeholder="Type your message here." />

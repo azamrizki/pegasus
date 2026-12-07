@@ -1,0 +1,13 @@
+/**
+ * Progress — shadcn/ui new-york-v4. The indicator offset comes from --progress (0-100).
+ */
+@layer components {
+    .ui-progress {
+        @apply relative h-2 w-full overflow-hidden rounded-full bg-primary/20;
+    }
+
+    .ui-progress-indicator {
+        @apply h-full w-full flex-1 bg-primary transition-all;
+        @apply -translate-x-[calc(100%-var(--progress)*1%)];
+    }
+}

@@ -1,0 +1,92 @@
+/**
+ * Field — shadcn/ui new-york-v4. Field orientation and legend variant come from data attributes.
+ */
+@layer components {
+    .ui-field-set {
+        @apply flex flex-col gap-6;
+        @apply has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3;
+    }
+
+    .ui-field-legend {
+        @apply mb-3 font-medium;
+        @apply data-[variant=legend]:text-base;
+        @apply data-[variant=label]:text-sm;
+    }
+
+    /** Rexus: gap-4 between fields (shadcn: gap-7), the owner's "tight" form spacing */
+    .ui-field-group {
+        @apply flex w-full flex-col gap-4 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4;
+    }
+
+    .ui-field {
+        @apply flex w-full gap-3 data-[invalid=true]:text-destructive;
+
+        /** Orientations */
+        /**
+         * Rexus: gap-1.5 between a stacked label, control and description (shadcn: gap-3), the owner's
+         * "tight" form spacing. Side-by-side fields (checkbox + label) keep gap-3.
+         */
+        &[data-orientation='vertical'] {
+            @apply flex-col gap-1.5 [&>*]:w-full [&>.sr-only]:w-auto;
+        }
+
+        &[data-orientation='horizontal'] {
+            @apply flex-row items-center;
+            @apply [&>[data-slot=field-label]]:flex-auto;
+            @apply has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px;
+        }
+
+        &[data-orientation='responsive'] {
+            @apply flex-col gap-1.5 @md/field-group:flex-row @md/field-group:items-center @md/field-group:gap-3 [&>*]:w-full @md/field-group:[&>*]:w-auto [&>.sr-only]:w-auto;
+            @apply @md/field-group:[&>[data-slot=field-label]]:flex-auto;
+            @apply @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px;
+        }
+    }
+
+    /** [line-height:…], not leading-*: a consumer's text-* keeps its own line height (tailwind-merge drops leading-*) */
+    .ui-field-content {
+        @apply flex flex-1 flex-col gap-1.5 [line-height:var(--leading-snug)];
+    }
+
+    /**
+     * Compounded with .ui-label: label.css loads after this file, and these classes must win
+     * the way tailwind-merge makes them win in shadcn.
+     */
+    .ui-field-label.ui-label {
+        @apply flex w-fit gap-2 [line-height:var(--leading-snug)] group-data-[disabled=true]/field:opacity-50;
+        @apply has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4;
+        @apply has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10;
+    }
+
+    /** [line-height:…], not leading-*: a consumer's text-* keeps its own line height (tailwind-merge drops leading-*) */
+    .ui-field-title {
+        @apply flex w-fit items-center gap-2 text-sm [line-height:var(--leading-snug)] font-medium group-data-[disabled=true]/field:opacity-50;
+    }
+
+    /** [line-height:…], not leading-*: a consumer's text-* keeps its own line height (tailwind-merge drops leading-*) */
+    .ui-field-description {
+        @apply text-sm [line-height:var(--leading-normal)] font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance;
+        @apply last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5;
+        @apply [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
+    }
+
+    .ui-field-separator {
+        @apply relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2;
+
+        > .ui-separator {
+            @apply absolute inset-0 top-1/2;
+        }
+    }
+
+    .ui-field-separator-content {
+        @apply relative mx-auto block w-fit bg-background px-2 text-muted-foreground;
+    }
+
+    .ui-field-error {
+        @apply text-sm font-normal text-destructive;
+    }
+
+    .ui-field-error-list {
+        @apply ml-4 flex list-disc flex-col gap-1;
+    }
+}

@@ -1,0 +1,33 @@
+/**
+ * Header — the sticky bar above the dashboard content (sidebar trigger, breadcrumb, actions).
+ * Like shadcn's sidebar-07 it shrinks from h-16 to h-12 while the sidebar is collapsed to icons.
+ */
+.app-header {
+    @apply sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur transition-[width,height] ease-linear supports-[backdrop-filter]:bg-background/60 group-has-data-[collapsible=icon]/sidebar-wrapper:h-12;
+
+    .header-trigger {
+        @apply -ml-1;
+    }
+
+    .header-divider {
+        @apply mr-2 data-[orientation=vertical]:h-4;
+    }
+
+    .header-actions {
+        @apply ml-auto flex items-center gap-1;
+    }
+
+    /** The width switch only matters on screens wider than the container */
+    .header-layout {
+        @apply mr-1 hidden xl:flex;
+    }
+}
+
+.app-content {
+    @apply flex flex-1 flex-col;
+}
+
+/** Contained width (header toggle, saved in localStorage): the page sits centred in a 80rem column. */
+[data-layout='contained'] .app-content > * {
+    @apply mx-auto max-w-7xl;
+}

@@ -1,0 +1,134 @@
+/**
+ * Demo — the demo admin page at /demo that puts every ported component in context.
+ */
+.demo {
+    @apply flex w-full flex-col gap-4 p-4;
+
+    section {
+        @apply scroll-mt-20;
+    }
+
+    .demo-heading {
+        @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+    }
+
+    .demo-title {
+        @apply text-2xl font-semibold tracking-tight;
+    }
+
+    .demo-subtitle {
+        @apply text-sm text-muted-foreground;
+    }
+
+    /** Below md a card's action drops under its title instead of squeezing it. */
+    .demo-card-action {
+        @apply max-md:col-start-1 max-md:row-span-1 max-md:row-start-3 max-md:justify-self-stretch;
+    }
+
+    .ui-card-header:has(> .demo-card-action) {
+        @apply max-md:grid-cols-1;
+    }
+
+    .demo-search {
+        @apply w-full sm:w-64;
+    }
+
+    /** Stat cards — the same look as shadcn's dashboard-01 section cards. */
+    .demo-stats {
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4;
+    }
+
+    .demo-stat {
+        @apply bg-linear-to-t from-primary/5 to-card shadow-xs dark:bg-card;
+    }
+
+    .demo-stat-value {
+        @apply text-2xl font-semibold tabular-nums;
+    }
+
+    .demo-stat-footer {
+        @apply flex-col items-start gap-1.5 text-sm;
+    }
+
+    .demo-stat-summary {
+        @apply line-clamp-1 flex gap-2 font-medium;
+    }
+
+    .demo-analytics {
+        @apply grid grid-cols-1 gap-4 lg:grid-cols-7;
+    }
+
+    /** Bar heights come from `--bar` (a percentage) set per bar in the template. */
+    .demo-bars {
+        @apply flex h-60 items-end gap-2;
+    }
+
+    .demo-bar {
+        @apply h-(--bar) flex-1 rounded-t-md bg-chart-2 transition-[height] duration-300;
+    }
+
+    .demo-goals {
+        @apply flex flex-col gap-5;
+    }
+
+    .demo-goal {
+        @apply flex flex-col gap-2;
+    }
+
+    .demo-goal-label {
+        @apply flex items-center justify-between text-sm;
+    }
+
+    .demo-table {
+        @apply overflow-hidden rounded-lg border;
+    }
+
+    .demo-customer {
+        @apply flex items-center gap-3;
+    }
+
+    .demo-customer-text {
+        @apply flex flex-col text-sm leading-tight;
+    }
+
+    .demo-table-footer {
+        @apply flex-col items-start gap-4 text-sm md:flex-row md:items-center md:justify-between;
+    }
+
+    .demo-table-pager {
+        @apply flex flex-wrap items-center gap-4;
+    }
+
+    .demo-settings {
+        @apply grid grid-cols-1 gap-4 lg:grid-cols-2;
+    }
+
+    .demo-density {
+        @apply flex flex-wrap gap-6;
+    }
+
+    /** Gallery — every demo, grouped per component. */
+    .demo-gallery {
+        @apply flex flex-col gap-4 pt-6;
+    }
+
+    .demo-gallery-group {
+        @apply scroll-mt-20;
+    }
+
+    .demo-gallery-grid {
+        @apply grid grid-cols-1 gap-4 xl:grid-cols-2;
+    }
+
+    .demo-example {
+        @apply flex min-w-0 flex-col gap-2;
+    }
+
+    .demo-example-id {
+        @apply w-fit font-mono text-xs text-muted-foreground hover:text-foreground hover:underline;
+    }
+
+    .demo-example-canvas {
+        @apply flex min-h-40 flex-1 items-center justify-center overflow-x-auto rounded-lg border bg-background p-6 md:p-10;
+    }
+}

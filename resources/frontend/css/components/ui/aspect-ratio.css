@@ -1,0 +1,12 @@
+/**
+ * Aspect Ratio — shadcn/ui new-york-v4 (Radix AspectRatio). The ratio comes from --ratio.
+ */
+@layer components {
+    .ui-aspect-ratio-wrapper {
+        @apply relative w-full pb-[calc(100%/var(--ratio))];
+    }
+
+    .ui-aspect-ratio {
+        @apply absolute inset-0;
+    }
+}

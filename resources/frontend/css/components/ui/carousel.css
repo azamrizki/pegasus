@@ -1,0 +1,61 @@
+/**
+ * Carousel — shadcn/ui new-york-v4. The orientation branches of shadcn's cn() calls select on data-orientation;
+ * the arrow buttons are .ui-button elements, so their rules use .ui-button.<part> to win over the button's size.
+ */
+@layer components {
+    .ui-carousel {
+        @apply relative;
+    }
+
+    .ui-carousel-content {
+        @apply overflow-hidden;
+    }
+
+    .ui-carousel-container {
+        @apply flex;
+
+        &[data-orientation='horizontal'] {
+            @apply -ml-4;
+        }
+
+        &[data-orientation='vertical'] {
+            @apply -mt-4 flex-col;
+        }
+    }
+
+    .ui-carousel-item {
+        @apply min-w-0 shrink-0 grow-0 basis-full;
+
+        &[data-orientation='horizontal'] {
+            @apply pl-4;
+        }
+
+        &[data-orientation='vertical'] {
+            @apply pt-4;
+        }
+    }
+
+    .ui-button.ui-carousel-previous {
+        @apply absolute size-8 rounded-full;
+
+        &[data-orientation='horizontal'] {
+            @apply top-1/2 -left-12 -translate-y-1/2;
+        }
+
+        &[data-orientation='vertical'] {
+            @apply -top-12 left-1/2 -translate-x-1/2 rotate-90;
+        }
+    }
+
+    .ui-button.ui-carousel-next {
+        @apply absolute size-8 rounded-full;
+
+        &[data-orientation='horizontal'] {
+            @apply top-1/2 -right-12 -translate-y-1/2;
+        }
+
+        &[data-orientation='vertical'] {
+            @apply -bottom-12 left-1/2 -translate-x-1/2 rotate-90;
+        }
+    }
+}

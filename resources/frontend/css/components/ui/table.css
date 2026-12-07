@@ -1,0 +1,40 @@
+/**
+ * Table — shadcn/ui new-york-v4.
+ */
+@layer components {
+    .ui-table-container {
+        @apply relative w-full overflow-x-auto;
+    }
+
+    .ui-table {
+        @apply w-full caption-bottom text-sm;
+    }
+
+    .ui-table-header {
+        @apply [&_tr]:border-b;
+    }
+
+    .ui-table-body {
+        @apply [&_tr:last-child]:border-0;
+    }
+
+    .ui-table-footer {
+        @apply border-t bg-muted/50 font-medium [&>tr]:last:border-b-0;
+    }
+
+    .ui-table-row {
+        @apply border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted;
+    }
+
+    .ui-table-head {
+        @apply h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px];
+    }
+
+    .ui-table-cell {
+        @apply p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px];
+    }
+
+    .ui-table-caption {
+        @apply mt-4 text-sm text-muted-foreground;
+    }
+}

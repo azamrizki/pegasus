@@ -1,0 +1,28 @@
+/**
+ * Breadcrumb — shadcn/ui new-york-v4.
+ */
+@layer components {
+    .ui-breadcrumb-list {
+        @apply flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5;
+    }
+
+    .ui-breadcrumb-item {
+        @apply inline-flex items-center gap-1.5;
+    }
+
+    .ui-breadcrumb-link {
+        @apply transition-colors hover:text-foreground;
+    }
+
+    .ui-breadcrumb-page {
+        @apply font-normal text-foreground;
+    }
+
+    .ui-breadcrumb-separator {
+        @apply [&>svg]:size-3.5;
+    }
+
+    .ui-breadcrumb-ellipsis {
+        @apply flex size-9 items-center justify-center;
+    }
+}

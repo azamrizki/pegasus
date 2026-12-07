@@ -1,0 +1,34 @@
+/**
+ * Toggle — shadcn/ui new-york-v4 (toggleVariants). Variant and size come from data-variant / data-size.
+ *
+ * The variant and size rules use :where() so they keep the base rule's specificity: a later rule wins on
+ * conflicts (like tailwind-merge keeps the last class), while the base's data-[state=on]: styles still beat
+ * the variants' plain background, as in shadcn. ToggleGroupItem relies on it to override the sizes.
+ */
+@layer components {
+    .ui-toggle {
+        @apply inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,box-shadow] outline-none hover:bg-muted hover:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+
+        /** Variants */
+        &:where([data-variant='default']) {
+            @apply bg-transparent;
+        }
+
+        &:where([data-variant='outline']) {
+            @apply border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground;
+        }
+
+        /** Sizes */
+        &:where([data-size='default']) {
+            @apply h-9 min-w-9 px-2;
+        }
+
+        &:where([data-size='sm']) {
+            @apply h-8 min-w-8 px-1.5;
+        }
+
+        &:where([data-size='lg']) {
+            @apply h-10 min-w-10 px-2.5;
+        }
+    }
+}

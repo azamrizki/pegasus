@@ -1,0 +1,5 @@
+/**
+ * Collapsible — shadcn/ui new-york-v4 ships it unstyled. The ui-collapsible, ui-collapsible-trigger and
+ * ui-collapsible-content classes are hooks only; CollapsibleContent exposes
+ * --radix-collapsible-content-height|width for animate-collapsible-down/up.
+ */

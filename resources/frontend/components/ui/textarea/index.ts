@@ -1,0 +1,4 @@
+/**
+ * define export
+ */
+export { default as Textarea } from './Textarea.svelte';

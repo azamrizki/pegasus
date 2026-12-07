@@ -1,0 +1,8 @@
+/**
+ * Skeleton — shadcn/ui new-york-v4.
+ */
+@layer components {
+    .ui-skeleton {
+        @apply animate-pulse rounded-md bg-accent;
+    }
+}

@@ -1,0 +1,304 @@
+/**
+ * Drawer — shadcn/ui new-york-v4 (on vaul).
+ */
+@layer components {
+    .ui-drawer-overlay {
+        @apply fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0;
+    }
+
+    .ui-drawer-content {
+        @apply fixed z-50 flex h-auto flex-col bg-background;
+        @apply data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-lg data-[vaul-drawer-direction=top]:border-b;
+        @apply data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-lg data-[vaul-drawer-direction=bottom]:border-t;
+        @apply data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm;
+        @apply data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm;
+    }
+
+    /** The handle bar shadcn draws at the top of a bottom drawer */
+    .ui-drawer-content-handle {
+        @apply mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block;
+    }
+
+    .ui-drawer-header {
+        @apply flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left;
+    }
+
+    .ui-drawer-footer {
+        @apply mt-auto flex flex-col gap-2 p-4;
+    }
+
+    .ui-drawer-title {
+        @apply font-semibold text-foreground;
+    }
+
+    .ui-drawer-description {
+        @apply text-sm text-muted-foreground;
+    }
+}
+
+/**
+ * vaul's runtime stylesheet (vaul 1.1.2 injects it unlayered into <head>), ported as-is and kept outside
+ * the layers on purpose: like on ui.shadcn.com its animation longhands win over the tw-animate classes
+ * above, so the content slides and the overlay fades in 0.5s with vaul's easing. Its invalid
+ * `[data-vaul-handle-hitarea]:` rule (dropped by browsers) is left out.
+ */
+[data-vaul-drawer] {
+    touch-action: none;
+    will-change: transform;
+    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='bottom'][data-state='open'] {
+    animation-name: slideFromBottom;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='bottom'][data-state='closed'] {
+    animation-name: slideToBottom;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='top'][data-state='open'] {
+    animation-name: slideFromTop;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='top'][data-state='closed'] {
+    animation-name: slideToTop;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='left'][data-state='open'] {
+    animation-name: slideFromLeft;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='left'][data-state='closed'] {
+    animation-name: slideToLeft;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='right'][data-state='open'] {
+    animation-name: slideFromRight;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='right'][data-state='closed'] {
+    animation-name: slideToRight;
+}
+
+[data-vaul-drawer][data-vaul-snap-points='true'][data-vaul-drawer-direction='bottom'] {
+    transform: translate3d(0, var(--initial-transform, 100%), 0);
+}
+
+[data-vaul-drawer][data-vaul-snap-points='true'][data-vaul-drawer-direction='top'] {
+    transform: translate3d(0, calc(var(--initial-transform, 100%) * -1), 0);
+}
+
+[data-vaul-drawer][data-vaul-snap-points='true'][data-vaul-drawer-direction='left'] {
+    transform: translate3d(calc(var(--initial-transform, 100%) * -1), 0, 0);
+}
+
+[data-vaul-drawer][data-vaul-snap-points='true'][data-vaul-drawer-direction='right'] {
+    transform: translate3d(var(--initial-transform, 100%), 0, 0);
+}
+
+[data-vaul-drawer][data-vaul-delayed-snap-points='true'][data-vaul-drawer-direction='top'] {
+    transform: translate3d(0, var(--snap-point-height, 0), 0);
+}
+
+[data-vaul-drawer][data-vaul-delayed-snap-points='true'][data-vaul-drawer-direction='bottom'] {
+    transform: translate3d(0, var(--snap-point-height, 0), 0);
+}
+
+[data-vaul-drawer][data-vaul-delayed-snap-points='true'][data-vaul-drawer-direction='left'] {
+    transform: translate3d(var(--snap-point-height, 0), 0, 0);
+}
+
+[data-vaul-drawer][data-vaul-delayed-snap-points='true'][data-vaul-drawer-direction='right'] {
+    transform: translate3d(var(--snap-point-height, 0), 0, 0);
+}
+
+[data-vaul-overlay][data-vaul-snap-points='false'] {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-vaul-overlay][data-vaul-snap-points='false'][data-state='open'] {
+    animation-name: fadeIn;
+}
+
+[data-vaul-overlay][data-state='closed'] {
+    animation-name: fadeOut;
+}
+
+[data-vaul-animate='false'] {
+    animation: none !important;
+}
+
+[data-vaul-overlay][data-vaul-snap-points='true'] {
+    opacity: 0;
+    transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-vaul-overlay][data-vaul-snap-points='true'] {
+    opacity: 1;
+}
+
+[data-vaul-drawer]:not([data-vaul-custom-container='true'])::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    background-color: inherit;
+}
+
+[data-vaul-drawer][data-vaul-drawer-direction='top']::after {
+    top: initial;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    height: 200%;
+}
+
+[data-vaul-drawer][data-vaul-drawer-direction='bottom']::after {
+    top: 100%;
+    bottom: initial;
+    left: 0;
+    right: 0;
+    height: 200%;
+}
+
+[data-vaul-drawer][data-vaul-drawer-direction='left']::after {
+    left: initial;
+    right: 100%;
+    top: 0;
+    bottom: 0;
+    width: 200%;
+}
+
+[data-vaul-drawer][data-vaul-drawer-direction='right']::after {
+    left: 100%;
+    right: initial;
+    top: 0;
+    bottom: 0;
+    width: 200%;
+}
+
+[data-vaul-overlay][data-vaul-snap-points='true']:not([data-vaul-snap-points-overlay='true']):not(
+        [data-state='closed']
+    ) {
+    opacity: 0;
+}
+
+[data-vaul-overlay][data-vaul-snap-points-overlay='true'] {
+    opacity: 1;
+}
+
+[data-vaul-handle] {
+    display: block;
+    position: relative;
+    opacity: 0.7;
+    background: #e2e2e4;
+    margin-left: auto;
+    margin-right: auto;
+    height: 5px;
+    width: 32px;
+    border-radius: 1rem;
+    touch-action: pan-y;
+}
+
+[data-vaul-handle]:hover,
+[data-vaul-handle]:active {
+    opacity: 1;
+}
+
+[data-vaul-handle-hitarea] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    touch-action: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-vaul-drawer] {
+        user-select: none;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes slideFromBottom {
+    from {
+        transform: translate3d(0, var(--initial-transform, 100%), 0);
+    }
+
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes slideToBottom {
+    to {
+        transform: translate3d(0, var(--initial-transform, 100%), 0);
+    }
+}
+
+@keyframes slideFromTop {
+    from {
+        transform: translate3d(0, calc(var(--initial-transform, 100%) * -1), 0);
+    }
+
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes slideToTop {
+    to {
+        transform: translate3d(0, calc(var(--initial-transform, 100%) * -1), 0);
+    }
+}
+
+@keyframes slideFromLeft {
+    from {
+        transform: translate3d(calc(var(--initial-transform, 100%) * -1), 0, 0);
+    }
+
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes slideToLeft {
+    to {
+        transform: translate3d(calc(var(--initial-transform, 100%) * -1), 0, 0);
+    }
+}
+
+@keyframes slideFromRight {
+    from {
+        transform: translate3d(var(--initial-transform, 100%), 0, 0);
+    }
+
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes slideToRight {
+    to {
+        transform: translate3d(var(--initial-transform, 100%), 0, 0);
+    }
+}

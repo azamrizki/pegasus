@@ -1,0 +1,8 @@
+/**
+ * Separator — shadcn/ui new-york-v4.
+ */
+@layer components {
+    .ui-separator {
+        @apply shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px;
+    }
+}

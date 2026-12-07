@@ -1,0 +1,22 @@
+/**
+ * Sidebar — the app's glass sidebar: a photo fills the sidebar column and the sidebar's own surface
+ * sits on it as frosted glass. Light mode uses "Holo", dark mode "Ocean" (Unsplash License, photos
+ * gOfXb8eW4g8 and rMRT4hF-Fsg). Scoped through the `app-sidebar-header` marker in
+ * layouts/included/Sidebar.svelte, so the blocks and demos keep shadcn's solid sidebar.
+ */
+:is(.ui-sidebar-container, .ui-sidebar-mobile):has(.app-sidebar-header) {
+    /** padding-box: the photo stops inside the border, so no sharp sliver shows through the border line */
+    background: url('@/images/sidebar-light.webp') center / cover no-repeat padding-box;
+
+    /** Hover and active rows tint the glass instead of covering it */
+    --sidebar-accent: oklch(1 0 0 / 55%);
+
+    .dark & {
+        background-image: url('@/images/sidebar-dark.webp');
+        --sidebar-accent: oklch(1 0 0 / 10%);
+    }
+}
+
+:is(.ui-sidebar-inner, .ui-sidebar-mobile-inner):has(.app-sidebar-header) {
+    @apply bg-sidebar/55 backdrop-blur-[6px] backdrop-saturate-140 dark:bg-sidebar/60;
+}

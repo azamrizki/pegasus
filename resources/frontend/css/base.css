@@ -1,0 +1,83 @@
+/**
+ * Base layer — shadcn/ui defaults: every border and outline follows the theme tokens,
+ * and the page paints with the background/foreground pair.
+ */
+/**
+ * Metric-adjusted Arial standing in for Geist / Geist Mono, exactly as ui.shadcn.com (next/font) defines
+ * them: glyphs the web fonts lack (⌘, ⇧) and text drawn before the fonts load get the same box.
+ */
+@font-face {
+    font-family: 'Geist Fallback';
+    src: local('Arial');
+    ascent-override: 95.94%;
+    descent-override: 28.16%;
+    line-gap-override: 0%;
+    size-adjust: 104.76%;
+}
+
+@font-face {
+    font-family: 'Geist Mono Fallback';
+    src: local('Arial');
+    ascent-override: 74.67%;
+    descent-override: 21.92%;
+    line-gap-override: 0%;
+    size-adjust: 134.59%;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    /**
+     * Same text rendering as ui.shadcn.com: no faux bold (Geist Mono ships one weight there),
+     * and kerning/ligatures always on. Neither has a utility form.
+     */
+    body {
+        @apply bg-background text-foreground;
+        font-synthesis-weight: none;
+        text-rendering: optimizeLegibility;
+    }
+
+    /**
+     * Pointer cursor on everything clickable. Tailwind v4 (and shadcn) leave buttons on the default
+     * cursor; this puts the hand back on buttons, ARIA widgets built from spans/divs, native selects,
+     * file pickers, summaries and the labels that toggle a checkbox, radio or switch. It sits in the
+     * base layer, so a component's own `cursor-*` (e.g. `disabled:cursor-not-allowed`) still wins.
+     */
+    :is(
+        button,
+        [role='button'],
+        [role='tab'],
+        [role='checkbox'],
+        [role='radio'],
+        [role='switch'],
+        [role='option'],
+        [role='menuitem'],
+        [role='menuitemcheckbox'],
+        [role='menuitemradio'],
+        [role='slider'],
+        [data-slot='slider'],
+        select,
+        summary,
+        input[type='checkbox'],
+        input[type='radio'],
+        input[type='range'],
+        input[type='color']
+    ):not(:disabled, [aria-disabled='true'], [data-disabled]) {
+        @apply cursor-pointer;
+    }
+
+    input[type='file']:not(:disabled)::file-selector-button {
+        @apply cursor-pointer;
+    }
+
+    /**
+     * Labels that toggle a control: anywhere inside the control's parent (next to it, or in a sibling
+     * wrapper such as a Field's content), or wrapping it (choice cards).
+     */
+    :has(> :is([role='checkbox'], [role='radio'], [role='switch']):not(:disabled, [data-disabled])) label,
+    label:has(:is([role='checkbox'], [role='radio'], [role='switch']):not(:disabled, [data-disabled])) {
+        @apply cursor-pointer;
+    }
+}

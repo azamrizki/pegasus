@@ -1,0 +1,8 @@
+<script lang="ts">
+    /**
+     * define import
+     */
+    import { Input } from '@/components/ui/input';
+</script>
+
+<Input type="email" placeholder="Email" />

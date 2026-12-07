@@ -1,0 +1,145 @@
+/**
+ * Calendar — shadcn/ui new-york-v4 (react-day-picker v9 classNames).
+ *
+ * Each part keeps its rdp-* class in the markup; the ui-calendar-* classes carry shadcn's class strings. The nav and
+ * day buttons are .ui-button elements, so their rules use .ui-button.<part> to win over the button's own variant and
+ * size rules, the way tailwind-merge drops the conflicting button classes in shadcn.
+ */
+@layer components {
+    .ui-calendar {
+        @apply w-fit bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent;
+
+        /** rtl:**:[.rdp-button_next>svg]:rotate-180 and the same for the previous button */
+        &:where(:dir(rtl), [dir='rtl'], [dir='rtl'] *)
+            :is(.ui-calendar-button-previous, .ui-calendar-button-next)
+            > svg {
+            @apply rotate-180;
+        }
+    }
+
+    .ui-calendar-months {
+        @apply relative flex flex-col gap-4 md:flex-row;
+    }
+
+    .ui-calendar-month {
+        @apply flex w-full flex-col gap-4;
+    }
+
+    .ui-calendar-nav {
+        @apply absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1;
+    }
+
+    .ui-button.ui-calendar-button-previous,
+    .ui-button.ui-calendar-button-next {
+        @apply size-(--cell-size) p-0 select-none has-[>svg]:px-3 aria-disabled:opacity-50;
+    }
+
+    .ui-calendar-chevron {
+        @apply size-4;
+    }
+
+    .ui-calendar-month-caption {
+        @apply flex h-(--cell-size) w-full items-center justify-center px-(--cell-size);
+    }
+
+    .ui-calendar-dropdowns {
+        @apply flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium;
+    }
+
+    .ui-calendar-dropdown-root {
+        @apply relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50;
+    }
+
+    .ui-calendar-dropdown {
+        @apply absolute inset-0 bg-popover opacity-0;
+    }
+
+    .ui-calendar-caption-label {
+        @apply text-sm font-medium select-none;
+
+        /** captionLayout="dropdown*": the label drawn under the transparent select */
+        .ui-calendar-dropdown-root > & {
+            @apply flex h-8 items-center gap-1 rounded-md pr-1 pl-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground;
+        }
+    }
+
+    /** react-day-picker's visually hidden live caption next to the dropdowns */
+    .ui-calendar-caption-status {
+        @apply sr-only;
+    }
+
+    .ui-calendar-month-grid {
+        @apply w-full border-collapse;
+    }
+
+    .ui-calendar-weekdays {
+        @apply flex;
+    }
+
+    .ui-calendar-weekday {
+        @apply flex-1 rounded-md text-[0.8rem] font-normal text-muted-foreground select-none;
+    }
+
+    .ui-calendar-week {
+        @apply mt-2 flex w-full;
+    }
+
+    .ui-calendar-week-number-header {
+        @apply w-(--cell-size) select-none;
+    }
+
+    .ui-calendar-week-number {
+        @apply text-[0.8rem] text-muted-foreground select-none;
+    }
+
+    .ui-calendar-week-number-cell {
+        @apply flex size-(--cell-size) items-center justify-center text-center;
+    }
+
+    .ui-calendar-day {
+        @apply relative aspect-square h-full w-full p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-md;
+
+        /** the first day column is the second cell when week numbers are shown */
+        .ui-calendar:not([data-week-numbers]) & {
+            @apply [&:first-child[data-selected=true]_button]:rounded-l-md;
+        }
+
+        .ui-calendar[data-week-numbers] & {
+            @apply [&:nth-child(2)[data-selected=true]_button]:rounded-l-md;
+        }
+
+        /** Modifiers */
+        &.rdp-range_start {
+            @apply rounded-l-md bg-accent;
+        }
+
+        &.rdp-range_middle {
+            @apply rounded-none;
+        }
+
+        &.rdp-range_end {
+            @apply rounded-r-md bg-accent;
+        }
+
+        &.rdp-today {
+            @apply rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none;
+        }
+
+        &.rdp-outside {
+            @apply text-muted-foreground aria-selected:text-muted-foreground;
+        }
+
+        &.rdp-disabled {
+            @apply text-muted-foreground opacity-50;
+        }
+
+        &.rdp-hidden {
+            @apply invisible;
+        }
+    }
+
+    /** [line-height:…], not leading-*: a consumer's text-* keeps its own line height (tailwind-merge drops leading-*) */
+    .ui-button.ui-calendar-day-button {
+        @apply flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 [line-height:1] font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground [&>span]:text-xs [&>span]:opacity-70;
+    }
+}

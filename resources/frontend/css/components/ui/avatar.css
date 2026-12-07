@@ -1,0 +1,31 @@
+/**
+ * Avatar — shadcn/ui new-york-v4. The size comes from data-size.
+ */
+@layer components {
+    .ui-avatar {
+        @apply relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6;
+    }
+
+    .ui-avatar-image {
+        @apply aspect-square size-full;
+    }
+
+    .ui-avatar-fallback {
+        @apply flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs;
+    }
+
+    .ui-avatar-badge {
+        @apply absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background select-none;
+        @apply group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden;
+        @apply group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2;
+        @apply group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2;
+    }
+
+    .ui-avatar-group {
+        @apply flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background;
+    }
+
+    .ui-avatar-group-count {
+        @apply relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3;
+    }
+}

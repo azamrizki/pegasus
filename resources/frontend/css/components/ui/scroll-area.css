@@ -1,0 +1,39 @@
+/**
+ * Scroll Area — shadcn/ui new-york-v4. Scrollbar orientation comes from Radix's data-orientation.
+ */
+@layer components {
+    .ui-scroll-area {
+        @apply relative;
+    }
+
+    .ui-scroll-area-viewport {
+        @apply size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1;
+    }
+
+    .ui-scroll-area-scrollbar {
+        @apply flex touch-none p-px transition-colors select-none;
+
+        &[data-orientation='vertical'] {
+            @apply h-full w-2.5 border-l border-l-transparent;
+        }
+
+        &[data-orientation='horizontal'] {
+            @apply h-2.5 flex-col border-t border-t-transparent;
+        }
+    }
+
+    .ui-scroll-area-thumb {
+        @apply relative flex-1 rounded-full bg-border;
+    }
+
+    /** Native scrollbars stay hidden: Radix injects these rules with a <style> tag. */
+    [data-radix-scroll-area-viewport] {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    [data-radix-scroll-area-viewport]::-webkit-scrollbar {
+        display: none;
+    }
+}

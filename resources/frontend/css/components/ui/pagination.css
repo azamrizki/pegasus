@@ -1,0 +1,29 @@
+/**
+ * Pagination — shadcn/ui new-york-v4. Links reuse the Button CSS (.ui-button + data-variant / data-size).
+ */
+@layer components {
+    .ui-pagination {
+        @apply mx-auto flex w-full justify-center;
+    }
+
+    .ui-pagination-content {
+        @apply flex flex-row items-center gap-1;
+    }
+
+    /**
+     * Previous / Next: shadcn passes these as className over buttonVariants. They sit in the same layer,
+     * after button.css, so specificity resolves them the way tailwind-merge + Tailwind's own order do
+     * (gap-1 replaces gap-2, the button's has-[>svg]:px-3 still wins over px-2.5).
+     */
+    .ui-pagination-previous {
+        @apply gap-1 px-2.5 sm:pl-2.5;
+    }
+
+    .ui-pagination-next {
+        @apply gap-1 px-2.5 sm:pr-2.5;
+    }
+
+    .ui-pagination-ellipsis {
+        @apply flex size-9 items-center justify-center;
+    }
+}
