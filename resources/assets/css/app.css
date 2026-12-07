@@ -81,6 +81,7 @@
 @import './layouts/error.css';
 @import './layouts/dashboard.css';
 @import './layouts/demo.css';
+@import './layouts/demo-table.css';
 @import './layouts/login.css';
 @import './layouts/crud.css';
 @import './layouts/settings.css';

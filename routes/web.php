@@ -3,12 +3,15 @@
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoTableController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::inertia('/demo', 'Demo')->name('demo');
+    Route::get('/demo/table', [DemoTableController::class, 'index'])->name('demo.table');
+    Route::get('/demo/table/table', [DemoTableController::class, 'table'])->name('demo.table.rows');
     Route::inertia('/components', 'components/Index')->name('components');
     Route::get('/changelog', [ChangelogController::class, 'index'])->name('changelog');
 

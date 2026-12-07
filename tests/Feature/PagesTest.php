@@ -11,6 +11,7 @@ it('renders the page for each starter route to a signed-in operator', function (
 })->with([
     'dashboard' => ['home', 'Dashboard'],
     'demo' => ['demo', 'Demo'],
+    'table demo' => ['demo.table', 'DemoTable'],
     'components showcase' => ['components', 'components/Index'],
     'welcome' => ['welcome', 'Welcome'],
 ]);

@@ -1,0 +1,61 @@
+/**
+ * Table demo — the /demo/table page: heading, summary cards and a DataTable over made-up transactions.
+ */
+.demo-table-page {
+    @apply flex w-full min-w-0 flex-col gap-4;
+
+    .demo-table-heading {
+        @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+    }
+
+    .demo-table-title {
+        @apply text-2xl font-semibold tracking-tight;
+    }
+
+    .demo-table-subtitle {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .demo-table-amount {
+        @apply font-medium tabular-nums;
+    }
+
+    .demo-table-type {
+        @apply inline-flex items-center gap-1 text-[0.8125rem];
+
+        svg {
+            @apply size-3.5 rounded-full p-px;
+        }
+
+        &[data-kind='deposit'] svg {
+            @apply bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-kind='withdraw'] svg {
+            @apply bg-sky-500/10 text-sky-600 dark:text-sky-400;
+        }
+    }
+
+    .demo-table-status {
+        &[data-status='accepted'] {
+            @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-status='pending'] {
+            @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+
+        &[data-status='processing'] {
+            @apply border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400;
+        }
+
+        &[data-status='rejected'] {
+            @apply border-destructive/30 bg-destructive/10 text-destructive;
+        }
+    }
+}
+
+/** The amount range sits in the filter panel and in the mobile sheet (a portal), so it is not nested. */
+.demo-table-range {
+    @apply flex items-center gap-2 text-muted-foreground;
+}
