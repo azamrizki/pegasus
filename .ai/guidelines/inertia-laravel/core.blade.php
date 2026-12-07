@@ -1,7 +1,7 @@
 # Inertia
 
 - Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
-- Pages live in `resources/frontend/pages` (app pages) and `modules/<Module>/views` (module pages, rendered as `Module::Page`). Use `Inertia::render()` or the base controller's `$this->render()` for server-side routing instead of Blade views. Where a Boost skill says `resources/js/Pages`, use these paths (see the `code-style` skill, `content/inertia.md`).
+- Pages live in `resources/frontend/pages` (app pages) and `modules/<Module>/views` (module pages, rendered as `Module::Page`). Use `Inertia::render()` or the base controller's `$this->render()` for server-side routing instead of Blade views. Never `resources/js/Pages` (see the `inertia-style` skill).
 - ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
 @if($assist->hasPackage(\Laravel\Boost\Support\PackageRegistry::INERTIA_REACT))
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia client-side patterns.

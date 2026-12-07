@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Guards the dependency conventions of `.agents/skills/code-style/content/php.md`: a constructor-injected
+ * Guards the dependency conventions of the `php-style` skill: a constructor-injected
  * dependency is named after its type as imported (`CacheRepository $cacheRepository`), and a call
  * through it breaks the line after the property (`$this->cacheRepository` then `->get()`).
  * Promoted `public` properties carry data (events, value objects) and are not dependencies.

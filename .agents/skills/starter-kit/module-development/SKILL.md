@@ -1,0 +1,166 @@
+---
+name: module-development
+description: "How to build a feature module end to end in this project (nwidart modules under modules/<Name>). Use when creating a module, adding a CRUD page, a controller, service, action, FormRequest, route file, DataTable endpoint, export, menu entry or module permission, or when deciding which layer (Controller, Service, Action) a piece of code belongs in. Triggers: module:make, new module, new page, CRUD, table, export, ModuleSeeder, slug, Service, Action."
+---
+
+# Module development
+
+Covers the structure and flow of a feature. Style (DI, naming, line breaks, docblocks, Svelte, CSS) is the
+`code-style` group (`php-style`, `svelte-style`, ...); grants and permission checks are the `rbac` skill;
+strings are the `i18n` skill; dates, audit log, notifications and settings are the `data-conventions` skill.
+A complete worked module is in [example.md](example.md).
+
+## Layers (PATENT RULE)
+
+**Every request flows Controller → Service → Action.** Nothing skips a layer, nothing flows back up.
+
+| Layer | Class | Does | Never |
+|---|---|---|---|
+| Controller | `class XController extends App\Http\Controllers\Controller` | HTTP only: take a FormRequest (validation), the route model and `#[CurrentUser] Operator $actor`, call **one** service method, return `render()` / `response()->json()` / `redirect()->with('success', ...)` / a download | query, authorize beyond the route `can:`, open transactions, log |
+| Service | `final readonly class XService` | use cases: RBAC containment through `RbacService` (`ensure*` throws `AuthorizationException`), `ConnectionInterface->transaction()`, `ActivityLogService->log()`, `NotificationService`, cache forgetting, shaping rows and props | write a query or touch `Model::query()`, `DB`, `Storage` (reads included) |
+| Action | `final class Verb[Noun]` with one public `handle()` | the **only** code touching Eloquent, the query builder, the DB connection, a filesystem disk or Redis — reads as well as writes | call another action or any service |
+
+- Global services live in `app/Services`, their actions in `app/Actions/<Area>/` (`Rbac`, `Menu`, `Setting`, ...).
+  Module code lives in `modules/<Name>/app/Services` and `modules/<Name>/app/Actions` (namespace
+  `Modules\<Name>\Services`, `Modules\<Name>\Actions`; the `app/` folder is not in the namespace).
+- A service may call its own actions, global actions (`RoleService` uses `App\Actions\Rbac\RolePermissionNames`)
+  and global services. A module calls **another module only through that module's service**, never its actions.
+- An action may inject what it needs to reach storage (`ConnectionInterface`, `#[Storage('bucket')] FilesystemAdapter`,
+  `PermissionRegistrar`), nothing else.
+- Every instance comes through the constructor (DI). `static` is only for pure helpers in `app/Support` that touch no
+  database (`TableSort`, `Version`, `Changelog`, `CsvExport`). `RbacService` is the one non-readonly service: it memoizes
+  grant scopes and is bound `scoped` in `AppServiceProvider`.
+- Models stay lean: casts, relations, `#[Scope]`s, traits. No use-case logic. All models live in `app/Models`,
+  migrations in `database/migrations`, factories in `database/factories` (modules have none of their own).
+- FormRequests validate and expose typed getters (`filters()`, `perPage()`, `exportFormat()`, `roleData()`);
+  `authorize()` returns `true` because the route's `can:` middleware already gated the request.
+
+## Scaffold
+
+```bash
+php artisan module:make Brand --dry-run   # list the files it would write
+php artisan module:make Brand        # PascalCase; no --inertia: the default stubs already give an Inertia controller and a Svelte page
+composer dump-autoload               # the module composer.json is merged by composer-merge-plugin
+php artisan module:make-service BrandService Brand
+php artisan module:make-action CreateBrand Brand
+php artisan module:make-request SaveBrandRequest Brand
+```
+
+Stubs come from `stubs/nwidart-stubs` (configured in `config/modules.php`). `module:make` writes `module.json`,
+`composer.json`, `app/Providers/<Name>ServiceProvider.php` (extends `App\Providers\BaseModuleServiceProvider`, which loads
+`routes/web.php` in the `web` group — no RouteServiceProvider or EventServiceProvider), `app/Http/Controllers/<Name>Controller.php`,
+`routes/web.php`, `views/Index.svelte` and empty `app/Actions`, `app/Services`, `app/Http/Requests` folders, and enables the
+module in `modules_statuses.json`. After scaffolding:
+
+- Set `$moduleAlias` to the **kebab-case slug**: the stub writes the lowercased name (`filemanager`), which is wrong for
+  multi-word modules (`file-manager`).
+- Replace the stub page's `<svelte:head>` with `<AppHead title={t('brand.title')} />` like every real page.
+- Never hand-create a module directory.
+
+## Slug (PATENT RULE)
+
+**One flat kebab-case slug, spelled identically in four places:** the menu `alias`, the URL prefix, the route-name prefix and
+the permission names (`<slug>.read|create|update|delete`).
+
+- Sub-features join with a hyphen, never a dot or a nested path: `module-group`, `log-viewer`, `log-operator`.
+- The dot is reserved for the action. One prefix per module, so `/module` and `/module-group` never overlap.
+- Legacy exception, leave as is: Role and Permission use plural URLs `/roles`, `/permissions` with singular alias, route names and
+  permissions (`role.index`, `role.read`). Vendor-collision exception: the Horizon GUI lives at `/monitor/horizon`, route names
+  `monitor.horizon.*`, permission slug `horizon` (Laravel Horizon owns `/horizon` and `horizon.*`).
+- Never rename a slug that is live: route files spell `can:<slug>.<action>` out, so a rename leaves routes gated by a permission
+  nobody holds (see the `rbac` skill). If the owner asks for one, it touches the route file, `$moduleAlias`, redirects, views,
+  `ModuleSeeder`, `RolePermissionSeeder::$fallbackSlugs`, and the stored rows (`modules`, `permissions.name` updated in place —
+  deleting and recreating a permission drops every role grant).
+
+## Routes
+
+`modules/<Name>/routes/web.php`, one group per slug, every route gated:
+
+```php
+Route::name('brand.')
+    ->prefix('brand')
+    ->controller(BrandController::class)
+    ->middleware('auth')
+    ->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('can:brand.read');
+        ...
+    });
+```
+
+Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
+
+| Method | Path | Name | Gate | Returns |
+|---|---|---|---|---|
+| GET | `/{slug}` | index | `{slug}.read` | Inertia page, rows fetched by the table |
+| GET | `/{slug}/table` | table | `{slug}.read` | JSON `{ success: true, data: <LengthAwarePaginator> }` |
+| GET | `/{slug}/export` | export | `{slug}.read` | CSV/XLSX download (`?format=csv\|xlsx`) |
+| GET | `/{slug}/create` | create | `{slug}.create` | Inertia form |
+| POST | `/{slug}` | store | `{slug}.create` | redirect to index with flash |
+| GET | `/{slug}/{model}/edit` | edit | `{slug}.update` | Inertia form |
+| PUT | `/{slug}/{model}` | update | `{slug}.update` | redirect with flash |
+| DELETE | `/{slug}/{id}` | destroy | `{slug}.delete` | redirect with flash |
+| PATCH | `/{slug}/{id}/restore` | restore | `{slug}.delete` | redirect with flash (soft-deleting models only) |
+
+- Bind the model (`{role}`) for live rows. Use `{id}` + `->whereNumber('id')` when the route must reach soft-deleted rows
+  (Operator `destroy`/`restore`, all Module/ModuleGroup row routes): binding would 404 on them.
+- Variations on file: `operator` adds `PATCH /operator/bulk` (`operator.update`); `module` adds `GET /module/sort` (`module.read`)
+  and `PATCH /module/reorder` (`module.update`); `roles`/`permissions` have no `restore`; `log-operator` is `index`/`table`/`export`;
+  `log-viewer` is `index`/`content`; `notification` adds `stats` and `show`, and its bell API lives at `/api/notifications*`
+  (`api.notifications.*`); `file-manager` has `index`, `list`, `download`, `store`, `folder`, `rename`, `destroy`; `web-config` is
+  `index` + `update`.
+- Wayfinder generates `@/frontend/actions/Modules/<Name>/Http/Controllers/<Name>Controller` from these routes (Vite plugin);
+  use it in pages, never hard-coded URLs.
+
+## Table and export
+
+- `XTableRequest` validates `search`, filters, `sortColumn`, `sortDir`, `page`, `perPage` (default `PER_PAGE = 25`, max 500)
+  and `format`; copy `modules/Role/app/Http/Requests/RoleTableRequest.php`.
+- One action builds the query (`XTableQuery::handle(array $filters): Builder`), sorting through
+  `App\Support\TableSort::apply($query, $filters, self::SORTABLE, '<default column>')` — a whitelist, never `orderBy($input)`.
+  Another action paginates it (`PaginateX`). Table and export share the query action.
+- The controller wraps the paginator: `response()->json(['success' => true, 'data' => $rows])`. The page consumes it with
+  `useTable()` + `<DataTable>` (`resources/frontend/composables/useTable.svelte.ts`, docblock example in
+  `resources/frontend/components/table/DataTable.svelte`).
+- Export through `App\Services\TableExportService::download(self::SLUG, $query, $columns, $format)`: columns are
+  `'messages.<key>' => fn (Model $row) => value`, the same translation keys and display text as the table columns, never `toArray()`.
+  It streams in chunks, names the file `<slug>-<Ymd-His>.<ext>`, answers 422 to an unknown format and writes the `exported`
+  audit row.
+
+## Menu and permissions
+
+1. Add the entry to the `$modules` list in `database/seeders/ModuleSeeder.php`:
+   `['alias' => 'brand', 'label' => 'Brands', 'icon' => 'tabler:tag', 'url' => '/brand', 'route_name' => 'brand.index', 'permission' => ['brand.read'], 'group' => 'home', 'order' => 5]`
+   (`group` = ModuleGroup alias for a top-level item, `parent` = Module alias for a nested one).
+2. Nothing else for permissions: `RolePermissionSeeder` derives `brand` from `['brand.read']`, creates
+   `brand.read/create/update/delete`, gives superadmin everything and `operator` the `.read` ones. A slug without a menu entry
+   goes in `RolePermissionSeeder::$extraSlugs`; add new slugs to `$fallbackSlugs` too.
+3. Apply: `php artisan db:seed --class=ModuleSeeder` then `php artisan db:seed --class=RolePermissionSeeder` (idempotent). The
+   sidebar cache (`modules:global`) is dropped by the model events registered in `AppServiceProvider::configureMenuCache()`.
+
+## Frontend
+
+- Pages: `modules/<Name>/views/<Page>.svelte`, rendered as `$this->render('<Name>::<Page>', $props, $title)`. Shared form parts go
+  in `views/partials/` and are imported relatively. `render()` adds the `pageHeader` prop from the menu row of `$moduleAlias`
+  (`$title` null = module label, string = `Label > Title`, array = replaces the header).
+- Pages use `AppLayout` (module script), `AppHead`, `useI18n`, `useCan`, `useConfirm`, `useTable`; create/edit pages use the Inertia
+  `<Form {...XController.store.form()}>` and the shared `crud-*` classes in `resources/assets/css/layouts/crud.css`.
+- Module CSS: `resources/assets/css/modules/<slug>.css`, every rule nested under one `.<slug>-page` class, imported in
+  `resources/assets/css/app.css` with the other modules.
+- Strings: a `<camelCaseName>` section in `lang/{en,id}/messages.php` (see the `i18n` skill).
+
+## Tests
+
+One Pest file per class under test, at the class path: `tests/Feature/Modules/<Name>/<Name>ControllerTest.php`, `describe()` per
+controller action. Build actors with `Operator::factory()->withPermissions(['brand.read'])->create()`; seed `ModuleSeeder` when the
+page header matters. Cover per action: renders/redirects, `assertForbidden()` without the permission, guest redirect to
+`auth.login`, validation, RBAC containment, the audit row. See `tests/Feature/Modules/Role/RoleControllerTest.php`.
+
+## Verification
+
+- [ ] `module:make`, `composer dump-autoload`, `$moduleAlias` = slug
+- [ ] routes gated with `can:<slug>.<action>`, slug identical in alias/URL/route names/permissions
+- [ ] controller → one service call; service → actions; actions alone touch storage
+- [ ] FormRequests with typed getters; RBAC option lists validated with `Rule::in()` (see the `rbac` skill)
+- [ ] `ModuleSeeder` entry, seeders run; strings in both `lang/en` and `lang/id`
+- [ ] module CSS imported in `app.css`; tests at the class path
+- [ ] `composer test`, `npm run check`, `npm run types:check`

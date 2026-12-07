@@ -1,0 +1,15 @@
+{
+    "skills": {
+        "configuring-horizon": "devops",
+        "deploying-to-cloud": "devops",
+        "echo-development": "frontend",
+        "inertia-svelte-development": "frontend",
+        "infer-conventions": "general",
+        "laravel-best-practices": "general",
+        "tailwindcss-development": "frontend",
+        "telescope-debugging": "debugging",
+        "testing-best-practices": "general",
+        "wayfinder-development": "frontend"
+    },
+    "ignored": ["laravel-modules-development", "laravel-permission-development"]
+}

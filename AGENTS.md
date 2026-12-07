@@ -14,10 +14,25 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 
 - Controller → Service → Action: controllers stay HTTP-only, services hold use cases (DI, no queries), actions are the only code touching the database. Activate `module-development`.
 - Grants go through `App\Services\RbacService`; the frontend checks permissions only with `useCan()`. Activate `rbac`.
-- Follow the `code-style` skill for every PHP, Svelte, TypeScript, Inertia and CSS change; its project paths win over Boost skills that mention `resources/js/Pages` or `@/actions`.
+- Every code change follows the `code-style` group skill for its language (`php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style`); project skills win over the generic ones on paths and conventions.
 - Dates from the backend are shown verbatim; all UI text goes through `t()`. Activate `data-conventions` and `i18n`.
-- shadcn/ui port under `resources/frontend/components/ui`: activate `ui-components`.
-- Versioning and changelog: activate `release`.
+
+## Skills
+
+Skills live in `.agents/skills/<group>/<skill>/SKILL.md`. You MUST activate the relevant skill whenever you work in its domain — don't wait until you're stuck.
+
+| Group | Skills | Origin |
+|---|---|---|
+| `code-style` | `php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style` | project |
+| `starter-kit` | `module-development`, `rbac`, `i18n`, `data-conventions`, `ui-components`, `release` | project |
+| `frontend` | `inertia-svelte-development`, `wayfinder-development`, `tailwindcss-development`, `echo-development` | Boost, taken over |
+| `general` | `laravel-best-practices`, `testing-best-practices`, `infer-conventions`, `boost-skills-sync` | Boost, taken over (`boost-skills-sync`: project) |
+| `debugging` | `telescope-debugging` | Boost, taken over |
+| `devops` | `deploying-to-cloud`, `configuring-horizon` | Boost, taken over |
+
+- `boost.json` tracks no skills, so `boost:update` never rewrites `.agents/skills`. Pull upstream changes of the Boost-origin skills with the `boost-skills-sync` skill, never by re-enabling Boost skills.
+- A new skill goes in the group it belongs to, in its own kebab-case folder (the folder name is the skill ID, unique across groups). Project skills share one shape: front matter with `name` (= folder) and a quoted `description` (`<what>. Use when … Triggers: …`), a short intro naming the neighbouring skills, `## <Topic> (PATENT RULE)` headings opened by the rule in bold, references to other skills by ID (`` the `rbac` skill ``), and a `## Verification` section.
+- No other `.md` files directly in `.agents/skills/`: they would be read as skills.
 
 ## Checks
 
@@ -35,10 +50,6 @@ This application is a Laravel application running on PHP 8.5. Always use the API
 Before relying on a package's API, confirm its installed version:
 - PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
 - JS packages: check `package.json` for the installed versions.
-
-## Skills Activation
-
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
 
 ## Conventions
 
@@ -121,7 +132,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Deployment
 
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
 
 === tests rules ===
 
@@ -138,7 +148,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Inertia
 
 - Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
-- Pages live in `resources/frontend/pages` (app pages) and `modules/<Module>/views` (module pages, rendered as `Module::Page`). Use `Inertia::render()` or the base controller's `$this->render()` for server-side routing instead of Blade views. Where a Boost skill says `resources/js/Pages`, use these paths (see the `code-style` skill, `content/inertia.md`).
+- Pages live in `resources/frontend/pages` (app pages) and `modules/<Module>/views` (module pages, rendered as `Module::Page`). Use `Inertia::render()` or the base controller's `$this->render()` for server-side routing instead of Blade views. Never `resources/js/Pages` (see the `inertia-style` skill).
 - ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
 - IMPORTANT: Activate `inertia-svelte-development` when working with Inertia Svelte client-side patterns.
 
@@ -186,7 +196,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 # Laravel Wayfinder
 
-Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives under `resources/frontend`: import controller actions from `@/frontend/actions/...` (e.g. `@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/routes/...`. Where the `wayfinder-development` skill says `@/actions` or `@/routes`, use these paths. Regenerate with `php artisan wayfinder:generate --path=resources/frontend --with-form` (the Vite plugin does it in dev).
+Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives under `resources/frontend`: import controller actions from `@/frontend/actions/...` (e.g. `@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/routes/...`. Never `@/actions` or `@/routes`. Regenerate with `php artisan wayfinder:generate --path=resources/frontend --with-form` (the Vite plugin does it in dev).
 
 === pint/core rules ===
 

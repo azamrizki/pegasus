@@ -11,10 +11,25 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 
 - Controller → Service → Action: controllers stay HTTP-only, services hold use cases (DI, no queries), actions are the only code touching the database. Activate `module-development`.
 - Grants go through `App\Services\RbacService`; the frontend checks permissions only with `useCan()`. Activate `rbac`.
-- Follow the `code-style` skill for every PHP, Svelte, TypeScript, Inertia and CSS change; its project paths win over Boost skills that mention `resources/js/Pages` or `@/actions`.
+- Every code change follows the `code-style` group skill for its language (`php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style`); project skills win over the generic ones on paths and conventions.
 - Dates from the backend are shown verbatim; all UI text goes through `t()`. Activate `data-conventions` and `i18n`.
-- shadcn/ui port under `resources/frontend/components/ui`: activate `ui-components`.
-- Versioning and changelog: activate `release`.
+
+## Skills
+
+Skills live in `.agents/skills/<group>/<skill>/SKILL.md`. You MUST activate the relevant skill whenever you work in its domain — don't wait until you're stuck.
+
+| Group | Skills | Origin |
+|---|---|---|
+| `code-style` | `php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style` | project |
+| `starter-kit` | `module-development`, `rbac`, `i18n`, `data-conventions`, `ui-components`, `release` | project |
+| `frontend` | `inertia-svelte-development`, `wayfinder-development`, `tailwindcss-development`, `echo-development` | Boost, taken over |
+| `general` | `laravel-best-practices`, `testing-best-practices`, `infer-conventions`, `boost-skills-sync` | Boost, taken over (`boost-skills-sync`: project) |
+| `debugging` | `telescope-debugging` | Boost, taken over |
+| `devops` | `deploying-to-cloud`, `configuring-horizon` | Boost, taken over |
+
+- `boost.json` tracks no skills, so `boost:update` never rewrites `.agents/skills`. Pull upstream changes of the Boost-origin skills with the `boost-skills-sync` skill, never by re-enabling Boost skills.
+- A new skill goes in the group it belongs to, in its own kebab-case folder (the folder name is the skill ID, unique across groups). Project skills share one shape: front matter with `name` (= folder) and a quoted `description` (`<what>. Use when … Triggers: …`), a short intro naming the neighbouring skills, `## <Topic> (PATENT RULE)` headings opened by the rule in bold, references to other skills by ID (`` the `rbac` skill ``), and a `## Verification` section.
+- No other `.md` files directly in `.agents/skills/`: they would be read as skills.
 
 ## Checks
 
