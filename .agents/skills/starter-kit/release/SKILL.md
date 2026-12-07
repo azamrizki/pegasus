@@ -1,12 +1,11 @@
 ---
 name: release
-description: "Versioning, changelog, commits and pre-release checks of this project. Use when writing a commit message, cutting a release, bumping the version, editing CHANGELOG.md or version.json, touching the /changelog page or the footer build info, or when asked what to run before shipping or deploying (composer test, ci:check, build:ssr, redis:flush). Triggers: release, version, bump, tag, changelog, commit message, Conventional Commits, deploy, ship."
+description: "Versioning, changelog and pre-release checks of this project. Use when cutting a release, bumping the version, editing CHANGELOG.md or version.json, touching the /changelog page or the footer build info, or when asked what to run before shipping or deploying (composer test, ci:check, build:ssr, redis:flush). Triggers: release, version, bump, tag, changelog, deploy, ship."
 ---
 
 # Release
 
-Versioning (`version.json`, `version:bump`), Conventional Commits, `CHANGELOG.md` and the checks before and after
-shipping.
+Versioning (`version.json`, `version:bump`), `CHANGELOG.md` and the checks before and after shipping.
 
 ## Version
 
@@ -18,24 +17,11 @@ shipping.
   prop (shown by `resources/frontend/layouts/included/Footer.svelte`). Run `php artisan config:clear` / re-cache after a bump on a
   server with cached config.
 
-## Commits — Conventional Commits
+## Commits
 
-`type(scope)!: subject` in English, imperative, lower-case subject. The type decides the bump and the changelog section:
-
-| Type | Changelog section |
-|---|---|
-| `feat` | Features (bumps minor) |
-| `fix` | Bug Fixes |
-| `perf` | Performance |
-| `refactor` | Refactors |
-| `docs` | Documentation |
-| `style` | Styling |
-| `build` | Build |
-| `!` after the type/scope, or `BREAKING CHANGE` in the body | Breaking Changes (bumps major) |
-
-Other types (`chore`, `test`, `ci`) count as a patch but are not listed. A subject that does not parse is counted but not listed.
-Scopes in use: `backend`, `frontend`, `auth`, `modules`; use the module slug for module work. Commit only when the owner asks; no AI
-attribution trailers.
+Commit messages follow Conventional Commits; the format, types, scopes and breaking-change rules are in the
+`conventional-commits` skill. For a release they matter because the types decide the bump (breaking → major, any `feat` →
+minor, else patch) and the `CHANGELOG.md` section; a header that does not parse is counted but not listed.
 
 ## Cutting a release
 

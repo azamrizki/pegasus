@@ -26,7 +26,7 @@ Skills live in `.agents/skills/<group>/<skill>/SKILL.md`. You MUST activate the 
 | `code-style` | `php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style` | project |
 | `starter-kit` | `module-development`, `rbac`, `i18n`, `data-conventions`, `ui-components`, `release` | project |
 | `frontend` | `inertia-svelte-development`, `wayfinder-development`, `tailwindcss-development`, `echo-development` | Boost, taken over |
-| `general` | `laravel-best-practices`, `testing-best-practices`, `infer-conventions`, `boost-skills-sync` | Boost, taken over (`boost-skills-sync`: project) |
+| `general` | `laravel-best-practices`, `testing-best-practices`, `infer-conventions`, `boost-skills-sync`, `conventional-commits` | Boost, taken over (`boost-skills-sync`, `conventional-commits`: project) |
 | `debugging` | `telescope-debugging` | Boost, taken over |
 | `devops` | `deploying-to-cloud`, `configuring-horizon` | Boost, taken over |
 
