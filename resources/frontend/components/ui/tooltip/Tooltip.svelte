@@ -76,7 +76,8 @@
     const disableHoverableContent = $derived(disableHoverableContentProp ?? shared.disableHoverableContent);
     const stateAttribute: TooltipState = $derived(open ? (wasOpenDelayed ? 'delayed-open' : 'instant-open') : 'closed');
 
-    onDestroy(() => window.clearTimeout(openTimer));
+    /** plain clearTimeout: onDestroy also runs during SSR, where there is no window */
+    onDestroy(() => clearTimeout(openTimer));
 
     /**
      * define injection

@@ -2,20 +2,25 @@
     /**
      * define import
      */
+    import type { PageHeader } from '@/frontend/types';
+
+    import { Link, page } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
+    import { toIconName } from '@/frontend/utils/icon';
+
     import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/frontend/components/ui/breadcrumb';
-    import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Separator } from '@/frontend/components/ui/separator';
     import { SidebarTrigger } from '@/frontend/components/ui/sidebar';
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
+    import ThemeToggle from '@/frontend/layouts/included/ThemeToggle.svelte';
 
     /**
      * define types
      */
     interface Props {
         appName: string;
-        title: string;
+        title?: string;
     }
 
     /**
@@ -26,14 +31,15 @@
     /**
      * define variable
      *
-     * The real theme and content width are set on <html> by the inline script in app.html before
-     * first paint, so the toggles read them back once mounted instead of guessing during SSR.
+     * The heading is the module's menu entry (`pageHeader`, sent by module controllers), else the title the
+     * page set with setLayoutProps({ title }). The content width is set on <html> by the inline script in
+     * app.blade.php before first paint, so the toggle reads it back once mounted.
      */
-    let dark = $state(false);
+    const header = $derived((page.props.pageHeader as PageHeader | null | undefined) ?? null);
+    const heading = $derived(header?.label ?? title ?? '');
     let layout = $state<'full' | 'contained'>('full');
 
     onMount(() => {
-        dark = document.documentElement.classList.contains('dark');
         layout = document.documentElement.dataset.layout === 'contained' ? 'contained' : 'full';
     });
 
@@ -47,15 +53,6 @@
         document.documentElement.dataset.layout = next;
         localStorage.setItem('layout', next);
     }
-
-    /**
-     * switch between light and dark and remember the choice
-     */
-    function toggleTheme() {
-        dark = !dark;
-        document.documentElement.classList.toggle('dark', dark);
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
-    }
 </script>
 
 <header class="app-header">
@@ -64,13 +61,24 @@
 
     <Breadcrumb>
         <BreadcrumbList>
-            <BreadcrumbItem class="hidden md:inline-flex">
-                <BreadcrumbLink href="/">{appName}</BreadcrumbLink>
+            <BreadcrumbItem class={[{ 'header-crumb-root': heading }]}>
+                <BreadcrumbLink>
+                    {#snippet child({ props })}
+                        <Link href="/" {...props}>{appName}</Link>
+                    {/snippet}
+                </BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator class="hidden md:block" />
-            <BreadcrumbItem>
-                <BreadcrumbPage>{title}</BreadcrumbPage>
-            </BreadcrumbItem>
+            {#if heading}
+                <BreadcrumbSeparator class="header-crumb-separator" />
+                <BreadcrumbItem>
+                    <BreadcrumbPage class="header-title">
+                        {#if header?.icon}
+                            <Icon name={toIconName(header.icon)} class="header-title-icon" />
+                        {/if}
+                        {heading}
+                    </BreadcrumbPage>
+                </BreadcrumbItem>
+            {/if}
         </BreadcrumbList>
     </Breadcrumb>
 
@@ -83,15 +91,6 @@
                 <Icon name="minimize-2" />
             </ToggleGroupItem>
         </ToggleGroup>
-        <Button variant="ghost" size="icon-sm" aria-label="Notifications">
-            <Icon name="bell" />
-        </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Toggle theme" onclick={toggleTheme}>
-            <Icon name={dark ? 'sun' : 'moon'} />
-        </Button>
-        <Button variant="outline" size="sm" href="/components" class="hidden sm:inline-flex">
-            <Icon name="component" />
-            All examples
-        </Button>
+        <ThemeToggle />
     </div>
 </header>

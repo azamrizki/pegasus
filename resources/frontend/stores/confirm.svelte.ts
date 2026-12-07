@@ -1,0 +1,72 @@
+/**
+ * define import
+ */
+import { createContext } from 'svelte';
+
+/**
+ * define types
+ */
+export interface ConfirmOptions {
+    title: string;
+    description?: string;
+    /** confirm button text; defaults to `common.confirm` */
+    confirmText?: string;
+    /** cancel button text; defaults to `common.cancel` */
+    cancelText?: string;
+    /** `destructive` paints the confirm button red (delete, archive, revoke) */
+    variant?: 'default' | 'destructive';
+}
+
+/**
+ * ConfirmState — the state behind the one AlertDialog AppLayout mounts (port of helios stores/confirm.ts).
+ * `open()` shows it and returns a promise settled by the user's choice. One instance per layout, shared
+ * through context, so concurrent SSR requests never share a dialog.
+ */
+export class ConfirmState {
+    isOpen = $state(false);
+    options = $state<ConfirmOptions>({ title: '' });
+
+    #resolve: ((value: boolean) => void) | null = null;
+
+    /**
+     * show the dialog; a dialog still waiting for an answer is cancelled first
+     */
+    open = (options: ConfirmOptions): Promise<boolean> => {
+        this.#settle(false);
+        this.options = options;
+        this.isOpen = true;
+
+        return new Promise<boolean>((resolve) => {
+            this.#resolve = resolve;
+        });
+    };
+
+    /**
+     * the user confirmed
+     */
+    confirm = () => {
+        this.isOpen = false;
+        this.#settle(true);
+    };
+
+    /**
+     * the user cancelled, pressed Escape or clicked outside
+     */
+    cancel = () => {
+        this.isOpen = false;
+        this.#settle(false);
+    };
+
+    /**
+     * resolve the pending promise once
+     */
+    #settle(value: boolean) {
+        this.#resolve?.(value);
+        this.#resolve = null;
+    }
+}
+
+/**
+ * define export
+ */
+export const [getConfirmContext, setConfirmContext] = createContext<ConfirmState>();

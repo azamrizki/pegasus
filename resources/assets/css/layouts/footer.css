@@ -1,0 +1,18 @@
+/**
+ * Footer — copyright line and the running release under the page content.
+ */
+.app-footer {
+    @apply mt-auto flex flex-col gap-2 border-t px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between;
+
+    .app-footer-build {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .app-footer-version {
+        @apply font-medium text-foreground;
+    }
+
+    .app-footer-commit {
+        @apply rounded bg-muted px-1.5 py-0.5 font-mono;
+    }
+}

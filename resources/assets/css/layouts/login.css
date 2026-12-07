@@ -1,8 +1,8 @@
 /**
- * Login — shadcn's login-04 block with the halves swapped: the picture sits on the left, the form on the
- * right. Only the picture gets glass: a frosted pane carrying the brand floats on a sharp photo, while
- * the form stays a solid card. Photos: "Holo" in light mode, "Ocean" in dark mode (Unsplash License,
- * gOfXb8eW4g8 and rMRT4hF-Fsg).
+ * Auth screens (login, 2FA challenge, 2FA setup, passcode) — shadcn's login-04 block with the halves swapped:
+ * the picture sits on the left, the form on the right. Only the picture gets glass: a frosted pane carrying the
+ * brand floats on a sharp photo, while the form stays a solid card. Photos: "Holo" in light mode, "Ocean" in dark
+ * mode (Unsplash License, gOfXb8eW4g8 and rMRT4hF-Fsg).
  */
 .login {
     @apply flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10;
@@ -46,11 +46,16 @@
     }
 
     .login-form {
-        @apply p-6 md:p-8;
+        @apply flex flex-col gap-6 p-6 md:p-8;
     }
 
     .login-heading {
         @apply flex flex-col items-center gap-2 text-center;
+    }
+
+    /** The picture pane is hidden below md, so the logo moves above the heading there. */
+    .login-mobile-logo {
+        @apply flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground md:hidden;
     }
 
     .login-title {
@@ -61,20 +66,28 @@
         @apply text-balance text-muted-foreground;
     }
 
-    .login-forgot {
-        @apply ml-auto text-sm underline-offset-2 hover:underline;
+    .login-otp {
+        @apply justify-center;
     }
 
-    .login-separator [data-slot='field-separator-content'] {
-        @apply bg-card;
+    .login-switch {
+        @apply self-center;
     }
 
-    .login-social {
-        @apply grid grid-cols-3 gap-4;
+    .login-back {
+        @apply text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline;
     }
 
-    .login-signup {
-        @apply text-center;
+    .login-setup-key {
+        @apply rounded-md bg-muted px-3 py-2 text-center font-mono text-sm tracking-wider break-all select-all;
+    }
+
+    .login-recovery {
+        @apply grid grid-cols-2 gap-2 rounded-md border border-dashed p-3 font-mono text-xs;
+
+        li {
+            @apply text-center select-all;
+        }
     }
 
     .login-terms {

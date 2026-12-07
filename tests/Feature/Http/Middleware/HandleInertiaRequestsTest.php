@@ -24,7 +24,7 @@ it('shares the operator, its abilities and preferences', function () {
 });
 
 it('shares no operator, abilities or preferences with guests', function () {
-    $this->get(route('home'))
+    $this->get(route('auth.login'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('auth.user', null)
             ->where('auth.can', [])
@@ -33,8 +33,33 @@ it('shares no operator, abilities or preferences with guests', function () {
 
 it('shares flash messages from the session', function () {
     $this->withSession(['success' => 'Saved.'])
-        ->get(route('home'))
+        ->get(route('auth.login'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('flash.success', 'Saved.')
             ->where('flash.error', null));
+});
+
+it('shares the messages catalog of the current locale as a once prop keyed by the locale', function () {
+    $response = $this->withSession(['locale' => 'id'])->get(route('auth.login'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('translations.common.save', trans('messages.common.save', [], 'id')));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('translations.id', ['prop' => 'translations', 'expiresAt' => null]);
+});
+
+it('skips the catalog the client already holds and resends it after the locale changes', function () {
+    $this->get(route('auth.login'));
+    $headers = ['X-Inertia' => 'true', 'X-Inertia-Version' => (string) Inertia\Inertia::getVersion()];
+
+    $this->withHeaders([...$headers, 'X-Inertia-Except-Once-Props' => 'translations.en'])
+        ->get(route('auth.login'))
+        ->assertOk()
+        ->assertJsonMissingPath('props.translations');
+
+    $this->withSession(['locale' => 'id'])
+        ->withHeaders([...$headers, 'X-Inertia-Except-Once-Props' => 'translations.en'])
+        ->get(route('auth.login'))
+        ->assertOk()
+        ->assertJsonPath('props.translations.common.save', trans('messages.common.save', [], 'id'));
 });

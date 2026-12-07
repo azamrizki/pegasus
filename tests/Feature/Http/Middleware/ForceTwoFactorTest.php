@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 beforeEach(function () {
     Route::middleware(ForceTwoFactor::class)->group(function () {
         Route::get('/_test/dashboard', fn () => 'dashboard');
-        Route::get('/_test/2fa-setup', fn () => 'setup')->name('auth.2fa.setup');
+        Route::get('/_test/2fa-setup', fn () => 'setup')->name('auth.two-factor.setup');
     });
 
     Route::getRoutes()->refreshNameLookups();
@@ -19,7 +19,7 @@ it('sends an un-enrolled operator of a 2FA role to enrolment', function () {
 
     $this->actingAs(Operator::factory()->withRole($role->name)->create())
         ->get('/_test/dashboard')
-        ->assertRedirect(route('auth.2fa.setup'));
+        ->assertRedirect(route('auth.two-factor.setup'));
 });
 
 it('lets the operator through', function (Closure $operator, array $headers) {

@@ -45,6 +45,34 @@ final readonly class MenuService
     }
 
     /**
+     * The page header of a module page: its menu label and icon. A string
+     * title is appended as `Label > Title`; an array title replaces the
+     * header for pages that have no menu entry (Settings, Changelog, ...).
+     *
+     * @param  string|array{label: string, icon?: string|null}|null  $title
+     * @return array{label: string, icon: string|null}|null
+     */
+    public function pageHeader(?string $alias, string|array|null $title = null): ?array
+    {
+        if (is_array($title)) {
+            return ['label' => $title['label'], 'icon' => $title['icon'] ?? null];
+        }
+
+        $module = $alias === null ? null : collect($this->tree()['modules'])->firstWhere('alias', $alias);
+
+        if (! is_array($module) || ! is_string($module['label'] ?? null)) {
+            return null;
+        }
+
+        $icon = $module['icon'] ?? null;
+
+        return [
+            'label' => $title === null || $title === '' ? $module['label'] : "{$module['label']} > {$title}",
+            'icon' => is_string($icon) ? $icon : null,
+        ];
+    }
+
+    /**
      * Drop the cached tree. Call it whenever a module or module group changes.
      */
     public function forget(): void

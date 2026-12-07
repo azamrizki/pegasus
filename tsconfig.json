@@ -118,5 +118,11 @@
         // "skipDefaultLibCheck": true,                      /* Skip type checking .d.ts files that are included with TypeScript. */
         "skipLibCheck": true /* Skip type checking all .d.ts files. */
     },
-    "include": ["resources/frontend/**/*.ts", "resources/frontend/**/*.d.ts", "resources/frontend/**/*.svelte"]
+    "include": [
+        "resources/frontend/**/*.ts",
+        "resources/frontend/**/*.d.ts",
+        "resources/frontend/**/*.svelte",
+        "modules/*/views/**/*.ts",
+        "modules/*/views/**/*.svelte"
+    ]
 }

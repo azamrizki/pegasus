@@ -1,0 +1,15 @@
+<?php
+
+namespace $CLASS_NAMESPACE$;
+
+/**
+ * One database operation. Actions are the only classes that touch Eloquent;
+ * they never call another action or a service.
+ */
+final class $CLASS$
+{
+    /**
+     * Run the operation.
+     */
+    public function handle(): void {}
+}

@@ -5,14 +5,17 @@ namespace App\Http\Middleware;
 use App\Models\Operator;
 use App\Services\PreferenceService;
 use App\Services\RbacService;
+use App\Support\LangCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\OnceProp;
 
 /**
- * Shares the props every page needs. The module tree and the message catalogs
- * are served by the ApiController and fetched once at boot, so they are
- * intentionally absent here.
+ * Shares the props every page needs. The module tree is served by the
+ * ApiController and fetched by the sidebar, so it is intentionally absent
+ * here. The current locale's message catalog travels as a once prop.
  */
 class HandleInertiaRequests extends Middleware
 {
@@ -50,6 +53,7 @@ class HandleInertiaRequests extends Middleware
     public function __construct(
         private readonly RbacService $rbac,
         private readonly PreferenceService $preferences,
+        private readonly LangCatalog $langCatalog,
     ) {}
 
     /**
@@ -100,6 +104,25 @@ class HandleInertiaRequests extends Middleware
                 'released_at' => config('app.released_at'),
             ],
             'sidebarOpen' => $request->cookie('sidebar_state') !== 'false',
+        ];
+    }
+
+    /**
+     * Define the props that are shared once and remembered across navigations.
+     *
+     * `translations` is the `messages` catalog of the current locale. Its once
+     * key carries the locale, so the client keeps the catalog between visits
+     * and the server sends it again only after the locale changes.
+     *
+     * @return array<string, callable|OnceProp>
+     */
+    public function shareOnce(Request $request): array
+    {
+        $locale = app()->getLocale();
+
+        return [
+            ...parent::shareOnce($request),
+            'translations' => Inertia::once(fn (): array => $this->langCatalog->all()[$locale] ?? [])->as("translations.{$locale}"),
         ];
     }
 

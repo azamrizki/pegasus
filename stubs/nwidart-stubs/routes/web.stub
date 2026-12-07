@@ -1,0 +1,19 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use $MODULE_NAMESPACE$\$STUDLY_NAME$\$CONTROLLER_NAMESPACE$\$STUDLY_NAME$Controller;
+
+Route::name('$KEBAB_NAME$.')
+    ->prefix('$KEBAB_NAME$')
+    ->controller($STUDLY_NAME$Controller::class)
+    ->middleware('auth')
+    ->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('can:$KEBAB_NAME$.read');
+
+        /**
+         * Add more routes as the module grows, e.g.:
+         *   Route::get('/table', 'table')->name('table')->middleware('can:$KEBAB_NAME$.read');
+         *   Route::get('/create', 'create')->name('create')->middleware('can:$KEBAB_NAME$.create');
+         *   Route::post('/', 'store')->name('store')->middleware('can:$KEBAB_NAME$.create');
+         */
+    });

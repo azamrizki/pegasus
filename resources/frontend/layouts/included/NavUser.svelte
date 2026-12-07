@@ -2,7 +2,10 @@
     /**
      * define import
      */
-    import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
+    import { page, router } from '@inertiajs/svelte';
+    import { useI18n } from '@/frontend/composables/useI18n';
+
+    import { Avatar, AvatarFallback } from '@/frontend/components/ui/avatar';
     import {
         DropdownMenu,
         DropdownMenuContent,
@@ -16,16 +19,9 @@
     import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/frontend/components/ui/sidebar';
 
     /**
-     * define types
+     * define initialization
      */
-    interface Props {
-        user: { name: string; email: string; avatar: string };
-    }
-
-    /**
-     * define props
-     */
-    let { user }: Props = $props();
+    const { t } = useI18n();
 
     /**
      * define injection
@@ -35,62 +31,75 @@
     /**
      * define variable
      */
-    const initials = $derived(user.name.slice(0, 2).toUpperCase());
+    const user = $derived(page.props.auth?.user ?? null);
+    const name = $derived(user?.fullname || user?.username || '');
+    const initials = $derived(
+        name
+            .split(/\s+/)
+            .map((word) => word[0] ?? '')
+            .join('')
+            .slice(0, 2)
+            .toUpperCase() || '?',
+    );
+
+    /**
+     * open the operator's own settings
+     */
+    function openSettings() {
+        sidebar.setOpenMobile(false);
+        router.visit('/settings/profile');
+    }
+
+    /**
+     * sign the operator out
+     */
+    function logout() {
+        router.post('/auth/logout');
+    }
 </script>
 
-<SidebarMenu>
-    <SidebarMenuItem>
-        <DropdownMenu>
-            <DropdownMenuTrigger>
-                {#snippet child({ props })}
-                    <SidebarMenuButton {...props} size="lg" class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
-                        <Avatar class="h-8 w-8 rounded-lg">
-                            <AvatarImage src={user.avatar} alt={user.name} />
-                            <AvatarFallback class="rounded-lg">{initials}</AvatarFallback>
-                        </Avatar>
-                        <div class="grid flex-1 text-left text-sm leading-tight">
-                            <span class="truncate font-medium">{user.name}</span>
-                            <span class="truncate text-xs">{user.email}</span>
+{#snippet identity()}
+    <Avatar class="nav-user-avatar">
+        <AvatarFallback class="nav-user-avatar">{initials}</AvatarFallback>
+    </Avatar>
+    <div class="nav-user-identity">
+        <span class="nav-user-name">{name}</span>
+        <span class="nav-user-email">{user?.email ?? user?.username ?? ''}</span>
+    </div>
+{/snippet}
+
+{#if user}
+    <SidebarMenu>
+        <SidebarMenuItem>
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    {#snippet child({ props })}
+                        <SidebarMenuButton {...props} size="lg" class="nav-user-trigger">
+                            {@render identity()}
+                            <Icon name="chevrons-up-down" class="ml-auto size-4" />
+                        </SidebarMenuButton>
+                    {/snippet}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent class="nav-user-menu" side={sidebar.isMobile ? 'bottom' : 'right'} align="end" sideOffset={4}>
+                    <DropdownMenuLabel class="p-0 font-normal">
+                        <div class="nav-user-header">
+                            {@render identity()}
                         </div>
-                        <Icon name="chevrons-up-down" class="ml-auto size-4" />
-                    </SidebarMenuButton>
-                {/snippet}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-                class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-                side={sidebar.isMobile ? 'bottom' : 'right'}
-                align="end"
-                sideOffset={4}
-            >
-                <DropdownMenuLabel class="p-0 font-normal">
-                    <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                        <Avatar class="h-8 w-8 rounded-lg">
-                            <AvatarImage src={user.avatar} alt={user.name} />
-                            <AvatarFallback class="rounded-lg">{initials}</AvatarFallback>
-                        </Avatar>
-                        <div class="grid flex-1 text-left text-sm leading-tight">
-                            <span class="truncate font-medium">{user.name}</span>
-                            <span class="truncate text-xs">{user.email}</span>
-                        </div>
-                    </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                    <DropdownMenuItem>
-                        <Icon name="badge-check" />
-                        Account
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                        <DropdownMenuItem onSelect={openSettings}>
+                            <Icon name="tabler:settings" />
+                            {t('common.settings')}
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={logout}>
+                        <Icon name="tabler:logout" />
+                        {t('common.logout')}
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <Icon name="bell" />
-                        Notifications
-                    </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                    <Icon name="log-out" />
-                    Log out
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    </SidebarMenuItem>
-</SidebarMenu>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </SidebarMenuItem>
+    </SidebarMenu>
+{/if}

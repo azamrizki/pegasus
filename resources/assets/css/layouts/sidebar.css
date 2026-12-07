@@ -20,3 +20,66 @@
 :is(.ui-sidebar-inner, .ui-sidebar-mobile-inner):has(.app-sidebar-header) {
     @apply bg-sidebar/55 backdrop-blur-[6px] backdrop-saturate-140 dark:bg-sidebar/60;
 }
+
+/**
+ * App sidebar content — brand, menu details and the operator menu (layouts/included/Sidebar.svelte, NavUser.svelte).
+ */
+.app-sidebar-logo {
+    @apply flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground;
+}
+
+.app-sidebar-brand {
+    @apply grid flex-1 text-left text-sm leading-tight;
+
+    .app-sidebar-brand-name {
+        @apply truncate font-medium;
+    }
+
+    .app-sidebar-brand-version {
+        @apply truncate text-xs text-sidebar-foreground/70;
+    }
+}
+
+.app-sidebar-chevron {
+    @apply ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90;
+}
+
+.app-sidebar-external {
+    @apply ml-auto size-3.5 opacity-60;
+}
+
+.app-sidebar-flyout {
+    @apply min-w-48;
+
+    [data-active='true'] {
+        @apply bg-accent font-medium text-accent-foreground;
+    }
+}
+
+.nav-user-trigger {
+    @apply data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground;
+}
+
+.nav-user-avatar {
+    @apply size-8 rounded-lg;
+}
+
+.nav-user-identity {
+    @apply grid flex-1 text-left text-sm leading-tight;
+
+    .nav-user-name {
+        @apply truncate font-medium;
+    }
+
+    .nav-user-email {
+        @apply truncate text-xs;
+    }
+}
+
+.nav-user-menu {
+    @apply w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg;
+}
+
+.nav-user-header {
+    @apply flex items-center gap-2 px-1 py-1.5 text-left text-sm;
+}

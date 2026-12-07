@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\FileViewFinder;
+use Nwidart\Modules\Facades\Module as Modules;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -47,8 +49,22 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureAuthAuditing();
         $this->configureMenuCache();
+        $this->configureModulePages();
 
         $this->app->make(SettingService::class)->applyRuntime();
+    }
+
+    /**
+     * Let Inertia find module pages: `Operator::Index` resolves to
+     * modules/Operator/views/Index.svelte, the same way app.ts resolves it.
+     */
+    protected function configureModulePages(): void
+    {
+        $this->callAfterResolving('inertia.view-finder', function (FileViewFinder $finder): void {
+            foreach (Modules::allEnabled() as $module) {
+                $finder->addNamespace($module->getName(), $module->getPath().'/views');
+            }
+        });
     }
 
     /**

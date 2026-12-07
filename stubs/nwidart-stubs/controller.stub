@@ -1,0 +1,25 @@
+<?php
+
+namespace $CLASS_NAMESPACE$;
+
+use App\Http\Controllers\Controller;
+use Inertia\Response;
+
+/**
+ * HTTP entry point of the $MODULE$ module. Keep it to HTTP concerns: validate
+ * with a FormRequest, call the module's service, return a response. Use cases
+ * live in app/Services, database access in app/Actions.
+ */
+class $CLASS$ extends Controller
+{
+    /** Module alias in the `modules` table: drives the auto-resolved page header. */
+    protected ?string $moduleAlias = '$LOWER_NAME$';
+
+    /**
+     * Show the module's index page.
+     */
+    public function index(): Response
+    {
+        return $this->render('$MODULE$::Index');
+    }
+}

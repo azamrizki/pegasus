@@ -17,6 +17,23 @@
         @apply ml-auto flex items-center gap-1;
     }
 
+    /** The app name hides on small screens once a page title follows it */
+    .header-crumb-root {
+        @apply hidden md:inline-flex;
+    }
+
+    .header-crumb-separator {
+        @apply hidden md:block;
+    }
+
+    .header-title {
+        @apply inline-flex items-center gap-1.5;
+    }
+
+    .header-title-icon {
+        @apply size-4 text-muted-foreground;
+    }
+
     /** The width switch only matters on screens wider than the container */
     .header-layout {
         @apply mr-1 hidden xl:flex;
@@ -30,4 +47,22 @@
 /** Contained width (header toggle, saved in localStorage): the page sits centred in a 80rem column. */
 [data-layout='contained'] .app-content > * {
     @apply mx-auto max-w-7xl;
+}
+
+/**
+ * Theme toggle — the sun shows in light mode and the moon in dark mode, swapped by the `dark` class so the
+ * server render is right before the toggle mounts.
+ */
+.theme-toggle {
+    .theme-toggle-light {
+        @apply dark:hidden;
+    }
+
+    .theme-toggle-dark {
+        @apply hidden dark:block;
+    }
+}
+
+.locale-switcher-code {
+    @apply uppercase;
 }

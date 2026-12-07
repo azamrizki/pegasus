@@ -1,0 +1,23 @@
+/**
+ * Error — the Inertia error page (pages/Error.svelte): one centred card with the status, its explanation and
+ * the ways out.
+ */
+.error-page {
+    @apply flex min-h-svh items-center justify-center bg-muted/40 p-6;
+
+    .error-page-card {
+        @apply w-full max-w-md;
+    }
+
+    .error-page-status {
+        @apply font-mono text-5xl font-semibold tracking-tight text-muted-foreground/60;
+    }
+
+    .error-page-message {
+        @apply rounded-md bg-muted px-3 py-2 font-mono text-xs break-words text-muted-foreground;
+    }
+
+    .error-page-actions {
+        @apply flex flex-wrap gap-2;
+    }
+}

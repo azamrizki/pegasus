@@ -1,0 +1,13 @@
+<?php
+
+namespace $CLASS_NAMESPACE$;
+
+/**
+ * Use cases of the feature: authorization checks, transactions and side
+ * effects (activity log, notifications, cache). Database access goes through
+ * actions injected in the constructor, never through queries written here.
+ */
+final readonly class $CLASS$
+{
+    public function __construct() {}
+}

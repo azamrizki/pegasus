@@ -6,7 +6,7 @@
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
-    import { onDestroy } from 'svelte';
+    import { onMount } from 'svelte';
     import { createAttachmentKey } from 'svelte/attachments';
 
     import { getTooltipContext } from './context';
@@ -80,7 +80,8 @@
         [attachKey]: track,
     } as HTMLButtonAttributes);
 
-    onDestroy(() => document.removeEventListener('pointerup', handlePointerUp));
+    /** onMount's cleanup, not onDestroy: onDestroy also runs during SSR, where there is no document */
+    onMount(() => () => document.removeEventListener('pointerup', handlePointerUp));
 
     /**
      * the press is over: focus may open the tooltip again

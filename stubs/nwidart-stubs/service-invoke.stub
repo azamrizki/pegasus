@@ -1,0 +1,16 @@
+<?php
+
+namespace $CLASS_NAMESPACE$;
+
+/**
+ * A single use case. Database access goes through injected actions.
+ */
+final readonly class $CLASS$
+{
+    public function __construct() {}
+
+    /**
+     * Run the use case.
+     */
+    public function __invoke(): void {}
+}

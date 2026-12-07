@@ -33,12 +33,12 @@ class ForceTwoFactor
         if (! $operator instanceof Operator
             || $operator->totp_confirmed_at !== null
             || $request->expectsJson()
-            || $request->routeIs('auth.2fa.setup', 'auth.logout')) {
+            || $request->routeIs('auth.two-factor.setup*', 'auth.logout')) {
             return $next($request);
         }
 
         if ($this->rbac->requiresTwoFactor($operator)) {
-            return redirect()->route('auth.2fa.setup');
+            return redirect()->route('auth.two-factor.setup');
         }
 
         return $next($request);

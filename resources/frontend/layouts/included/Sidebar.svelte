@@ -2,10 +2,15 @@
     /**
      * define import
      */
-    import type { IconName } from '@/frontend/components/ui/icon';
+    import type { Snippet } from 'svelte';
+    import type { MenuItem } from '@/frontend/types';
 
-    import { blockExamples, demoGroups } from '@/frontend/components/demo/registry';
+    import { Link, page } from '@inertiajs/svelte';
+    import { useModuleMenu } from '@/frontend/composables/useModuleMenu.svelte';
+    import { toIconName } from '@/frontend/utils/icon';
+
     import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/frontend/components/ui/collapsible';
+    import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import {
         Sidebar,
@@ -17,36 +22,18 @@
         SidebarMenu,
         SidebarMenuButton,
         SidebarMenuItem,
+        SidebarMenuSkeleton,
         SidebarMenuSub,
         SidebarMenuSubButton,
         SidebarMenuSubItem,
         SidebarRail,
         useSidebar,
     } from '@/frontend/components/ui/sidebar';
-
-    import NavUser from './NavUser.svelte';
+    import NavUser from '@/frontend/layouts/included/NavUser.svelte';
 
     /**
      * define types
      */
-    interface NavItem {
-        title: string;
-        href: string;
-        icon: IconName;
-    }
-
-    interface PageKind {
-        title: string;
-        icon: IconName;
-        prefix: string;
-    }
-
-    interface PageGroup {
-        title: string;
-        icon: IconName;
-        ids: string[];
-    }
-
     interface Props {
         appName: string;
     }
@@ -57,6 +44,11 @@
     let { appName }: Props = $props();
 
     /**
+     * define initialization
+     */
+    const menu = useModuleMenu();
+
+    /**
      * define injection
      */
     const sidebar = useSidebar();
@@ -64,41 +56,59 @@
     /**
      * define variable
      *
-     * Dashboard is the app's own page at /. The demo entries jump to the sections of the demo dashboard
-     * at /demo and to each component's block in its gallery. The page entries open the full-page blocks
-     * in pages/demo on their own, grouped by kind.
+     * Parents open as a flyout menu while the sidebar is collapsed to icons on desktop, where their sub list
+     * has no room.
      */
-    const demo: NavItem[] = [
-        { title: 'Overview', href: '/demo#overview', icon: 'layout-dashboard' },
-        { title: 'Analytics', href: '/demo#analytics', icon: 'chart-column' },
-        { title: 'Customers', href: '/demo#customers', icon: 'users' },
-        { title: 'Settings', href: '/demo#settings', icon: 'settings' },
-    ];
-
-    const blockIds = blockExamples.map((block) => block.id);
-
-    const pageKinds: PageKind[] = [
-        { title: 'Dashboard', icon: 'app-window', prefix: 'dashboard-' },
-        { title: 'Login', icon: 'lock', prefix: 'login-' },
-        { title: 'Signup', icon: 'user', prefix: 'signup-' },
-        { title: 'Sidebar', icon: 'panel-left', prefix: 'sidebar-' },
-        { title: 'Charts', icon: 'chart-pie', prefix: 'chart-' },
-    ];
-
-    const pageGroups: PageGroup[] = pageKinds.map(({ prefix, ...kind }) => ({
-        ...kind,
-        ids: blockIds.filter((id) => id.startsWith(prefix)),
-    }));
-
-    const user = { name: 'shadcn', email: 'm@example.com', avatar: 'https://github.com/shadcn.png' };
+    const path = $derived(page.url.split(/[?#]/)[0]);
+    const version = $derived(page.props.app?.version);
+    const flyout = $derived(sidebar.state === 'collapsed' && !sidebar.isMobile);
+    const skeletonRows = ['a', 'b', 'c', 'd', 'e'];
 
     /**
-     * close the mobile sheet once a link is followed, so the section it jumps to is visible
+     * whether a menu URL is the current page or one of its sub pages (`/module` never matches `/module-group`)
+     */
+    function isActive(href: string | null): boolean {
+        if (!href) return false;
+        if (href === '/') return path === '/';
+        return path === href || path.startsWith(`${href}/`);
+    }
+
+    /**
+     * whether a parent holds the current page
+     */
+    function hasActiveChild(item: MenuItem): boolean {
+        return item.children.some((child) => isActive(child.href) || hasActiveChild(child));
+    }
+
+    /**
+     * close the mobile sheet once a link is followed
      */
     function navigate() {
         sidebar.setOpenMobile(false);
     }
+
+    /**
+     * the props a button or menu item hands its link, with the sheet closing after their own click handler
+     */
+    function linkProps(props: Record<string, unknown>): Record<string, unknown> {
+        const onclick = props.onclick as ((event: MouseEvent) => void) | undefined;
+        return {
+            ...props,
+            onclick: (event: MouseEvent) => {
+                onclick?.(event);
+                navigate();
+            },
+        };
+    }
 </script>
+
+{#snippet entry(item: MenuItem, props: Record<string, unknown>, content: Snippet)}
+    {#if item.external}
+        <a href={item.href} target="_blank" rel="noopener noreferrer" {...linkProps(props)}>{@render content()}</a>
+    {:else}
+        <Link href={item.href ?? '#'} {...linkProps(props)}>{@render content()}</Link>
+    {/if}
+{/snippet}
 
 <Sidebar collapsible="icon">
     <SidebarHeader class="app-sidebar-header">
@@ -106,15 +116,17 @@
             <SidebarMenuItem>
                 <SidebarMenuButton size="lg" tooltip={appName}>
                     {#snippet child({ props })}
-                        <a href="/" {...props} onclick={navigate}>
-                            <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                        <Link href="/" {...linkProps(props)}>
+                            <div class="app-sidebar-logo">
                                 <Icon name="layers" class="size-4" />
                             </div>
-                            <div class="grid flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-medium">{appName}</span>
-                                <span class="truncate text-xs">Svelte 5 · new-york-v4</span>
+                            <div class="app-sidebar-brand">
+                                <span class="app-sidebar-brand-name">{appName}</span>
+                                {#if version}
+                                    <span class="app-sidebar-brand-version">v{version}</span>
+                                {/if}
                             </div>
-                        </a>
+                        </Link>
                     {/snippet}
                 </SidebarMenuButton>
             </SidebarMenuItem>
@@ -122,112 +134,106 @@
     </SidebarHeader>
 
     <SidebarContent>
-        <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Dashboard">
-                        {#snippet child({ props })}
-                            <a href="/" {...props} onclick={navigate}>
-                                <Icon name="house" />
-                                <span>Dashboard</span>
-                            </a>
-                        {/snippet}
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
-        </SidebarGroup>
-
-        <SidebarGroup>
-            <SidebarGroupLabel>Demo</SidebarGroupLabel>
-            <SidebarMenu>
-                {#each demo as item (item.href)}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton tooltip={item.title}>
-                            {#snippet child({ props })}
-                                <a href={item.href} {...props} onclick={navigate}>
-                                    <Icon name={item.icon} />
-                                    <span>{item.title}</span>
-                                </a>
-                            {/snippet}
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                {/each}
-
-                <Collapsible class="group/collapsible">
-                    {#snippet child({ props })}
-                        <SidebarMenuItem {...props}>
-                            <CollapsibleTrigger>
-                                {#snippet child({ props })}
-                                    <SidebarMenuButton {...props} tooltip="Components">
-                                        <Icon name="component" />
-                                        <span>Components</span>
-                                        <Icon name="chevron-right" class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                                    </SidebarMenuButton>
-                                {/snippet}
-                            </CollapsibleTrigger>
-                            <CollapsibleContent>
-                                <SidebarMenuSub>
-                                    {#each demoGroups as group (group.name)}
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton>
-                                                {#snippet child({ props })}
-                                                    <a href="/demo#component-{group.name}" {...props} onclick={navigate}>
-                                                        <span class="capitalize">{group.name.replaceAll('-', ' ')}</span>
-                                                    </a>
-                                                {/snippet}
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-                                    {/each}
-                                </SidebarMenuSub>
-                            </CollapsibleContent>
+        {#if menu.loading}
+            <SidebarGroup>
+                <SidebarMenu>
+                    {#each skeletonRows as row (row)}
+                        <SidebarMenuItem>
+                            <SidebarMenuSkeleton showIcon />
                         </SidebarMenuItem>
-                    {/snippet}
-                </Collapsible>
-            </SidebarMenu>
-        </SidebarGroup>
+                    {/each}
+                </SidebarMenu>
+            </SidebarGroup>
+        {/if}
 
-        <SidebarGroup>
-            <SidebarGroupLabel>Pages</SidebarGroupLabel>
-            <SidebarMenu>
-                {#each pageGroups as group (group.title)}
-                    <Collapsible class="group/collapsible">
-                        {#snippet child({ props })}
-                            <SidebarMenuItem {...props}>
-                                <CollapsibleTrigger>
+        {#each menu.groups as group (group.alias)}
+            <SidebarGroup>
+                <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                <SidebarMenu>
+                    {#each group.items as item (item.id)}
+                        {#if !item.children.length}
+                            <SidebarMenuItem>
+                                <SidebarMenuButton tooltip={item.label} isActive={!item.external && isActive(item.href)}>
                                     {#snippet child({ props })}
-                                        <SidebarMenuButton {...props} tooltip={group.title}>
-                                            <Icon name={group.icon} />
-                                            <span>{group.title}</span>
-                                            <Icon name="chevron-right" class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                                        </SidebarMenuButton>
+                                        {#snippet content()}
+                                            <Icon name={toIconName(item.icon)} />
+                                            <span>{item.label}</span>
+                                            {#if item.external}
+                                                <Icon name="tabler:external-link" class="app-sidebar-external" />
+                                            {/if}
+                                        {/snippet}
+                                        {@render entry(item, props, content)}
                                     {/snippet}
-                                </CollapsibleTrigger>
-                                <CollapsibleContent>
-                                    <SidebarMenuSub>
-                                        {#each group.ids as id (id)}
-                                            <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton>
-                                                    {#snippet child({ props })}
-                                                        <a href="/components?example={id}" {...props} onclick={navigate}>
-                                                            <span class="capitalize">{id.replaceAll('-', ' ')}</span>
-                                                        </a>
-                                                    {/snippet}
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
-                                        {/each}
-                                    </SidebarMenuSub>
-                                </CollapsibleContent>
+                                </SidebarMenuButton>
                             </SidebarMenuItem>
-                        {/snippet}
-                    </Collapsible>
-                {/each}
-            </SidebarMenu>
-        </SidebarGroup>
+                        {:else if flyout}
+                            <SidebarMenuItem>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger>
+                                        {#snippet child({ props })}
+                                            <SidebarMenuButton {...props} tooltip={item.label} isActive={hasActiveChild(item)}>
+                                                <Icon name={toIconName(item.icon)} />
+                                                <span>{item.label}</span>
+                                            </SidebarMenuButton>
+                                        {/snippet}
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent side="right" align="start" class="app-sidebar-flyout">
+                                        <DropdownMenuLabel>{item.label}</DropdownMenuLabel>
+                                        <DropdownMenuSeparator />
+                                        {#each item.children as sub (sub.id)}
+                                            <DropdownMenuItem data-active={isActive(sub.href)}>
+                                                {#snippet child({ props })}
+                                                    {#snippet content()}
+                                                        <span>{sub.label}</span>
+                                                    {/snippet}
+                                                    {@render entry(sub, props, content)}
+                                                {/snippet}
+                                            </DropdownMenuItem>
+                                        {/each}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </SidebarMenuItem>
+                        {:else}
+                            <Collapsible class="group/collapsible" defaultOpen={hasActiveChild(item)}>
+                                {#snippet child({ props })}
+                                    <SidebarMenuItem {...props}>
+                                        <CollapsibleTrigger>
+                                            {#snippet child({ props })}
+                                                <SidebarMenuButton {...props} tooltip={item.label}>
+                                                    <Icon name={toIconName(item.icon)} />
+                                                    <span>{item.label}</span>
+                                                    <Icon name="chevron-right" class="app-sidebar-chevron" />
+                                                </SidebarMenuButton>
+                                            {/snippet}
+                                        </CollapsibleTrigger>
+                                        <CollapsibleContent>
+                                            <SidebarMenuSub>
+                                                {#each item.children as sub (sub.id)}
+                                                    <SidebarMenuSubItem>
+                                                        <SidebarMenuSubButton isActive={!sub.external && isActive(sub.href)}>
+                                                            {#snippet child({ props })}
+                                                                {#snippet content()}
+                                                                    <span>{sub.label}</span>
+                                                                {/snippet}
+                                                                {@render entry(sub, props, content)}
+                                                            {/snippet}
+                                                        </SidebarMenuSubButton>
+                                                    </SidebarMenuSubItem>
+                                                {/each}
+                                            </SidebarMenuSub>
+                                        </CollapsibleContent>
+                                    </SidebarMenuItem>
+                                {/snippet}
+                            </Collapsible>
+                        {/if}
+                    {/each}
+                </SidebarMenu>
+            </SidebarGroup>
+        {/each}
     </SidebarContent>
 
     <SidebarFooter>
-        <NavUser {user} />
+        <NavUser />
     </SidebarFooter>
     <SidebarRail />
 </Sidebar>

@@ -1,0 +1,171 @@
+/**
+ * DataTable — the list view of CRUD modules (components/table): toolbar, filter panel, bulk bar, table on
+ * desktop and cards on mobile, pagination. Laid out like shadcn's data-table example.
+ */
+.data-table {
+    @apply flex flex-col gap-4;
+
+    .data-table-toolbar {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .data-table-search {
+        @apply relative w-full sm:max-w-xs;
+
+        [data-slot='input'] {
+            @apply pl-8;
+        }
+    }
+
+    .data-table-search-icon {
+        @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
+    }
+
+    .data-table-tools {
+        @apply flex flex-wrap items-center gap-2 sm:ml-auto;
+    }
+
+    .data-table-button-label {
+        @apply hidden lg:inline;
+    }
+
+    .data-table-filter-count {
+        @apply h-5 min-w-5 rounded-full px-1;
+    }
+
+    .data-table-archive {
+        @apply flex items-center gap-2 text-sm;
+    }
+
+    .data-table-filters {
+        @apply flex flex-col gap-4 rounded-lg border bg-muted/30 p-4;
+    }
+
+    .data-table-filter-fields {
+        @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
+    }
+
+    .data-table-filter-actions {
+        @apply flex justify-end gap-2;
+    }
+
+    .data-table-bulk {
+        @apply flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm;
+    }
+
+    .data-table-bulk-count {
+        @apply font-medium;
+    }
+
+    .data-table-bulk-actions {
+        @apply ml-auto flex flex-wrap items-center gap-2;
+    }
+
+    .data-table-frame {
+        @apply overflow-hidden rounded-lg border transition-opacity data-[loading=true]:opacity-60;
+    }
+
+    .data-table-head {
+        @apply bg-muted;
+    }
+
+    .data-table-sort {
+        @apply -ml-3 h-8;
+    }
+
+    .data-table-sort-idle {
+        @apply text-muted-foreground/60;
+    }
+
+    .data-table-select {
+        @apply w-10;
+    }
+
+    .data-table-actions {
+        @apply w-px text-right whitespace-nowrap;
+    }
+
+    .data-table-blank {
+        @apply text-muted-foreground;
+    }
+
+    .data-table-skeleton {
+        @apply h-5 w-full;
+    }
+
+    .data-table-empty {
+        @apply rounded-lg border border-dashed;
+    }
+
+    .data-table-cards {
+        @apply flex flex-col gap-3 transition-opacity data-[loading=true]:opacity-60;
+    }
+
+    .data-table-cards-select {
+        @apply flex items-center gap-2 px-1 text-sm text-muted-foreground;
+    }
+
+    .data-table-card {
+        @apply relative flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm data-[state=selected]:border-primary/50 data-[state=selected]:bg-muted/50;
+
+        .data-table-skeleton {
+            @apply h-4;
+        }
+    }
+
+    .data-table-card-select {
+        @apply absolute top-4 right-4;
+    }
+
+    .data-table-card-fields {
+        @apply grid gap-2;
+    }
+
+    .data-table-card-field {
+        @apply grid grid-cols-[8rem_1fr] gap-2;
+
+        dt {
+            @apply text-muted-foreground;
+        }
+
+        dd {
+            @apply min-w-0 break-words;
+        }
+    }
+
+    .data-table-card-actions {
+        @apply flex justify-end gap-2 border-t pt-3;
+    }
+
+    .data-table-pagination {
+        @apply flex flex-col-reverse items-center justify-between gap-4 px-2 sm:flex-row;
+    }
+
+    .data-table-summary {
+        @apply flex-1 text-sm text-muted-foreground;
+    }
+
+    .data-table-pager {
+        @apply flex w-full items-center gap-6 sm:w-fit lg:gap-8;
+    }
+
+    .data-table-per-page {
+        @apply hidden items-center gap-2 text-sm font-medium lg:flex;
+    }
+
+    .data-table-per-page-trigger {
+        @apply w-20;
+    }
+
+    .data-table-page {
+        @apply flex w-fit items-center justify-center text-sm font-medium;
+    }
+
+    .data-table-nav {
+        @apply ml-auto flex items-center gap-2 sm:ml-0;
+    }
+
+    .data-table-nav-edge {
+        @apply hidden size-8 lg:flex;
+    }
+}

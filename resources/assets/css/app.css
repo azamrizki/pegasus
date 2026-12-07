@@ -68,9 +68,14 @@
 @import './components/ui/tooltip.css';
 @import './components/ui/typography.css';
 
+/** App components */
+@import './components/table.css';
+
 /** Layouts — app chrome and pages */
 @import './layouts/sidebar.css';
 @import './layouts/header.css';
+@import './layouts/footer.css';
+@import './layouts/error.css';
 @import './layouts/dashboard.css';
 @import './layouts/demo.css';
 @import './layouts/login.css';

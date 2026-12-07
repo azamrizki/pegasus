@@ -51,5 +51,6 @@ export function createTooltipProvider(options: () => TooltipProviderOptions): [T
         },
     };
 
-    return [context, () => window.clearTimeout(skipDelayTimer)];
+    /** plain clearTimeout: the cleanup also runs when a component is destroyed during SSR, where there is no window */
+    return [context, () => clearTimeout(skipDelayTimer)];
 }

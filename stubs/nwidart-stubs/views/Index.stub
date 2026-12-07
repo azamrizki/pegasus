@@ -1,0 +1,28 @@
+<script module lang="ts">
+    /**
+     * define layout
+     */
+    import AppLayout from '@/frontend/layouts/AppLayout.svelte';
+
+    export const layout = AppLayout;
+</script>
+
+<script lang="ts">
+    /**
+     * $STUDLY_NAME$: default page rendered by Inertia::render('$STUDLY_NAME$::Index').
+     * The page header (icon + title) comes from the `modules` row whose alias the
+     * controller sets in $moduleAlias. Replace the placeholder below with real UI.
+     */
+    import { Card, CardContent } from '@/frontend/components/ui/card';
+</script>
+
+<svelte:head>
+    <title>$STUDLY_NAME$</title>
+</svelte:head>
+
+<Card>
+    <CardContent>
+        Welcome to the <strong>$STUDLY_NAME$</strong> module. Start building it in
+        <code>modules/$STUDLY_NAME$/views/Index.svelte</code>.
+    </CardContent>
+</Card>
