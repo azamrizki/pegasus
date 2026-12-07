@@ -1,13 +1,12 @@
----
-name: php-code-style
-description: "PHP code style of this project beyond Pint: naming injected dependencies after their type, breaking the line after `$this->dependency`, import aliases, docblocks and Pest test layout. Use when writing or reviewing any PHP in app/, modules/, database/, routes/ or tests/."
----
-
 # PHP code style
 
 Pint (`laravel` preset) owns formatting: indentation, spacing, import order. PHPStan (level 7, no
-baseline, no ignores) owns types. This skill covers what neither tool decides. The two dependency
+baseline, no ignores) owns types. This file covers what neither tool decides. The two dependency
 rules below are enforced by `tests/Unit/Architecture/DependencyStyleTest.php`.
+
+The frontend rules live next to this file: [svelte.md](svelte.md), [js.md](js.md),
+[inertia.md](inertia.md) (including what a controller's `render()` sends to a page) and
+[tailwind.md](tailwind.md).
 
 ## Dependencies: constructor injection of contracts
 

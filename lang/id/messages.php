@@ -1,13 +1,14 @@
 <?php
 
-use App\Http\Controllers\ApiController;
+use App\Http\Middleware\HandleInertiaRequests;
 
 /**
- * Katalog pesan UI frontend (Indonesia). Sumber tunggal untuk aplikasi Vue —
- * disajikan ke vue-i18n melalui {@see ApiController::lang}.
+ * Katalog pesan UI frontend (Indonesia). Sumber tunggal untuk aplikasi Svelte —
+ * dibagikan sebagai once prop `translations` oleh {@see HandleInertiaRequests}
+ * dan dibaca dengan `useI18n().t()`.
  *
- * Interpolasi memakai sintaks placeholder vue-i18n `{name}` (bukan `:name`
- * milik Laravel) karena string ini dikonsumsi oleh vue-i18n di sisi klien.
+ * Interpolasi memakai sintaks placeholder `{name}` (bukan `:name` milik
+ * Laravel) karena `t()` mengisi string ini di sisi klien.
  */
 return [
     'common' => [

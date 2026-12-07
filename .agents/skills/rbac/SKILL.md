@@ -1,0 +1,110 @@
+---
+name: rbac
+description: "Roles, permissions and access checks in this project (spatie/laravel-permission + App\\Services\\RbacService). Use when gating a route or button, adding a permission, building any form that assigns roles or grants permissions, touching the Role, Permission, Operator or Module modules, the PermissionMatrix, useCan(), superadmin, two-factor enforcement (requires_2fa, ForceTwoFactor), or the Horizon/Telescope gates. Triggers: can:, permission, role, superadmin, grant, assignable, containment, 403, 2FA required."
+---
+
+# RBAC
+
+Spatie `laravel-permission` with the app's own `App\Models\Role` / `App\Models\Permission` (`config/permission.php`).
+Accounts are `App\Models\Operator` (`HasRoles`). Module structure and the slug rule are in the `module-development` skill.
+
+## Where each check lives
+
+| Question | Answer from |
+|---|---|
+| May this operator open this route? | route middleware `->middleware('can:<slug>.<action>')`, actions `read`, `create`, `update`, `delete` |
+| May this operator grant / assign / edit this? | `App\Services\RbacService`, called from the **service** |
+| Is this option offered and accepted? | the same `RbacService` list, used for the picker **and** in the FormRequest `Rule::in()` |
+| Show this button? | `useCan()` in Svelte |
+
+Creating a permission gates nothing by itself: the route still needs its own `can:` middleware.
+
+## RbacService — the single authority
+
+Never re-derive a grant scope inline (no hand-written `hasRole('superadmin')`, no own permission diffs); call the service.
+It is bound `scoped` in `AppServiceProvider::register()`, so its per-actor memo lives for one request and is shared by
+middleware, FormRequests and services. Constants: `RbacService::SUPERADMIN` (`'superadmin'`),
+`RbacService::MODULE_ACTIONS` (`['read', 'create', 'update', 'delete']`).
+
+| Method | Use |
+|---|---|
+| `isSuperAdmin(?Operator $actor): bool` | the one definition of the bypass condition |
+| `abilities(?Operator $actor): array<string, bool>` | `name => true` map shared as `auth.can`; a superadmin gets the whole catalogue |
+| `grantablePermissionNames(?Operator $actor): Collection<int, string>` | `Rule::in()` source for `permissions.*`; the actor's own permissions, everything for superadmin |
+| `grantablePermissions(?Operator $actor): EloquentCollection<Permission>` | picker rows (id, name) restricted to the same set |
+| `assignableRoles(?Operator $actor): EloquentCollection<Role>` | roles whose permissions are a subset of the actor's; `superadmin` never, except for a superadmin |
+| `canManageRole(?Operator $actor, Role $role): bool` / `ensureCanManageRole(Operator $actor, Role $role): void` | false when the role holds a permission the actor lacks (saving would silently strip it) |
+| `canManageOperator(?Operator $actor, Operator $operator): bool` / `ensureCanManageOperator(Operator $actor, Operator $operator): void` | false when the target holds a role the actor cannot assign **or a direct permission the actor cannot grant** |
+| `requiresTwoFactor(Operator $operator): bool` | any of the operator's roles has `requires_2fa` |
+| `provisionModulePermissions(Module $module, array $actions = self::MODULE_ACTIONS): bool` | gives a menu entry built in the UI its own namespace (below) |
+| `menuRows(): list<array{label, slug, depth}>` | sidebar-ordered rows for the PermissionMatrix "by module" view |
+| `permissionSlug(Module $module): ?string` | namespace a menu entry owns, from the first name in its `permission` array |
+| `forgetCache(): void` | flush Spatie's permission cache (kept 24h) and the memo; call after every role/permission write |
+
+`ensure*` methods throw `Illuminate\Auth\Access\AuthorizationException` (rendered as 403).
+
+## Superadmin
+
+`AppServiceProvider::configureAuthorization()` registers `Gate::before` returning `true` for an `Operator` with the
+`superadmin` role, so every `can:` passes. `abilities()` mirrors it for the frontend, so the UI never hides what the backend
+would serve. Nobody but a superadmin can assign `superadmin`, and nobody edits or deletes the `superadmin` role
+(`RoleService::ensureEditable()`).
+
+## Containment (PATENT RULE)
+
+A non-superadmin may only hand out what it already holds. For every form that grants access:
+
+1. **Filter the options server-side**: the service builds the picker from `assignableRoles()` / `grantablePermissions()`
+   (`OperatorService::formOptions()`, `RoleService::formOptions()`).
+2. **Validate against the same list**: the FormRequest takes `RbacService $rbacService` in `rules()` and uses
+   `Rule::in(...)` on that list (`StoreOperatorRequest`, `UpdateOperatorRequest`, `SaveRoleRequest`).
+3. **Check again in the service** before writing (`ensureCanManageRole`, `ensureCanManageOperator`, `RoleService::ensureGrantable()`),
+   so every caller, not only the HTTP form, is contained. Guard `edit`, `update`, `destroy`, `restore` and every row of a bulk action.
+4. To hide row actions the backend would refuse, compute the flag in the service from `canManage*()` (Role table rows carry
+   `manageable`); the page never re-derives it.
+
+Filtering only the UI is not a control.
+
+## Frontend
+
+- `useCan()` (`resources/frontend/composables/useCan.ts`) is the only permission check in Svelte:
+  `const can = useCan();` then `{#if can('operator.update')}`. Never read `page.props.auth.can` by hand or declare a local `can()`.
+- `auth.can` is shared lazily by `HandleInertiaRequests` from `RbacService::abilities()`. The menu tree at `/api/modules.json`
+  carries no roles or permissions.
+- `<PermissionMatrix>` (`resources/frontend/components/form/PermissionMatrix.svelte`, export from `@/frontend/components/form`)
+  renders `resource.action` checkboxes and submits one hidden `name[]` input per ticked value. Pass `modules` (from
+  `RbacService::menuRows()`) to unlock the "by module" view; its trailing "other" group (`permission.matrix.other`) lists
+  permissions no menu entry claims and must stay, because a permission hidden from the matrix is stripped on the next save.
+  Without `modules` it shows the plain resource view. Feed `items` from `grantablePermissions()` only.
+
+## One menu = one permission namespace
+
+A menu entry owns `<slug>.read/create/update/delete`. Two ways create them:
+
+- **In code**: a `database/seeders/ModuleSeeder.php` entry with `'permission' => ['<slug>.read']`; `RolePermissionSeeder` derives the
+  slug, creates the four names, syncs `superadmin` = all and `operator` = every `.read`. Slugs without a menu entry go in
+  `RolePermissionSeeder::$extraSlugs`. The seeders run under `WithoutModelEvents`, so they call
+  `PermissionRegistrar::forgetCachedPermissions()` themselves.
+- **In the UI** (Module form): `ModuleService` calls `RbacService::provisionModulePermissions()` after creating an entry that has a
+  URL or route name, is not external and got no permissions picked by hand. It creates the names, flushes Spatie's cache, gives them to
+  `superadmin` only (giving them to the creator's role would be a silent escalation) and points the menu at `<alias>.read`.
+
+Permissions are **never renamed**: `can:<slug>.<action>` is spelled out in route files, so a rename leaves the route gated by a
+permission nobody holds. Deleting a menu entry leaves its permissions; remove dead ones from the Permission UI.
+
+## Two-factor enforcement
+
+`roles.requires_2fa` (boolean, set on the Role form). The global `ForceTwoFactor` web middleware redirects a signed-in operator
+without `totp_confirmed_at` to `auth.two-factor.setup` when `RbacService::requiresTwoFactor()` is true; JSON requests, the setup
+routes and `auth.logout` pass through.
+
+## Vendor dashboards
+
+- Horizon: `HorizonServiceProvider` defines `viewHorizon` as `$operator?->can('horizon.read')`. The in-app GUI
+  (`/monitor/horizon`, Monitoring module) is gated `can:horizon.read`, job retry `can:horizon.update`.
+- Telescope: `TelescopeServiceProvider` defines `viewTelescope` as superadmin only (outside `local`).
+
+## Tests
+
+Build actors with `Operator::factory()->withPermissions([...])->create()`. For a grant form, test that an option outside the actor's
+scope is rejected by validation **and** refused by the service, and that a superadmin sees everything.

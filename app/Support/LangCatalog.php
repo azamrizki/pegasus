@@ -10,8 +10,9 @@ use Illuminate\Contracts\Translation\Translator;
 /**
  * The UI message catalogs, one per supported locale, read from
  * `lang/<locale>/messages.php`. The frontend ships no message strings of its
- * own and loads this payload once at boot. Cached under `lang:global`; touches
- * no database.
+ * own: HandleInertiaRequests shares the current locale's catalog as the
+ * `translations` once prop, and `/api/lang.json` serves all of them. Cached
+ * under `lang:global`; touches no database.
  */
 final readonly class LangCatalog
 {

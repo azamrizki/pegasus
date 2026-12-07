@@ -1,4 +1,29 @@
 <laravel-boost-guidelines>
+=== .ai/project rules ===
+
+# Pegasus project
+
+Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator accounts, Inertia v3 + Svelte 5 (runes) + Tailwind 4, Wayfinder, Reverb, Horizon, Pest, Larastan level 7.
+
+## Layout
+
+- Backend: global code in `app/` (Services, Actions, Support, Http, Models); features in `modules/<Name>/` (`app/{Http,Services,Actions}`, `routes/web.php`, `views/` Svelte pages rendered as `<Name>::Page`).
+- Frontend: Svelte code in `resources/frontend/` (`@/frontend/...`), CSS and images in `resources/assets/` (`@/assets/...`). Translations only in `lang/<locale>/messages.php` (`id`, `en`).
+
+## Rules that always apply
+
+- Controller → Service → Action: controllers stay HTTP-only, services hold use cases (DI, no queries), actions are the only code touching the database. Activate `module-development`.
+- Grants go through `App\Services\RbacService`; the frontend checks permissions only with `useCan()`. Activate `rbac`.
+- Follow the `code-style` skill for every PHP, Svelte, TypeScript, Inertia and CSS change; its project paths win over Boost skills that mention `resources/js/Pages` or `@/actions`.
+- Dates from the backend are shown verbatim; all UI text goes through `t()`. Activate `data-conventions` and `i18n`.
+- shadcn/ui port under `resources/frontend/components/ui`: activate `ui-components`.
+- Versioning and changelog: activate `release`.
+
+## Checks
+
+- PHP: `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse`, `php artisan test --compact` (includes `tests/Unit/Architecture`, which enforces the dependency naming and line-break rules).
+- Frontend: `npm run types:check`, `npm run check`, `npm run build:ssr` (SSR is on: no browser APIs at init or in teardown).
+
 === foundation rules ===
 
 # Laravel Boost Guidelines
@@ -113,7 +138,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Inertia
 
 - Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
-- Components live in `resources/js/Pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- Pages live in `resources/frontend/pages` (app pages) and `modules/<Module>/views` (module pages, rendered as `Module::Page`). Use `Inertia::render()` or the base controller's `$this->render()` for server-side routing instead of Blade views. Where a Boost skill says `resources/js/Pages`, use these paths (see the `code-style` skill, `content/inertia.md`).
 - ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
 - IMPORTANT: Activate `inertia-svelte-development` when working with Inertia Svelte client-side patterns.
 
@@ -161,7 +186,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 # Laravel Wayfinder
 
-Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
+Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives under `resources/frontend`: import controller actions from `@/frontend/actions/...` (e.g. `@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/routes/...`. Where the `wayfinder-development` skill says `@/actions` or `@/routes`, use these paths. Regenerate with `php artisan wayfinder:generate --path=resources/frontend --with-form` (the Vite plugin does it in dev).
 
 === pint/core rules ===
 

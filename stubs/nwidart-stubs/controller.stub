@@ -12,7 +12,7 @@ use Inertia\Response;
  */
 class $CLASS$ extends Controller
 {
-    /** Module alias in the `modules` table: drives the auto-resolved page header. */
+    /** Module alias in the `modules` table (the kebab-case slug, e.g. `file-manager` for FileManager): drives the auto-resolved page header. */
     protected ?string $moduleAlias = '$LOWER_NAME$';
 
     /**

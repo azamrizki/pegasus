@@ -1,13 +1,14 @@
 <?php
 
-use App\Http\Controllers\ApiController;
+use App\Http\Middleware\HandleInertiaRequests;
 
 /**
- * Frontend UI message catalog (English). Single source of truth for the Vue
- * app — served to vue-i18n via {@see ApiController::lang}.
+ * Frontend UI message catalog (English). Single source of truth for the Svelte
+ * app — shared as the `translations` once prop by {@see HandleInertiaRequests}
+ * and read with `useI18n().t()`.
  *
- * Interpolation uses vue-i18n's `{name}` placeholder syntax (not Laravel's
- * `:name`) because these strings are consumed by vue-i18n on the client.
+ * Interpolation uses the `{name}` placeholder syntax (not Laravel's `:name`)
+ * because `t()` fills these strings on the client.
  */
 return [
     'common' => [

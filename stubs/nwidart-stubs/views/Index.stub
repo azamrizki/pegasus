@@ -13,12 +13,11 @@
      * The page header (icon + title) comes from the `modules` row whose alias the
      * controller sets in $moduleAlias. Replace the placeholder below with real UI.
      */
+    import AppHead from '@/frontend/components/AppHead.svelte';
     import { Card, CardContent } from '@/frontend/components/ui/card';
 </script>
 
-<svelte:head>
-    <title>$STUDLY_NAME$</title>
-</svelte:head>
+<AppHead title="$STUDLY_NAME$" />
 
 <Card>
     <CardContent>

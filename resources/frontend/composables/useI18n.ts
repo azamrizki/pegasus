@@ -61,7 +61,7 @@ export function translate(messages: Messages | undefined, key: string, params?: 
  * const { t } = useI18n();
  * t('auth.heading');
  * t('footer.copyright', { year: 2026, app: 'Kit' });
- * t('fileManager.items.files', { count: 3 });
+ * t('fileManager.summary.files', { count: 3 });
  * ```
  */
 export function useI18n(): I18n {
