@@ -46,7 +46,7 @@ class NotificationTableRequest extends FormRequest
     /**
      * The validated filters, typed; an empty value means "not filtered".
      *
-     * @return array{search: string|null, type: string|null, target: string|null, unread: bool, sortColumn: string|null, sortDir: string|null}
+     * @return array{search: string|null, type: string|null, target: string|null, unread: true|null, sortColumn: string|null, sortDir: string|null}
      */
     public function filters(): array
     {
@@ -54,7 +54,7 @@ class NotificationTableRequest extends FormRequest
             'search' => $this->filled('search') ? $this->string('search')->trim()->toString() : null,
             'type' => $this->filled('type') ? $this->string('type')->toString() : null,
             'target' => $this->filled('target') ? $this->string('target')->toString() : null,
-            'unread' => $this->string('state')->toString() === 'unread',
+            'unread' => $this->string('state')->toString() === 'unread' ? true : null,
             'sortColumn' => $this->filled('sortColumn') ? $this->string('sortColumn')->toString() : null,
             'sortDir' => $this->filled('sortDir') ? $this->string('sortDir')->toString() : null,
         ];

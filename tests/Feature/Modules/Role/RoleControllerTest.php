@@ -116,6 +116,21 @@ describe('table', function () {
         expect($names)->toHaveCount(3)
             ->and($names)->toBe(collect($names)->sort()->values()->all());
     });
+
+    it('reports the unfiltered row count only while a search or filter is active', function () {
+        $actor = roleActor(['role.read']);
+        Role::factory()->requiresTwoFactor()->create(['name' => 'audit-strict']);
+        Role::factory()->create(['name' => 'audit-loose']);
+        $roles = Role::query()->count();
+
+        $this->actingAs($actor)->getJson(route('role.table'))->assertJsonPath('summary.unfiltered', null);
+        $this->actingAs($actor)->getJson(route('role.table', ['search' => 'audit']))
+            ->assertJsonPath('data.total', 2)
+            ->assertJsonPath('summary.unfiltered', $roles);
+        $this->actingAs($actor)->getJson(route('role.table', ['requires_2fa' => '1']))
+            ->assertJsonPath('data.total', 1)
+            ->assertJsonPath('summary.unfiltered', $roles);
+    });
 });
 
 describe('export', function () {

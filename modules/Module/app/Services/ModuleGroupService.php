@@ -4,7 +4,9 @@ namespace Modules\Module\Services;
 
 use App\Models\ModuleGroup;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Module\Actions\CreateModuleGroup;
@@ -24,6 +26,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * and archiving. The model events write the audit rows and drop the menu cache.
  *
  * @phpstan-type TableFilters array{search: string|null, active: bool|null, archive: bool, sortColumn: string|null, sortDir: string|null}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
  * @phpstan-type GroupData array{label: string, active: bool}
  */
 final readonly class ModuleGroupService
@@ -40,6 +45,7 @@ final readonly class ModuleGroupService
         private DeleteMenuEntry $deleteMenuEntry,
         private RestoreMenuEntry $restoreMenuEntry,
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
     ) {}
 
     /**
@@ -55,6 +61,20 @@ final readonly class ModuleGroupService
 
         return $this->paginateTable
             ->handle($query, $perPage);
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->moduleGroupTableQuery
+                ->handle($queryFilters), $filters);
     }
 
     /**

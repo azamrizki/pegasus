@@ -159,6 +159,22 @@ describe('table', function () {
             ->assertJsonPath('data.current_page', 2)
             ->assertJsonCount(2, 'data.data');
     });
+
+    it('reports the unfiltered row count, archive switch kept, only while a search or filter is active', function () {
+        $actor = operatorManager();
+        Operator::factory()->create(['username' => 'alice']);
+        Operator::factory()->inactive()->create(['username' => 'bob']);
+        Operator::factory()->create(['username' => 'archived'])->delete();
+
+        operatorTable($actor, ['sortColumn' => 'username'])->assertJsonPath('summary.unfiltered', null);
+        operatorTable($actor, ['search' => 'alice'])->assertJsonPath('data.total', 1)->assertJsonPath('summary.unfiltered', 3);
+        operatorTable($actor, ['active' => '0'])->assertJsonPath('data.total', 1)->assertJsonPath('summary.unfiltered', 3);
+        operatorTable($actor, ['archive' => '1', 'search' => 'nobody'])->assertJsonPath('data.total', 0)->assertJsonPath('summary.unfiltered', 1);
+    });
+
+    it('sends the empty column totals as a JSON object', function () {
+        expect(operatorTable(operatorManager())->getContent())->toContain('"summary":{"unfiltered":null,"totals":{}}');
+    });
 });
 
 describe('export', function () {

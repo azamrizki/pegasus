@@ -145,6 +145,21 @@ describe('table', function () {
     it('forbids an operator without notification.read', function () {
         $this->actingAs(notificationActor([]))->getJson(route('notification.table'))->assertForbidden();
     });
+
+    it('reports the unfiltered row count only while a search or filter is active', function (array $query, ?int $unfiltered) {
+        $actor = notificationActor(['notification.read']);
+        readBy(monitoredNotification(attributes: ['title' => 'Read']), $actor);
+        monitoredNotification(attributes: ['title' => 'Unread', 'type' => 'alert']);
+
+        $this->actingAs($actor)
+            ->getJson(route('notification.table', $query))
+            ->assertJsonPath('data.total', $unfiltered === null ? 2 : 1)
+            ->assertJsonPath('summary.unfiltered', $unfiltered);
+    })->with([
+        'no filter' => [[], null],
+        'outstanding readers' => [['state' => 'unread'], 2],
+        'type' => [['type' => 'alert'], 2],
+    ]);
 });
 
 describe('export', function () {

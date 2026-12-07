@@ -143,6 +143,18 @@ describe('table', function () {
     it('forbids the rows without log-operator.read', function () {
         $this->actingAs(operatorLogActor(['log-viewer.read']))->getJson(route('log-operator.table'))->assertForbidden();
     });
+
+    it('reports the unfiltered row count only while a search or filter is active', function () {
+        $actor = operatorLogActor();
+        operatorLogRow(['event' => 'login', 'ip' => '10.0.0.1']);
+        operatorLogRow(['event' => 'updated', 'ip' => '10.0.0.2']);
+        $rows = OperatorLog::query()->count();
+
+        $this->actingAs($actor)->getJson(route('log-operator.table'))->assertJsonPath('summary.unfiltered', null);
+        $this->actingAs($actor)->getJson(route('log-operator.table', ['event' => 'login']))
+            ->assertJsonPath('data.total', OperatorLog::query()->where('event', 'login')->count())
+            ->assertJsonPath('summary.unfiltered', $rows);
+    });
 });
 
 describe('export', function () {

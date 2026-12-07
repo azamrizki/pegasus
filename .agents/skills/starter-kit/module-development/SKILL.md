@@ -92,7 +92,7 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
 | Method | Path | Name | Gate | Returns |
 |---|---|---|---|---|
 | GET | `/{slug}` | index | `{slug}.read` | Inertia page, rows fetched by the table |
-| GET | `/{slug}/table` | table | `{slug}.read` | JSON `{ success: true, data: <LengthAwarePaginator> }` |
+| GET | `/{slug}/table` | table | `{slug}.read` | JSON `{ success: true, data: <LengthAwarePaginator>, summary: { unfiltered, totals } }` |
 | GET | `/{slug}/export` | export | `{slug}.read` | CSV/XLSX download (`?format=csv\|xlsx`) |
 | GET | `/{slug}/create` | create | `{slug}.create` | Inertia form |
 | POST | `/{slug}` | store | `{slug}.create` | redirect to index with flash |
@@ -115,10 +115,13 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
 
 - `XTableRequest` validates `search`, filters, `sortColumn`, `sortDir`, `page`, `perPage` (default `PER_PAGE = 25`, max 500)
   and `format`; copy `modules/Role/app/Http/Requests/RoleTableRequest.php`.
-- One action builds the query (`XTableQuery::handle(array $filters): Builder`), sorting through
+- One action builds the query (`XTableQuery::handle(array $filters): Builder`, every filter key optional and skipped when missing), sorting through
   `App\Support\TableSort::apply($query, $filters, self::SORTABLE, '<default column>')` — a whitelist, never `orderBy($input)`.
   Another action paginates it (`PaginateX`). Table and export share the query action.
-- The controller wraps the paginator: `response()->json(['success' => true, 'data' => $rows])`. The page consumes it with
+- The service adds `tableSummary(array $filters): array` through `App\Services\TableSummaryService::summary(fn (array $filters): Builder => <XTableQuery>, $filters, $sums)`:
+  `unfiltered` = row count without search/filters, archive switch kept (null when none is active); `totals` = SUM of the whitelisted
+  `$sums` columns over the filtered rows (`{}` when none).
+- The controller wraps both: `response()->json(['success' => true, 'data' => $rows, 'summary' => $summary])`. The page consumes it with
   `useTable()` + `<DataTable>` (`resources/frontend/composables/useTable.svelte.ts`, docblock example in
   `resources/frontend/components/table/DataTable.svelte`).
 - Export through `App\Services\TableExportService::download(self::SLUG, $query, $columns, $format)`: columns are

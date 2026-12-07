@@ -32,16 +32,20 @@ class ModuleGroupController extends Controller
     }
 
     /**
-     * One page of rows as `{ success: true, data: <paginator> }`.
+     * One page of rows with the table summary, as `{ success: true, data: <paginator>, summary: {unfiltered, totals} }`.
      */
     public function table(TableRequest $request): JsonResponse
     {
         $rows = $this->moduleGroupService
             ->table($request->filters(), $request->perPage());
 
+        $summary = $this->moduleGroupService
+            ->tableSummary($request->filters());
+
         return response()->json([
             'success' => true,
             'data' => $rows,
+            'summary' => $summary,
         ]);
     }
 

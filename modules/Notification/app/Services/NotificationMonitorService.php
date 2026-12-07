@@ -8,8 +8,10 @@ use App\Models\Operator;
 use App\Services\ActivityLogService;
 use App\Services\NotificationService;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Notification\Actions\CountRecipients;
 use Modules\Notification\Actions\DeleteNotification;
@@ -26,7 +28,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * that was emitted, reports how far each one reached (how many operators opened a global broadcast, which
  * targeted messages are still unread), sends new ones through {@see NotificationService} and deletes them.
  *
- * @phpstan-type TableFilters array{search: string|null, type: string|null, target: string|null, unread: bool, sortColumn: string|null, sortDir: string|null}
+ * @phpstan-type TableFilters array{search: string|null, type: string|null, target: string|null, unread: true|null, sortColumn: string|null, sortDir: string|null}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
  * @phpstan-type TableRow array{id: int, type: string, icon: string, title: string, description: string|null, link: string|null, target: string, recipient: string|null, reads_count: int, audience: int, created_at: string|null}
  * @phpstan-type Stats array{total: int, last_24h: int, recipients: int, global_total: int, global_reads: int, global_deliveries: int, global_pending: int, global_read_rate: float, global_fully_read: int, operator_total: int, operator_unread: int, operator_read: int, by_type: list<array{type: string, count: int}>}
  * @phpstan-type Member array{id: int, name: string, username: string|null, read_at?: string|null}
@@ -51,6 +56,7 @@ final readonly class NotificationMonitorService
     public function __construct(
         private NotificationService $notificationService,
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
         private ActivityLogService $activityLogService,
         private ConnectionInterface $connectionInterface,
         private Translator $translator,
@@ -81,6 +87,27 @@ final readonly class NotificationMonitorService
             ->handle($query, $perPage);
 
         return $page->through(fn (Notification $notification): array => $this->tableRow($notification, $recipients));
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        $query = function (array $queryFilters): Builder {
+            $recipients = $this->countRecipients
+                ->handle();
+
+            return $this->notificationTableQuery
+                ->handle($queryFilters, $recipients);
+        };
+
+        return $this->tableSummaryService
+            ->summary($query, $filters);
     }
 
     /**

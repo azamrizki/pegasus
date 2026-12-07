@@ -90,6 +90,20 @@ describe('table', function () {
             ->assertJsonPath('data.total', 1)
             ->assertJsonPath('data.data.0.alias', 'gone');
     });
+
+    it('reports the unfiltered row count only while a search or filter is active', function (array $query, ?int $unfiltered) {
+        menuGroup(['alias' => 'access', 'label' => 'Access']);
+        menuGroup(['alias' => 'audit', 'label' => 'Audit', 'active' => false]);
+        menuGroup(['alias' => 'gone'])->delete();
+
+        $this->actingAs($this->admin)
+            ->getJson(route('module-group.table', $query))
+            ->assertJsonPath('summary.unfiltered', $unfiltered);
+    })->with([
+        'no filter' => [[], null],
+        'search' => [['search' => 'aud'], 2],
+        'archive' => [['archive' => '1', 'active' => '1'], 1],
+    ]);
 });
 
 describe('export', function () {

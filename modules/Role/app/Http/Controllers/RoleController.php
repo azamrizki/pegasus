@@ -37,16 +37,20 @@ class RoleController extends Controller
     }
 
     /**
-     * One page of the role DataTable.
+     * One page of the role DataTable, with the table summary.
      */
     public function table(RoleTableRequest $request, #[CurrentUser] Operator $actor): JsonResponse
     {
         $rows = $this->roleService
             ->table($actor, $request->filters(), $request->perPage());
 
+        $summary = $this->roleService
+            ->tableSummary($request->filters());
+
         return response()->json([
             'success' => true,
             'data' => $rows,
+            'summary' => $summary,
         ]);
     }
 

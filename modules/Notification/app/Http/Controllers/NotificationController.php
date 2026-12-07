@@ -39,16 +39,20 @@ class NotificationController extends Controller
     }
 
     /**
-     * One page of the notification DataTable.
+     * One page of the notification DataTable, with the table summary.
      */
     public function table(NotificationTableRequest $request): JsonResponse
     {
         $rows = $this->notificationMonitorService
             ->table($request->filters(), $request->perPage());
 
+        $summary = $this->notificationMonitorService
+            ->tableSummary($request->filters());
+
         return response()->json([
             'success' => true,
             'data' => $rows,
+            'summary' => $summary,
         ]);
     }
 

@@ -33,16 +33,20 @@ class PermissionController extends Controller
     }
 
     /**
-     * One page of the permission DataTable.
+     * One page of the permission DataTable, with the table summary.
      */
     public function table(PermissionTableRequest $request): JsonResponse
     {
         $rows = $this->permissionService
             ->table($request->filters(), $request->perPage());
 
+        $summary = $this->permissionService
+            ->tableSummary($request->filters());
+
         return response()->json([
             'success' => true,
             'data' => $rows,
+            'summary' => $summary,
         ]);
     }
 

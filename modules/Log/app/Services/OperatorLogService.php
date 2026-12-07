@@ -5,7 +5,9 @@ namespace Modules\Log\Services;
 use App\Models\Operator;
 use App\Models\OperatorLog;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use App\Support\UserAgent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\ArrayObject;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Log\Actions\OperatorLogAuthors;
@@ -19,6 +21,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * exports it, and shapes each row for the detail drawer (before/after diff, context).
  *
  * @phpstan-type TableFilters array{search: string|null, event: string|null, operator_id: int|null, date_from: string|null, date_to: string|null, sortColumn: string|null, sortDir: string|null}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
  * @phpstan-type Change array{field: string, before: string|null, after: string|null, changed: bool}
  * @phpstan-type TableRow array{id: int, created_at: string|null, event: string, ip: string|null, user_agent: string|null, browser: string|null, os: string|null, operator: array{id: int, username: string, fullname: string|null}|null, subject: array{type: string, name: string, id: int|null}|null, changes: list<Change>, context: string|null}
  * @phpstan-type FilterOptions array{events: list<string>, operators: list<array{id: int, label: string}>}
@@ -30,6 +35,7 @@ final readonly class OperatorLogService
 
     public function __construct(
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
         private OperatorLogTableQuery $operatorLogTableQuery,
         private PaginateOperatorLogs $paginateOperatorLogs,
         private OperatorLogEvents $operatorLogEvents,
@@ -71,6 +77,20 @@ final readonly class OperatorLogService
         return $this->paginateOperatorLogs
             ->handle($query, $perPage)
             ->through(fn (OperatorLog $log): array => $this->tableRow($log));
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->operatorLogTableQuery
+                ->handle($queryFilters), $filters);
     }
 
     /**

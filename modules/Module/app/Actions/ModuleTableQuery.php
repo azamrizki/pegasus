@@ -18,19 +18,21 @@ final class ModuleTableQuery
      * Live or archived entries with their group and parent label, narrowed by the search text
      * (name, label or URL) and the active filter, in the requested order (menu order by default).
      *
-     * @param  array{search: string|null, active: bool|null, archive: bool, sortColumn: string|null, sortDir: string|null}  $filters
+     * @param  array{search?: string|null, active?: bool|null, archive?: bool, sortColumn?: string|null, sortDir?: string|null}  $filters
      * @return Builder<Module>
      */
     public function handle(array $filters): Builder
     {
+        $search = $filters['search'] ?? null;
+        $active = $filters['active'] ?? null;
         $query = Module::query()
             ->with(['group:id,label', 'parent:id,label'])
-            ->when($filters['archive'], fn (Builder $query) => $query->onlyTrashed())
-            ->when($filters['search'] !== null, fn (Builder $query) => $query->where(fn (Builder $query) => $query
-                ->whereLike('name', "%{$filters['search']}%")
-                ->orWhereLike('label', "%{$filters['search']}%")
-                ->orWhereLike('url', "%{$filters['search']}%")))
-            ->when($filters['active'] !== null, fn (Builder $query) => $query->where('active', $filters['active']));
+            ->when($filters['archive'] ?? false, fn (Builder $query) => $query->onlyTrashed())
+            ->when($search !== null, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereLike('name', "%{$search}%")
+                ->orWhereLike('label', "%{$search}%")
+                ->orWhereLike('url', "%{$search}%")))
+            ->when($active !== null, fn (Builder $query) => $query->where('active', $active));
 
         return TableSort::apply($query, $filters, self::SORTABLE, 'order');
     }

@@ -9,9 +9,11 @@ use App\Models\Role;
 use App\Services\ActivityLogService;
 use App\Services\RbacService;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Modules\Role\Actions\CreateRole;
@@ -28,6 +30,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * holds everything.
  *
  * @phpstan-type TableFilters array{search: string|null, requires_2fa: bool|null, sortColumn: string|null, sortDir: string|null}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
  * @phpstan-type RoleData array{name: string, requires_2fa: bool, permissions: list<string>}
  * @phpstan-type PermissionSummary array<string, string>
  * @phpstan-type TableRow array{id: int, name: string, guard_name: string, requires_2fa: bool, operators_count: int, permissions_summary: PermissionSummary, active: bool, manageable: bool, created_at: string|null, updated_at: string|null}
@@ -42,6 +47,7 @@ final readonly class RoleService
     public function __construct(
         private RbacService $rbacService,
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
         private ActivityLogService $activityLogService,
         private ConnectionInterface $connectionInterface,
         private Translator $translator,
@@ -71,6 +77,20 @@ final readonly class RoleService
             ->handle(RbacService::MODULE_ACTIONS);
 
         return $page->through(fn (Role $role): array => $this->tableRow($actor, $role, $totals));
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->roleTableQuery
+                ->handle($queryFilters), $filters);
     }
 
     /**

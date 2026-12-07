@@ -15,16 +15,16 @@ final class PermissionTableQuery
     public const SORTABLE = ['id', 'name', 'guard_name', 'created_at', 'updated_at'];
 
     /**
-     * Permissions matching the filters, sorted. The action filter matches the name suffix (`operator.read`).
+     * Permissions matching the filters (a missing or null one is skipped), sorted. The action filter matches the name suffix (`operator.read`).
      *
-     * @param  array{search: string|null, action: string|null, sortColumn: string|null, sortDir: string|null}  $filters
+     * @param  array{search?: string|null, action?: string|null, sortColumn?: string|null, sortDir?: string|null}  $filters
      * @return Builder<Permission>
      */
     public function handle(array $filters): Builder
     {
         $query = Permission::query()
-            ->when($filters['search'], fn (Builder $query, string $search) => $query->whereLike('name', "%{$search}%"))
-            ->when($filters['action'], fn (Builder $query, string $action) => $query->whereLike('name', "%.{$action}"));
+            ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->whereLike('name', "%{$search}%"))
+            ->when($filters['action'] ?? null, fn (Builder $query, string $action) => $query->whereLike('name', "%.{$action}"));
 
         return TableSort::apply($query, $filters, self::SORTABLE, 'name');
     }

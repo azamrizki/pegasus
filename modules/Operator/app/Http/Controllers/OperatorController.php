@@ -38,16 +38,20 @@ class OperatorController extends Controller
     }
 
     /**
-     * One page of rows for the DataTable.
+     * One page of rows for the DataTable, with the table summary.
      */
     public function table(OperatorTableRequest $request): JsonResponse
     {
         $rows = $this->operatorService
             ->table($request->filters(), $request->perPage());
 
+        $summary = $this->operatorService
+            ->tableSummary($request->filters());
+
         return response()->json([
             'success' => true,
             'data' => $rows,
+            'summary' => $summary,
         ]);
     }
 

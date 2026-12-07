@@ -71,6 +71,18 @@ describe('table', function () {
             ->assertUnprocessable()
             ->assertJsonValidationErrors('action');
     });
+
+    it('reports the unfiltered row count only while a search or filter is active', function () {
+        $actor = permissionActor(['permission.read']);
+        foreach (['report.read', 'report.delete'] as $name) {
+            Permission::findOrCreate($name);
+        }
+
+        $this->actingAs($actor)->getJson(route('permission.table'))->assertJsonPath('summary.unfiltered', null);
+        $this->actingAs($actor)->getJson(route('permission.table', ['action' => 'delete']))
+            ->assertJsonPath('data.total', 1)
+            ->assertJsonPath('summary.unfiltered', 3);
+    });
 });
 
 describe('export', function () {

@@ -17,21 +17,21 @@ final class OperatorLogTableQuery
     public const SORTABLE = ['id', 'created_at', 'ip', 'event', 'subject_type'];
 
     /**
-     * Log rows matching the filters, newest first unless asked otherwise, with their operator (archived
+     * Log rows matching the filters (a missing or null one is skipped), newest first unless asked otherwise, with their operator (archived
      * operators included, so old rows keep their author).
      *
-     * @param  array{search: string|null, event: string|null, operator_id: int|null, date_from: string|null, date_to: string|null, sortColumn: string|null, sortDir: string|null}  $filters
+     * @param  array{search?: string|null, event?: string|null, operator_id?: int|null, date_from?: string|null, date_to?: string|null, sortColumn?: string|null, sortDir?: string|null}  $filters
      * @return Builder<OperatorLog>
      */
     public function handle(array $filters): Builder
     {
         $query = OperatorLog::query()
             ->with(['operator' => fn (BelongsTo $operator) => $operator->withTrashed()->select(['id', 'username', 'fullname'])])
-            ->when($filters['event'], fn (Builder $query, string $event) => $query->where('event', $event))
-            ->when($filters['operator_id'], fn (Builder $query, int $operatorId) => $query->where('operator_id', $operatorId))
-            ->when($filters['date_from'], fn (Builder $query, string $from) => $query->where('created_at', '>=', CarbonImmutable::parse($from)->startOfDay()))
-            ->when($filters['date_to'], fn (Builder $query, string $to) => $query->where('created_at', '<=', CarbonImmutable::parse($to)->endOfDay()))
-            ->when($filters['search'], fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
+            ->when($filters['event'] ?? null, fn (Builder $query, string $event) => $query->where('event', $event))
+            ->when($filters['operator_id'] ?? null, fn (Builder $query, int $operatorId) => $query->where('operator_id', $operatorId))
+            ->when($filters['date_from'] ?? null, fn (Builder $query, string $from) => $query->where('created_at', '>=', CarbonImmutable::parse($from)->startOfDay()))
+            ->when($filters['date_to'] ?? null, fn (Builder $query, string $to) => $query->where('created_at', '<=', CarbonImmutable::parse($to)->endOfDay()))
+            ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
                 ->whereLike('ip', "%{$search}%")
                 ->orWhereLike('event', "%{$search}%")
                 ->orWhereLike('subject_type', "%{$search}%")

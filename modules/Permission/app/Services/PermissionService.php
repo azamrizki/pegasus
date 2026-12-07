@@ -6,7 +6,9 @@ use App\Models\Permission;
 use App\Services\ActivityLogService;
 use App\Services\RbacService;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Permission\Actions\CreatePermission;
 use Modules\Permission\Actions\DeletePermission;
@@ -20,6 +22,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * so gates and grant scopes see it on the next check, and is written to the audit trail.
  *
  * @phpstan-type TableFilters array{search: string|null, action: string|null, sortColumn: string|null, sortDir: string|null}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
  */
 final readonly class PermissionService
 {
@@ -29,6 +33,7 @@ final readonly class PermissionService
     public function __construct(
         private RbacService $rbacService,
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
         private ActivityLogService $activityLogService,
         private ConnectionInterface $connectionInterface,
         private PermissionTableQuery $permissionTableQuery,
@@ -51,6 +56,20 @@ final readonly class PermissionService
 
         return $this->paginatePermissions
             ->handle($query, $perPage);
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->permissionTableQuery
+                ->handle($queryFilters), $filters);
     }
 
     /**

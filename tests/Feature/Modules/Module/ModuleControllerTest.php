@@ -167,6 +167,22 @@ describe('table', function () {
             ->getJson(route('module.table', ['sortColumn' => 'password']))
             ->assertJsonPath('data.data.0.alias', 'first');
     });
+
+    it('reports the unfiltered row count, archive switch kept, only while a search or filter is active', function (array $query, ?int $unfiltered) {
+        menuEntry(['alias' => 'operator', 'label' => 'Operators']);
+        menuEntry(['alias' => 'role', 'label' => 'Roles', 'active' => false]);
+        menuEntry(['alias' => 'gone'])->delete();
+
+        $this->actingAs($this->admin)
+            ->getJson(route('module.table', $query))
+            ->assertJsonPath('summary.unfiltered', $unfiltered)
+            ->assertJsonPath('summary.totals', []);
+    })->with([
+        'no filter' => [[], null],
+        'search' => [['search' => 'roles'], 2],
+        'status' => [['active' => '1'], 2],
+        'archive' => [['archive' => '1', 'search' => 'nothing'], 1],
+    ]);
 });
 
 describe('export', function () {

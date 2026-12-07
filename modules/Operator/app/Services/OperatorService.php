@@ -8,10 +8,12 @@ use App\Models\Role;
 use App\Services\ActivityLogService;
 use App\Services\RbacService;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Operator\Actions\CreateOperator;
@@ -37,6 +39,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * @phpstan-type TableFilters array{search?: string|null, archive?: bool|null, active?: bool|null, sortColumn?: string|null, sortDir?: string|null}
  * @phpstan-type CreateData array{username: string, password: string, role: string|null, permissions: list<string>, fullname: string|null, email: string|null, phone: string|null, active: bool}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
  * @phpstan-type UpdateData array{role: string, permissions: list<string>, password: string|null, fullname: string|null, email: string|null, phone: string|null, active: bool, blocked: bool, blocked_reason: string|null}
  */
 final readonly class OperatorService
@@ -60,6 +65,7 @@ final readonly class OperatorService
         private RestoreOperator $restoreOperator,
         private RbacService $rbacService,
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
         private ActivityLogService $activityLogService,
         private Translator $translator,
         private ConnectionInterface $connectionInterface,
@@ -78,6 +84,20 @@ final readonly class OperatorService
 
         return $this->paginateOperators
             ->handle($query, $perPage);
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->operatorTableQuery
+                ->handle($queryFilters), $filters);
     }
 
     /**

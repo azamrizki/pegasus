@@ -11,8 +11,10 @@ use App\Services\ActivityLogService;
 use App\Services\MenuService;
 use App\Services\RbacService;
 use App\Services\TableExportService;
+use App\Services\TableSummaryService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Module\Actions\ConvertModuleToParent;
@@ -39,6 +41,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * updates (the order) do both here.
  *
  * @phpstan-type TableFilters array{search: string|null, active: bool|null, archive: bool, sortColumn: string|null, sortDir: string|null}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
  * @phpstan-type ModuleData array{parent_id: int|null, module_groups_id: int|null, name: string, label: string, icon: string|null, url: string|null, route_name: string|null, permission: list<string>, external: bool, active: bool}
  * @phpstan-type Option array{id: int, label: string}
  * @phpstan-type SortItem array{id: int, label: string, icon: string|null}
@@ -65,6 +70,7 @@ final readonly class ModuleService
         private SaveMenuOrder $saveMenuOrder,
         private RbacService $rbacService,
         private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
         private ActivityLogService $activityLogService,
         private MenuService $menuService,
         private ConnectionInterface $connectionInterface,
@@ -83,6 +89,20 @@ final readonly class ModuleService
 
         return $this->paginateTable
             ->handle($query, $perPage);
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->moduleTableQuery
+                ->handle($queryFilters), $filters);
     }
 
     /**

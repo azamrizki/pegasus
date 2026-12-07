@@ -33,16 +33,20 @@ class OperatorLogController extends Controller
     }
 
     /**
-     * One page of the operator log DataTable.
+     * One page of the operator log DataTable, with the table summary.
      */
     public function table(OperatorLogTableRequest $request): JsonResponse
     {
         $rows = $this->operatorLogService
             ->table($request->filters(), $request->perPage());
 
+        $summary = $this->operatorLogService
+            ->tableSummary($request->filters());
+
         return response()->json([
             'success' => true,
             'data' => $rows,
+            'summary' => $summary,
         ]);
     }
 
