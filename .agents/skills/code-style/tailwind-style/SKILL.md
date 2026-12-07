@@ -116,6 +116,6 @@ resources/assets/css/
 Every command must finish with zero errors and zero warnings.
 
 ```sh
-npm run check   # vp check covers .css formatting
-npm run build   # Tailwind compiles every @apply; an unknown utility fails the build
+pnpm run check   # vp check covers .css formatting
+pnpm run build   # Tailwind compiles every @apply; an unknown utility fails the build
 ```

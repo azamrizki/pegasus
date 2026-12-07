@@ -163,4 +163,4 @@ page header matters. Cover per action: renders/redirects, `assertForbidden()` wi
 - [ ] FormRequests with typed getters; RBAC option lists validated with `Rule::in()` (see the `rbac` skill)
 - [ ] `ModuleSeeder` entry, seeders run; strings in both `lang/en` and `lang/id`
 - [ ] module CSS imported in `app.css`; tests at the class path
-- [ ] `composer test`, `npm run check`, `npm run types:check`
+- [ ] `composer test`, `pnpm run check`, `pnpm run types:check`

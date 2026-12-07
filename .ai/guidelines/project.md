@@ -34,4 +34,4 @@ Skills live in `.agents/skills/<group>/<skill>/SKILL.md`. You MUST activate the 
 ## Checks
 
 - PHP: `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse`, `php artisan test --compact` (includes `tests/Unit/Architecture`, which enforces the dependency naming and line-break rules).
-- Frontend: `npm run types:check`, `npm run check`, `npm run build:ssr` (SSR is on: no browser APIs at init or in teardown).
+- Frontend: `pnpm run types:check`, `pnpm run check`, `pnpm run build:ssr` (SSR is on: no browser APIs at init or in teardown).

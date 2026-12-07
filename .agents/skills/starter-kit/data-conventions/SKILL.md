@@ -108,5 +108,5 @@ With `BUCKET_*` empty the module answers 500.
 ```sh
 php artisan test --compact --filter=<Class>Test   # dates as Y-m-d H:i:s, the audit row, the notification, the cache flush
 composer test                                     # pint, phpstan, the whole suite
-npm run types:check                               # pages show backend dates verbatim
+pnpm run types:check                               # pages show backend dates verbatim
 ```

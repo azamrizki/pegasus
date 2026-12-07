@@ -111,7 +111,7 @@ FileManagerController.download.url({ query: { path: entry.path } });
   `@/frontend/actions/Modules/<Module>/Http/Controllers/...`. Named-route functions exist in
   `@/frontend/routes/...`; the code uses the controller actions.
 - `resources/frontend/{actions,routes,wayfinder}` are generated (git-ignored, never edited). The Vite plugin
-  regenerates them on `npm run dev` / `npm run build`; after changing routes without Vite running, run
+  regenerates them on `pnpm run dev` / `pnpm run build`; after changing routes without Vite running, run
   `php artisan wayfinder:generate --path=resources/frontend --with-form`.
 
 ## Navigation and forms
@@ -180,7 +180,7 @@ SSR is on (`config/inertia.php`): every page and layout also renders in Node, wh
 - Server and client must render the same markup: no `Date.now()`, `Math.random()` or browser locale
   formatting in the render; such values come from props or are set in `onMount`. Content fetched in the
   browser starts as a skeleton (Dashboard chart).
-- After changing code that runs during render, check the SSR bundle: `npm run build:ssr`, then
+- After changing code that runs during render, check the SSR bundle: `pnpm run build:ssr`, then
   `node bootstrap/ssr/app.js` and load the page.
 
 ## Verification
@@ -188,7 +188,7 @@ SSR is on (`config/inertia.php`): every page and layout also renders in Node, wh
 Every command must finish with zero errors and zero warnings.
 
 ```sh
-npm run types:check                       # props, Wayfinder imports, composables
+pnpm run types:check                       # props, Wayfinder imports, composables
 php artisan test --compact --filter=<Name> # assertInertia on the page and its props
-npm run build:ssr && node bootstrap/ssr/app.js   # then load the page with INERTIA_SSR_ENABLED=true
+pnpm run build:ssr && node bootstrap/ssr/app.js   # then load the page with INERTIA_SSR_ENABLED=true
 ```

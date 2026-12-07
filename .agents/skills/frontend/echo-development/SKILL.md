@@ -103,7 +103,7 @@ php artisan channel:list
 Install Echo and Pusher JS:
 
 ```bash
-npm install --save-dev laravel-echo pusher-js
+pnpm add -D laravel-echo pusher-js
 ```
 
 <!-- Echo Client Configuration -->

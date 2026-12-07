@@ -58,7 +58,7 @@ resources/frontend/composables/               shared behaviour (runes) used by s
 
 ## SSR safety
 
-Pages are server-rendered (`npm run build:ssr`), and `onDestroy` and teardown functions also run on the server. In teardown code:
+Pages are server-rendered (`pnpm run build:ssr`), and `onDestroy` and teardown functions also run on the server. In teardown code:
 
 - Never touch `window`, `document` or `requestAnimationFrame` / `cancelAnimationFrame`. Put browser-only cleanup in the cleanup returned by `onMount` / `$effect` / an attachment, which never runs on the server (`TooltipTrigger.svelte`).
 - Clear timers with the global `clearTimeout(timer)` / `clearInterval(timer)`, never `window.clearTimeout` (`Tooltip.svelte`, `tooltip/provider.ts`).
@@ -129,7 +129,7 @@ Positioned content (popover, tooltip, hover-card, menus, select popper mode) ren
 
 Required before you report done.
 
-1. `npm run types:check` and `npm run check` (vp lint + format; `npm run check:fix` fixes what it can): zero errors and zero warnings. Run them from the project root.
+1. `pnpm run types:check` and `pnpm run check` (vp lint + format; `pnpm run check:fix` fixes what it can): zero errors and zero warnings. Run them from the project root.
 2. Open `/components?example=<example-id>` next to `https://ui.shadcn.com/view/new-york-v4/<example-id>` in light and dark and check they look and behave the same, overlays open as well as closed, blocks at a narrow and a wide viewport.
-3. For a component with timers, overlays or teardown code, check the SSR build: `npm run build:ssr`, then render a page using it with SSR on.
-4. When several agents work in the same checkout, do **not** run `npm run build` / `npm run build:ssr` (they share `public/build` and `bootstrap/ssr`). Do not commit unless asked.
+3. For a component with timers, overlays or teardown code, check the SSR build: `pnpm run build:ssr`, then render a page using it with SSR on.
+4. When several agents work in the same checkout, do **not** run `pnpm run build` / `pnpm run build:ssr` (they share `public/build` and `bootstrap/ssr`). Do not commit unless asked.

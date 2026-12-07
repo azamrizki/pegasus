@@ -76,13 +76,13 @@ reads when editing by hand:
 ## Verification (before a release)
 
 ```bash
-composer ci:check        # npm run check (vp lint + format) + npm run types:check (svelte-check) + composer test
-npm run build:ssr        # client and SSR bundles
+composer ci:check        # pnpm run check (vp lint + format) + pnpm run types:check (svelte-check) + composer test
+pnpm run build:ssr        # client and SSR bundles
 ```
 
 - `composer test` = `config:clear`, `pint --parallel --test`, `phpstan analyse` (level 7), `php artisan test`. Fix formatting with
   `composer lint`.
-- `npm run check:fix` fixes lint/format; `vp fmt` does not format `.svelte` files, so review those by hand.
+- `pnpm run check:fix` fixes lint/format; `vp fmt` does not format `.svelte` files, so review those by hand.
 - New lang keys: run the parity check from the `i18n` skill.
 
 ## After a deploy

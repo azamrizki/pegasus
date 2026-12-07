@@ -110,8 +110,8 @@ their own areas; keep the standard ones above for everything else.
 ## Formatting
 
 `vp fmt` (the `fmt` block in `vite.config.ts`) formats TS, JS and CSS: 4 spaces, single quotes,
-semicolons, print width 120. `npm run check` fails on unformatted files; `npm run check:fix` or
-`npx vp fmt <files>` fixes them. `vp lint` runs type-aware with warnings denied (the `lint` block).
+semicolons, print width 120. `pnpm run check` fails on unformatted files; `pnpm run check:fix` or
+`pnpm exec vp fmt <files>` fixes them. `vp lint` runs type-aware with warnings denied (the `lint` block).
 
 `vp fmt` does not touch `.svelte` or `.md` files. In a `.svelte` `<script>` write the same style by hand:
 4-space indentation (markup too), single quotes, semicolons, trailing commas in multi-line literals, no
@@ -130,7 +130,7 @@ const table = useTable<Row>({
 Every command must finish with zero errors and zero warnings.
 
 ```sh
-npm run types:check   # svelte-check, includes .ts modules
-npm run check         # vp check: lint (type-aware) + format check
-npm run check:fix     # the same, fixing what it can
+pnpm run types:check   # svelte-check, includes .ts modules
+pnpm run check         # vp check: lint (type-aware) + format check
+pnpm run check:fix     # the same, fixing what it can
 ```

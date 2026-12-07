@@ -16,7 +16,7 @@ the `tailwind-style` skill. Components under `resources/frontend/components/ui/`
 
 - The project runs Svelte 5 (installed 5.59.x, `"svelte": "^5.16.0"` in `package.json`). No Svelte 3/4
   package, no downgrade, no legacy-mode component. Never lower the range; raising it is fine.
-- Before adding a Svelte library, check `npm view <package> peerDependencies`: reject it when `svelte`
+- Before adding a Svelte library, check `pnpm view <package> peerDependencies`: reject it when `svelte`
   does not include `^5`. Do not force a mismatch with `overrides` or `--force`. New dependencies need the
   owner's approval anyway.
 - Every component is in runes mode. The legacy syntax is forbidden in new code and must be replaced in any
@@ -171,7 +171,7 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
 Every command must finish with zero errors and zero warnings.
 
 ```sh
-npm run types:check   # svelte-check over resources/frontend and modules/*/views
-npm run check         # vp check: lint + format check of TS, JS, CSS (not .svelte: format by hand)
-npm run build:ssr     # after any change to code that runs during render
+pnpm run types:check   # svelte-check over resources/frontend and modules/*/views
+pnpm run check         # vp check: lint + format check of TS, JS, CSS (not .svelte: format by hand)
+pnpm run build:ssr     # after any change to code that runs during render
 ```
