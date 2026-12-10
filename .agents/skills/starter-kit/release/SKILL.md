@@ -61,6 +61,9 @@ reads when editing by hand:
 
 ## Verification (before a release)
 
+This is the only place the full suite runs: an ordinary task checks only the scope of its change (`.ai/guidelines/project.md`,
+"Checks"), a version release or a public release runs everything below.
+
 ```bash
 composer ci:check        # pnpm run check (vp lint + format) + pnpm run types:check (svelte-check) + composer test
 pnpm run build:ssr        # client and SSR bundles

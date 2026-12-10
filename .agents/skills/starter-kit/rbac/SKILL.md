@@ -127,5 +127,5 @@ scope is rejected by validation **and** refused by the service, and that a super
 ```sh
 php artisan test --compact --filter=RbacServiceTest           # the authority itself
 php artisan test --compact --filter=<Module>ControllerTest     # 403 without the permission, containment on grant forms
-composer test                                                 # pint, phpstan, the whole suite
+composer test                                                 # before a release only: pint, phpstan, the whole suite
 ```

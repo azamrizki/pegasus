@@ -150,11 +150,12 @@ Follow the `testing-best-practices` skill. In this project:
 
 ## Verification
 
-Every command must finish with zero errors and zero warnings.
+Every command must finish with zero errors and zero warnings. Per task run only the scope of the change; `composer test`
+(the whole suite) runs before a release only (the `release` skill).
 
 ```sh
 vendor/bin/pint --dirty --format agent      # format the files you changed
-vendor/bin/phpstan analyse                  # level 7, no baseline
-php artisan test --compact --filter=<Name>  # while iterating; includes tests/Unit/Architecture
-composer test                               # pint --test, phpstan, pest
+vendor/bin/phpstan analyse <changed paths>  # level 7, no baseline
+php artisan test --compact --filter=<Name>  # the tests of the changed classes (+ --filter=Architecture)
+composer test                               # before a release only: pint --test, phpstan, the whole suite
 ```

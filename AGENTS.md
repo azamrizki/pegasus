@@ -34,10 +34,13 @@ Skills live in `.agents/skills/<group>/<skill>/SKILL.md`. You MUST activate the 
 - A new skill goes in the group it belongs to, in its own kebab-case folder (the folder name is the skill ID, unique across groups). Project skills share one shape: front matter with `name` (= folder) and a quoted `description` (`<what>. Use when … Triggers: …`), a short intro naming the neighbouring skills, `## <Topic> (PATENT RULE)` headings opened by the rule in bold, references to other skills by ID (`` the `rbac` skill ``), and a `## Verification` section.
 - No other `.md` files directly in `.agents/skills/`: they would be read as skills.
 
-## Checks
+## Checks (PATENT RULE)
 
-- PHP: `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse`, `php artisan test --compact` (includes `tests/Unit/Architecture`, which enforces the dependency naming and line-break rules).
-- Frontend: `pnpm run types:check`, `pnpm run check`, `pnpm run build:ssr` (SSR is on: no browser APIs at init or in teardown).
+**Per task, check only the scope of the change; the full suite runs before a release.** A full run takes long, so it is not repeated on every task.
+
+- Per task, PHP: `vendor/bin/pint --dirty --format agent`, `vendor/bin/phpstan analyse <changed paths>`, `php artisan test --compact --filter=<Name>` for the tests of the changed classes (add `--filter=Architecture` when a Service, Action, Controller or Middleware changed: `tests/Unit/Architecture` enforces the dependency naming and line-break rules).
+- Per task, frontend (only when it changed): `pnpm run types:check`, `pnpm run check`; `pnpm run build:ssr` when code that runs during render changed (SSR is on: no browser APIs at init or in teardown).
+- Before a version release or a public release only: the full suite, `composer ci:check` (`composer test` + lint + types) and `pnpm run build:ssr` (the `release` skill).
 
 === foundation rules ===
 

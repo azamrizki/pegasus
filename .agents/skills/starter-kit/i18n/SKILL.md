@@ -102,5 +102,5 @@ Add it to `app.supported_locales`, create `lang/<locale>/` with every file and k
 ## Verification
 
 - The parity check from "Single source" prints nothing.
-- `php artisan test --compact --filter=Lang` passes, then `composer test`.
+- `php artisan test --compact --filter=Lang` passes (`composer test`, the whole suite, runs before a release only).
 - New keys show translated in both locales (switch in the Topbar); a raw key on screen means a missing entry.

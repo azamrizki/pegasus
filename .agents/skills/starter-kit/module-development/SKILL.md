@@ -169,4 +169,5 @@ page header matters. Cover per action: renders/redirects, `assertForbidden()` wi
 - [ ] FormRequests with typed getters; RBAC option lists validated with `Rule::in()` (see the `rbac` skill)
 - [ ] `ModuleSeeder` entry, seeders run; strings in both `lang/en` and `lang/id`
 - [ ] module CSS imported in `app.css`; tests at the class path
-- [ ] `composer test`, `pnpm run check`, `pnpm run types:check`
+- [ ] `php artisan test --compact --filter=<Name>` for the module's tests, `pnpm run check`, `pnpm run types:check` (`composer test`
+      runs before a release only)
