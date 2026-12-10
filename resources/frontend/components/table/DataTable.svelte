@@ -146,7 +146,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
         searchPlaceholder?: string;
         /** offer CSV / Excel downloads from `<url>/export` in the share menu */
         exportable?: boolean;
-        /** show the "Archived" switch (soft-deleting modules) */
+        /** show the "Archived" switch (soft-deleting modules): in the filter panel's footer, in the toolbar without one */
         archivable?: boolean;
         /** add a checkbox column and the bulk bar */
         selectable?: boolean;
@@ -543,7 +543,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
 {:else}
     <div class={['data-table', className]}>
         {#if filters}
-            <DataTableFilters {table} fields={filters} hint={filterHint} />
+            <DataTableFilters {table} fields={filters} hint={filterHint} {archivable} />
         {/if}
         {#if table.chips.length}
             <DataTableChips {table} />
@@ -551,40 +551,42 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
 
         <section class="data-table-card" data-loading={table.loading && table.loaded}>
             <div class="data-table-sticky">
-                {#if table.loading}
-                    <div class="data-table-progress" role="progressbar" aria-label={t('table.reload')}><i></i></div>
-                {/if}
-                <DataTableToolbar
-                    {table}
-                    {columns}
-                    {searchable}
-                    {searchPlaceholder}
-                    {exportable}
-                    {archivable}
-                    {toolbar}
-                    bind:search
-                    oncopyrows={() => copyRows(table.rows)}
-                    oncopylink={copyLink}
-                />
-                {#if table.loaded && !blank}
-                    <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
-                {/if}
-                {#if !blank}
-                    <div class="data-table-head" bind:this={head}>
-                        <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
-                            {#if widths.length}
-                                <colgroup>
-                                    {#each widths as width, index (index)}
-                                        <col style:width="{width}px" />
-                                    {/each}
-                                </colgroup>
-                            {/if}
-                            <TableHeader class="data-table-header">
-                                {@render headRow(true)}
-                            </TableHeader>
-                        </table>
-                    </div>
-                {/if}
+                <div class="data-table-sticky-box">
+                    {#if table.loading}
+                        <div class="data-table-progress" role="progressbar" aria-label={t('table.reload')}><i></i></div>
+                    {/if}
+                    <DataTableToolbar
+                        {table}
+                        {columns}
+                        {searchable}
+                        {searchPlaceholder}
+                        {exportable}
+                        archivable={archivable && (!filters || !table.filtersOpen)}
+                        {toolbar}
+                        bind:search
+                        oncopyrows={() => copyRows(table.rows)}
+                        oncopylink={copyLink}
+                    />
+                    {#if table.loaded && !blank}
+                        <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
+                    {/if}
+                    {#if !blank}
+                        <div class="data-table-head" bind:this={head}>
+                            <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
+                                {#if widths.length}
+                                    <colgroup>
+                                        {#each widths as width, index (index)}
+                                            <col style:width="{width}px" />
+                                        {/each}
+                                    </colgroup>
+                                {/if}
+                                <TableHeader class="data-table-header">
+                                    {@render headRow(true)}
+                                </TableHeader>
+                            </table>
+                        </div>
+                    {/if}
+                </div>
             </div>
 
             {#if blank}
@@ -627,7 +629,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                                             <TableCell class="data-table-number">{table.formatNumber((table.meta.from ?? 1) + index)}</TableCell>
                                         {/if}
                                         {#each visible as column (column.key)}
-                                            <TableCell class={column.class} data-align={column.align}>
+                                            <TableCell class={column.class} data-align={column.align} data-muted={column.muted || undefined}>
                                                 <DataTableValue {column} {row} {index} />
                                             </TableCell>
                                         {/each}
@@ -683,12 +685,14 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
 
             {#if table.loaded && !blank}
                 <div class="data-table-bottom">
-                    {#if overflow}
-                        <div class="data-table-scrollbar" bind:this={bar} onscroll={onBarScroll}>
-                            <div style:width="{gridWidth}px"></div>
-                        </div>
-                    {/if}
-                    <DataTableInfo {table} {selectable} {bulk} where="bottom" oncopyselected={() => copyRows(table.selectedRows)} />
+                    <div class="data-table-bottom-box">
+                        {#if overflow}
+                            <div class="data-table-scrollbar" bind:this={bar} onscroll={onBarScroll}>
+                                <div style:width="{gridWidth}px"></div>
+                            </div>
+                        {/if}
+                        <DataTableInfo {table} {selectable} {bulk} where="bottom" oncopyselected={() => copyRows(table.selectedRows)} />
+                    </div>
                 </div>
             {/if}
         </section>

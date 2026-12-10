@@ -35,10 +35,6 @@
 }
 
 .log-operator-page {
-    .log-operator-muted {
-        @apply whitespace-nowrap text-muted-foreground;
-    }
-
     .log-operator-mono {
         @apply font-mono text-xs;
     }

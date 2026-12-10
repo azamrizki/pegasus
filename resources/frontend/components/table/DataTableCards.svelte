@@ -85,7 +85,7 @@ card's corners.
                                 {#each rest as column (column.key)}
                                     <div class="data-table-item-field">
                                         <dt>{t(column.label)}</dt>
-                                        <dd class={column.class}><DataTableValue {column} {row} {index} /></dd>
+                                        <dd class={column.class} data-muted={column.muted || undefined}><DataTableValue {column} {row} {index} /></dd>
                                     </div>
                                 {/each}
                             </dl>

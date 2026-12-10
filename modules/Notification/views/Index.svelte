@@ -72,7 +72,7 @@
     let detail = $state<ReturnType<typeof NotificationDetail> | null>(null);
     let refreshing = $state(false);
     const columns: TableColumn<NotificationRow>[] = [
-        { key: 'created_at', label: 'notifications.monitor.columns.when', class: 'notification-muted-cell' },
+        { key: 'created_at', label: 'notifications.monitor.columns.when', muted: true },
         { key: 'type', label: 'notifications.monitor.columns.type', align: 'center', cell: typeBadge },
         { key: 'title', label: 'notifications.monitor.columns.title', cell: titleCell },
         { key: 'target', label: 'notifications.monitor.columns.target', align: 'center', cell: targetBadge },

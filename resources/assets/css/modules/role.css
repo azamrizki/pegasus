@@ -6,10 +6,6 @@
         @apply font-medium;
     }
 
-    .role-muted-cell {
-        @apply text-muted-foreground;
-    }
-
     .role-blank {
         @apply text-muted-foreground;
     }

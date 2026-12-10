@@ -31,6 +31,7 @@ export interface TableCellContext<TRow> {
  * - `cell`: a snippet for custom content. Without it the value is shown (through `format` when given), `—` when
  *   empty; `sub` adds a muted second line (another field's dot path) and `copy` a copy button on hover.
  * - `align`: `right` for amounts; `class` / `headClass`: extra classes on the cells / the header cell.
+ * - `muted`: secondary data such as dates, shown in the muted colour on one line (table and cards alike).
  * - `hidden`: hidden until the user shows it in the Columns menu; `hideable: false` keeps it out of that menu.
  * - `total`: the footer sums the column for the page, and shows the server's total for every filtered row
  *   (`summary.totals[key]`, sent by the module's `tableSummary()`).
@@ -47,6 +48,7 @@ export interface TableColumn<TRow> {
     sub?: string;
     copy?: boolean;
     align?: 'left' | 'center' | 'right';
+    muted?: boolean;
     class?: string;
     headClass?: string;
     hidden?: boolean;

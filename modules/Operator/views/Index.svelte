@@ -66,7 +66,7 @@
         { key: 'roles', label: 'operator.columns.role', sortable: false, cell: roles, text: (row) => row.roles.map((role) => role.name).join(', ') },
         { key: 'email', label: 'operator.columns.email', copy: true },
         { key: 'active', label: 'operator.columns.status', sortable: false, cell: status },
-        { key: 'created_at', label: 'operator.columns.created' },
+        { key: 'created_at', label: 'operator.columns.created', muted: true },
     ];
 
     /**

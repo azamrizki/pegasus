@@ -94,7 +94,7 @@
     const device = $derived([selected?.browser, selected?.os].filter(Boolean).join(' · '));
 
     const columns: TableColumn<Row>[] = [
-        { key: 'created_at', label: 'log.operator.columns.when', class: 'log-operator-muted' },
+        { key: 'created_at', label: 'log.operator.columns.when', muted: true },
         { key: 'operator.username', label: 'log.operator.columns.operator', sortable: false, sub: 'operator.fullname', copy: true },
         { key: 'ip', label: 'log.operator.columns.ip', class: 'log-operator-mono', copy: true },
         { key: 'event', label: 'log.operator.columns.event', cell: eventCell },

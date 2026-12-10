@@ -43,10 +43,6 @@
         @apply font-medium tabular-nums;
     }
 
-    .notification-muted-cell {
-        @apply whitespace-nowrap text-muted-foreground;
-    }
-
     .notification-title-cell {
         @apply max-w-md;
     }

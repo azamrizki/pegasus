@@ -1,8 +1,9 @@
 <!--
 @component
 DataTableFilters — the filter panel above the table: title with the active count and the defaults hint, saved
-views, a collapse toggle (remembered), the page's fields in a 4-column grid, and a footer with the changes not
-applied yet, "Reset to defaults" and "Apply filters" (Ctrl + Enter).
+views, a collapse toggle (remembered), the page's fields in a 4-column grid, and a footer with the "Archived" switch
+(soft-deleting modules; it reloads at once), the changes not applied yet, "Reset to defaults" and "Apply filters"
+(Ctrl + Enter).
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -18,6 +19,8 @@ applied yet, "Reset to defaults" and "Apply filters" (Ctrl + Enter).
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Kbd, KbdGroup } from '@/frontend/components/ui/kbd';
+    import { Label } from '@/frontend/components/ui/label';
+    import { Switch } from '@/frontend/components/ui/switch';
 
     /**
      * define types
@@ -27,12 +30,14 @@ applied yet, "Reset to defaults" and "Apply filters" (Ctrl + Enter).
         fields: Snippet<[Table<TRow>]>;
         /** a short note after the title, such as the defaults ("Defaults: today · accepted") */
         hint?: string;
+        /** show the "Archived" switch in the footer */
+        archivable?: boolean;
     }
 
     /**
      * define props
      */
-    let { table, fields, hint }: Props = $props();
+    let { table, fields, hint, archivable = false }: Props = $props();
 
     /**
      * define initialization
@@ -85,12 +90,20 @@ applied yet, "Reset to defaults" and "Apply filters" (Ctrl + Enter).
                 {@render fields(table)}
             </div>
             <div class="data-table-filters-foot">
-                <span class="data-table-pending">
-                    {#if table.dirty}
-                        <span class="data-table-dirty"></span>
-                        {t('table.pending', { count: table.dirtyKeys.length })}
+                <div class="data-table-filters-status">
+                    {#if archivable}
+                        <div class="data-table-archive">
+                            <Switch id="{id}-archive" checked={table.archive} onCheckedChange={(checked) => table.setArchive(checked)} />
+                            <Label for="{id}-archive">{t('table.archived')}</Label>
+                        </div>
                     {/if}
-                </span>
+                    <span class="data-table-pending">
+                        {#if table.dirty}
+                            <span class="data-table-dirty"></span>
+                            {t('table.pending', { count: table.dirtyKeys.length })}
+                        {/if}
+                    </span>
+                </div>
                 <div class="data-table-filters-actions">
                     <Button type="button" variant="ghost" size="sm" onclick={table.resetFilters}>
                         <Icon name="rotate-ccw" />
