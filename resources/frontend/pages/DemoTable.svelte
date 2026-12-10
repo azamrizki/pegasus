@@ -22,12 +22,12 @@
     import DemoTableController from '@/frontend/actions/App/Http/Controllers/DemoTableController';
     import { StatCard, StatGrid } from '@/frontend/components/stat';
     import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
+    import { FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Input } from '@/frontend/components/ui/input';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -260,35 +260,16 @@
     <DataTable {table} {columns} selectable numbered searchPlaceholder={t('demoTable.search')} filterHint={t('demoTable.filter.defaults')}>
         {#snippet filters(table)}
             <DataTableFilter label="demoTable.filter.period" name="period" for="{id}-period">
-                <NativeSelect id="{id}-period" bind:value={table.filters.period}>
-                    <NativeSelectOption value="">{t('demoTable.filter.any')}</NativeSelectOption>
-                    {#each periods as period (period)}
-                        <NativeSelectOption value={period}>{t(`demoTable.periods.${period}`)}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect id="{id}-period" bind:value={table.filters.period} emptyLabel={t('demoTable.filter.any')} options={periods.map((period) => ({ value: period, label: t(`demoTable.periods.${period}`) }))} />
             </DataTableFilter>
             <DataTableFilter label="demoTable.filter.status" name="status" for="{id}-status">
-                <NativeSelect id="{id}-status" bind:value={table.filters.status}>
-                    <NativeSelectOption value="">{t('demoTable.filter.any')}</NativeSelectOption>
-                    {#each statuses as value (value)}
-                        <NativeSelectOption {value}>{t(`demoTable.statuses.${value}`)}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect id="{id}-status" bind:value={table.filters.status} emptyLabel={t('demoTable.filter.any')} options={statuses.map((value) => ({ value, label: t(`demoTable.statuses.${value}`) }))} />
             </DataTableFilter>
             <DataTableFilter label="demoTable.filter.type" name="type" for="{id}-type">
-                <NativeSelect id="{id}-type" bind:value={table.filters.type}>
-                    <NativeSelectOption value="">{t('demoTable.filter.any')}</NativeSelectOption>
-                    <NativeSelectOption value="deposit">{t('demoTable.types.deposit')}</NativeSelectOption>
-                    <NativeSelectOption value="withdraw">{t('demoTable.types.withdraw')}</NativeSelectOption>
-                </NativeSelect>
+                <FormSelect id="{id}-type" bind:value={table.filters.type} emptyLabel={t('demoTable.filter.any')} options={[{ value: 'deposit', label: t('demoTable.types.deposit') }, { value: 'withdraw', label: t('demoTable.types.withdraw') }]} />
             </DataTableFilter>
             <DataTableFilter label="demoTable.filter.bank" name="bank" for="{id}-bank">
-                <NativeSelect id="{id}-bank" bind:value={table.filters.bank}>
-                    <NativeSelectOption value="">{t('demoTable.filter.any')}</NativeSelectOption>
-                    {#each banks as value (value)}
-                        <NativeSelectOption {value}>{value}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect id="{id}-bank" bind:value={table.filters.bank} emptyLabel={t('demoTable.filter.any')} options={banks.map((value) => ({ value, label: value }))} />
             </DataTableFilter>
             <DataTableFilter label="demoTable.filter.amount" hint="IDR" name={['amount_min', 'amount_max']} for="{id}-amount-min" span={2}>
                 <div class="demo-table-range">

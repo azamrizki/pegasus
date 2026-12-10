@@ -1,0 +1,204 @@
+/**
+ * AppForm structure (components/form/layout): ObjectElement, ListElement, FormTabs / FormTab and FormSteps /
+ * FormStep. Their bodies keep the 12-column grid of `.app-form[data-layout='grid']` for the elements inside; the
+ * wrapper selector is in :where() so the `data-span` rules of base.css still win.
+ */
+:where(.app-form[data-layout='grid']) {
+    .form-object-body,
+    .form-list-row-body,
+    .form-tab,
+    .form-step {
+        @apply grid grid-cols-1 gap-5 md:grid-cols-12;
+
+        > * {
+            @apply md:col-span-12;
+        }
+    }
+}
+
+:where(.app-form[data-layout='stack']) {
+    .form-object-body,
+    .form-list-row-body,
+    .form-tab,
+    .form-step {
+        @apply grid grid-cols-1 gap-5;
+    }
+}
+
+/** a titled group of fields bound to one object of the data */
+.form-object {
+    @apply flex min-w-0 flex-col gap-4;
+
+    &[data-separated] {
+        @apply border-t pt-5;
+    }
+
+    .form-object-header {
+        @apply flex flex-col gap-1;
+    }
+
+    .form-object-title {
+        @apply text-base font-semibold;
+    }
+
+    .form-object-description {
+        @apply text-sm text-muted-foreground;
+    }
+}
+
+/** a repeater: one bordered row per array item, the add button below */
+.form-list {
+    @apply flex min-w-0 flex-col gap-3;
+
+    .form-list-header {
+        @apply flex flex-col gap-1;
+    }
+
+    .form-list-title {
+        @apply text-base font-semibold;
+    }
+
+    .form-list-description {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .form-list-rows {
+        @apply flex flex-col gap-3;
+    }
+
+    .form-list-row {
+        @apply flex items-start gap-2 rounded-lg border bg-card p-3 transition-opacity md:p-4;
+
+        &[data-dragging] {
+            @apply opacity-50;
+        }
+    }
+
+    .form-list-handle {
+        @apply mt-1 flex shrink-0 cursor-grab items-center text-muted-foreground hover:text-foreground active:cursor-grabbing [&_svg]:size-4;
+    }
+
+    .form-list-row-body {
+        @apply min-w-0 flex-1;
+    }
+
+    .form-list-row-actions {
+        @apply flex shrink-0 flex-col items-center gap-1 sm:flex-row;
+    }
+
+    .form-list-remove {
+        @apply text-muted-foreground hover:text-destructive;
+    }
+
+    .form-list-empty {
+        @apply rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground;
+    }
+
+    &[data-invalid] .form-list-empty {
+        @apply border-destructive/50;
+    }
+
+    .form-list-footer {
+        @apply flex;
+    }
+}
+
+/** tabs over the fields; every panel stays mounted, inactive ones are hidden */
+.form-tabs {
+    @apply min-w-0 gap-4;
+
+    .form-tabs-list {
+        @apply max-w-full justify-start overflow-x-auto;
+    }
+
+    .form-tabs-trigger {
+        @apply flex-none;
+
+        &[data-invalid] {
+            @apply text-destructive;
+        }
+    }
+
+    .form-tabs-badge {
+        @apply h-4.5 min-w-4.5 rounded-full px-1 text-xs tabular-nums;
+    }
+
+    .form-tab[hidden] {
+        @apply hidden;
+    }
+}
+
+/** a wizard: the stepper header, one visible step, the Back / Next / submit row */
+.form-steps {
+    @apply flex min-w-0 flex-col gap-6;
+
+    .form-steps-header {
+        @apply flex flex-col gap-2 md:flex-row md:gap-4;
+    }
+
+    .form-steps-item {
+        @apply min-w-0 md:flex-1;
+    }
+
+    .form-steps-trigger {
+        @apply flex w-full items-start gap-3 rounded-md p-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default;
+    }
+
+    .form-steps-marker {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium text-muted-foreground tabular-nums [&_svg]:size-4;
+    }
+
+    .form-steps-text {
+        @apply flex min-w-0 flex-col gap-0.5 pt-1;
+    }
+
+    .form-steps-title {
+        @apply truncate text-sm font-medium text-muted-foreground;
+    }
+
+    .form-steps-description {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .form-steps-item[data-state='current'] {
+        .form-steps-marker {
+            @apply border-primary bg-primary text-primary-foreground;
+        }
+
+        .form-steps-title {
+            @apply text-foreground;
+        }
+    }
+
+    .form-steps-item[data-state='complete'] {
+        .form-steps-marker {
+            @apply border-primary text-primary;
+        }
+
+        .form-steps-title {
+            @apply text-foreground;
+        }
+    }
+
+    .form-steps-item[data-invalid] {
+        .form-steps-marker {
+            @apply border-destructive bg-destructive/10 text-destructive;
+        }
+
+        .form-steps-title {
+            @apply text-destructive;
+        }
+    }
+
+    .form-step[hidden] {
+        @apply hidden;
+    }
+
+    .form-steps-nav {
+        @apply flex flex-wrap items-center justify-end gap-3 border-t pt-4;
+    }
+
+    .form-steps-counter {
+        @apply mr-auto text-sm text-muted-foreground;
+    }
+}

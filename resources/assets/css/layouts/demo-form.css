@@ -1,0 +1,35 @@
+/**
+ * Form demo — the /demo/form page (pages/DemoForm.svelte): heading, the profile form card and the wizard card.
+ * The fields themselves are styled by components/form.
+ */
+.demo-form-page {
+    @apply flex w-full min-w-0 flex-col gap-4;
+
+    .demo-form-heading {
+        @apply flex flex-col gap-1;
+    }
+
+    .demo-form-title {
+        @apply text-2xl font-semibold tracking-tight;
+    }
+
+    .demo-form-subtitle {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .demo-form-card {
+        @apply min-w-0;
+    }
+
+    .demo-form-card-title {
+        @apply flex items-center gap-2;
+
+        svg {
+            @apply size-5 text-muted-foreground;
+        }
+    }
+
+    .demo-form-status {
+        @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+    }
+}

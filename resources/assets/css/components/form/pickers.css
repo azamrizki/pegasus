@@ -1,0 +1,67 @@
+/**
+ * Picker and choice elements (components/form/elements: DateRange, Time, DateTime, Otp, Combobox, MultiSelect, Tags)
+ * and the TimePicker control. The date triggers reuse `.date-picker` from form-controls.css.
+ */
+.time-picker {
+    @apply w-full justify-start font-normal aria-invalid:border-destructive;
+
+    &[data-empty] {
+        @apply text-muted-foreground;
+    }
+
+    .time-picker-label {
+        @apply truncate tabular-nums;
+    }
+}
+
+.time-picker-content {
+    @apply w-auto p-0;
+
+    .time-picker-columns {
+        @apply flex divide-x;
+    }
+
+    .time-picker-column {
+        @apply relative flex max-h-64 w-16 flex-col gap-0.5 overflow-y-auto p-1;
+    }
+
+    .time-picker-option {
+        @apply shrink-0 tabular-nums;
+    }
+}
+
+/** the Clear row under a popover's calendar or time columns */
+.form-picker-footer {
+    @apply flex justify-end border-t p-1;
+}
+
+.form-date-time {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] gap-2;
+
+    .form-date-time-time {
+        @apply w-28;
+    }
+}
+
+.form-otp {
+    @apply w-fit;
+}
+
+/** the input of a single combobox fills its field */
+.ui-input-group.form-combobox {
+    @apply w-full;
+}
+
+/** the chips box of MultiSelectElement and TagsElement */
+.form-chips {
+    @apply w-full;
+}
+
+/** an option's label with its description under it */
+.form-choice-text {
+    @apply flex min-w-0 flex-col;
+
+    .form-choice-description {
+        @apply text-xs text-muted-foreground;
+    }
+}

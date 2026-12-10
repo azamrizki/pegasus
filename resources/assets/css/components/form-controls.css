@@ -1,0 +1,23 @@
+/**
+ * FormSelect and DatePicker (components/form): the dropdown and date field of forms and filter panels. Both fill their
+ * field; an empty date shows its placeholder muted, like the select's.
+ */
+.form-select {
+    @apply w-full;
+}
+
+.date-picker {
+    @apply w-full justify-start font-normal aria-invalid:border-destructive;
+
+    &[data-empty] {
+        @apply text-muted-foreground;
+    }
+
+    .date-picker-label {
+        @apply truncate;
+    }
+}
+
+.date-picker-content {
+    @apply w-auto p-0;
+}

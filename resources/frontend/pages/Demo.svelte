@@ -16,6 +16,7 @@
     import type { IconName } from '@/frontend/components/ui/icon';
 
     import { SvelteSet } from 'svelte/reactivity';
+    import { FormSelect } from '@/frontend/components/form';
     import { demoGroups } from '@/frontend/components/demo/registry';
     import { Alert, AlertDescription, AlertTitle } from '@/frontend/components/ui/alert';
     import { Avatar, AvatarFallback, AvatarImage } from '@/frontend/components/ui/avatar';
@@ -32,7 +33,6 @@
     import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/frontend/components/ui/item';
     import { Kbd } from '@/frontend/components/ui/kbd';
     import { Label } from '@/frontend/components/ui/label';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/frontend/components/ui/pagination';
     import { Progress } from '@/frontend/components/ui/progress';
     import { RadioGroup, RadioGroupItem } from '@/frontend/components/ui/radio-group';
@@ -344,11 +344,7 @@
                 <div class="demo-table-pager">
                     <div class="flex items-center gap-2">
                         <Label for="rows-per-page" class="whitespace-nowrap">Rows per page</Label>
-                        <NativeSelect id="rows-per-page" size="sm" value="10">
-                            <NativeSelectOption value="10">10</NativeSelectOption>
-                            <NativeSelectOption value="20">20</NativeSelectOption>
-                            <NativeSelectOption value="50">50</NativeSelectOption>
-                        </NativeSelect>
+                        <FormSelect id="rows-per-page" size="sm" class="w-20" value="10" options={[{ value: '10', label: '10' }, { value: '20', label: '20' }, { value: '50', label: '50' }]} />
                     </div>
                     <Pagination class="mx-0 w-auto">
                         <PaginationContent>

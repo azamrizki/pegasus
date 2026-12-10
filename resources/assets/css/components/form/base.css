@@ -1,0 +1,85 @@
+/**
+ * AppForm (components/form): the 12-column grid of the elements (one column below md), their spans, the sections and
+ * the Save / Cancel row. Element-specific rules live in the other files of this folder.
+ */
+.app-form {
+    @apply grid grid-cols-1 gap-5;
+
+    &[data-layout='grid'] {
+        @apply md:grid-cols-12;
+
+        > *,
+        .form-section-body > * {
+            @apply md:col-span-12;
+        }
+
+        .form-section-body {
+            @apply grid grid-cols-1 gap-5 md:grid-cols-12;
+        }
+
+        [data-span='half'] {
+            @apply md:col-span-6;
+        }
+
+        [data-span='third'] {
+            @apply md:col-span-4;
+        }
+
+        [data-span='two-thirds'] {
+            @apply md:col-span-8;
+        }
+
+        [data-span='quarter'] {
+            @apply md:col-span-3;
+        }
+    }
+
+    &[data-layout='stack'] .form-section-body {
+        @apply grid grid-cols-1 gap-5;
+    }
+}
+
+.form-field {
+    @apply min-w-0;
+
+    .form-field-required {
+        @apply ml-0.5 text-destructive;
+    }
+
+    .form-field-info {
+        @apply inline-flex text-muted-foreground hover:text-foreground [&_svg]:size-3.5;
+    }
+}
+
+.form-section {
+    @apply flex flex-col gap-4;
+
+    &[data-separated] {
+        @apply border-t pt-5;
+    }
+
+    .form-section-header {
+        @apply flex flex-col gap-1;
+    }
+
+    .form-section-title {
+        @apply text-base font-semibold;
+    }
+
+    .form-section-description {
+        @apply text-sm text-muted-foreground;
+    }
+}
+
+.form-actions {
+    @apply flex flex-wrap items-center gap-3 pt-1;
+
+    .form-actions-tip {
+        @apply text-xs text-muted-foreground;
+    }
+}
+
+/** a text control fills its field */
+.form-text {
+    @apply w-full;
+}

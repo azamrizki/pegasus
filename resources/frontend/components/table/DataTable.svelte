@@ -71,10 +71,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     {/snippet}
     {#snippet filters(table)}
         <DataTableFilter label="common.status" name="active" for="filter-active">
-            <NativeSelect id="filter-active" bind:value={table.filters.active}>
-                <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                <NativeSelectOption value="1">{t('common.active')}</NativeSelectOption>
-            </NativeSelect>
+            <FormSelect id="filter-active" bind:value={table.filters.active} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }]} />
         </DataTableFilter>
     {/snippet}
     {#snippet bulk({ keys, clear })}

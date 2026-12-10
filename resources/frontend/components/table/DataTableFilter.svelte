@@ -6,9 +6,9 @@ on the right, and a dot while the field differs from the applied filters. Bind t
 ```svelte
 {#snippet filters(table)}
     <DataTableFilter label="common.status" name="active" for="operator-filter-active">
-        <NativeSelect id="operator-filter-active" bind:value={table.filters.active}>…</NativeSelect>
+        <FormSelect id="operator-filter-active" bind:value={table.filters.active} emptyLabel={t('common.placeholderAll')} options={…} />
     </DataTableFilter>
-    <DataTableFilter label="log.filter.period" name={['from', 'to']} span={2}>…</DataTableFilter>
+    <DataTableFilter label="log.filter.period" name={['from', 'to']} span={2}><DatePicker …/><DatePicker …/></DataTableFilter>
 {/snippet}
 ```
 -->

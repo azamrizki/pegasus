@@ -1,0 +1,99 @@
+/**
+ * Form elements (components/form/elements): number stepper, textarea, select trigger, the option lists of the checkbox
+ * and radio groups (column, row and card layouts), the toggle group, the slider value and static content.
+ */
+
+/** NumberElement: the value lines up in figures */
+.form-number {
+    @apply w-full;
+
+    .form-number-input {
+        @apply tabular-nums;
+    }
+}
+
+/** TextareaElement: starts `--rows` lines high, then grows with its content */
+.form-textarea {
+    @apply min-h-[calc(var(--rows,3)*1lh+--spacing(4)+2px)];
+}
+
+/** SelectElement: the trigger fills its field */
+.form-select-trigger {
+    @apply w-full;
+}
+
+/** CheckboxGroupElement and RadioGroupElement: the option list */
+.form-choices {
+    @apply grid grid-cols-1 gap-3;
+
+    &[data-layout='row'] {
+        @apply flex flex-wrap gap-x-6 gap-y-3;
+    }
+
+    &[data-columns='2'] {
+        @apply md:grid-cols-2;
+    }
+
+    &[data-columns='3'] {
+        @apply md:grid-cols-3;
+    }
+
+    &[data-columns='4'] {
+        @apply md:grid-cols-2 lg:grid-cols-4;
+    }
+
+    .form-choice {
+        @apply flex items-start gap-3 text-sm;
+
+        &[data-disabled] {
+            @apply opacity-50;
+        }
+
+        > [role='checkbox'],
+        > [role='radio'] {
+            @apply mt-px;
+        }
+    }
+
+    .form-choice-text {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .form-choice-label {
+        @apply leading-snug font-medium;
+    }
+
+    .form-choice-description {
+        @apply text-xs leading-normal text-muted-foreground;
+    }
+
+    &[data-layout='cards'] .form-choice {
+        @apply rounded-md border p-4 transition-colors hover:bg-accent/50;
+        @apply has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10;
+        @apply has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50;
+        @apply has-aria-invalid:border-destructive;
+    }
+}
+
+/** ToggleGroupElement: the bar wraps on narrow screens */
+.form-toggle-group {
+    @apply flex-wrap;
+}
+
+/** SliderElement: the printed value sits at the end of the label row, or above the track without a label */
+.form-slider {
+    @apply relative;
+
+    .form-slider-value {
+        @apply text-right text-sm text-muted-foreground tabular-nums;
+
+        &[data-labelled] {
+            @apply absolute top-0 right-0 w-auto;
+        }
+    }
+}
+
+/** StaticElement: read-only content in the field's text style */
+.form-static {
+    @apply text-sm wrap-break-word;
+}

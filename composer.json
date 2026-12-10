@@ -23,6 +23,7 @@
         "pragmarx/google2fa": "^9.0",
         "predis/predis": "^3.8",
         "spatie/laravel-permission": "^7.0",
+        "symfony/html-sanitizer": "^8.2",
         "wikimedia/composer-merge-plugin": "^2.1"
     },
     "require-dev": {

@@ -1,0 +1,133 @@
+/**
+ * EditorElement (components/form/elements/EditorElement.svelte): the framed rich text field with its toolbar
+ * (elements/editor/EditorToolbar.svelte), the link popover, the character counter and the typography of the
+ * content. The frame follows the shadcn input (border, focus ring, invalid state).
+ */
+.form-editor {
+    @apply flex w-full min-w-0 flex-col overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] dark:bg-input/30;
+    @apply focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50;
+
+    &[data-invalid] {
+        @apply border-destructive ring-destructive/20 dark:ring-destructive/40;
+    }
+
+    &[data-disabled] {
+        @apply cursor-not-allowed opacity-50;
+    }
+
+    &[data-readonly] {
+        @apply bg-muted/40 shadow-none;
+    }
+
+    .form-editor-toolbar {
+        @apply flex flex-wrap items-center gap-0.5 border-b bg-muted/30 p-1 outline-none;
+    }
+
+    .form-editor-tool {
+        @apply text-muted-foreground hover:text-foreground data-[state=on]:text-accent-foreground;
+    }
+
+    .form-editor-separator {
+        @apply mx-1 h-5 self-center;
+    }
+
+    .form-editor-surface {
+        @apply min-h-(--editor-min-height);
+    }
+
+    .form-editor-footer {
+        @apply flex justify-end border-t px-3 py-1;
+    }
+
+    .form-editor-count {
+        @apply text-xs text-muted-foreground tabular-nums;
+
+        &[data-full] {
+            @apply text-destructive;
+        }
+    }
+}
+
+/** the editable area (ProseMirror root) and the typography of what it holds */
+.form-editor-content {
+    @apply min-h-(--editor-min-height) px-3 py-2 text-base break-words whitespace-pre-wrap outline-none md:text-sm;
+
+    > * + * {
+        @apply mt-3;
+    }
+
+    h2 {
+        @apply text-xl font-semibold tracking-tight;
+    }
+
+    h3 {
+        @apply text-lg font-semibold tracking-tight;
+    }
+
+    ul {
+        @apply list-disc pl-6;
+    }
+
+    ol {
+        @apply list-decimal pl-6;
+    }
+
+    li > * + * {
+        @apply mt-1;
+    }
+
+    li + li {
+        @apply mt-1;
+    }
+
+    blockquote {
+        @apply border-l-2 pl-4 text-muted-foreground italic;
+    }
+
+    code {
+        @apply rounded bg-muted px-1 py-0.5 font-mono;
+    }
+
+    pre {
+        @apply overflow-x-auto rounded-md bg-muted p-3 font-mono text-sm whitespace-pre;
+
+        code {
+            @apply bg-transparent p-0 text-inherit;
+        }
+    }
+
+    a {
+        @apply font-medium text-primary underline underline-offset-4;
+    }
+
+    hr {
+        @apply my-4 border-border;
+
+        &.ProseMirror-selectednode {
+            @apply border-ring;
+        }
+    }
+
+    /** Placeholder extension: the empty document's first paragraph carries the placeholder text */
+    p.is-editor-empty:first-child::before {
+        content: attr(data-placeholder);
+        @apply pointer-events-none float-left h-0 text-muted-foreground;
+    }
+}
+
+/** the link popover of the toolbar (rendered in a portal, outside .form-editor) */
+.form-editor-link {
+    @apply flex w-80 flex-col gap-3;
+
+    .form-editor-link-field {
+        @apply flex flex-col gap-2;
+    }
+
+    .form-editor-link-error {
+        @apply text-xs text-destructive;
+    }
+
+    .form-editor-link-actions {
+        @apply flex justify-end gap-2;
+    }
+}

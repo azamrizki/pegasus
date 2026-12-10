@@ -1,0 +1,43 @@
+/**
+ * FileElement (components/form/elements/FileElement.svelte): the drop zone with its browse button and the list of
+ * stored, uploading and failed files.
+ */
+.form-file {
+    @apply flex min-w-0 flex-col gap-3;
+
+    .form-file-input {
+        @apply sr-only;
+    }
+
+    .form-file-drop {
+        @apply flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-input bg-muted/30 px-4 py-6 text-center transition-colors;
+
+        &[data-dragging] {
+            @apply border-primary bg-primary/5;
+        }
+
+        .form-file-drop-icon {
+            @apply size-8 text-muted-foreground;
+        }
+
+        .form-file-drop-text {
+            @apply text-sm text-muted-foreground;
+        }
+    }
+
+    &[data-disabled] .form-file-drop {
+        @apply opacity-60;
+    }
+
+    .form-file-list {
+        @apply flex flex-col gap-2;
+    }
+
+    .form-file-item {
+        @apply w-full;
+    }
+
+    .form-file-progress {
+        @apply mt-1.5 h-1;
+    }
+}

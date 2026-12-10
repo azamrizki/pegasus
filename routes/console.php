@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 /** Prune Telescope entries older than 48 hours so the table does not grow without bound. */
 Schedule::command('telescope:prune --hours=48')->daily()->withoutOverlapping();
+
+/** Delete direct uploads never saved with a record once their token expired (config/uploads.php). */
+Schedule::command('uploads:prune')->hourly()->withoutOverlapping();
