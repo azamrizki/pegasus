@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLLiAttributes } from 'svelte/elements';
 
-    import { getTabbables } from '@/frontend/composables/useFocusScope.svelte';
+    import { getTabbables } from '@/frontend/components/core/composables/useFocusScope.svelte';
 
     import { focusFirst, removeFromTabOrder } from './utils';
 

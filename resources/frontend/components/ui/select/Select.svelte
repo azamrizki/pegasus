@@ -8,7 +8,7 @@
 
     import { untrack } from 'svelte';
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { usePopper } from '@/frontend/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
 
     import { setSelectContext } from './context';
     import { shouldShowPlaceholder } from './typeahead';

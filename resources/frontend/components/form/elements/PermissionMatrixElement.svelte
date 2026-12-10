@@ -17,7 +17,7 @@ field's or the first of its items (`permissions.3`). Takes the whole row by defa
     import { useField } from '../core/useField.svelte';
 
     import FormField from '../FormField.svelte';
-    import PermissionMatrix from '../PermissionMatrix.svelte';
+    import PermissionMatrix from '../controls/PermissionMatrix.svelte';
 
     /**
      * define types

@@ -22,7 +22,7 @@
     import { useToast } from '@/frontend/composables/useToast';
 
     import LogViewerController from '@/frontend/actions/Modules/Log/Http/Controllers/LogViewerController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
 
     /**
      * define types

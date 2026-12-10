@@ -18,7 +18,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import WebConfigController from '@/frontend/actions/Modules/WebConfig/Http/Controllers/WebConfigController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { AppForm, ComboboxElement, SelectElement, SwitchElement, TagsElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';

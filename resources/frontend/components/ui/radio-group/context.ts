@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { RovingFocusGroup } from '@/frontend/composables/useRovingFocus.svelte';
+import type { RovingFocusGroup } from '@/frontend/components/core/composables/useRovingFocus.svelte';
 
 import { createContext } from 'svelte';
 

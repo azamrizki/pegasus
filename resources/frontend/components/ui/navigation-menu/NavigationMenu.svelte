@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { Orientation } from '@/frontend/composables/useRovingFocus.svelte';
+    import type { Orientation } from '@/frontend/components/core/composables/useRovingFocus.svelte';
     import type { NavigationMenuTrigger, NavigationMenuViewportContent } from './context';
 
     import { onDestroy, untrack } from 'svelte';

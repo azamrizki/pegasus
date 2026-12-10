@@ -22,7 +22,7 @@
     import { copyText } from '@/frontend/utils/clipboard';
 
     import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { DataTable, DataTableFilter } from '@/frontend/components/table';
     import { FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';

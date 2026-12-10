@@ -1,6 +1,6 @@
 /**
  * Picker and choice elements (components/form/elements: DateRange, Time, DateTime, Otp, Combobox, MultiSelect, Tags)
- * and the TimePicker control. The date triggers reuse `.date-picker` from form-controls.css.
+ * and the TimePicker control. The date triggers reuse `.date-picker` from form/controls.css.
  */
 .time-picker {
     @apply w-full justify-start font-normal aria-invalid:border-destructive;

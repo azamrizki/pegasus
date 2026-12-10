@@ -43,7 +43,7 @@ return $this->render('Operator::Create', $formOptions, __('messages.operator.add
   page header.
 - A page without a menu row (Dashboard) names itself for the Topbar with
   `setLayoutProps({ title: t('common.dashboard') });` in `define initialization`.
-- The browser tab title: `<AppHead title={t('operator.title')} />` (`@/frontend/components/AppHead.svelte`,
+- The browser tab title: `<AppHead title={t('operator.title')} />` (`@/frontend/components/app/AppHead.svelte`,
   it appends the app name).
 
 ## Layouts

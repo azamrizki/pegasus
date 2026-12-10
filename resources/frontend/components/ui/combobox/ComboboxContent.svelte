@@ -4,11 +4,11 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
+    import type { Align, Side } from '@/frontend/components/core/composables/usePopper.svelte';
     import type { ComboboxAnchorRef } from './types';
 
-    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
+    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
 
     import Portal from '@/frontend/components/core/Portal.svelte';
 

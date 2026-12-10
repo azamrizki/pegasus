@@ -14,7 +14,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import PermissionForm from './partials/PermissionForm.svelte';
 
     /**

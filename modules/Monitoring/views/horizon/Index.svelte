@@ -21,7 +21,7 @@
     import { requestJson } from './partials/http';
 
     import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import Dashboard from './partials/Dashboard.svelte';
     import JobList from './partials/JobList.svelte';
     import Metrics from './partials/Metrics.svelte';

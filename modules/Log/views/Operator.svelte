@@ -17,7 +17,7 @@
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import OperatorLogController from '@/frontend/actions/Modules/Log/Http/Controllers/OperatorLogController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
     import { DatePicker, FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';

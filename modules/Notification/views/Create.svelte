@@ -15,7 +15,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { AppForm, CheckboxGroupElement, IconElement, RadioGroupElement, SelectElement, TextareaElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 

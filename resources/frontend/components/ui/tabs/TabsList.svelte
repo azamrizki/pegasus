@@ -6,7 +6,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
     import type { TabsListVariant } from './types';
 
-    import { useRovingFocus } from '@/frontend/composables/useRovingFocus.svelte';
+    import { useRovingFocus } from '@/frontend/components/core/composables/useRovingFocus.svelte';
     import { getTabsContext, setTabsListContext } from './context';
 
     /**

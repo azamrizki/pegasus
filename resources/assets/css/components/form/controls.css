@@ -1,5 +1,5 @@
 /**
- * FormSelect and DatePicker (components/form): the dropdown and date field of forms and filter panels. Both fill their
+ * FormSelect and DatePicker (components/form/controls): the dropdown and date field of forms and filter panels. Both fill their
  * field; an empty date shows its placeholder muted, like the select's.
  */
 .form-select {

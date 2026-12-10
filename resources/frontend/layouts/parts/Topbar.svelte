@@ -13,9 +13,9 @@
     import { Separator } from '@/frontend/components/ui/separator';
     import { SidebarTrigger } from '@/frontend/components/ui/sidebar';
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
-    import LocaleSwitcher from '@/frontend/layouts/included/LocaleSwitcher.svelte';
-    import NotificationBell from '@/frontend/layouts/included/NotificationBell.svelte';
-    import ThemeToggle from '@/frontend/layouts/included/ThemeToggle.svelte';
+    import LocaleSwitcher from '@/frontend/layouts/parts/LocaleSwitcher.svelte';
+    import NotificationBell from '@/frontend/layouts/parts/NotificationBell.svelte';
+    import ThemeToggle from '@/frontend/layouts/parts/ThemeToggle.svelte';
 
     /**
      * define types

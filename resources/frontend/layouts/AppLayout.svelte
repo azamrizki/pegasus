@@ -12,11 +12,11 @@
 
     import { SidebarInset, SidebarProvider } from '@/frontend/components/ui/sidebar';
     import { Toaster } from '@/frontend/components/ui/sonner';
-    import ConfirmDialog from '@/frontend/layouts/included/ConfirmDialog.svelte';
-    import Footer from '@/frontend/layouts/included/Footer.svelte';
-    import IdleLock from '@/frontend/layouts/included/IdleLock.svelte';
-    import Sidebar from '@/frontend/layouts/included/Sidebar.svelte';
-    import Topbar from '@/frontend/layouts/included/Topbar.svelte';
+    import ConfirmDialog from '@/frontend/layouts/parts/ConfirmDialog.svelte';
+    import Footer from '@/frontend/layouts/parts/Footer.svelte';
+    import IdleLock from '@/frontend/layouts/parts/IdleLock.svelte';
+    import Sidebar from '@/frontend/layouts/parts/Sidebar.svelte';
+    import Topbar from '@/frontend/layouts/parts/Topbar.svelte';
 
     /**
      * define types

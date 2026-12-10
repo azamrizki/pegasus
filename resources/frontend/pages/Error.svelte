@@ -4,7 +4,7 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';

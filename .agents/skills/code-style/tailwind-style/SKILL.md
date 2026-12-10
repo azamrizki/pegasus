@@ -19,8 +19,9 @@ resources/assets/css/
 ├── base.css           @layer base: border/outline colours, body, pointer cursor on clickable elements
 ├── vendors/           vendored verbatim (shadcn.css); never edit, not formatted
 ├── components/ui/     one file per shadcn component (ui-components skill)
-├── components/        app components: table.css (DataTable), permission-matrix.css, notification.css
-├── layouts/           app chrome and app pages: sidebar, header, footer, login, settings, dashboard, ...
+├── components/form/   the form kit (forms skill): base grid, elements, controls, structures
+├── components/        other app components, one file each: table.css (DataTable), stat.css (StatCard)
+├── layouts/           app chrome and app pages: sidebar, header, footer, notification, login, settings, ...
 │   └── crud.css       classes shared by every module's Index/Create/Edit page
 └── modules/           one file per module, kebab-case: operator.css, file-manager.css, web-config.css
 ```

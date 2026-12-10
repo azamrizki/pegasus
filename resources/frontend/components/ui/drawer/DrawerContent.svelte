@@ -5,13 +5,13 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
 
     import { onMount } from 'svelte';
-    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
-    import { focus, focusScope, useFocusGuards } from '@/frontend/composables/useFocusScope.svelte';
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
-    import { hideOthers } from '@/frontend/composables/useScrollLock';
+    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
+    import { focus, focusScope, useFocusGuards } from '@/frontend/components/core/composables/useFocusScope.svelte';
+    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { hideOthers } from '@/frontend/components/core/composables/useScrollLock';
 
     import DrawerOverlay from './DrawerOverlay.svelte';
     import DrawerPortal from './DrawerPortal.svelte';

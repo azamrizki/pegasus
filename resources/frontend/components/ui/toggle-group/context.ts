@@ -2,7 +2,7 @@
  * define import
  */
 import type { ToggleSize, ToggleVariant } from '@/frontend/components/ui/toggle';
-import type { RovingFocusGroup } from '@/frontend/composables/useRovingFocus.svelte';
+import type { RovingFocusGroup } from '@/frontend/components/core/composables/useRovingFocus.svelte';
 
 import { createContext } from 'svelte';
 

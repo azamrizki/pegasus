@@ -7,7 +7,7 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
     import { getMenuContext } from '@/frontend/components/core/menu';
-    import { composeEventHandlers } from '@/frontend/composables/useMenu.svelte';
+    import { composeEventHandlers } from '@/frontend/components/core/composables/useMenu.svelte';
 
     import { getMenubarContext, getMenubarMenuContext } from './context';
 

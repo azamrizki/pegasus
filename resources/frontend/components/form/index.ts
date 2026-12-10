@@ -67,8 +67,8 @@ export { default as TextElement } from './elements/TextElement.svelte';
 export { default as TimeElement } from './elements/TimeElement.svelte';
 export { default as ToggleGroupElement } from './elements/ToggleGroupElement.svelte';
 
-export { default as DatePicker } from './DatePicker.svelte';
-export { default as FormSelect } from './FormSelect.svelte';
-export { default as PermissionMatrix } from './PermissionMatrix.svelte';
-export { default as PinInput } from './PinInput.svelte';
-export { default as TimePicker } from './TimePicker.svelte';
+export { default as DatePicker } from './controls/DatePicker.svelte';
+export { default as FormSelect } from './controls/FormSelect.svelte';
+export { default as PermissionMatrix } from './controls/PermissionMatrix.svelte';
+export { default as PinInput } from './controls/PinInput.svelte';
+export { default as TimePicker } from './controls/TimePicker.svelte';

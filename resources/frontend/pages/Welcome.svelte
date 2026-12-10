@@ -1,5 +1,5 @@
 <script lang="ts">
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
 </script>
 
 <AppHead title="Welcome">

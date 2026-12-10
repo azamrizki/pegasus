@@ -4,7 +4,7 @@
 import type { Attachment } from 'svelte/attachments';
 
 import { untrack } from 'svelte';
-import { Presence } from '@/frontend/composables/usePresence.svelte';
+import { Presence } from '@/frontend/components/core/composables/usePresence.svelte';
 
 /**
  * CollapsibleContent — Radix's CollapsibleContentImpl behaviour, shared by Collapsible and Accordion.

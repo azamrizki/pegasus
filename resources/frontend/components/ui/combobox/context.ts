@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { Popper } from '@/frontend/composables/usePopper.svelte';
+import type { Popper } from '@/frontend/components/core/composables/usePopper.svelte';
 import type { ComboboxChangeReason } from './types';
 
 import { createContext } from 'svelte';

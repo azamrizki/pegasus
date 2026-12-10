@@ -1,5 +1,5 @@
 /**
- * Notification bell and drawer in the topbar (layouts/included/Notification*.svelte).
+ * Notification bell and drawer in the topbar (layouts/parts/Notification*.svelte).
  */
 .notification-bell {
     @apply relative;

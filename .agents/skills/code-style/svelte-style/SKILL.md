@@ -75,12 +75,14 @@ resources/
 │   ├── components/
 │   │   ├── ui/<name>/           shadcn port, one folder per component + index.ts barrel (ui-components skill)
 │   │   ├── core/                building blocks without a look of their own: Portal.svelte, chart/, menu/
-│   │   ├── form/                app form controls: PermissionMatrix.svelte (+ types.ts, index.ts barrel)
+│   │   │   └── composables/     behaviour shared by ui components: usePopper, usePresence, useFocusScope, ...
+│   │   ├── form/                form kit (forms skill): AppForm, FormField, elements/, layout/, controls/, core/, schema/
 │   │   ├── table/               DataTable.svelte and its parts
-│   │   └── AppHead.svelte       app-wide components used by many pages
-│   ├── composables/             useX.ts, or useX.svelte.ts when it uses runes
+│   │   ├── stat/                StatCard
+│   │   └── app/                 app-wide components used by many pages: AppHead.svelte
+│   ├── composables/             app composables used by pages: useX.ts, or useX.svelte.ts when it uses runes
 │   ├── layouts/                 AppLayout.svelte
-│   │   └── included/            app chrome used by the layout: Sidebar, Topbar, Footer, ConfirmDialog, ...
+│   │   └── parts/               app chrome used by the layout: Sidebar, Topbar, Footer, ConfirmDialog, ...
 │   ├── pages/                   app pages: 'settings/Profile' → pages/settings/Profile.svelte
 │   │   └── settings/partials/   components used by these pages only (SettingsLayout.svelte)
 │   ├── stores/                  shared state: <name>.svelte.ts ($state class + createContext)

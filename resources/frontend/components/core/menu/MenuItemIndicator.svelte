@@ -5,8 +5,8 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getCheckedState } from '@/frontend/composables/useMenu.svelte';
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { getCheckedState } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
 
     import { getMenuItemIndicatorContext } from './context';
 

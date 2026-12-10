@@ -20,7 +20,7 @@
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { DataTable, DataTableFilter } from '@/frontend/components/table';
     import { FormSelect } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';

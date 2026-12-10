@@ -70,22 +70,22 @@
 
 /** App components */
 @import './components/table.css';
-@import './components/stat-card.css';
-@import './components/permission-matrix.css';
-@import './components/pin-input.css';
-@import './components/form-controls.css';
+@import './components/stat.css';
 @import './components/form/base.css';
+@import './components/form/controls.css';
+@import './components/form/pin-input.css';
+@import './components/form/permission-matrix.css';
 @import './components/form/choices.css';
 @import './components/form/pickers.css';
 @import './components/form/file.css';
 @import './components/form/editor.css';
 @import './components/form/structure.css';
-@import './components/notification.css';
 
 /** Layouts — app chrome and pages */
 @import './layouts/sidebar.css';
 @import './layouts/header.css';
 @import './layouts/footer.css';
+@import './layouts/notification.css';
 @import './layouts/error.css';
 @import './layouts/dashboard.css';
 @import './layouts/demo.css';

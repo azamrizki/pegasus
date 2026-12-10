@@ -5,12 +5,12 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
+    import type { PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/components/core/composables/usePopper.svelte';
     import type { Point } from './grace';
 
-    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
+    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
 
     import Portal from '@/frontend/components/core/Portal.svelte';
 

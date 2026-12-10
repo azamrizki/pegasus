@@ -7,7 +7,7 @@
 
     import { onDestroy } from 'svelte';
     import { getMenuContext } from '@/frontend/components/core/menu';
-    import { composeEventHandlers, whenTouchOrPen } from '@/frontend/composables/useMenu.svelte';
+    import { composeEventHandlers, whenTouchOrPen } from '@/frontend/components/core/composables/useMenu.svelte';
 
     import { getContextMenuContext } from './context';
 

@@ -29,7 +29,7 @@
         SidebarRail,
         useSidebar,
     } from '@/frontend/components/ui/sidebar';
-    import NavUser from '@/frontend/layouts/included/NavUser.svelte';
+    import NavUser from '@/frontend/layouts/parts/NavUser.svelte';
 
     /**
      * define types

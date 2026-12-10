@@ -2,7 +2,7 @@
  * define import
  */
 import type { Direction } from '@/frontend/components/ui/direction';
-import type { RovingFocusGroup } from '@/frontend/composables/useRovingFocus.svelte';
+import type { RovingFocusGroup } from '@/frontend/components/core/composables/useRovingFocus.svelte';
 
 import { createContext } from 'svelte';
 

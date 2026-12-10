@@ -4,12 +4,12 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/components/core/composables/usePopper.svelte';
 
     import { onMount } from 'svelte';
-    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
-    import { focusScope, useFocusGuards } from '@/frontend/composables/useFocusScope.svelte';
+    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
+    import { focusScope, useFocusGuards } from '@/frontend/components/core/composables/useFocusScope.svelte';
     import {
         FIRST_LAST_KEYS,
         LAST_KEYS,
@@ -17,9 +17,9 @@
         composeEventHandlers,
         focusFirst,
         whenMouse,
-    } from '@/frontend/composables/useMenu.svelte';
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
-    import { hideOthers, lockScroll } from '@/frontend/composables/useScrollLock';
+    } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { hideOthers, lockScroll } from '@/frontend/components/core/composables/useScrollLock';
 
     import Portal from '@/frontend/components/core/Portal.svelte';
 

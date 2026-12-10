@@ -6,7 +6,7 @@
     import type { TooltipState } from './context';
 
     import { onDestroy } from 'svelte';
-    import { usePopper } from '@/frontend/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
 
     import {
         getTooltipProviderContext,

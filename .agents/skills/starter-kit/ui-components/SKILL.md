@@ -29,7 +29,8 @@ resources/frontend/components/demo/<name>/<PascalExampleId>.svelte   button-demo
 resources/frontend/pages/demo/<block-id>/Page.svelte                 a block's page.tsx (sidebar-07 → pages/demo/sidebar-07/Page.svelte),
                                               with its other files next to it in PascalCase (AppSidebar.svelte, NavMain.svelte, data.ts)
 resources/frontend/components/core/           shared internals (Portal, chart, menu, message-scroller)
-resources/frontend/composables/               shared behaviour (runes) used by several components
+resources/frontend/components/core/composables/  behaviour (runes) shared by ui components (usePopper, usePresence, ...)
+resources/frontend/composables/               app composables used by pages (useTable, useI18n, useCan, ...)
 ```
 
 - Demos and blocks are picked up automatically by `resources/frontend/components/demo/registry.ts` (`import.meta.glob`; blocks load lazily), so the showcase finds them without any registration. The showcase is the `/components` route (`resources/frontend/pages/components/Index.svelte` → `components/demo/Showcase.svelte`); `/components?example=<id>` renders one example alone.
@@ -71,11 +72,11 @@ Overlays are built from shared, hand-written equivalents of Radix's internals. U
 | Need | Use | Radix equivalent |
 | --- | --- | --- |
 | Render at the end of `<body>` | `components/core/Portal.svelte` (`<Portal>…</Portal>`, keeps contexts) | Portal |
-| Exit animations | `usePresence(() => forceMount \|\| open)`, `{#if presence.isPresent}`, `{@attach presence.attach}` (`composables/usePresence.svelte.ts`) | Presence |
-| Escape / outside click / outside focus | `{@attach dismissableLayer(() => ({ onDismiss, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, disableOutsidePointerEvents, branches }))}` (`composables/useDismissableLayer.svelte.ts`) | DismissableLayer |
-| Focus trap, auto focus, focus return | `{@attach focusScope(() => ({ trapped, loop, onMountAutoFocus, onUnmountAutoFocus }))}` + `onMount(() => useFocusGuards())`; helpers `focus()`, `getTabbables()` (`composables/useFocusScope.svelte.ts`) | FocusScope, FocusGuards |
-| Modal side effects | `lockScroll()` and `hideOthers([node])` (`composables/useScrollLock.ts`), both return their undo | react-remove-scroll, aria-hidden |
-| Positioning next to an anchor | `usePopper()` → `Popper` (`composables/usePopper.svelte.ts`) | Popper (floating-ui) |
+| Exit animations | `usePresence(() => forceMount \|\| open)`, `{#if presence.isPresent}`, `{@attach presence.attach}` (`components/core/composables/usePresence.svelte.ts`) | Presence |
+| Escape / outside click / outside focus | `{@attach dismissableLayer(() => ({ onDismiss, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, disableOutsidePointerEvents, branches }))}` (`components/core/composables/useDismissableLayer.svelte.ts`) | DismissableLayer |
+| Focus trap, auto focus, focus return | `{@attach focusScope(() => ({ trapped, loop, onMountAutoFocus, onUnmountAutoFocus }))}` + `onMount(() => useFocusGuards())`; helpers `focus()`, `getTabbables()` (`components/core/composables/useFocusScope.svelte.ts`) | FocusScope, FocusGuards |
+| Modal side effects | `lockScroll()` and `hideOthers([node])` (`components/core/composables/useScrollLock.ts`), both return their undo | react-remove-scroll, aria-hidden |
+| Positioning next to an anchor | `usePopper()` → `Popper` (`components/core/composables/usePopper.svelte.ts`) | Popper (floating-ui) |
 
 Positioned content (popover, tooltip, hover-card, menus, select popper mode) renders exactly like Radix:
 

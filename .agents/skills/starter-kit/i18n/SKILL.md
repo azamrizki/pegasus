@@ -92,7 +92,7 @@ return redirect()->route('operator.index')->with('success', strtr(is_string($mes
   `app.supported_locales` falls back to the default.
 - Switch: `PUT /settings/preferences` (route `settings.preferences`, `UpdatePreferencesRequest` validates `locale` with
   `Rule::in(app.supported_locales)`). `ProfileService::updatePreferences()` stores the preference and puts it in the session. The UI
-  control is `resources/frontend/layouts/included/LocaleSwitcher.svelte` in the Topbar.
+  control is `resources/frontend/layouts/parts/LocaleSwitcher.svelte` in the Topbar.
 - The Web Config page can override the default locale at runtime (`SettingService::applyRuntime()`, see the `data-conventions` skill).
 
 ## Adding a locale

@@ -16,7 +16,7 @@ TimeElement — a time of day on the TimePicker (an hour column and a minute col
     import { useField } from '../core/useField.svelte';
 
     import FormField from '../FormField.svelte';
-    import TimePicker from '../TimePicker.svelte';
+    import TimePicker from '../controls/TimePicker.svelte';
 
     /**
      * define types

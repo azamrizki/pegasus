@@ -22,7 +22,7 @@ shows only with `notification.read`.
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
-    import NotificationItem from '@/frontend/layouts/included/NotificationItem.svelte';
+    import NotificationItem from '@/frontend/layouts/parts/NotificationItem.svelte';
 
     /**
      * define types

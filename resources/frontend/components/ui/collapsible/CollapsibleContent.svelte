@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { useCollapsibleContent } from '@/frontend/composables/useCollapsibleContent.svelte';
+    import { useCollapsibleContent } from '@/frontend/components/core/composables/useCollapsibleContent.svelte';
     import { getCollapsibleContext } from './context';
 
     /**

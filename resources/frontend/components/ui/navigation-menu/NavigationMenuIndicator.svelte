@@ -4,7 +4,7 @@
      */
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
 
     import Portal from '@/frontend/components/core/Portal.svelte';
 

@@ -459,7 +459,7 @@ class SaveBrandRequest extends FormRequest
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import BrandController from '@/frontend/actions/Modules/Brand/Http/Controllers/BrandController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import DataTable from '@/frontend/components/table/DataTable.svelte';
 
     /**

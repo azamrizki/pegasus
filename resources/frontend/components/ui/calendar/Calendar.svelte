@@ -18,9 +18,9 @@
         Matcher,
         Modifiers,
     } from './types';
-    import type { MoveBy, MoveDir } from '@/frontend/composables/useCalendar.svelte';
+    import type { MoveBy, MoveDir } from '@/frontend/components/core/composables/useCalendar.svelte';
 
-    import { useCalendar } from '@/frontend/composables/useCalendar.svelte';
+    import { useCalendar } from '@/frontend/components/core/composables/useCalendar.svelte';
     import { Icon } from '@/frontend/components/ui/icon';
 
     import CalendarDayButton from './CalendarDayButton.svelte';

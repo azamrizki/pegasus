@@ -17,8 +17,8 @@ its link.
     import { useI18n } from '@/frontend/composables/useI18n';
     import { followNotificationLink, useNotifications } from '@/frontend/composables/useNotifications.svelte';
 
-    import NotificationDrawer from '@/frontend/layouts/included/NotificationDrawer.svelte';
-    import NotificationItem from '@/frontend/layouts/included/NotificationItem.svelte';
+    import NotificationDrawer from '@/frontend/layouts/parts/NotificationDrawer.svelte';
+    import NotificationItem from '@/frontend/layouts/parts/NotificationItem.svelte';
 
     /**
      * define initialization

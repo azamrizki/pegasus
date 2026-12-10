@@ -3,7 +3,7 @@
      * define import
      */
     import type { ComponentProps } from 'svelte';
-    import type { FocusOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { FocusOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
 
     import MenuContentImpl from './MenuContentImpl.svelte';
     import { getMenuContext, getMenuRootContext } from './context';

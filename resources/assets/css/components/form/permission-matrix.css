@@ -1,5 +1,5 @@
 /**
- * PermissionMatrix (components/form/PermissionMatrix.svelte): resource x action checkbox grid.
+ * PermissionMatrix (components/form/controls/PermissionMatrix.svelte): resource x action checkbox grid.
  *
  * Header rows own no permission of their own, so they carry no checkbox: a sidebar group (depth 0) is a filled
  * section band, a container menu (depth 1) a lighter sub-heading inside it. Row indentation follows the sidebar.

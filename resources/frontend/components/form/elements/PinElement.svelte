@@ -16,7 +16,7 @@ a complete PIN is validated at once and handed to `onComplete`.
     import { useField } from '../core/useField.svelte';
 
     import FormField from '../FormField.svelte';
-    import PinInput from '../PinInput.svelte';
+    import PinInput from '../controls/PinInput.svelte';
 
     /**
      * define types

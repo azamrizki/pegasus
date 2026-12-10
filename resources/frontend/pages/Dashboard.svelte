@@ -20,7 +20,7 @@
     import { Area, AreaChart, CartesianGrid, Label, Pie, PieChart, XAxis, YAxis } from '@/frontend/components/core/chart';
 
     import DashboardController from '@/frontend/actions/App/Http/Controllers/DashboardController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/frontend/components/ui/chart';
     import { Icon } from '@/frontend/components/ui/icon';

@@ -6,7 +6,7 @@
     import type { Direction } from '@/frontend/components/ui/direction';
 
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { usePopper } from '@/frontend/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
 
     import { setMenuContext, setMenuRootContext } from './context';
 

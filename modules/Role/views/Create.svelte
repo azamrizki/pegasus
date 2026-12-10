@@ -16,7 +16,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import AppHead from '@/frontend/components/app/AppHead.svelte';
     import RoleForm from './partials/RoleForm.svelte';
 
     /**
