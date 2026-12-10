@@ -27,19 +27,32 @@ export type AnyForm = InertiaFormProps<any> & // eslint-disable-line @typescript
 /** when Precognition validates a field: on blur (text fields), on every change, or never */
 export type PrecognitiveMode = 'blur' | 'change' | false;
 
-/** what AppForm hands the context, read lazily so prop changes reach the fields */
+/** what AppForm or FieldScope hands the context, read lazily so prop changes reach the fields */
 export interface FormContextSource {
-    form: () => AnyForm;
+    /** the object the fields read and write by dot path: the useForm() store, or FieldScope's `value` */
+    data: () => Record<string, unknown>;
+    /** the errors by dot path */
+    errors: () => Record<string, string | undefined>;
+    /** replace every error (ListElement moves row errors with their rows) */
+    setErrors: (errors: Record<string, string>) => void;
+    /** whether the data is being sent */
+    processing: () => boolean;
+    /** the useForm() store behind an AppForm; null in a FieldScope */
+    form: () => AnyForm | null;
     id: () => string;
     precognitive: () => PrecognitiveMode;
     disabled: () => boolean;
     /** the form's `columns`, merged under each element's own */
     columns: () => ElementColumns | undefined;
+    /** a field changed through its element (FieldScope's `onchange`) */
+    changed?: (name: string, value: unknown) => void;
+    /** back to the initial values (ButtonElement `reset`) */
+    reset?: () => void;
 }
 
 /**
- * FormContextState — the AppForm a field sits in: reads and writes the useForm() data by dot path, its server and
- * Precognition errors, the busy state and the id prefix. One instance per AppForm, shared through context.
+ * FormContextState — the AppForm or FieldScope a field sits in: reads and writes its data by dot path, its server and
+ * Precognition errors, the busy state and the id prefix. One instance per AppForm / FieldScope, shared through context.
  */
 export class FormContextState {
     #source: FormContextSource;
@@ -51,19 +64,29 @@ export class FormContextState {
         this.#source = source;
     }
 
-    /** the useForm() store */
-    get form(): AnyForm {
+    /** the useForm() store of an AppForm; null in a FieldScope */
+    get form(): AnyForm | null {
         return this.#source.form();
     }
 
     /** the whole data, for `showIf` conditions */
     get values(): Record<string, unknown> {
-        return this.#source.form() as unknown as Record<string, unknown>;
+        return this.#source.data();
     }
 
-    /** fields are disabled while the form is sent, or when AppForm is disabled */
+    /** the errors by dot path */
+    get errors(): Record<string, string | undefined> {
+        return this.#source.errors();
+    }
+
+    /** whether the data is being sent */
+    get processing(): boolean {
+        return this.#source.processing();
+    }
+
+    /** fields are disabled while the form is sent, or when AppForm / FieldScope is disabled */
     get disabled(): boolean {
-        return this.#source.disabled() || this.form.processing;
+        return this.#source.disabled() || this.processing;
     }
 
     /** the default columns of the elements (Vueform's form-level `columns`) */
@@ -73,7 +96,7 @@ export class FormContextState {
 
     /** whether this form validates through Precognition */
     get precognitive(): PrecognitiveMode {
-        return typeof this.form.validate === 'function' ? this.#source.precognitive() : false;
+        return typeof this.form?.validate === 'function' ? this.#source.precognitive() : false;
     }
 
     /** whether an element still works on its value (an upload in flight); the form waits for it */
@@ -102,14 +125,37 @@ export class FormContextState {
     /**
      * the value at a dot path
      */
-    value = (name: string): unknown => getPath(this.form, name);
+    value = (name: string): unknown => getPath(this.#source.data(), name);
 
     /**
-     * write the value at a dot path; with Precognition on change, validate it
+     * the user changed a field: write the value at its dot path, tell FieldScope, and with Precognition on change
+     * validate it
      */
     setValue = (name: string, value: unknown): void => {
-        setPath(this.form as unknown as Record<string, unknown>, name, value);
+        setPath(this.#source.data(), name, value);
+        this.#source.changed?.(name, value);
         if (this.precognitive === 'change') this.validate(name);
+    };
+
+    /**
+     * write a value the kit itself fills in (a default, an empty object or array), without validating or `onchange`
+     */
+    write = (name: string, value: unknown): void => {
+        setPath(this.#source.data(), name, value);
+    };
+
+    /**
+     * replace every error
+     */
+    setErrors = (errors: Record<string, string>): void => {
+        this.#source.setErrors(errors);
+    };
+
+    /**
+     * back to the initial values and no errors (ButtonElement `reset`)
+     */
+    reset = (): void => {
+        this.#source.reset?.();
     };
 
     /**
@@ -126,18 +172,19 @@ export class FormContextState {
      */
     validate = (name: string): void => {
         if (!this.precognitive) return;
-        const confirmation = getPath(this.form, `${name}_confirmation`);
+        const data = this.#source.data();
+        const confirmation = getPath(data, `${name}_confirmation`);
         if (confirmation !== undefined && (confirmation === '' || confirmation === null)) return;
         const base = name.endsWith('_confirmation') ? name.slice(0, -'_confirmation'.length) : null;
-        const target = base !== null && getPath(this.form, base) !== undefined ? base : name;
-        this.form.validate?.(target as never);
+        const target = base !== null && getPath(data, base) !== undefined ? base : name;
+        this.form?.validate?.(target as never);
     };
 
     /**
      * the error of a field, else the first error of its items (`tags.2`, `files.0.size`)
      */
     error = (name: string): string | undefined => {
-        const errors = this.form.errors as Record<string, string | undefined>;
+        const errors = this.errors;
         if (errors[name]) return errors[name];
         const prefix = `${name}.`;
         const nested = Object.keys(errors).find((key) => key.startsWith(prefix) && errors[key]);
@@ -149,7 +196,7 @@ export class FormContextState {
      */
     valid = (name: string): boolean => {
         const form = this.form;
-        return !!form.valid && !!form.touched?.(name as never) && form.valid(name as never);
+        return !!form?.valid && !!form.touched?.(name as never) && form.valid(name as never);
     };
 }
 
@@ -165,11 +212,38 @@ export const [getFormContext, setFormContext] = createContext<FormContextState>(
 export const [getNamePrefixContext, setNamePrefixContext] = createContext<() => string>();
 
 /**
+ * Set by FormActions: ButtonElements inside a button row render only their button, without the field frame.
+ */
+export const [getButtonRowContext, setButtonRowContext] = createContext<true>();
+
+/**
+ * whether a component sits in a FormActions row
+ */
+export function inButtonRow(): boolean {
+    try {
+        return getButtonRowContext();
+    } catch {
+        return false;
+    }
+}
+
+/**
  * the name prefix of the enclosing ObjectElement or ListElement row, or null at the top level of the form
  */
 export function getNamePrefix(): (() => string) | null {
     try {
         return getNamePrefixContext();
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * the AppForm or FieldScope around a component, or null outside both (ButtonElement works on its own too)
+ */
+export function findFormContext(): FormContextState | null {
+    try {
+        return getFormContext();
     } catch {
         return null;
     }

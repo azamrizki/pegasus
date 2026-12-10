@@ -65,6 +65,14 @@ export interface ChoiceOption {
     group?: string;
 }
 
+/** one option of CardRadioElement / CardCheckboxElement */
+export interface CardOption extends ChoiceOption {
+    /** a registered icon name shown on the card (`tabler:rocket`) */
+    icon?: string;
+    /** a short tag beside the label */
+    badge?: string;
+}
+
 /** a file a record already stores, shown by FileElement on an edit form; `value` (its stored path) is submitted unchanged */
 export interface ExistingFile {
     value: string;

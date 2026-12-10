@@ -1,0 +1,11 @@
+/**
+ * MoneyElement (components/form/elements/MoneyElement.svelte): the amount sits on the right in figures that line up,
+ * after the currency symbol.
+ */
+.form-money {
+    @apply w-full;
+
+    .form-money-input {
+        @apply text-right tabular-nums;
+    }
+}

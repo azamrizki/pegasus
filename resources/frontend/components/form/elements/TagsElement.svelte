@@ -17,7 +17,7 @@ typing. The value is the tags (a string array).
 
     import { useField } from '../core/useField.svelte';
 
-    import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxItem, ComboboxList } from '@/frontend/components/ui/combobox';
+    import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxItem, ComboboxList } from '@/frontend/components/form/controls/combobox';
     import FormField from '../FormField.svelte';
 
     /**

@@ -1,42 +1,51 @@
 <!--
 @component
-FormActions — the Save / Cancel row of an AppForm (rendered by it unless `actions` replaces it): a spinner while the
-form is sent, Cancel as a link or a callback, and the Ctrl+S tip.
+FormActions — a row of buttons: AppForm's Save / Cancel (rendered by it unless `actions` replaces it), or any
+ButtonElements given as children, in a form, a FieldScope or a dialog footer. ButtonElements inside render only their
+button, without the field frame.
+
+```svelte
+<FormActions>
+    <ButtonElement submit icon="send" label={t('notification.send')} />
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={close} />
+</FormActions>
+```
 -->
 <script lang="ts">
     /**
      * define import
      */
+    import type { Snippet } from 'svelte';
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { AnyForm } from '../core/context.svelte';
 
-    import { router } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import { Button } from '@/frontend/components/ui/button';
-    import { Icon } from '@/frontend/components/ui/icon';
+    import { setButtonRowContext } from '../core/context.svelte';
+    import ButtonElement from '../elements/ButtonElement.svelte';
+
     import { Kbd } from '@/frontend/components/ui/kbd';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
      */
     interface Props {
-        form: AnyForm;
-        /** an element still works (an upload in flight): Save waits */
-        busy?: boolean;
         submitLabel?: string;
         /** icon in front of the submit label (replaced by the spinner while sending) */
         submitIcon?: IconName;
         cancelHref?: string;
         oncancel?: () => void;
         saveShortcut?: boolean;
+        /** where the buttons sit */
+        align?: 'start' | 'center' | 'end' | 'between';
+        /** other buttons instead of Save / Cancel */
+        children?: Snippet;
+        class?: string;
     }
 
     /**
      * define props
      */
-    let { form, busy = false, submitLabel, submitIcon, cancelHref, oncancel, saveShortcut = false }: Props = $props();
+    let { submitLabel, submitIcon, cancelHref, oncancel, saveShortcut = false, align = 'start', children, class: className }: Props = $props();
 
     /**
      * define initialization
@@ -44,32 +53,26 @@ form is sent, Cancel as a link or a callback, and the Ctrl+S tip.
     const { t } = useI18n();
 
     /**
+     * define injection
+     */
+    setButtonRowContext(true);
+
+    /**
      * define variable
      */
     const saveTip = $derived(t('common.saveTip').split('{key}'));
-
-    /**
-     * leave the form
-     */
-    function cancel() {
-        if (oncancel) oncancel();
-        else if (cancelHref) router.visit(cancelHref);
-    }
 </script>
 
-<div class="form-actions">
-    <Button type="submit" disabled={form.processing || busy}>
-        {#if form.processing || busy}
-            <Spinner />
-        {:else if submitIcon}
-            <Icon name={submitIcon} />
+<div class={['form-actions', className]} data-align={align}>
+    {#if children}
+        {@render children()}
+    {:else}
+        <ButtonElement submit icon={submitIcon} label={submitLabel ?? t('common.save')} />
+        {#if cancelHref || oncancel}
+            <ButtonElement variant="outline" label={t('common.cancel')} href={cancelHref} onclick={oncancel} />
         {/if}
-        {submitLabel ?? t('common.save')}
-    </Button>
-    {#if cancelHref || oncancel}
-        <Button type="button" variant="outline" disabled={form.processing} onclick={cancel}>{t('common.cancel')}</Button>
-    {/if}
-    {#if saveShortcut}
-        <span class="form-actions-tip">{saveTip[0]}<Kbd>Ctrl+S</Kbd>{saveTip[1] ?? ''}</span>
+        {#if saveShortcut}
+            <span class="form-actions-tip">{saveTip[0]}<Kbd>Ctrl+S</Kbd>{saveTip[1] ?? ''}</span>
+        {/if}
     {/if}
 </div>

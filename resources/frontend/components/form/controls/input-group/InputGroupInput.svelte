@@ -4,12 +4,12 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Textarea } from '@/frontend/components/ui/textarea';
+    import { Input } from '@/frontend/components/form/controls/input';
 
     /**
      * define types
      */
-    type Props = ComponentProps<typeof Textarea>;
+    type Props = ComponentProps<typeof Input>;
 
     /**
      * define props
@@ -17,4 +17,4 @@
     let { value = $bindable(), ref = $bindable(null), class: className, ...rest }: Props = $props();
 </script>
 
-<Textarea bind:ref bind:value data-slot="input-group-control" class={['ui-input-group-textarea', className]} {...rest} />
+<Input bind:ref bind:value data-slot="input-group-control" class={['ui-input-group-input', className]} {...rest} />

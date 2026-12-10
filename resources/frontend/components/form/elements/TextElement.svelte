@@ -6,12 +6,18 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
 ```svelte
 <TextElement name="email" type="email" label={t('operator.fields.email')} required />
 <TextElement name="website" type="url" prefix="https://" />
+<TextElement name="search" type="search" prefix="icon:search" ariaLabel={t('table.search')}><Kbd>/</Kbd></TextElement>
 ```
+
+`children` is extra content at the end of the field (a keyboard hint, a small button); `ariaLabel` names a field that
+shows no label.
 -->
 <script lang="ts">
     /**
      * define import
      */
+    import type { Snippet } from 'svelte';
+    import type { HTMLInputAttributes } from 'svelte/elements';
     import type { IconName } from '@/frontend/components/ui/icon';
     import type { ElementProps } from '../types';
 
@@ -19,7 +25,7 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
     import FormField from '../FormField.svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/frontend/components/ui/input-group';
+    import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/frontend/components/form/controls/input-group';
 
     /**
      * define types
@@ -37,6 +43,12 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
         suffix?: string;
         readonly?: boolean;
         autofocus?: boolean;
+        /** the keyboard the browser offers (`numeric` for a page number typed as text) */
+        inputmode?: HTMLInputAttributes['inputmode'];
+        /** the accessible name when the field shows no label */
+        ariaLabel?: string;
+        /** extra content at the end of the field, after `suffix` */
+        children?: Snippet;
     }
 
     /**
@@ -62,6 +74,9 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
         suffix,
         readonly = false,
         autofocus = false,
+        inputmode,
+        ariaLabel,
+        children,
     }: Props = $props();
 
     /**
@@ -115,13 +130,16 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
             {placeholder}
             {autocomplete}
             {maxlength}
+            {inputmode}
             {readonly}
             {required}
             disabled={field.disabled}
             aria-invalid={field.error ? true : undefined}
+            aria-label={ariaLabel}
             oninput={(event) => (field.value = event.currentTarget.value)}
             onblur={field.blur}
         />
         {#if suffix}{@render addon(suffix, 'inline-end')}{/if}
+        {#if children}<InputGroupAddon align="inline-end">{@render children()}</InputGroupAddon>{/if}
     </InputGroup>
 </FormField>

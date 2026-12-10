@@ -27,9 +27,9 @@ created as `{}` when the data has none yet. An error on the object key itself sh
     import { untrack } from 'svelte';
     import { columnsLayout } from '../core/columns';
     import { getFormContext, getNamePrefix, setNamePrefixContext } from '../core/context.svelte';
-    import { getPath, joinName, setPath } from '../core/path';
+    import { joinName } from '../core/path';
 
-    import { FieldError } from '@/frontend/components/ui/field';
+    import { FieldError } from '@/frontend/components/form/controls/field';
 
     /**
      * define types
@@ -68,10 +68,10 @@ created as `{}` when the data has none yet. An error on the object key itself sh
      * init is untracked, and the same on the server and the client.
      */
     untrack(() => {
-        const current = getPath(form.form, prefix);
-        if (current === null || typeof current !== 'object') setPath(form.form as unknown as Record<string, unknown>, prefix, {});
+        const current = form.value(prefix);
+        if (current === null || typeof current !== 'object') form.write(prefix, {});
     });
-    const error = $derived((form.form.errors as Record<string, string | undefined>)[prefix]);
+    const error = $derived(form.errors[prefix]);
 
 </script>
 

@@ -18,7 +18,7 @@ options as data; `emptyLabel` adds a first option with the value `''` ("All", "N
     import type { ClassValue } from 'svelte/elements';
     import type { FormSelectOption } from '../types';
 
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/form/controls/select';
 
     /**
      * define types

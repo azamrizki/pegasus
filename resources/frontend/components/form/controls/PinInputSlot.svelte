@@ -6,7 +6,7 @@ PinInputSlot — one box of PinInput: the InputOTP slot look, with a dot instead
     /**
      * define import
      */
-    import { getInputOTPContext } from '@/frontend/components/ui/input-otp/context';
+    import { getInputOTPContext } from '@/frontend/components/form/controls/input-otp/context';
 
     /**
      * define types

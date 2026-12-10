@@ -16,11 +16,11 @@ Nothing is sent when nothing is ticked: backends treat a missing field as an emp
     /**
      * define import
      */
-    import type { CheckedState } from '@/frontend/components/ui/checkbox';
+    import type { CheckedState } from '@/frontend/components/form/controls/checkbox';
     import type { ModuleOption, PermissionItem, PermissionMatrixMode } from '../types';
 
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
-    import { FieldError } from '@/frontend/components/ui/field';
+    import { Checkbox } from '@/frontend/components/form/controls/checkbox';
+    import { FieldError } from '@/frontend/components/form/controls/field';
     import { Tabs, TabsList, TabsTrigger } from '@/frontend/components/ui/tabs';
     import { useI18n } from '@/frontend/composables/useI18n';
 

@@ -5,7 +5,7 @@
     import type { ComponentProps } from 'svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { InputGroupButton } from '@/frontend/components/ui/input-group';
+    import { InputGroupButton } from '@/frontend/components/form/controls/input-group';
 
     import { getComboboxContext } from './context';
 

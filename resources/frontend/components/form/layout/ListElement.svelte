@@ -29,10 +29,10 @@ are created during the render when the list is empty.
     import { useI18n } from '@/frontend/composables/useI18n';
     import { columnsLayout } from '../core/columns';
     import { getFormContext, getNamePrefix } from '../core/context.svelte';
-    import { joinName, setPath } from '../core/path';
+    import { joinName } from '../core/path';
 
     import { Button } from '@/frontend/components/ui/button';
-    import { FieldError } from '@/frontend/components/ui/field';
+    import { FieldError } from '@/frontend/components/form/controls/field';
     import { Icon } from '@/frontend/components/ui/icon';
     import NamePrefix from './NamePrefix.svelte';
 
@@ -130,7 +130,7 @@ are created during the render when the list is empty.
         return Array.isArray(value) ? (value as unknown[]) : [];
     });
     const rows = $derived(syncKeys(items.length));
-    const error = $derived((form.form.errors as Record<string, string | undefined>)[fullName]);
+    const error = $derived(form.errors[fullName]);
     const busy = $derived(disabled || form.disabled);
     const canAdd = $derived(!busy && (max === undefined || items.length < max));
     const canRemove = $derived(!busy && items.length > min);
@@ -150,14 +150,14 @@ are created during the render when the list is empty.
      * replace the array in the form data
      */
     function write(next: unknown[]) {
-        setPath(form.form as unknown as Record<string, unknown>, fullName, next);
+        form.write(fullName, next);
     }
 
     /**
      * Rows moved or went away: their errors (`contacts.2.value`) follow them to the new index, or go with them.
      */
     function remapErrors(map: (index: number) => number | null) {
-        const errors = form.form.errors as Record<string, string | undefined>;
+        const errors = form.errors;
         const prefix = `${fullName}.`;
         if (!Object.keys(errors).some((key) => key.startsWith(prefix))) return;
 
@@ -172,8 +172,7 @@ are created during the render when the list is empty.
             const index = map(Number(head));
             if (index !== null) next[[fullName, index, ...rest].join('.')] = message;
         }
-        form.form.clearErrors();
-        form.form.setError(next as never);
+        form.setErrors(next);
     }
 
     /**

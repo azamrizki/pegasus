@@ -17,7 +17,7 @@ given. A choice validates right away (Precognition), without waiting for blur.
 
     import { useField } from '../core/useField.svelte';
 
-    import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
+    import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/frontend/components/form/controls/select';
     import FormField from '../FormField.svelte';
 
     /**
@@ -30,6 +30,8 @@ given. A choice validates right away (Precognition), without waiting for blur.
         /** text while nothing is chosen; defaults to `emptyLabel` */
         placeholder?: string;
         size?: 'sm' | 'default';
+        /** the accessible name when the field shows no label */
+        ariaLabel?: string;
     }
 
     /** the options under one group heading; `group` is '' for the options without one */
@@ -56,6 +58,7 @@ given. A choice validates right away (Precognition), without waiting for blur.
         emptyLabel,
         placeholder,
         size = 'default',
+        ariaLabel,
     }: Props = $props();
 
     /**
@@ -96,7 +99,7 @@ given. A choice validates right away (Precognition), without waiting for blur.
 
 <FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <Select value={current} onValueChange={change} name={field.name} disabled={field.disabled} {required}>
-        <SelectTrigger id={field.id} {size} class="form-select-trigger" aria-invalid={field.error ? true : undefined}>
+        <SelectTrigger id={field.id} {size} class="form-select-trigger" aria-invalid={field.error ? true : undefined} aria-label={ariaLabel}>
             <SelectValue placeholder={placeholder ?? emptyLabel} />
         </SelectTrigger>
         <SelectContent>

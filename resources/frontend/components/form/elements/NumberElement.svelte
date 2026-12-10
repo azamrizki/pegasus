@@ -1,7 +1,8 @@
 <!--
 @component
 NumberElement — a number field with − / + buttons, typed as text (`inputmode="decimal"`, never the browser's spinner).
-The value is a number, or `null` when empty. ArrowUp / ArrowDown step it; on blur it is clamped to `min` / `max` and
+The value is a number, or `null` when empty (a numeric string, such as a filter read from the address bar, shows as
+its number). ArrowUp / ArrowDown step it; on blur it is clamped to `min` / `max` and
 rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suffix` are text inside the field.
 
 ```svelte
@@ -19,7 +20,7 @@ rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suf
     import { useField } from '../core/useField.svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from '@/frontend/components/ui/input-group';
+    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from '@/frontend/components/form/controls/input-group';
     import FormField from '../FormField.svelte';
 
     /**
@@ -85,11 +86,21 @@ rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suf
      * `draft` is the text while the field is being typed in (`1.`, `-`); it gives way to the formatted value on blur.
      */
     let draft = $state<string | null>(null);
-    const current = $derived(typeof field.value === 'number' && Number.isFinite(field.value) ? field.value : null);
+    const current = $derived(toNumber(field.value));
     const text = $derived(draft ?? format(current));
     const locked = $derived(field.disabled || readonly);
     const atMin = $derived(min !== undefined && current !== null && current <= min);
     const atMax = $derived(max !== undefined && current !== null && current >= max);
+
+    /**
+     * the value as a number: a number, or a numeric string (a filter read back from the address bar); else null
+     */
+    function toNumber(value: unknown): number | null {
+        if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+        if (typeof value !== 'string' || value.trim() === '') return null;
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
 
     /**
      * the value as the field shows it

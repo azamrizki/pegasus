@@ -17,7 +17,7 @@ value starts at `min` (`[min, max]` for a range). `showValue` prints the current
 
     import { useField } from '../core/useField.svelte';
 
-    import { Slider } from '@/frontend/components/ui/slider';
+    import { Slider } from '@/frontend/components/form/controls/slider';
     import FormField from '../FormField.svelte';
 
     /**

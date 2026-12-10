@@ -74,8 +74,8 @@ goes to the next step instead of submitting. After a submit the server rejected,
      *
      * `reached` is the furthest step opened so far: the header lets the user jump back to any step up to it.
      */
-    const errors = $derived(form.form.errors as Record<string, string | undefined>);
-    const sending = $derived(form.form.processing || form.busy);
+    const errors = $derived(form.errors);
+    const sending = $derived(form.processing || form.busy);
     let reached = $state(untrack(() => current));
     let checking = $state(false);
     let panels = $state<HTMLElement | null>(null);
@@ -85,7 +85,7 @@ goes to the next step instead of submitting. After a submit the server rejected,
      */
     onMount(() =>
         onSubmitErrors(
-            () => form.form.processing,
+            () => form.processing,
             (submitted) => {
                 const index = steps.items.findIndex((step) => countErrors(submitted, step.fields) > 0);
                 if (index >= 0) go(index);
@@ -126,7 +126,7 @@ goes to the next step instead of submitting. After a submit the server rejected,
         const target = steps.current + 1;
         const fields = steps.items[steps.current]?.fields ?? [];
         const store = form.form;
-        if (!form.precognitive || fields.length === 0 || !store.validate) {
+        if (!form.precognitive || fields.length === 0 || !store?.validate) {
             go(target);
             return;
         }

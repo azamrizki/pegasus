@@ -13,7 +13,7 @@ PinInput — the 6-digit PIN field: InputOTP with digits only and masked boxes. 
      */
     import type { ClassValue } from 'svelte/elements';
 
-    import { InputOTP, InputOTPGroup, REGEXP_ONLY_DIGITS } from '@/frontend/components/ui/input-otp';
+    import { InputOTP, InputOTPGroup, REGEXP_ONLY_DIGITS } from '@/frontend/components/form/controls/input-otp';
     import PinInputSlot from './PinInputSlot.svelte';
 
     /**

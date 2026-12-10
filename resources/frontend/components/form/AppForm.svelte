@@ -110,6 +110,17 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
      */
     const generatedId = $props.id();
     const context = new FormContextState({
+        data: () => form as unknown as Record<string, unknown>,
+        errors: () => form.errors as Record<string, string | undefined>,
+        setErrors: (errors) => {
+            form.clearErrors();
+            form.setError(errors as never);
+        },
+        processing: () => form.processing,
+        reset: () => {
+            form.reset();
+            form.clearErrors();
+        },
         form: () => form,
         id: () => id ?? generatedId,
         precognitive: () => precognitive,
@@ -177,8 +188,8 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
 <form bind:this={element} id={id ?? generatedId} class={['app-form', className]} data-layout={layout} {autocomplete} onsubmit={handleSubmit}>
     {@render children()}
     {#if actions === undefined}
-        <FormActions {form} busy={context.busy} {submitLabel} {submitIcon} {cancelHref} {oncancel} {saveShortcut} />
+        <FormActions {submitLabel} {submitIcon} {cancelHref} {oncancel} {saveShortcut} />
     {:else if actions}
-        <div class="form-actions">{@render actions(form)}</div>
+        <FormActions>{@render actions(form)}</FormActions>
     {/if}
 </form>

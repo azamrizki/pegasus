@@ -1,0 +1,58 @@
+/**
+ * CardRadioElement and CardCheckboxElement (components/form/elements): the options as selectable cards in a grid, each
+ * with an optional icon, the label with a badge, a description and the radio / checkbox in the top right corner.
+ */
+.form-cards {
+    @apply grid grid-cols-1 gap-3;
+
+    &[data-columns='2'] {
+        @apply md:grid-cols-2;
+    }
+
+    &[data-columns='3'] {
+        @apply md:grid-cols-3;
+    }
+
+    &[data-columns='4'] {
+        @apply md:grid-cols-2 lg:grid-cols-4;
+    }
+
+    .form-card {
+        @apply relative flex items-start gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs transition-colors hover:bg-accent/50;
+        @apply has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10;
+        @apply has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50;
+        @apply has-aria-invalid:border-destructive;
+
+        &[data-disabled] {
+            @apply opacity-50 hover:bg-card;
+        }
+    }
+
+    .form-card-icon {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground [&_svg]:size-5;
+    }
+
+    .form-card:has([data-state='checked']) .form-card-icon {
+        @apply bg-primary/10 text-primary;
+    }
+
+    .form-card-text {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+
+    .form-card-title {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .form-card-label {
+        @apply leading-snug font-medium;
+    }
+
+    .form-card-description {
+        @apply text-xs leading-normal text-muted-foreground;
+    }
+
+    .form-card-control {
+        @apply mt-0.5;
+    }
+}

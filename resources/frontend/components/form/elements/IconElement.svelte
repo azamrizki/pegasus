@@ -21,7 +21,7 @@ type, a status). The value is the typed name (a string).
 
     import { Icon } from '@/frontend/components/ui/icon';
     import { icons } from '@/frontend/components/ui/icon/icons';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/form/controls/input-group';
     import FormField from '../FormField.svelte';
 
     /**

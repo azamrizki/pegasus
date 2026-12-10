@@ -16,7 +16,7 @@ here.
 
     import { useField } from '../core/useField.svelte';
 
-    import { Switch } from '@/frontend/components/ui/switch';
+    import { Switch } from '@/frontend/components/form/controls/switch';
     import FormField from '../FormField.svelte';
 
     /**

@@ -15,7 +15,6 @@ form must start clean (`isDirty`), and use this element for values a nested row 
     import { untrack } from 'svelte';
 
     import { getFormContext } from '../core/context.svelte';
-    import { setPath } from '../core/path';
     import { useField } from '../core/useField.svelte';
 
     /**
@@ -45,7 +44,7 @@ form must start clean (`isDirty`), and use this element for values a nested row 
      * the data, so Precognition does not validate a value the operator never touched.
      */
     untrack(() => {
-        if (field.value === undefined && value !== undefined) setPath(form.form as unknown as Record<string, unknown>, field.name, value);
+        if (field.value === undefined && value !== undefined) form.write(field.name, value);
     });
     const stored = $derived(field.value === null || field.value === undefined ? '' : String(field.value));
 </script>

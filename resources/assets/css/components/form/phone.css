@@ -1,0 +1,47 @@
+/**
+ * PhoneElement (components/form/elements/PhoneElement.svelte): the country button in front of the number, and its
+ * searchable country list (portalled popover, so a top-level class).
+ */
+.ui-input-group.form-phone {
+    @apply w-full;
+
+    .form-phone-country {
+        @apply gap-1 font-normal;
+    }
+
+    .form-phone-code {
+        @apply font-mono text-xs text-muted-foreground;
+    }
+
+    .form-phone-dial {
+        @apply tabular-nums;
+    }
+
+    input {
+        @apply tabular-nums;
+    }
+}
+
+.form-phone-content {
+    @apply w-72 p-0;
+
+    .form-phone-option {
+        @apply gap-2;
+    }
+
+    .form-phone-option-name {
+        @apply min-w-0 flex-1 truncate;
+    }
+
+    .form-phone-dial {
+        @apply text-xs text-muted-foreground tabular-nums;
+    }
+
+    .form-phone-check {
+        @apply opacity-0;
+
+        &[data-active] {
+            @apply opacity-100;
+        }
+    }
+}

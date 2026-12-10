@@ -12,12 +12,12 @@ nothing here.
     /**
      * define import
      */
-    import type { CheckedState } from '@/frontend/components/ui/checkbox';
+    import type { CheckedState } from '@/frontend/components/form/controls/checkbox';
     import type { ElementProps } from '../types';
 
     import { useField } from '../core/useField.svelte';
 
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
+    import { Checkbox } from '@/frontend/components/form/controls/checkbox';
     import FormField from '../FormField.svelte';
 
     /**

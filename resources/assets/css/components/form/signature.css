@@ -1,0 +1,37 @@
+/**
+ * SignatureElement (components/form/elements/SignatureElement.svelte): the drawing pad in the input frame, `height`
+ * from --signature-height, the pen from --signature-pen (the text colour by default), with the placeholder, the
+ * signing line and the Undo / Clear buttons over the canvas.
+ */
+.form-signature {
+    @apply relative h-(--signature-height) w-full overflow-hidden rounded-md border border-input bg-transparent shadow-xs dark:bg-input/30;
+    @apply has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50;
+
+    &[data-invalid] {
+        @apply border-destructive;
+    }
+
+    &[data-disabled] {
+        @apply opacity-50;
+
+        .form-signature-canvas {
+            @apply cursor-not-allowed;
+        }
+    }
+
+    .form-signature-canvas {
+        @apply block size-full cursor-crosshair touch-none text-[color:var(--signature-pen,var(--color-foreground))];
+    }
+
+    .form-signature-placeholder {
+        @apply pointer-events-none absolute inset-x-6 bottom-9 truncate text-center text-sm text-muted-foreground select-none;
+    }
+
+    .form-signature-line {
+        @apply pointer-events-none absolute inset-x-6 bottom-8 border-b border-dashed;
+    }
+
+    .form-signature-actions {
+        @apply absolute top-1.5 right-1.5 flex gap-1;
+    }
+}

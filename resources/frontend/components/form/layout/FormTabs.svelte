@@ -67,14 +67,14 @@ first tab with errors opens. The tab bar fills in once the tabs registered (afte
     /**
      * define variable
      */
-    const errors = $derived(form.form.errors as Record<string, string | undefined>);
+    const errors = $derived(form.errors);
 
     /**
      * A rejected submit opens the first tab holding one of its errors.
      */
     onMount(() =>
         onSubmitErrors(
-            () => form.form.processing,
+            () => form.processing,
             (submitted) => {
                 const first = tabs.items.find((tab) => countErrors(submitted, tab.fields) > 0);
                 if (first) select(first.value);

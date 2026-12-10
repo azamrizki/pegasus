@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLInputAttributes } from 'svelte/elements';
 
-    import { InputGroup, InputGroupAddon } from '@/frontend/components/ui/input-group';
+    import { InputGroup, InputGroupAddon } from '@/frontend/components/form/controls/input-group';
 
     import ComboboxClear from './ComboboxClear.svelte';
     import ComboboxInputImpl from './ComboboxInputImpl.svelte';

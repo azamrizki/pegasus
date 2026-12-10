@@ -20,8 +20,8 @@ focus while a button is pressed with the mouse; arrow keys move between the butt
 
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { Label } from '@/frontend/components/ui/label';
+    import { Input } from '@/frontend/components/form/controls/input';
+    import { Label } from '@/frontend/components/form/controls/label';
     import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
     import { Separator } from '@/frontend/components/ui/separator';
     import { Toggle } from '@/frontend/components/ui/toggle';

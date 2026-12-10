@@ -22,9 +22,9 @@ checked state.
     import { toIdFragment } from '../core/path';
     import { useField } from '../core/useField.svelte';
 
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
+    import { Checkbox } from '@/frontend/components/form/controls/checkbox';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
+    import { Input } from '@/frontend/components/form/controls/input';
     import FormField from '../FormField.svelte';
 
     /**

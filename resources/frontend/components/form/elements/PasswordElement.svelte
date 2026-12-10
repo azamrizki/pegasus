@@ -18,7 +18,7 @@ characters used.
     import { useField } from '../core/useField.svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/form/controls/input-group';
     import FormField from '../FormField.svelte';
 
     /**

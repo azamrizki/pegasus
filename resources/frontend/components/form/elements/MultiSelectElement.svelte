@@ -17,7 +17,7 @@ the other options are disabled. The value is the chosen options' `value`s (a str
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useField } from '../core/useField.svelte';
 
-    import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxItem, ComboboxList } from '@/frontend/components/ui/combobox';
+    import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxItem, ComboboxList } from '@/frontend/components/form/controls/combobox';
     import FormField from '../FormField.svelte';
 
     /**

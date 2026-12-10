@@ -15,7 +15,7 @@ height it starts from. `maxlength` with `counter` shows the characters used.
 
     import { useField } from '../core/useField.svelte';
 
-    import { Textarea } from '@/frontend/components/ui/textarea';
+    import { Textarea } from '@/frontend/components/form/controls/textarea';
     import FormField from '../FormField.svelte';
 
     /**

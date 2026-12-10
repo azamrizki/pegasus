@@ -17,7 +17,7 @@ that show the label with its description; `itemColumns` (1-4) splits the column 
     import { toIdFragment } from '../core/path';
     import { useField } from '../core/useField.svelte';
 
-    import { RadioGroup, RadioGroupItem } from '@/frontend/components/ui/radio-group';
+    import { RadioGroup, RadioGroupItem } from '@/frontend/components/form/controls/radio-group';
     import FormField from '../FormField.svelte';
 
     /**

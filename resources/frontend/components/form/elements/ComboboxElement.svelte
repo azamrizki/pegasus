@@ -20,7 +20,7 @@ ComboboxElement — a searchable single choice on the ui Combobox: type to filte
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useField } from '../core/useField.svelte';
 
-    import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList } from '@/frontend/components/ui/combobox';
+    import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList } from '@/frontend/components/form/controls/combobox';
     import FormField from '../FormField.svelte';
 
     /**

@@ -23,7 +23,7 @@ field on the system columns (compact elements) and a plain FormField takes the w
     import { columnsLayout } from './core/columns';
     import { getFormContext } from './core/context.svelte';
 
-    import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/frontend/components/ui/field';
+    import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/frontend/components/form/controls/field';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 

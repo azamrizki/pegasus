@@ -1,5 +1,5 @@
 /**
- * AppForm (components/form): the 12-column grid of the elements, their spans, the sections and the Save / Cancel row.
+ * AppForm and FieldScope (components/form): the 12-column grid of the elements, their spans, the sections and the Save / Cancel row.
  * Element-specific rules live in the other files of this folder.
  *
  * Elements size themselves with Vueform's `columns` (core/columns.ts): `data-col` lists what is set, the sizes are
@@ -58,6 +58,19 @@
 
     &[data-layout='stack'] .form-section-body {
         @apply grid grid-cols-1 gap-5;
+    }
+
+    /** FieldScope `layout="inline"`: toolbars and filter bars, one wrapping row, each element as wide as it needs */
+    &[data-layout='inline'] {
+        @apply flex flex-wrap items-end gap-2;
+
+        > .form-field {
+            @apply w-auto min-w-40 gap-1.5;
+        }
+
+        > .form-field[data-orientation='horizontal'] {
+            @apply min-w-0 self-center;
+        }
     }
 }
 
@@ -206,9 +219,38 @@
 .form-actions {
     @apply flex flex-wrap items-center gap-3 pt-1;
 
+    &[data-align='center'] {
+        @apply justify-center;
+    }
+
+    &[data-align='end'] {
+        @apply justify-end;
+    }
+
+    &[data-align='between'] {
+        @apply justify-between;
+    }
+
     .form-actions-tip {
         @apply text-xs text-muted-foreground;
     }
+}
+
+/** ButtonElement in a form grid or a FieldScope: the button keeps its own width inside its cell */
+.form-button-cell {
+    @apply flex;
+
+    &[data-align='center'] {
+        @apply justify-center;
+    }
+
+    &[data-align='end'] {
+        @apply justify-end;
+    }
+}
+
+.app-form[data-layout='inline'] > .form-field-button {
+    @apply min-w-0;
 }
 
 /** a text control fills its field */

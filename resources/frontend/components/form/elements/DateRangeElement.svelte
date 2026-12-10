@@ -12,7 +12,7 @@ starts a new range, the second one ends it and closes; closing after one day kee
     /**
      * define import
      */
-    import type { DateRange, Matcher } from '@/frontend/components/ui/calendar';
+    import type { DateRange, Matcher } from '@/frontend/components/form/controls/calendar';
     import type { ElementProps } from '../types';
 
     import { MediaQuery } from 'svelte/reactivity';
@@ -20,7 +20,7 @@ starts a new range, the second one ends it and closes; closing after one day kee
     import { useField } from '../core/useField.svelte';
 
     import { Button } from '@/frontend/components/ui/button';
-    import { Calendar } from '@/frontend/components/ui/calendar';
+    import { Calendar } from '@/frontend/components/form/controls/calendar';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
     import FormField from '../FormField.svelte';

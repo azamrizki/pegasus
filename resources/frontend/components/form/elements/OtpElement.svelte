@@ -17,7 +17,7 @@ typed code (a string); a complete code is validated at once and handed to `onCom
 
     import { useField } from '../core/useField.svelte';
 
-    import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from '@/frontend/components/ui/input-otp';
+    import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from '@/frontend/components/form/controls/input-otp';
     import FormField from '../FormField.svelte';
 
     /**
