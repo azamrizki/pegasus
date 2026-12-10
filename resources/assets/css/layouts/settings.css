@@ -155,7 +155,7 @@
     }
 
     .settings-option {
-        @apply flex flex-col items-center gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-muted aria-checked:border-primary aria-checked:bg-muted aria-checked:ring-1 aria-checked:ring-primary;
+        @apply flex flex-col items-center gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-muted aria-checked:border-primary aria-checked:bg-muted aria-checked:ring-1 aria-checked:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
 
         .settings-option-icon {
             @apply size-5;

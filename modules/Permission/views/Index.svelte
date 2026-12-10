@@ -84,6 +84,7 @@
             description: t('permission.confirm.deleteDesc'),
             confirmText: t('common.delete'),
             variant: 'destructive',
+            pin: true,
         });
         if (ok) router.delete(PermissionController.destroy.url(row.id), { preserveScroll: true, onSuccess: () => table.reload() });
     }

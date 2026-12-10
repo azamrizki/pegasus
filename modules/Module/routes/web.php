@@ -20,7 +20,7 @@ Route::name('module.')->prefix('module')->controller(ModuleController::class)->m
     Route::get('/{id}/edit', 'edit')->name('edit')->middleware('can:module.update')->whereNumber('id');
     Route::put('/{id}', 'update')->name('update')->middleware('can:module.update')->whereNumber('id');
     Route::patch('/{id}/restore', 'restore')->name('restore')->middleware('can:module.delete')->whereNumber('id');
-    Route::delete('/{id}', 'destroy')->name('destroy')->middleware('can:module.delete')->whereNumber('id');
+    Route::delete('/{id}', 'destroy')->name('destroy')->middleware(['can:module.delete', 'pin.confirm'])->whereNumber('id');
 });
 
 Route::name('module-group.')->prefix('module-group')->controller(ModuleGroupController::class)->middleware('auth')->group(function () {
@@ -32,5 +32,5 @@ Route::name('module-group.')->prefix('module-group')->controller(ModuleGroupCont
     Route::get('/{id}/edit', 'edit')->name('edit')->middleware('can:module-group.update')->whereNumber('id');
     Route::put('/{id}', 'update')->name('update')->middleware('can:module-group.update')->whereNumber('id');
     Route::patch('/{id}/restore', 'restore')->name('restore')->middleware('can:module-group.delete')->whereNumber('id');
-    Route::delete('/{id}', 'destroy')->name('destroy')->middleware('can:module-group.delete')->whereNumber('id');
+    Route::delete('/{id}', 'destroy')->name('destroy')->middleware(['can:module-group.delete', 'pin.confirm'])->whereNumber('id');
 });

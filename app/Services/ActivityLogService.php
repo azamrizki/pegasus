@@ -87,7 +87,7 @@ final readonly class ActivityLogService
      * Record one failed sign-in of an existing operator. Only the username and
      * the reason are kept, never the password or the submitted 2FA code.
      *
-     * @param  string  $reason  invalid_password | invalid_2fa | blocked | inactive | attempts_exceeded | throttled
+     * @param  string  $reason  invalid_password | invalid_2fa | invalid_pin | blocked | inactive | attempts_exceeded | throttled
      */
     public function loginFailed(Model $operator, string $reason, string $username): ?OperatorLog
     {

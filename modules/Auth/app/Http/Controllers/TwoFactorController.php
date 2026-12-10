@@ -22,22 +22,23 @@ class TwoFactorController extends Controller
     ) {}
 
     /**
-     * Show the challenge, reached after a correct password when the operator has confirmed 2FA.
+     * Show the challenge, reached after a correct password when the operator has confirmed 2FA or set a
+     * PIN; `method` tells the page which one to ask for.
      */
     public function challenge(Request $request): Response|RedirectResponse
     {
-        $hasPendingChallenge = $this->twoFactorService
-            ->hasPendingChallenge($request);
+        $method = $this->twoFactorService
+            ->challengeMethod($request);
 
-        if (! $hasPendingChallenge) {
+        if ($method === null) {
             return redirect()->route('auth.login');
         }
 
-        return Inertia::render('Auth::TwoFactor');
+        return Inertia::render('Auth::TwoFactor', ['method' => $method]);
     }
 
     /**
-     * Check the code and complete the sign-in.
+     * Check the code (or PIN) and complete the sign-in.
      */
     public function verify(TwoFactorCodeRequest $request): RedirectResponse
     {

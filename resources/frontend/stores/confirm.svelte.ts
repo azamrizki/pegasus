@@ -15,6 +15,11 @@ export interface ConfirmOptions {
     cancelText?: string;
     /** `destructive` paints the confirm button red (delete, archive, revoke) */
     variant?: 'default' | 'destructive';
+    /**
+     * a sensitive action behind the `pin.confirm` middleware: an operator with a PIN must enter it, and the
+     * dialog checks it on the server before it resolves `true`
+     */
+    pin?: boolean;
 }
 
 /**
@@ -25,6 +30,10 @@ export interface ConfirmOptions {
 export class ConfirmState {
     isOpen = $state(false);
     options = $state<ConfirmOptions>({ title: '' });
+    /** the PIN typed into the dialog, its server error and whether it is being checked */
+    pin = $state('');
+    pinError = $state<string | null>(null);
+    checking = $state(false);
 
     #resolve: ((value: boolean) => void) | null = null;
 
@@ -34,6 +43,9 @@ export class ConfirmState {
     open = (options: ConfirmOptions): Promise<boolean> => {
         this.#settle(false);
         this.options = options;
+        this.pin = '';
+        this.pinError = null;
+        this.checking = false;
         this.isOpen = true;
 
         return new Promise<boolean>((resolve) => {

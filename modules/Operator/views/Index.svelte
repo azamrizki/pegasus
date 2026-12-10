@@ -119,6 +119,7 @@
             description: t(archived ? 'operator.confirm.deleteDescription' : 'operator.confirm.archiveDescription'),
             confirmText: t(archived ? 'common.delete' : 'operator.confirm.archiveConfirm'),
             variant: 'destructive',
+            pin: true,
         });
         if (ok) router.delete(OperatorController.destroy.url(row.id), visitOptions());
     }
@@ -139,6 +140,7 @@
             title: t(`${prefix}Title`, { count: keys.length }),
             description: t(`${prefix}Description`),
             confirmText: t(`${prefix}Confirm`),
+            pin: true,
         });
         if (ok) router.patch(OperatorController.bulk.url(), { id: keys, type: 'update', active }, visitOptions(clear));
     }
@@ -152,6 +154,7 @@
             description: t('operator.confirm.bulkDeleteDescription'),
             confirmText: t('common.delete'),
             variant: 'destructive',
+            pin: true,
         });
         if (ok) router.patch(OperatorController.bulk.url(), { id: keys, type: 'delete' }, visitOptions(clear));
     }

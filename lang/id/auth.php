@@ -14,4 +14,8 @@ return [
     '2fa' => [
         'invalid' => 'Kode autentikasi dua faktor tidak valid.',
     ],
+    'pin' => [
+        'invalid' => 'PIN salah.',
+        'attempts' => 'PIN salah. Sisa :count percobaan sebelum Anda dikeluarkan.',
+    ],
 ];

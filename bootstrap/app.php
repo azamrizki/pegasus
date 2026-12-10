@@ -2,8 +2,10 @@
 
 use App\Http\Middleware\EnforceWebConfig;
 use App\Http\Middleware\EnsureOperatorIsActive;
+use App\Http\Middleware\EnsureScreenUnlocked;
 use App\Http\Middleware\ForceTwoFactor;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequirePinConfirmation;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,7 +38,11 @@ return Application::configure(basePath: dirname(__DIR__))
             /** Signs out a session whose password hash went stale (logoutOtherDevices); no-op for guests. */
             AuthenticateSession::class,
             ForceTwoFactor::class,
+            EnsureScreenUnlocked::class,
         ]);
+
+        /** Sensitive routes (deletes, bulk changes) ask for the PIN of operators who set one. */
+        $middleware->alias(['pin.confirm' => RequirePinConfirmation::class]);
 
         $middleware->redirectGuestsTo(fn (): string => route('auth.login'));
     })

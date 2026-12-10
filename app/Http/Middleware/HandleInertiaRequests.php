@@ -75,7 +75,8 @@ class HandleInertiaRequests extends Middleware
      *
      * `auth.can` mirrors the Gate::before superadmin bypass: a superadmin
      * receives the whole catalogue, so the UI never hides a page the backend
-     * would serve.
+     * would serve. `auth.pin` says whether the operator set a PIN (the confirm
+     * dialog asks for it, the screen can be locked); the hash never leaves.
      *
      * @see https://inertiajs.com/shared-data
      *
@@ -95,6 +96,7 @@ class HandleInertiaRequests extends Middleware
             'name' => $config['app.name'],
             'auth' => [
                 'user' => $operator ? Arr::only($operator->toArray(), self::OPERATOR_ATTRIBUTES) : null,
+                'pin' => $operator?->pin !== null,
                 'can' => fn (): array => $this->rbacService
                     ->abilities($operator),
             ],

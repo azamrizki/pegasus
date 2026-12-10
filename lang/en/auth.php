@@ -14,4 +14,8 @@ return [
     '2fa' => [
         'invalid' => 'The two-factor authentication code is invalid.',
     ],
+    'pin' => [
+        'invalid' => 'The PIN is incorrect.',
+        'attempts' => 'The PIN is incorrect. :count attempts left before you are signed out.',
+    ],
 ];

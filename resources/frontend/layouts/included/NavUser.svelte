@@ -17,6 +17,7 @@
     } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/frontend/components/ui/sidebar';
+    import { lockScreen } from '@/frontend/utils/lock';
 
     /**
      * define initialization
@@ -48,6 +49,14 @@
     function openSettings() {
         sidebar.setOpenMobile(false);
         router.visit('/settings/profile');
+    }
+
+    /**
+     * lock the screen until the PIN is entered, then come back to this page
+     */
+    function lock() {
+        sidebar.setOpenMobile(false);
+        lockScreen(page.url);
     }
 
     /**
@@ -94,6 +103,12 @@
                         </DropdownMenuItem>
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
+                    {#if page.props.auth.pin}
+                        <DropdownMenuItem onSelect={lock}>
+                            <Icon name="tabler:lock" />
+                            {t('common.lockScreen')}
+                        </DropdownMenuItem>
+                    {/if}
                     <DropdownMenuItem onSelect={logout}>
                         <Icon name="tabler:logout" />
                         {t('common.logout')}

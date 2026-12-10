@@ -17,9 +17,9 @@ Route::name('operator.')
         Route::get('/export', 'export')->name('export')->middleware('can:operator.read');
         Route::get('/create', 'create')->name('create')->middleware('can:operator.create');
         Route::post('/', 'store')->name('store')->middleware('can:operator.create');
-        Route::patch('/bulk', 'bulk')->name('bulk')->middleware('can:operator.update');
+        Route::patch('/bulk', 'bulk')->name('bulk')->middleware(['can:operator.update', 'pin.confirm']);
         Route::patch('/{id}/restore', 'restore')->name('restore')->whereNumber('id')->middleware('can:operator.delete');
-        Route::delete('/{id}', 'destroy')->name('destroy')->whereNumber('id')->middleware('can:operator.delete');
+        Route::delete('/{id}', 'destroy')->name('destroy')->whereNumber('id')->middleware(['can:operator.delete', 'pin.confirm']);
 
         Route::prefix('{operator}')->group(function () {
             Route::get('/edit', 'edit')->name('edit')->middleware('can:operator.update');

@@ -26,5 +26,5 @@ Route::name('file-manager.')
         Route::post('/', 'store')->name('store')->middleware('can:file-manager.create');
         Route::post('/folder', 'folder')->name('folder')->middleware('can:file-manager.create');
         Route::patch('/rename', 'rename')->name('rename')->middleware('can:file-manager.update');
-        Route::delete('/', 'destroy')->name('destroy')->middleware('can:file-manager.delete');
+        Route::delete('/', 'destroy')->name('destroy')->middleware(['can:file-manager.delete', 'pin.confirm']);
     });

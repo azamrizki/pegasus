@@ -26,7 +26,7 @@ use Modules\Auth\Actions\RehashOperatorPassword;
  */
 final readonly class AuthService
 {
-    /** Session key holding the id of the operator who passed the password step and owes a 2FA code. */
+    /** Session key holding the id of the operator who passed the password step and owes a 2FA code or PIN. */
     public const CHALLENGE_OPERATOR = '2fa:id';
 
     /** Session key holding the "remember me" choice until the 2FA challenge completes. */
@@ -50,9 +50,9 @@ final readonly class AuthService
     /**
      * Check a username and password. In order: refuse a rate-limited username + IP, look the
      * operator up, refuse a blocked one, count the attempt (blocking past the limit, wrong 2FA codes
-     * count too), verify the password, refuse an inactive operator. An operator enrolled in 2FA is
-     * held at the challenge; the counter reset and the session wait for the code, so re-entering
-     * the password cannot reset the count and leave 2FA guessing unbounded.
+     * count too), verify the password, refuse an inactive operator. An operator enrolled in 2FA, or
+     * with a PIN, is held at the challenge; the counter reset and the session wait for the code, so
+     * re-entering the password cannot reset the count and leave 2FA guessing unbounded.
      *
      * @return bool True when the operator is signed in, false when the sign-in waits for the 2FA challenge.
      *
@@ -115,7 +115,7 @@ final readonly class AuthService
             throw $this->refuse($operator, 'inactive', $username, 'username', __('auth.inactive'));
         }
 
-        if ($operator->totp_confirmed_at !== null) {
+        if ($operator->totp_confirmed_at !== null || $operator->pin !== null) {
             $request->session()->put(self::CHALLENGE_OPERATOR, $operator->id);
             $request->session()->put(self::CHALLENGE_REMEMBER, $remember);
 

@@ -23,6 +23,8 @@ export type Auth = {
     user: Operator | null;
     /** Abilities the operator holds, as `permission.name => true`; a superadmin gets the whole catalogue. */
     can: Record<string, boolean>;
+    /** Whether the operator set a PIN: the confirm dialog asks for it and the screen can be locked. */
+    pin: boolean;
 };
 
 export type Flash = {

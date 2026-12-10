@@ -94,6 +94,7 @@
             description: t(archived ? 'moduleGroup.confirm.deleteDescription' : 'moduleGroup.confirm.archiveDescription'),
             confirmText: t(archived ? 'common.delete' : 'moduleGroup.confirm.archiveConfirm'),
             variant: 'destructive',
+            pin: true,
         });
         if (!ok) return;
         router.delete(ModuleGroupController.destroy.url(row.id), { preserveScroll: true, onSuccess: () => table.reload() });

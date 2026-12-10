@@ -147,6 +147,9 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   (`$title` null = module label, string = `Label > Title`, array = replaces the header).
 - Pages use `AppLayout` (module script), `AppHead`, `useI18n`, `useCan`, `useConfirm`, `useTable`; create/edit pages use the Inertia
   `<Form {...XController.store.form()}>` and the shared `crud-*` classes in `resources/assets/css/layouts/crud.css`.
+- Sensitive actions (delete, bulk changes) carry the `pin.confirm` route middleware next to `can:`, and the page asks with
+  `confirm({ ..., pin: true })`: the dialog checks the PIN of an operator who set one before the request goes out (see the
+  `rbac` skill, "PIN confirmation").
 - Module CSS: `resources/assets/css/modules/<slug>.css`, every rule nested under one `.<slug>-page` class, imported in
   `resources/assets/css/app.css` with the other modules.
 - Strings: a `<camelCaseName>` section in `lang/{en,id}/messages.php` (see the `i18n` skill).

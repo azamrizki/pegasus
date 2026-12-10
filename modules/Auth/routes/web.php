@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Auth\Http\Controllers\AuthController;
+use Modules\Auth\Http\Controllers\PinController;
+use Modules\Auth\Http\Controllers\PinSettingsController;
 use Modules\Auth\Http\Controllers\TwoFactorController;
 use Modules\Auth\Http\Controllers\TwoFactorSettingsController;
 
@@ -29,6 +31,14 @@ Route::name('auth.')->prefix('auth')->group(function () {
         /** Forced enrollment: ForceTwoFactor lets every `auth.two-factor.setup*` route through. */
         Route::get('/2fa/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
         Route::post('/2fa/setup', [TwoFactorController::class, 'confirm'])->name('two-factor.setup.store');
+
+        /** The confirm dialog of sensitive actions posts the PIN here (JSON) before the action itself. */
+        Route::post('/pin/confirm', [PinController::class, 'confirm'])->name('pin.confirm');
+
+        /** Lock screen: EnsureScreenUnlocked lets every `auth.lock*` route through. */
+        Route::get('/lock', [PinController::class, 'show'])->name('lock');
+        Route::post('/lock', [PinController::class, 'lock'])->name('lock.store');
+        Route::post('/lock/unlock', [PinController::class, 'unlock'])->name('lock.unlock');
     });
 });
 
@@ -42,4 +52,14 @@ Route::middleware('auth')->prefix('settings/two-factor')->name('settings.')->con
     Route::post('/confirm', 'confirm')->name('two-factor.confirm');
     Route::delete('/setup', 'cancel')->name('two-factor.cancel');
     Route::delete('/', 'disable')->name('two-factor.disable');
+});
+
+/**
+ * The PIN on the operator's settings page: set or change, remove, and the auto-lock delay.
+ */
+Route::middleware('auth')->prefix('settings/pin')->name('settings.')->controller(PinSettingsController::class)->group(function () {
+    Route::get('/', 'show')->name('pin');
+    Route::put('/', 'update')->name('pin.update');
+    Route::delete('/', 'destroy')->name('pin.destroy');
+    Route::put('/lock', 'lockAfter')->name('pin.lock-after');
 });

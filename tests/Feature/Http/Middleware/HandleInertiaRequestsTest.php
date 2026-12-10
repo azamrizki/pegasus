@@ -14,6 +14,8 @@ it('shares the operator, its abilities and preferences', function () {
             ->where('auth.user.id', $operator->id)
             ->where('auth.user.username', $operator->username)
             ->missing('auth.user.blocked_reason')
+            ->missing('auth.user.pin')
+            ->where('auth.pin', false)
             ->where('auth.can', ['operator.read' => true])
             ->where('userPreferences', ['theme' => 'dark'])
             ->where('locale', app()->getLocale())
@@ -62,4 +64,14 @@ it('skips the catalog the client already holds and resends it after the locale c
         ->get(route('auth.login'))
         ->assertOk()
         ->assertJsonPath('props.translations.common.save', trans('messages.common.save', [], 'id'));
+});
+
+it('shares whether the operator set a PIN, never the PIN itself', function () {
+    $operator = Operator::factory()->create(['pin' => '123456']);
+
+    $this->actingAs($operator)
+        ->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('auth.pin', true)
+            ->missing('auth.user.pin'));
 });

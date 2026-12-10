@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Rate limits for the sign-in forms: login, 2FA challenge and passcode.
+ * Rate limits for the sign-in forms (login, 2FA challenge, passcode) and the PIN prompts.
  *
  * Applied inside the controllers rather than as route `throttle:` middleware or
  * in a FormRequest: the auth forms use Precognition, and its live-validation
@@ -29,6 +29,9 @@ class AuthThrottle
     /** Wrong codes per operator + IP. */
     public const TWO_FACTOR_MAX = 10;
 
+    /** Wrong PINs per operator + IP, on the confirm dialog and the lock screen. */
+    public const PIN_MAX = 5;
+
     /** Wrong passcodes per IP. */
     public const PASSCODE_MAX = 5;
 
@@ -46,6 +49,14 @@ class AuthThrottle
     public static function twoFactorKey(int $operatorId, string $ip): string
     {
         return '2fa:'.$operatorId.'|'.$ip;
+    }
+
+    /**
+     * Rate limiter key of the PIN prompts (confirm dialog, lock screen): one counter per operator and IP.
+     */
+    public static function pinKey(int $operatorId, string $ip): string
+    {
+        return 'pin:'.$operatorId.'|'.$ip;
     }
 
     /**

@@ -70,7 +70,7 @@ Route::name('brand.')
         Route::prefix('{brand}')->group(function () {
             Route::get('/edit', 'edit')->name('edit')->middleware('can:brand.update');
             Route::put('/', 'update')->name('update')->middleware('can:brand.update');
-            Route::delete('/', 'destroy')->name('destroy')->middleware('can:brand.delete');
+            Route::delete('/', 'destroy')->name('destroy')->middleware(['can:brand.delete', 'pin.confirm']);
         });
     });
 ```
@@ -502,6 +502,7 @@ class SaveBrandRequest extends FormRequest
             title: t('brand.confirm.deleteTitle', { name: row.name }),
             confirmText: t('common.delete'),
             variant: 'destructive',
+            pin: true,
         });
         if (ok) router.delete(BrandController.destroy.url(row.id), { preserveScroll: true, onSuccess: () => table.reload() });
     }

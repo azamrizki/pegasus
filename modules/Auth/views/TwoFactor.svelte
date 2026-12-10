@@ -11,8 +11,22 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
+    import { PinInput } from '@/frontend/components/form';
     import TwoFactorController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorController';
     import AuthCard from './partials/AuthCard.svelte';
+
+    /**
+     * define types
+     */
+    interface Props {
+        /** `totp` once 2FA is confirmed, `pin` for an operator who only set a PIN */
+        method: 'totp' | 'pin';
+    }
+
+    /**
+     * define props
+     */
+    let { method }: Props = $props();
 
     /**
      * define initialization
@@ -22,17 +36,21 @@
     /**
      * define variable
      *
-     * The server takes either a 6-digit authenticator code or an `XXXXX-XXXXX` recovery code in `code`.
+     * The server takes a 6-digit authenticator code, an `XXXXX-XXXXX` recovery code or the PIN in `code`.
      */
     let useRecovery = $state(false);
+    const usePin = $derived(method === 'pin');
 </script>
 
-<AuthCard title={t('auth.2fa.title')} subtitle={t('auth.2fa.challengeHint')}>
+<AuthCard title={usePin ? t('auth.2fa.pinTitle') : t('auth.2fa.title')} subtitle={usePin ? t('auth.2fa.pinHint') : t('auth.2fa.challengeHint')}>
     <Form {...TwoFactorController.verify.form()} resetOnError>
         {#snippet children({ errors, processing, submit })}
             <FieldGroup>
                 <Field data-invalid={!!errors.code}>
-                    {#if useRecovery}
+                    {#if usePin}
+                        <FieldLabel for="code">{t('auth.2fa.pinLabel')}</FieldLabel>
+                        <PinInput id="code" name="code" class="login-otp" invalid={!!errors.code} disabled={processing} onComplete={() => submit()} />
+                    {:else if useRecovery}
                         <FieldLabel for="code">{t('auth.2fa.recoveryLabel')}</FieldLabel>
                         <Input id="code" name="code" autocomplete="off" placeholder={t('auth.2fa.recoveryPlaceholder')} aria-invalid={!!errors.code} required />
                     {:else}
@@ -60,9 +78,11 @@
                         {/if}
                         {processing ? t('auth.2fa.verifying') : t('auth.2fa.verify')}
                     </Button>
-                    <Button type="button" variant="link" class="login-switch" onclick={() => (useRecovery = !useRecovery)}>
-                        {useRecovery ? t('auth.2fa.useAuthenticator') : t('auth.2fa.useRecovery')}
-                    </Button>
+                    {#if !usePin}
+                        <Button type="button" variant="link" class="login-switch" onclick={() => (useRecovery = !useRecovery)}>
+                            {useRecovery ? t('auth.2fa.useAuthenticator') : t('auth.2fa.useRecovery')}
+                        </Button>
+                    {/if}
                 </Field>
                 <Link href={AuthController.showLogin.url()} class="login-back">{t('auth.2fa.backToLogin')}</Link>
             </FieldGroup>

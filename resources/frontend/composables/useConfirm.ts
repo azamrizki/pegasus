@@ -24,6 +24,7 @@ export type { ConfirmOptions };
  *         description: t('operator.confirm.archiveDescription'),
  *         confirmText: t('operator.confirm.archiveConfirm'),
  *         variant: 'destructive',
+ *         pin: true, // the route has the `pin.confirm` middleware
  *     });
  *     if (ok) router.delete(`/operator/${row.id}`);
  * }

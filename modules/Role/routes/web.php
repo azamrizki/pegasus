@@ -21,6 +21,6 @@ Route::name('role.')
         Route::prefix('{role}')->group(function () {
             Route::get('/edit', 'edit')->name('edit')->middleware('can:role.update');
             Route::put('/', 'update')->name('update')->middleware('can:role.update');
-            Route::delete('/', 'destroy')->name('destroy')->middleware('can:role.delete');
+            Route::delete('/', 'destroy')->name('destroy')->middleware(['can:role.delete', 'pin.confirm']);
         });
     });

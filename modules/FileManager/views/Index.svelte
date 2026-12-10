@@ -276,6 +276,7 @@
                 : t('fileManager.confirm.deleteManyText'),
             confirmText: t('common.delete'),
             variant: 'destructive',
+            pin: true,
         });
         if (!ok) return;
         router.delete(FileManagerController.destroy.url(), {

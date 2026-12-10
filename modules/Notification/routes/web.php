@@ -20,7 +20,7 @@ Route::name('notification.')
         Route::get('/create', 'create')->name('create')->middleware('can:notification.create');
         Route::post('/', 'store')->name('store')->middleware('can:notification.create');
         Route::get('/{notification}', 'show')->name('show')->whereNumber('notification')->middleware('can:notification.read');
-        Route::delete('/{notification}', 'destroy')->name('destroy')->whereNumber('notification')->middleware('can:notification.delete');
+        Route::delete('/{notification}', 'destroy')->name('destroy')->whereNumber('notification')->middleware(['can:notification.delete', 'pin.confirm']);
     });
 
 /**

@@ -4,6 +4,7 @@ namespace Modules\Auth\Services;
 
 use App\Models\Operator;
 use App\Services\ActivityLogService;
+use App\Services\PinService;
 use App\Services\RbacService;
 use App\Support\AuthThrottle;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
@@ -20,13 +21,19 @@ use PragmaRX\Google2FA\Google2FA;
 
 /**
  * TOTP two-factor authentication: the sign-in challenge (authenticator or one-time recovery
- * code), the forced enrollment of operators whose role requires 2FA, and the self-service
+ * code, or the PIN for an operator who set one but has no authenticator), the forced enrollment of operators whose role requires 2FA, and the self-service
  * enable / confirm / cancel / disable flow of the settings page.
  */
 final readonly class TwoFactorService
 {
     /** Recovery codes handed out on enrollment. */
     public const RECOVERY_CODE_COUNT = 8;
+
+    /** Challenge answered with the authenticator app (or a recovery code). */
+    public const METHOD_TOTP = 'totp';
+
+    /** Challenge answered with the PIN. */
+    public const METHOD_PIN = 'pin';
 
     public function __construct(
         private AuthService $authService,
@@ -37,22 +44,32 @@ final readonly class TwoFactorService
         private ConfirmTwoFactorEnrollment $confirmTwoFactorEnrollment,
         private ClearTwoFactor $clearTwoFactor,
         private ActivityLogService $activityLogService,
+        private PinService $pinService,
         private RbacService $rbacService,
         private Google2FA $google2FA,
         private ConfigRepository $configRepository,
     ) {}
 
     /**
-     * Whether this session passed the password step and waits for a 2FA code.
+     * How the pending challenge is answered: the authenticator once 2FA is confirmed (a role that
+     * requires 2FA always ends up here), otherwise the PIN. Null without a usable challenge.
+     *
+     * @return self::METHOD_*|null
      */
-    public function hasPendingChallenge(Request $request): bool
+    public function challengeMethod(Request $request): ?string
     {
-        return $request->session()->has(AuthService::CHALLENGE_OPERATOR);
+        $operator = $this->challengedOperator($request);
+
+        if ($operator === null) {
+            return null;
+        }
+
+        return $this->methodFor($operator);
     }
 
     /**
-     * Check the code of a pending challenge (a TOTP code, or a recovery code that is then burned)
-     * and complete the deferred sign-in. The operator's standing is checked again first, since they
+     * Check the code of a pending challenge (a TOTP code, a recovery code that is then burned, or
+     * the PIN of an operator without an authenticator) and complete the deferred sign-in. The operator's standing is checked again first, since they
      * may have been blocked or deactivated since the password step; a wrong code counts toward the
      * same lockout as a wrong password.
      *
@@ -62,19 +79,15 @@ final readonly class TwoFactorService
      */
     public function verify(string $code, Request $request): bool
     {
-        $operatorId = $request->session()->get(AuthService::CHALLENGE_OPERATOR);
-        $operator = null;
+        $operator = $this->challengedOperator($request);
 
-        if (is_int($operatorId)) {
-            $operator = $this->findOperatorById
-                ->handle($operatorId);
-        }
-
-        if ($operator === null || $operator->totp_confirmed_at === null) {
+        if ($operator === null) {
             $this->forgetChallenge($request);
 
             return false;
         }
+
+        $method = $this->methodFor($operator);
 
         $throttleKey = AuthThrottle::twoFactorKey($operator->id, $request->ip() ?? '');
 
@@ -91,7 +104,14 @@ final readonly class TwoFactorService
             throw $this->abandonChallenge($request, $operator, 'inactive', __('auth.inactive'));
         }
 
-        if (! $this->checkCode($operator, $code)) {
+        if ($method === self::METHOD_PIN) {
+            $codeMatches = $this->pinService
+                ->matches($operator, $code);
+        } else {
+            $codeMatches = $this->checkCode($operator, $code);
+        }
+
+        if (! $codeMatches) {
             AuthThrottle::hit($throttleKey);
 
             $attemptsExceeded = $this->countLoginAttempt
@@ -101,10 +121,12 @@ final readonly class TwoFactorService
                 throw $this->abandonChallenge($request, $operator, 'attempts_exceeded', __('auth.attempts_exceeded'));
             }
 
-            $this->activityLogService
-                ->loginFailed($operator, 'invalid_2fa', $operator->username);
+            $isPin = $method === self::METHOD_PIN;
 
-            throw ValidationException::withMessages(['code' => __('auth.2fa.invalid')]);
+            $this->activityLogService
+                ->loginFailed($operator, $isPin ? 'invalid_pin' : 'invalid_2fa', $operator->username);
+
+            throw ValidationException::withMessages(['code' => $isPin ? __('auth.pin.invalid') : __('auth.2fa.invalid')]);
         }
 
         AuthThrottle::clear($throttleKey);
@@ -271,6 +293,41 @@ final readonly class TwoFactorService
     public function recoveryCodes(Operator $operator): array
     {
         return $operator->totp_recovery_codes ?? [];
+    }
+
+    /**
+     * The operator of the pending challenge, or null when there is none or they no longer have a
+     * second factor to answer it with.
+     */
+    private function challengedOperator(Request $request): ?Operator
+    {
+        $operatorId = $request->session()->get(AuthService::CHALLENGE_OPERATOR);
+
+        if (! is_int($operatorId)) {
+            return null;
+        }
+
+        $operator = $this->findOperatorById
+            ->handle($operatorId);
+
+        if ($operator === null) {
+            return null;
+        }
+
+        $hasPin = $this->pinService
+            ->hasPin($operator);
+
+        return $this->isEnrolled($operator) || $hasPin ? $operator : null;
+    }
+
+    /**
+     * The challenge method of an operator who has a second factor: the authenticator wins over the PIN.
+     *
+     * @return self::METHOD_*
+     */
+    private function methodFor(Operator $operator): string
+    {
+        return $this->isEnrolled($operator) ? self::METHOD_TOTP : self::METHOD_PIN;
     }
 
     /**

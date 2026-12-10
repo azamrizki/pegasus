@@ -80,6 +80,7 @@ class Operator extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'pin' => 'hashed',
             'active' => 'boolean',
             'blocked' => 'boolean',
             'can_update' => 'boolean',

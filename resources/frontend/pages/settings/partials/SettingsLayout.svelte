@@ -14,6 +14,7 @@ scrollable tab row on mobile) beside the page. Pages use it after AppLayout: `la
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
+    import PinSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinSettingsController';
     import TwoFactorSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorSettingsController';
     import { Icon } from '@/frontend/components/ui/icon';
 
@@ -47,6 +48,7 @@ scrollable tab row on mobile) beside the page. Pages use it after AppLayout: `la
         { key: 'profile', href: SettingsController.profile.url(), icon: 'tabler:user' },
         { key: 'password', href: SettingsController.password.url(), icon: 'tabler:key' },
         { key: 'twoFactor', href: TwoFactorSettingsController.show.url(), icon: 'tabler:shield-lock' },
+        { key: 'pin', href: PinSettingsController.show.url(), icon: 'tabler:lock' },
         { key: 'sessions', href: SettingsController.sessions.url(), icon: 'tabler:device-desktop' },
         { key: 'preferences', href: SettingsController.preferences.url(), icon: 'tabler:palette' },
     ];

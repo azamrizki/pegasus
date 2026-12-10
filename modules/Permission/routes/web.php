@@ -20,6 +20,6 @@ Route::name('permission.')
         Route::prefix('{permission}')->group(function () {
             Route::get('/edit', 'edit')->name('edit')->middleware('can:permission.update');
             Route::put('/', 'update')->name('update')->middleware('can:permission.update');
-            Route::delete('/', 'destroy')->name('destroy')->middleware('can:permission.delete');
+            Route::delete('/', 'destroy')->name('destroy')->middleware(['can:permission.delete', 'pin.confirm']);
         });
     });

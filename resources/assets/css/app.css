@@ -72,6 +72,7 @@
 @import './components/table.css';
 @import './components/stat-card.css';
 @import './components/permission-matrix.css';
+@import './components/pin-input.css';
 @import './components/notification.css';
 
 /** Layouts — app chrome and pages */

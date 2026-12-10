@@ -1,6 +1,6 @@
 ---
 name: rbac
-description: "Roles, permissions and access checks in this project (spatie/laravel-permission + App\\Services\\RbacService). Use when gating a route or button, adding a permission, building any form that assigns roles or grants permissions, touching the Role, Permission, Operator or Module modules, the PermissionMatrix, useCan(), superadmin, two-factor enforcement (requires_2fa, ForceTwoFactor), or the Horizon/Telescope gates. Triggers: can:, permission, role, superadmin, grant, assignable, containment, 403, 2FA required."
+description: "Roles, permissions and access checks in this project (spatie/laravel-permission + App\\Services\\RbacService). Use when gating a route or button, adding a permission, building any form that assigns roles or grants permissions, touching the Role, Permission, Operator or Module modules, the PermissionMatrix, useCan(), superadmin, two-factor enforcement (requires_2fa, ForceTwoFactor), PIN confirmation of sensitive routes (pin.confirm) and the lock screen, or the Horizon/Telescope gates. Triggers: can:, permission, role, superadmin, grant, assignable, containment, 403, 2FA required, PIN, pin.confirm, lock screen."
 ---
 
 # RBAC
@@ -97,6 +97,19 @@ permission nobody holds. Deleting a menu entry leaves its permissions; remove de
 `roles.requires_2fa` (boolean, set on the Role form). The global `ForceTwoFactor` web middleware redirects a signed-in operator
 without `totp_confirmed_at` to `auth.two-factor.setup` when `RbacService::requiresTwoFactor()` is true; JSON requests, the setup
 routes and `auth.logout` pass through.
+
+## PIN confirmation and lock screen
+
+An operator may set a 6-digit PIN (`/settings/pin`, `App\Services\PinService`). It is the second sign-in step when the operator
+has no authenticator (a role with `requires_2fa` still forces the authenticator), it unlocks the lock screen, and it confirms
+sensitive actions:
+
+- Route: add the `pin.confirm` middleware after `can:` — `->middleware(['can:brand.delete', 'pin.confirm'])`. Operators without
+  a PIN pass; others need a confirmation from the last 120 seconds, which the request uses up (one confirmation, one action).
+  Without one the middleware redirects back with an `error` flash (423 for JSON).
+- Page: `confirm({ ..., pin: true })`. The dialog posts the PIN to `auth.pin.confirm` and only resolves `true` once it is accepted.
+- Lock: `EnsureScreenUnlocked` (web group) keeps a locked session on `auth.lock`; JSON calls get 423. `IdleLock` in AppLayout locks
+  after the operator's `lock_after` preference (minutes, 0 = never).
 
 ## Vendor dashboards
 

@@ -30,6 +30,19 @@ function operatorOnChallenge(string $locale = 'en', bool $remember = false): arr
 }
 
 /**
+ * An operator without an authenticator but with the PIN 123456, already past the password step.
+ */
+function operatorOnPinChallenge(): Operator
+{
+    $operator = Operator::factory()->create(['pin' => '123456']);
+
+    test()->post(route('auth.login.store'), ['username' => $operator->username, 'password' => 'password'])
+        ->assertRedirect(route('auth.two-factor'));
+
+    return $operator;
+}
+
+/**
  * Failed sign-in rows of the operator with this reason.
  */
 function challengeFailures(Operator $operator, string $reason): int
@@ -64,7 +77,51 @@ describe('challenge', function () {
 
         $this->get(route('auth.two-factor'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Auth::TwoFactor'));
+            ->assertInertia(fn (Assert $page) => $page->component('Auth::TwoFactor')->where('method', 'totp'));
+    });
+
+    it('asks for the PIN when the operator has no authenticator', function () {
+        operatorOnPinChallenge();
+
+        $this->get(route('auth.two-factor'))
+            ->assertInertia(fn (Assert $page) => $page->component('Auth::TwoFactor')->where('method', 'pin'));
+    });
+
+    it('asks for the authenticator when the operator has both', function () {
+        operatorOnChallenge();
+        Operator::query()->firstOrFail()->forceFill(['pin' => '123456'])->save();
+
+        $this->get(route('auth.two-factor'))
+            ->assertInertia(fn (Assert $page) => $page->where('method', 'totp'));
+    });
+});
+
+describe('verify with a PIN', function () {
+    it('completes the sign-in with the PIN', function () {
+        $operator = operatorOnPinChallenge();
+
+        $this->post(route('auth.two-factor.store'), ['code' => '123456'])->assertRedirect(route('home'));
+
+        $this->assertAuthenticatedAs($operator);
+    });
+
+    it('refuses a wrong PIN and counts it', function () {
+        $operator = operatorOnPinChallenge();
+
+        $this->post(route('auth.two-factor.store'), ['code' => '654321'])->assertSessionHasErrors(['code' => 'The PIN is incorrect.']);
+
+        $this->assertGuest();
+        expect($operator->fresh()?->login_attempt)->toBe(2)
+            ->and(challengeFailures($operator, 'invalid_pin'))->toBe(1);
+    });
+
+    it('does not take the PIN from an operator who has an authenticator', function () {
+        [$operator] = operatorOnChallenge();
+        $operator->forceFill(['pin' => '123456'])->save();
+
+        $this->post(route('auth.two-factor.store'), ['code' => '123456'])->assertSessionHasErrors('code');
+
+        $this->assertGuest();
     });
 });
 
