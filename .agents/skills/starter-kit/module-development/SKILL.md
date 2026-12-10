@@ -145,8 +145,11 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
 - Pages: `modules/<Name>/views/<Page>.svelte`, rendered as `$this->render('<Name>::<Page>', $props, $title)`. Shared form parts go
   in `views/partials/` and are imported relatively. `render()` adds the `pageHeader` prop from the menu row of `$moduleAlias`
   (`$title` null = module label, string = `Label > Title`, array = replaces the header).
-- Pages use `AppLayout` (module script), `AppHead`, `useI18n`, `useCan`, `useConfirm`, `useTable`; create/edit pages use the Inertia
-  `<Form {...XController.store.form()}>` and the shared `crud-*` classes in `resources/assets/css/layouts/crud.css`.
+- Pages use `AppLayout` (module script), `AppHead`, `useI18n`, `useCan`, `useConfirm`, `useTable`; create/edit pages use a
+  `useForm(XController.store(), {...})` store rendered with `AppForm` and the form kit's elements (the `forms` skill) inside the
+  shared `crud-*` classes of `resources/assets/css/layouts/crud.css`.
+- Dropdowns and dates in forms and filter panels use `FormSelect` and `DatePicker` from `@/frontend/components/form`, never
+  `NativeSelect` or a native date input (`svelte-style`, "Props and markup").
 - Sensitive actions (delete, bulk changes) carry the `pin.confirm` route middleware next to `can:`, and the page asks with
   `confirm({ ..., pin: true })`: the dialog checks the PIN of an operator who set one before the request goes out (see the
   `rbac` skill, "PIN confirmation").

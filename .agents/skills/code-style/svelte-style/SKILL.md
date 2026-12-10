@@ -153,6 +153,12 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
   snippet, named parts are named snippets (`toolbar`, `filters`, `bulk`, `actions` on `DataTable`).
 - Component tags are PascalCase. Import ui parts from their barrel:
   `import { Card, CardHeader } from '@/frontend/components/ui/card';`.
+- Forms are a `useForm()` store + `AppForm` + the form kit's elements (the `forms` skill), not the Inertia `<Form>`
+  component that the Boost `inertia-svelte-development` / `wayfinder-development` skills show.
+- Form and filter controls are our own components, never the browser's: dropdowns are `FormSelect` (options as
+  data, `emptyLabel` for "All" / "None") and dates are `DatePicker` (`Y-m-d` string), both from
+  `@/frontend/components/form`; a PIN is `PinInput`. No `<Input type="date|datetime-local|time">` and no `NativeSelect`
+  in pages or modules (they stay in `components/ui/` and the demos only).
 - Every user-facing string goes through `t()` and every permission check through `useCan()`
   (`inertia-style`, "Project composables").
 - One semantic class per element; the look lives in CSS (`tailwind-style`). No `<style>` blocks.
