@@ -1,13 +1,13 @@
 ---
 name: ui-components
-description: "Rules for the hand-written Svelte 5 port of shadcn/ui (new-york-v4 style) under resources/frontend/components/ui/, its CSS under resources/assets/css/components/ui/, and its demos under resources/frontend/components/demo/ and resources/frontend/pages/demo/. Use when adding, changing, or reviewing any ui component, demo, icon, or the /components showcase. Triggers: shadcn, ui component, button, dialog, popover, sheet, select, table, chart, icon, demo, /components."
+description: "Rules for the hand-written Svelte 5 port of shadcn/ui (new-york-v4 style) under resources/frontend/components/ui/ (input primitives under resources/frontend/components/form/controls/), its CSS under resources/assets/css/components/ui/ and components/form/controls/, and its live examples in the Showcase module (modules/Showcase/views/ui/, views/blocks/). Use when adding, changing, or reviewing any ui component, example, block, icon, or the /showcase/ui page. Triggers: shadcn, ui component, button, dialog, popover, sheet, select, table, chart, icon, example, demo, block, showcase."
 ---
 
 # UI components (shadcn/ui new-york-v4 → Svelte 5, no UI library)
 
 The look must be **1:1 with shadcn/ui new-york-v4**. Everything is written by hand: no shadcn-svelte, no bits-ui, no Radix port, no headless library. Allowed runtime dependencies: `tw-animate-css` (animations) and, for charts, `d3-scale` + `d3-shape` (the math recharts itself is built on). Nothing else without the owner's approval: react-day-picker, embla, input-otp, react-resizable-panels, @tanstack/table, cmdk, base-ui and the like are re-implemented by hand.
 
-Also follow the `svelte-style`, `js-style` and `inertia-style` skills (Svelte 5 runes, folder/comment/import style, SSR). Where it conflicts with this skill, this skill wins for files under `components/ui/` and `css/components/ui/`.
+Also follow the `svelte-style`, `js-style` and `inertia-style` skills (Svelte 5 runes, folder/comment/import style, SSR). Where it conflicts with this skill, this skill wins for files under `components/ui/`, `components/form/controls/` and their CSS (`css/components/ui/`, `css/components/form/controls/`).
 
 Deliberate deviations from shadcn are written in the file header as a `Rexus:` line (`Rexus: tight spacing on purpose — padding 16px (shadcn: 24px).` in `card.css`, `accordion.css`, ...). Keep them; add a new deviation only when the owner asks, documented the same way.
 
@@ -24,16 +24,31 @@ Deliberate deviations from shadcn are written in the file header as a `Rexus:` l
 resources/frontend/components/ui/<name>/      one folder per shadcn component (kebab-case, same as shadcn)
 ├── <Part>.svelte                             one file per exported part: Card.svelte, CardHeader.svelte, ...
 └── index.ts                                  barrel: export { default as CardHeader } from './CardHeader.svelte';
+resources/frontend/components/form/controls/<name>/   the shadcn input primitives (input, input-group, textarea, select,
+                                              native-select, checkbox, radio-group, switch, slider, input-otp, calendar,
+                                              combobox, field, label): same port rules, but INTERNAL to the form kit
 resources/assets/css/components/ui/<name>.css one CSS file per component, imported in resources/assets/css/app.css
-resources/frontend/components/demo/<name>/<PascalExampleId>.svelte   button-demo → button/ButtonDemo.svelte
-resources/frontend/pages/demo/<block-id>/Page.svelte                 a block's page.tsx (sidebar-07 → pages/demo/sidebar-07/Page.svelte),
-                                              with its other files next to it in PascalCase (AppSidebar.svelte, NavMain.svelte, data.ts)
+resources/assets/css/components/form/controls/<name>.css   the same for the input primitives
 resources/frontend/components/core/           shared internals (Portal, chart, menu, message-scroller)
 resources/frontend/components/core/composables/  behaviour (runes) shared by ui components (usePopper, usePresence, ...)
 resources/frontend/composables/               app composables used by pages (useTable, useI18n, useCan, ...)
+modules/Showcase/views/ui/<name>/<PascalExampleId>.svelte   button-demo → ui/button/ButtonDemo.svelte
+modules/Showcase/views/blocks/<group>/<Name>.svelte         larger compositions (charts, dashboard, auth, sidebar)
+                                              helpers of an example or block go a level deeper, in parts/
 ```
 
-- Demos and blocks are picked up automatically by `resources/frontend/components/demo/registry.ts` (`import.meta.glob`; blocks load lazily), so the showcase finds them without any registration. The showcase is the `/components` route (`resources/frontend/pages/components/Index.svelte` → `components/demo/Showcase.svelte`); `/components?example=<id>` renders one example alone.
+- The input primitives are not exported from `@/frontend/components/form`: only library code (`components/{form,table,ui,core}`)
+  imports them; pages, layouts and modules (the Showcase included) use the form kit's elements (`forms` skill,
+  enforced by `tests/Unit/Architecture/FrontendElementsTest.php`). A ui example that needs an input uses an element.
+- The Showcase pages glob their folders, so a new example is picked up without registration:
+  `modules/Showcase/views/Ui.svelte` globs `./ui/*/*.svelte` twice with `import.meta.glob(..., { eager: true })`, once
+  for the components and once with `query: '?raw'` for the source shown under the preview, and groups them with
+  `showcaseGroups()` (`views/partials/registry.ts`); `Blocks.svelte` does the same for `./blocks/*/*.svelte`. A new
+  component folder is added to the `ui` section's `groups` in `views/partials/sections.ts` (that list sets the order and
+  which folders show). Each example needs its texts in `lang/{en,id}/messages.php`: `showcase.examples.<id>.title|description`
+  (`<id>` = the file name in camelCase, `buttonDemo`) and the folder's `showcase.groups.<group>`.
+- The page is `/showcase/ui` (route `showcase.ui`, permission `showcase.read`); each example has the anchor
+  `/showcase/ui#<id>` (`#buttonDemo`). There is no single-example view.
 - Static files a source references by absolute path (`/avatars/shadcn.jpg`, `/placeholder.svg`) are served from `public/` with the same path.
 - Types shared by a component's parts or its consumers (variants, sizes, states) live in `<name>/types.ts` and are re-exported from `index.ts`. Never `export type` from a `<script module>` block: the type-aware linter (`vp lint`) cannot read `.svelte` module exports.
 - Part names mirror the shadcn exports (`CardHeader`, `AccordionTrigger`, `ToggleGroupItem`). Import from the barrel: `import { Card, CardHeader } from '@/frontend/components/ui/card';`.
@@ -119,18 +134,18 @@ Positioned content (popover, tooltip, hover-card, menus, select popper mode) ren
 - Do not write `<style>` blocks.
 - Do not add `cursor-pointer` to a component: `resources/assets/css/base.css` gives every clickable element (buttons, ARIA widgets, selects, labels of checkbox/radio/switch) the pointer cursor in `@layer base`. Keep shadcn's own `cursor-*` classes (`cursor-not-allowed`, `cursor-default`) as they are; they win over the base rule.
 
-## Demos
+## Examples
 
-- Port **every** new-york-v4 example of a new component (the `registry:example` items whose name starts with `<name>-`), one Svelte file each, keeping the example's markup and utility classes as-is (demos are allowed inline utilities: they mirror shadcn's example code 1:1).
+- Port **every** new-york-v4 example of a new component (the `registry:example` items whose name starts with `<name>-`), one Svelte file each under `modules/Showcase/views/ui/<name>/`, keeping the example's markup and utility classes as-is (examples are allowed inline utilities: they mirror shadcn's example code 1:1).
 - Example code that uses `next/link` uses `<a href>`. Data that React keeps in `useState` becomes `$state`.
 - An example that depends on a component that doesn't exist yet in `resources/frontend/components/ui/` is **skipped**: list it in your report with the missing component.
-- Form examples built on react-hook-form / tanstack-form / formisch / zod (`form-*`) are out of scope.
+- Examples that are mainly a form control (input, select, checkbox, ...) or a form built on react-hook-form / tanstack-form / formisch / zod (`form-*`) are out of scope: the form kit's elements and their examples under `views/examples/` (the `forms` skill) cover them.
 
 ## Verification
 
 Required before you report done.
 
 1. `pnpm run types:check` and `pnpm run check` (vp lint + format; `pnpm run check:fix` fixes what it can): zero errors and zero warnings. Run them from the project root.
-2. Open `/components?example=<example-id>` next to `https://ui.shadcn.com/view/new-york-v4/<example-id>` in light and dark and check they look and behave the same, overlays open as well as closed, blocks at a narrow and a wide viewport.
+2. Open `/showcase/ui#<exampleId>` (blocks: `/showcase/blocks#<id>`) next to `https://ui.shadcn.com/view/new-york-v4/<example-id>` in light and dark and check they look and behave the same, overlays open as well as closed, blocks at a narrow and a wide viewport. `php artisan test --compact --filter=FrontendElements` must pass.
 3. For a component with timers, overlays or teardown code, check the SSR build: `pnpm run build:ssr`, then render a page using it with SSR on.
 4. When several agents work in the same checkout, do **not** run `pnpm run build` / `pnpm run build:ssr` (they share `public/build` and `bootstrap/ssr`). Do not commit unless asked.

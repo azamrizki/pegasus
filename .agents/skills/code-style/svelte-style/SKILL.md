@@ -7,8 +7,9 @@ description: "Svelte 5 component style of this project. Use whenever you create,
 
 Rules for every `.svelte` file in `resources/frontend/` and `modules/*/views/`. Imports, comments and
 `<script>` sections are in the `js-style` skill, Inertia wiring and SSR in the `inertia-style` skill, styling in
-the `tailwind-style` skill. Components under `resources/frontend/components/ui/` also follow the
-`ui-components` skill, which wins there.
+the `tailwind-style` skill. Components under `resources/frontend/components/ui/` and
+`components/form/controls/` also follow the `ui-components` skill, which wins there; forms, filters and their
+buttons follow the `forms` skill.
 
 ## Version lock (PATENT RULE)
 
@@ -76,21 +77,24 @@ resources/
 │   │   ├── ui/<name>/           shadcn port, one folder per component + index.ts barrel (ui-components skill)
 │   │   ├── core/                building blocks without a look of their own: Portal.svelte, chart/, menu/
 │   │   │   └── composables/     behaviour shared by ui components: usePopper, usePresence, useFocusScope, ...
-│   │   ├── form/                form kit (forms skill): AppForm, FormField, elements/, layout/, controls/, core/, schema/
-│   │   ├── table/               DataTable.svelte and its parts
-│   │   ├── stat/                StatCard
-│   │   └── app/                 app-wide components used by many pages: AppHead.svelte
+│   │   ├── form/                form kit (forms skill): AppForm, FieldScope, FormField, elements/, layout/, core/, schema/
+│   │   │   └── controls/        INTERNAL input primitives (shadcn input, select, checkbox, ... + DatePicker, FormSelect, PinInput)
+│   │   ├── table/               DataTable.svelte and its parts (DataTableCheckbox, ...)
+│   │   ├── chart/               chart wrappers used by pages: AreaChart, BarChart, LineChart, PieChart, RadarChart, RadialChart, ChartRangeSelect
+│   │   ├── stat/                StatCard, StatGrid
+│   │   └── page/                building blocks pages put in their content: PageTitle, EmptyState, StatCard, StatGrid
 │   ├── composables/             app composables used by pages: useX.ts, or useX.svelte.ts when it uses runes
-│   ├── layouts/                 AppLayout.svelte
+│   ├── layouts/                 AppLayout.svelte (signed-in), AuthLayout.svelte (guest screens)
 │   │   └── parts/               app chrome used by the layout: Sidebar, Topbar, Footer, ConfirmDialog, ...
 │   ├── pages/                   app pages: 'settings/Profile' → pages/settings/Profile.svelte
 │   │   └── settings/partials/   components used by these pages only (SettingsLayout.svelte)
 │   ├── stores/                  shared state: <name>.svelte.ts ($state class + createContext)
 │   ├── types/                   shared types, re-exported from types/index.ts; global.d.ts types the shared props
-│   └── utils/                   pure helpers: cn.ts, echo.ts, icon.ts
+│   └── utils/                   pure helpers: cn.ts, echo.ts, icon.ts, files.ts (pickFiles)
 └── views/app.blade.php          root view
 modules/<Module>/views/          module pages: 'Operator::Index' → modules/Operator/views/Index.svelte
 └── partials/                    components and types.ts used by that module's pages only
+modules/Showcase/views/          live reference of the library: examples/<group>/, ui/<component>/, blocks/<group>/
 ```
 
 - Component files are PascalCase (`OperatorFields.svelte`), page folders lowercase (`pages/settings/`,
@@ -107,7 +111,7 @@ In this order, each part only when needed:
    component, a short usage example (see `components/table/DataTable.svelte`, `modules/Role/views/partials/RoleForm.svelte`).
 2. `<script module lang="ts">` with the persistent layout (pages only, see `inertia-style`, "Layouts").
 3. `<script lang="ts">` with the sections from `js-style`, "Sections".
-4. `<AppHead title={...} />` (pages), `<svelte:window>` / `<svelte:document>`.
+4. `<PageTitle title={...} />` (pages), `<svelte:window>` / `<svelte:document>`.
 5. Snippets used as props (`{#snippet status({ row }: { row: Row })}`), then the markup.
 
 ```svelte
@@ -119,31 +123,31 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
     /**
      * define import
      */
-    import type { RouteFormDefinition } from '@/frontend/wayfinder';
+    import type { RouteDefinition } from '@/frontend/wayfinder';
 
-    import { Form } from '@inertiajs/svelte';
+    import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import { Button } from '@/frontend/components/ui/button';
+    import { AppForm, SwitchElement, TextElement } from '@/frontend/components/form';
 
     /**
      * define types
      */
     interface Props {
-        action: RouteFormDefinition<'post'>;
+        action: RouteDefinition<'post' | 'put'>;
         title: string;
-        onsaved?: () => void;
     }
 
     /**
      * define props
      */
-    let { action, title, onsaved }: Props = $props();
+    let { action, title }: Props = $props();
 
     /**
      * define initialization
      */
     const { t } = useI18n();
+    const form = useForm(() => action, () => ({ name: '', requires_2fa: false }));
 </script>
 ```
 
@@ -152,15 +156,19 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
 - `<script lang="ts">` everywhere. Type props with an `interface Props` and destructure them once:
   `let { roles, permissions, modules }: Props = $props();`. Defaults go in the destructure.
 - Callback props are named `on<event>` in lower case (`onsaved`, `onclose`); content is a `children`
-  snippet, named parts are named snippets (`toolbar`, `filters`, `bulk`, `actions` on `DataTable`).
+  snippet, named parts are named snippets (`toolbar`, `filters`, `bulk`, `menu`, `actions` on `DataTable`).
 - Component tags are PascalCase. Import ui parts from their barrel:
   `import { Card, CardHeader } from '@/frontend/components/ui/card';`.
 - Forms are a `useForm()` store + `AppForm` + the form kit's elements (the `forms` skill), not the Inertia `<Form>`
   component that the Boost `inertia-svelte-development` / `wayfinder-development` skills show.
-- Form and filter controls are our own components, never the browser's: dropdowns are `FormSelect` (options as
-  data, `emptyLabel` for "All" / "None") and dates are `DatePicker` (`Y-m-d` string), both from
-  `@/frontend/components/form`; a PIN is `PinInput`. No `<Input type="date|datetime-local|time">` and no `NativeSelect`
-  in pages or modules (they stay in `components/ui/` and the demos only).
+- Every input is a form kit element, never the browser's control or a raw primitive: in a form an element inside
+  `AppForm`; in filters, toolbars and settings bars an element inside a `FieldScope` bound to a `$state` object
+  (DataTable's `filters` snippet already provides one). Dropdowns are `SelectElement` (options as data, `emptyLabel`
+  for "All" / "None"), dates `DateElement` / `DateRangeElement` (`Y-m-d` strings), a PIN `PinElement`. Form, dialog
+  and scope buttons are `ButtonElement` (in `FormActions` for a row). No `<input>` / `<select>` / `<textarea>` and no
+  import from `components/form/controls` in pages, layouts, `components/{app,stat}` or modules
+  (`tests/Unit/Architecture/FrontendElementsTest.php`); a file picker is `pickFiles()` from `@/frontend/utils/files`.
+  Chrome buttons (topbar, menus, card headers, DataTable toolbar) stay `Button` from `components/ui/button`.
 - Every user-facing string goes through `t()` and every permission check through `useCan()`
   (`inertia-style`, "Project composables").
 - One semantic class per element; the look lives in CSS (`tailwind-style`). No `<style>` blocks.

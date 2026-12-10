@@ -451,16 +451,17 @@ class SaveBrandRequest extends FormRequest
     import type { TableColumn } from '@/frontend/composables/useTable.svelte';
 
     import { router } from '@inertiajs/svelte';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Icon } from '@/frontend/components/ui/icon';
     import { useCan } from '@/frontend/composables/useCan';
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import BrandController from '@/frontend/actions/Modules/Brand/Http/Controllers/BrandController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import DataTable from '@/frontend/components/table/DataTable.svelte';
+    import { PageTitle } from '@/frontend/components/page';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types
@@ -484,6 +485,10 @@ class SaveBrandRequest extends FormRequest
         exportUrl: BrandController.export.url(),
         sortColumn: 'name',
         sortDir: 'asc',
+        filters: { active: '' },
+        filterLabels: {
+            active: { label: 'common.status', format: (value) => t(value === '1' ? 'common.active' : 'common.inactive') },
+        },
     });
 
     /**
@@ -508,7 +513,7 @@ class SaveBrandRequest extends FormRequest
     }
 </script>
 
-<AppHead title={t('brand.title')} />
+<PageTitle title={t('brand.title')} />
 
 <div class="brand-page">
     <DataTable {table} {columns} exportable>
@@ -519,6 +524,9 @@ class SaveBrandRequest extends FormRequest
                     {t('common.add')}
                 </Button>
             {/if}
+        {/snippet}
+        {#snippet filters()}
+            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
         {/snippet}
         {#snippet actions({ row })}
             {#if can('brand.delete')}
@@ -531,9 +539,14 @@ class SaveBrandRequest extends FormRequest
 </div>
 ```
 
+The `filters` snippet holds plain elements named after the `filters` keys: DataTable puts them in a FieldScope over the
+draft `table.filters`. The backend above leaves the filter out: add `active` to `BrandTableRequest` (rule and
+`filters()` getter) and `BrandTableQuery` the way `OperatorTableRequest` / `OperatorTableQuery` do.
+
 `Create.svelte` / `Edit.svelte` render a shared `views/partials/BrandForm.svelte` with
-`action={BrandController.store.form()}` / `action={BrandController.update.form(brand.id)}`; copy
-`modules/Role/views/partials/RoleForm.svelte`.
+`action={BrandController.store()}` / `action={BrandController.update(brand.id)}`: a `useForm(() => action, ...)` store
+rendered with `AppForm` and elements only (Save / Cancel from `cancelHref`, or `ButtonElement`s in its `actions`
+snippet); copy `modules/Role/views/partials/RoleForm.svelte`.
 
 ## Wiring
 

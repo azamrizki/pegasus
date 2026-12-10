@@ -1,17 +1,19 @@
 ---
 name: forms
-description: "The form kit under resources/frontend/components/form/ (AppForm + elements + FormSchema, Vueform-like) on top of Inertia useForm() with Laravel Precognition, plus its backend helpers (direct S3 uploads with PendingUploadRule/UploadService, rich text with RichText/SanitizedHtml). Use when building or changing any form, dialog form, wizard, file upload or rich text field. Triggers: form, useForm, AppForm, element, precognition, validation, upload, file, editor, wizard, steps, tabs, repeater, list, schema."
+description: "The form kit under resources/frontend/components/form/ (AppForm + elements + FieldScope + ButtonElement + FormSchema, Vueform-like) on top of Inertia useForm() with Laravel Precognition, plus its backend helpers (direct S3 uploads with PendingUploadRule/UploadService, rich text with RichText/SanitizedHtml). Use when building or changing any form, dialog form, filter or toolbar input, form button, wizard, file upload or rich text field. Triggers: form, useForm, AppForm, element, FieldScope, ButtonElement, FormActions, input, filter, precognition, validation, upload, file, editor, wizard, steps, tabs, repeater, list, schema."
 ---
 
 # Forms (form kit)
 
 Every form is a `useForm()` store from `@inertiajs/svelte` rendered with `AppForm` and the kit's elements, all imported
-from `@/frontend/components/form`. No Inertia `<Form>` component, no hand-written `<input>` / `NativeSelect` /
-native date inputs in pages or modules. The live example of every element is `/demo/form`
-(`resources/frontend/pages/DemoForm.svelte`, backend `DemoFormController` + `DemoFormRequest`). Each component's
-docblock lists its props and value format: read it before using the component. Page structure and the `crud-*` layout
-are in the `module-development` skill, Svelte and Inertia style in `svelte-style` / `inertia-style`, validation
-messages and attribute names in `i18n`.
+from `@/frontend/components/form`. No Inertia `<Form>` component, no hand-written `<input>` / `<select>` /
+`<textarea>` in pages or modules. The live reference is the Showcase module: `/showcase/elements` (one or more examples
+per element) and `/showcase/forms` (layout, schema, validation); each example is a file under
+`modules/Showcase/views/examples/<group>/` shown with its source (backend `ShowcaseController::submit` +
+`ElementShowcaseRequest`, `ShowcaseFormController` + `ProfileShowcaseRequest` / `WizardShowcaseRequest`). Each
+component's docblock lists its props and value format: read it before using the component. Page structure and the
+`crud-*` layout are in the `module-development` skill, Svelte and Inertia style in `svelte-style` / `inertia-style`,
+validation messages and attribute names in `i18n`.
 
 ## The store
 
@@ -54,9 +56,10 @@ messages and attribute names in `i18n`.
   (`'blur'` default, `'change'`, `false`), `layout` (`grid` = 12 columns, `stack` = one column), `columns` (default `columns` of every element), `disabled`,
   `saveShortcut` (Ctrl/Cmd+S), `confirmLeave`, `submitLabel`, `submitIcon`, `cancelHref` / `oncancel`, `actions`, `onsubmit`.
 - Buttons: by default Save (+ Cancel when `cancelHref`/`oncancel`). `actions` replaces them with a snippet that receives
-  the form (`{#snippet actions(form: AnyForm)}`); `actions={null}` renders none (wizards, button-only forms).
-- Dialogs: put `AppForm` inside the dialog, footer buttons in `actions`, close the dialog in `options.onSuccess`, and
-  reset/clear the store when the dialog opens.
+  the form (`{#snippet actions(form: AnyForm)}`) and renders inside the `FormActions` row, so it holds `ButtonElement`s;
+  `actions={null}` renders none (wizards, button-only forms). See "Buttons" below.
+- Dialogs: put `AppForm` inside the dialog, footer buttons (`ButtonElement`) in `actions`, close the dialog in
+  `options.onSuccess`, and reset/clear the store when the dialog opens.
 - Reset after an answer (the old `resetOnSuccess` / `resetOnError`): `options = { onSuccess: () => form.reset(), onError: () => form.reset('password') }`.
 - Auto-submit (OTP/PIN complete): call `form.submit(options)` from the element's `onComplete`.
 
@@ -67,7 +70,7 @@ messages and attribute names in `i18n`.
   FormRequest, so a precognitive request costs nothing.
 - Rules in `after()` that check one field must only run when that field is being validated (a precognitive request
   only carries the rules of the fields it validates): guard with `array_key_exists('about', $validator->getRules())`,
-  see `DemoFormRequest::after()`.
+  see `ProfileShowcaseRequest::after()` (`modules/Showcase/app/Http/Requests/`).
 - A `confirmed` pair is handled by the kit: `password` is not validated live while `password_confirmation` is empty,
   and leaving the confirmation validates `password`.
 - Turn it off (`precognitive={false}`) for credentials and codes (login, passcode, OTP, PIN, password-confirm dialogs):
@@ -78,38 +81,104 @@ messages and attribute names in `i18n`.
 
 All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `description`, `info` (tooltip), `columns`,
 `horizontal`, `required`, `disabled`, `showIf(values)`, `class`. Errors show under the field from `form.errors[name]`
-(or its first nested `name.*` error).
+(or its first nested `name.*` error). A field without a visible label (toolbar search) takes `ariaLabel`.
 
 | Element | Value |
 |---|---|
 | `TextElement` (`type` text/email/url/tel/search, prefix/suffix `icon:<name>`, `maxlength` counter), `PasswordElement`, `TextareaElement` | `string` |
 | `NumberElement` (min/max/step, −/+ buttons) | `number \| null` |
+| `MoneyElement` (locale thousands separators, `currency`, `decimals`, `min`/`max`) | `number \| null` |
+| `PhoneElement` (country dial-code chooser, `defaultCountry`, `countries`) | `string` E.164-like (`+628123456789`), `''` when empty |
+| `ColorElement` (hex field + picker popover, `swatches`) | `#rrggbb` \| `null` |
 | `SelectElement`, `ComboboxElement` (searchable), `RadioGroupElement` (`itemColumns`), `ToggleGroupElement` | `string` (ids as strings) |
+| `CardRadioElement` (options as cards with `icon`/`badge`, `itemColumns`) | `string`, `''` while none |
 | `IconElement` (preview + suggestions of the registered icons, `fallback`, `tone`) | `string` (`tabler:users`) |
 | `MultiSelectElement`, `CheckboxGroupElement` (layout column/row/cards, `itemColumns`, `searchable`, option `group` headings), `TagsElement` (`separators`, `max`, `lowercase`, `suggestions`) | `string[]` |
+| `CardCheckboxElement` (cards, `itemColumns`, `min`/`max`) | `string[]` in check order |
+| `MatrixElement` (`rows` × `cols`, `type` radio/checkbox) | `Record<row, col \| null>` / `Record<row, col[]>` |
 | `PermissionMatrixElement` (`items`, `modules`) | `string[]` of permission names |
 | `CheckboxElement`, `SwitchElement` | `boolean` |
 | `SliderElement` (single or range) | `number` / `[number, number]` |
 | `DateElement`, `DateRangeElement` (`endName`), `TimeElement`, `DateTimeElement` | `Y-m-d`, `H:i`, `Y-m-d H:i:s` strings |
+| `DatesElement` (several separate days, `min`/`max`, `maxDates`) | sorted `Y-m-d` `string[]` |
 | `PinElement`, `OtpElement` (`onComplete`) | `string` of digits |
 | `FileElement` (`multiple`, `accept`, `maxSize` KB, `maxFiles`, `existing`) | upload token or stored path; `string[]` with `multiple` |
 | `EditorElement` (Tiptap, `toolbar`) | HTML `string` |
+| `SignatureElement` (`height`, `penColor`) | PNG data URL \| `null` |
 | `HiddenElement`, `StaticElement` (`content`, `value` in a read-only input, or children) | any / display only |
+| `ButtonElement` (see "Buttons") | none |
 
-Options are `ChoiceOption[]`: `{ value, label, description?, disabled?, group? }`.
+Options are `ChoiceOption[]`: `{ value, label, description?, disabled?, group? }`; the card elements take
+`CardOption[]` (`ChoiceOption` + `icon?`, `badge?`).
 
-**Pages use elements only (PATENT RULE).** No `FormField` + `Input` / `Checkbox` / `Combobox` hand-built in a page
-or module, no picker partials: the form of `modules/Notification/views/Create.svelte` is the reference (every field an
-element, buttons from `AppForm`: `submitLabel`, `submitIcon`, `cancelHref`). Typical replacements: a read-only value
-→ `StaticElement value`; an icon name → `IconElement`; a long searchable checklist (recipients, permissions) →
-`CheckboxGroupElement searchable` (+ option `group`); free-form lists (IPs, keywords) → `TagsElement separators`; a
-server error on another key → copy it in `options.onError` (`form.setError('name', errors.path)`).
+**Pages use elements only (PATENT RULE).** Every input of a page, layout, app component or module view (the Showcase
+module included) is a kit element, in an `AppForm` or a `FieldScope`. No raw `<input>` / `<select>` / `<textarea>`,
+no picker partials, no `FormField` + control hand-built in a page. The shadcn input primitives (input, input-group,
+textarea, select, native-select, checkbox, radio-group, switch, slider, input-otp, calendar, combobox, field, label)
+and the composite controls (`DatePicker`, `TimePicker`, `FormSelect`, `PinInput`, `PermissionMatrix`) live in the
+**internal** `components/form/controls/`: they are not exported from the barrel, and only library code
+(`components/{form,table,ui,core}`) imports them. `tests/Unit/Architecture/FrontendElementsTest.php` enforces it: it
+scans `resources/frontend/{pages,layouts}`, `components/{app,stat}` and `modules/*/views` for `<input`, `<select`,
+`<textarea` and any import from `components/form/controls`. A file picker without a visible input is
+`pickFiles({ accept, multiple })` from `@/frontend/utils/files` (FileManager upload).
+
+The form of `modules/Notification/views/Create.svelte` is the reference (every field an element, buttons from
+`AppForm`: `submitLabel`, `submitIcon`, `cancelHref`). Typical replacements: a read-only value → `StaticElement value`;
+an icon name → `IconElement`; a long searchable checklist (recipients, permissions) → `CheckboxGroupElement searchable`
+(+ option `group`); free-form lists (IPs, keywords) → `TagsElement separators`; a server error on another key → copy it
+in `options.onError` (`form.setError('name', errors.path)`).
 
 When the kit has nothing for a control, add a new element to the kit (`components/form/elements/<Name>Element.svelte`,
-exported from `index.ts`, registered in `schema/types.ts` + `FormSchema.svelte`, styled in `css/components/form/`):
-take `ElementProps`, bind with `useField(() => name, () => disabled)` (`field.value` get/set, `field.error`,
-`field.blur()`), render inside `FormField` with `{columns}` (plus `auto` when compact), like `IconElement` or
-`PermissionMatrixElement`. Then use it from the page.
+exported from `index.ts`, registered in `schema/types.ts` + `FormSchema.svelte`, styled in `css/components/form/`, with
+a Showcase example under `modules/Showcase/views/examples/<group>/`): take `ElementProps`, bind with
+`useField(() => name, () => disabled)` (`field.value` get/set, `field.error`, `field.blur()`), render inside
+`FormField` with `{columns}` (plus `auto` when compact), like `IconElement` or `MoneyElement`. Then use it from the
+page.
+
+## FieldScope (elements without a form)
+
+`FieldScope` binds the same elements to any `$state` object instead of a `useForm()` store: table filters, a toolbar
+search, a settings or chart bar. Each element reads and writes `value` by its `name` (dot paths work) in place; nothing
+is sent.
+
+```svelte
+<script lang="ts">
+    const toolbar = $state({ search: '', archived: false });
+</script>
+
+<FieldScope bind:value={toolbar} layout="inline" onchange={() => table.reload()}>
+    <TextElement name="search" type="search" placeholder={t('common.search')} prefix="icon:search" ariaLabel={t('common.search')} />
+    <SwitchElement name="archived" label={t('common.archived')} />
+</FieldScope>
+```
+
+- Props: `value` (the object), `layout` (`grid` = 12 columns sized by `columns` like AppForm, `inline` = one wrapping
+  row for toolbars, `stack` = one column), `columns`, `disabled`, `processing` (disables the elements during a reload),
+  `errors` (by dot path), `onchange(name, value, values)`, `onreset(values)` (after a `ButtonElement reset`), `id`.
+- DataTable filters already sit in a FieldScope the table provides (see the `module-development` skill, "Frontend").
+
+## Buttons (PATENT RULE)
+
+**Every button of a form, a FieldScope or a dialog is a `ButtonElement`.**
+
+```svelte
+<ButtonElement submit icon="send" label={t('notification.send')} />
+<ButtonElement reset variant="outline" label={t('common.reset')} />
+<ButtonElement href={OperatorController.index.url()} variant="ghost" icon="arrow-left" label={t('common.back')} />
+<ButtonElement icon="refresh" variant="outline" loading={reloading} onclick={reload} label={t('common.refresh')} />
+```
+
+- `submit` sends the AppForm (spinner and disabled while it is sent or an upload runs); `reset` puts the AppForm /
+  FieldScope values back; `href` visits through Inertia (`external` / `target` for a full load); `onclick` runs
+  anything else. Also `loading`, `icon` / `iconRight`, `variant`, `size`, `full`, `align`, `columns`, `ariaLabel`
+  (icon-only), `disabled`.
+- In a form grid it takes `columns` like any element (the whole row without it). Inside `FormActions` it renders the
+  bare button.
+- `FormActions` is the button row: without children it renders Save / Cancel (`submitLabel`, `submitIcon`,
+  `cancelHref`, `oncancel`, `saveShortcut`), with children any `ButtonElement`s; `align` start/center/end/between.
+  AppForm's `actions` snippet is rendered inside it; use `<FormActions>` directly in a dialog footer or a FieldScope.
+- Chrome buttons outside forms (topbar, menus, card headers, DataTable `toolbar` / `bulk` snippets) keep
+  `Button` from `@/frontend/components/ui/button`.
 
 ## Columns (Vueform port) (PATENT RULE)
 
@@ -117,11 +186,12 @@ take `ElementProps`, bind with `useField(() => name, () => disabled)` (`field.va
 `columns`.** Logic in `components/form/core/columns.ts` (port of Vueform's Columns service), CSS in
 `css/components/form/base.css`.
 
-- **`auto`** (Helios' `columnState`), the default of the compact elements (text, password, number, select, combobox,
-  multiselect, tags, checkbox, switch, toggle group, slider, dates, time, pin, otp, static): one field per row in a
-  narrow grid, then 2, 3, 4, 6 and 12 per row as the grid widens (36/56/72/96/192rem), so a field stays around
-  16-20rem wide even on an ultra-wide screen. It follows the grid the field sits in (container queries), so a dialog
-  stays one column. Textarea, editor, file, checkbox/radio groups, `FormField` and object/list take the whole row.
+- **`auto`** (Helios' `columnState`), the default of the compact elements (text, password, number, money, phone,
+  color, select, combobox, multiselect, tags, icon, checkbox, switch, toggle group, slider, date / date range / date
+  time / dates, time, pin, otp, static): one field per row in a narrow grid, then 2, 3, 4, 6 and 12 per row as the
+  grid widens (36/56/72/96/192rem), so a field stays around 16-20rem wide even on an ultra-wide screen. It follows the grid the field sits in (container queries), so a dialog
+  stays one column. Textarea, editor, file, signature, checkbox/radio/card groups, matrix, permission matrix, buttons,
+  `FormField` and group/object/list take the whole row.
 - **Override** (viewport breakpoints like Vueform/Tailwind: `default`, `sm`, `md`, `lg`, `xl`, `2xl`):
 
   ```svelte
@@ -140,7 +210,8 @@ take `ElementProps`, bind with `useField(() => name, () => disabled)` (`field.va
   `columns`, per breakpoint and part. Sizing the container (at any breakpoint) turns `auto` off; `'auto'` /
   `container: 'auto'` turns it back on. A label or wrapper override keeps `auto` for the container.
 - A custom control in `FormField` takes `columns` too (`columns="auto"` when compact, or `auto` to default to it);
-  `CheckboxGroupElement` / `RadioGroupElement` split their options with `itemColumns` (1-4).
+  `CheckboxGroupElement` / `RadioGroupElement` / `CardRadioElement` / `CardCheckboxElement` split their options with
+  `itemColumns` (1-4).
 - `layout="stack"` ignores the container sizes (one column).
 
 ## Layout and structure
@@ -148,11 +219,17 @@ take `ElementProps`, bind with `useField(() => name, () => disabled)` (`field.va
 - `FormSection` (title, description, separated) groups fields; `FormTabs` / `FormTab` (`fields` = error badge keys;
   the tab holding a browser-invalid or server-rejected field opens by itself); `FormSteps` / `FormStep` with
   `<AppForm actions={null}>`.
+- `GroupElement` puts several elements in one labelled cell with a 12-column grid of its own; names are not nested
+  (`street` stays `street`).
 - `ObjectElement name="address"` prefixes its children (`street` → `address.street`); `ListElement name="contacts"`
   repeats its `item` snippet (`{index, name, remove}`), with `newItem`, `min`, `max`, `sortable`.
 - **Schema mode:** `<FormSchema items={schema} />` renders the same from data (`FormSchemaItem[]`, a page constant or a
-  prop from Laravel). Items are `{ type: 'text' | 'select' | ... | 'section' | 'object' | 'list' | 'tabs' | 'steps', ...props }`;
-  the input type of a text item is `inputType` (`type` picks the element).
+  prop from Laravel). Items are `{ type, ...props }`: one per element (`text`, `password`, `number`, `money`, `phone`,
+  `color`, `textarea`, `editor`, `select`, `combobox`, `multiselect`, `tags`, `checkbox`, `checkboxgroup`, `radiogroup`,
+  `cardradio`, `cardcheckbox`, `matrix`, `switch`, `togglegroup`, `slider`, `date`, `daterange`, `dates`, `time`,
+  `datetime`, `pin`, `otp`, `file`, `signature`, `hidden`, `icon`, `permissionmatrix`, `static`, `button`) and the
+  structures `section`, `group`, `object`, `list` (`item`), `tabs` (`tabs`), `steps` (`steps`). `type` picks the
+  element, so the input type of a text item is `inputType` and the kind of a matrix is `matrixType`.
 
 ## Files (direct to S3)
 
@@ -173,6 +250,7 @@ stored HTML only from a sanitised attribute.
 
 ## Verification
 
-`pnpm run types:check` and `pnpm exec vp check` for the page; the Pest feature test of the controller covers the
+`pnpm run types:check` and `pnpm exec vp check` for the page; `php artisan test --compact --filter=FrontendElements`
+for the elements-only rule; the Pest feature test of the controller covers the
 FormRequest (valid payload, a dataset of invalid ones, and a Precognition request with `Precognition: true` +
 `Precognition-Validate-Only` answering 204/422).

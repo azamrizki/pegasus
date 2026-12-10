@@ -39,11 +39,11 @@ $formOptions = $this->operatorService
 return $this->render('Operator::Create', $formOptions, __('messages.operator.addTitle'));
 ```
 
-- Guest pages (the Auth module) call `Inertia::render('Auth::Login')` directly: they have no layout and no
-  page header.
+- Guest pages (the Auth module) call `Inertia::render('Auth::Login', ['canRegister' => ...])` directly: they have no
+  persistent layout and no page header.
 - A page without a menu row (Dashboard) names itself for the Topbar with
   `setLayoutProps({ title: t('common.dashboard') });` in `define initialization`.
-- The browser tab title: `<AppHead title={t('operator.title')} />` (`@/frontend/components/app/AppHead.svelte`,
+- The browser tab title: `<PageTitle title={t('operator.title')} />` (`PageTitle` from `@/frontend/components/page`,
   it appends the app name).
 
 ## Layouts
@@ -64,7 +64,12 @@ Persistent layouts go in `<script module>` under `define layout`:
 - Nested layouts are an array: `export const layout = [AppLayout, SettingsLayout];` (`pages/settings/`).
 - `AppLayout` mounts the sidebar (menu from `/api/modules.json`), Topbar, Footer, the Toaster, the confirm
   dialog, and turns flash messages into toasts. Pages never render these themselves.
-- Guest pages have no layout; the Auth pages wrap their content in `partials/AuthCard.svelte`.
+- Guest pages have no persistent layout; the Auth pages (login, register, two-factor, passcode, lock) wrap their
+  content in `<AuthLayout title subtitle>` (`@/frontend/layouts/AuthLayout.svelte`). Its look (`image`, `split`,
+  `card`, `muted`, `simple`; picture side) comes from `config/ui.php` `auth.layout` / `auth.image_side` through the
+  shared `ui` prop, or the `variant` / `imageSide` props for one screen. The login page gets `canRegister` (self
+  sign-up open: `config/auth.php` `registration.enabled`, env `AUTH_REGISTRATION`; new accounts get
+  `registration.role`, env `AUTH_REGISTRATION_ROLE`) and links to `/auth/register` only then.
 
 ## Props
 
@@ -79,12 +84,13 @@ Persistent layouts go in `<script module>` under `define layout`:
 | Prop | Content |
 |---|---|
 | `name` | app name |
-| `auth.user`, `auth.can` | signed-in operator (or null); abilities as `permission => true` (lazy) |
+| `auth.user`, `auth.can`, `auth.pin` | signed-in operator (or null); abilities as `permission => true` (lazy); whether the operator set a PIN |
 | `flash` | `success` / `error` / `warning` / `info` session messages |
 | `userPreferences`, `locale`, `locales` | operator preferences, active and supported locales |
 | `app` | `version`, `commit`, `released_at` |
 | `sidebarOpen` | sidebar state from the `sidebar_state` cookie |
 | `translations` | the active locale's `messages` catalog, a once prop keyed by locale |
+| `ui` | `config/ui.php` (`sidebar.variant\|collapsible\|side`, `auth.layout\|image_side`), a once prop typed `UiConfig` (`types/ui.ts`) |
 | `pageHeader` | sent by `Controller::render()`, not shared |
 
 ### Dates (PATENT RULE)
@@ -103,7 +109,7 @@ import OperatorController from '@/frontend/actions/Modules/Operator/Http/Control
 
 OperatorController.index.url();                // '/operator'
 OperatorController.edit.url(row.id);
-OperatorController.store.form();               // { action, method } for <Form>
+OperatorController.store();                    // { url, method }: the useForm() target
 FileManagerController.download.url({ query: { path: entry.path } });
 ```
 
@@ -119,32 +125,24 @@ FileManagerController.download.url({ query: { path: entry.path } });
 - Links to app pages use `<Link href={...}>` from `@inertiajs/svelte`; buttons navigate with
   `router.visit(OperatorController.create.url())`. Never a plain `<a href>` to an app page. File downloads
   are the exception (`window.location.assign(...)` in a handler).
-- Forms use `<Form>` with a Wayfinder definition and the `children` snippet:
+- Forms are a `useForm()` store created with the Wayfinder route and rendered with `AppForm` and the form kit's
+  elements; every input is an element and every form button a `ButtonElement` (the `forms` skill). Not the Inertia
+  `<Form>` component the Boost skills show:
 
 ```svelte
-<Form {...OperatorController.store.form()} class="crud-form" autocomplete="off">
-    {#snippet children({ errors, processing })}
-        <Field class="crud-field-half" data-invalid={!!errors.username}>
-            <FieldLabel for="operator-username">{t('operator.fields.username')}</FieldLabel>
-            <Input id="operator-username" name="username" aria-invalid={!!errors.username} disabled={processing} required />
-            <FieldError errors={[{ message: errors.username }]} />
-        </Field>
-        <div class="crud-form-actions">
-            <Button type="submit" disabled={processing}>
-                {#if processing}
-                    <Spinner />
-                {/if}
-                {t('common.save')}
-            </Button>
-        </div>
-    {/snippet}
-</Form>
+<script lang="ts">
+    const form = useForm(OperatorController.store(), { username: '', email: '' });
+</script>
+
+<AppForm {form} cancelHref={OperatorController.index.url()} saveShortcut>
+    <TextElement name="username" label={t('operator.fields.username')} required />
+    <TextElement name="email" type="email" label={t('operator.fields.email')} />
+</AppForm>
 ```
 
-- `useForm` only when the form is driven from code (FileManager's new-folder / rename dialog posts to a
-  URL picked at submit time). Never submit a raw `<form>` or post with `fetch` for an Inertia page.
-- A form shared by Create and Edit is a partial taking `action: RouteFormDefinition<'post'>` from
-  `@/frontend/wayfinder` (`modules/Role/views/partials/RoleForm.svelte`).
+- Never submit a raw `<form>` or post with `fetch` for an Inertia page.
+- A form shared by Create and Edit is a partial taking `action: RouteDefinition<'post' | 'put'>` from
+  `@/frontend/wayfinder` and building `useForm(() => action, ...)` (`modules/Role/views/partials/RoleForm.svelte`).
 - Row actions call `router.delete/patch/post(...)` with `preserveScroll: true` and reload the table in
   `onSuccess` (`void table.reload()`).
 - The server answers a mutation with a redirect carrying a flash message

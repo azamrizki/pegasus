@@ -6,7 +6,7 @@ description: "CSS and Tailwind v4 style of this project. Use whenever you touch 
 # CSS and Tailwind v4
 
 Rules for `resources/assets/css/**` and for `class` attributes. Files under
-`resources/assets/css/components/ui/` follow the `ui-components` skill, which wins there (verbatim shadcn
+`resources/assets/css/components/ui/` and `components/form/controls/` follow the `ui-components` skill, which wins there (verbatim shadcn
 class strings in `@layer components`, brackets included). Component markup rules are in
 the `svelte-style` skill.
 
@@ -19,11 +19,15 @@ resources/assets/css/
 ├── base.css           @layer base: border/outline colours, body, pointer cursor on clickable elements
 ├── vendors/           vendored verbatim (shadcn.css); never edit, not formatted
 ├── components/ui/     one file per shadcn component (ui-components skill)
-├── components/form/   the form kit (forms skill): base grid, elements, controls, structures
-├── components/        other app components, one file each: table.css (DataTable), stat.css (StatCard)
-├── layouts/           app chrome and app pages: sidebar, header, footer, notification, login, settings, ...
+├── components/form/   the form kit (forms skill): base grid (base.css), controls.css, structure.css, one file per
+│   │                  element family (choices, pickers, file, editor, group, cards, money, color, dates, matrix, phone, signature, ...)
+│   └── controls/      one file per internal input primitive, shadcn port (input, select, checkbox, calendar, field, ...)
+├── components/        other app components, one file each: table.css (DataTable), page.css (StatCard, StatGrid),
+│                      chart.css (the chart wrappers of components/chart)
+├── layouts/           app chrome and app pages: sidebar, header, footer, notification, login (AuthLayout), settings, ...
 │   └── crud.css       classes shared by every module's Index/Create/Edit page
-└── modules/           one file per module, kebab-case: operator.css, file-manager.css, web-config.css
+└── modules/           one file per module, kebab-case: operator.css, file-manager.css, web-config.css;
+                       the Showcase module has showcase.css, showcase-ui.css, showcase-blocks.css
 ```
 
 - A new file is imported from `app.css` in its group (`/** App components */`, `/** Layouts */`,
@@ -42,9 +46,9 @@ resources/assets/css/
 - A module's CSS nests everything under one page class named after the module (`.operator-page`,
   `.web-config-page`); class names inside carry the same prefix. Markup rendered outside the page element
   (dialogs, sheets, portals) gets its own top-level class with the module prefix.
-- CRUD pages reuse `crud.css` (`crud-page`, `crud-card`, `crud-form`, `crud-field-half`, `crud-field-third`,
-  `crud-form-actions`) and add module classes only for what differs:
-  `<div class="crud-page operator-page">`.
+- CRUD pages reuse `crud.css` (`crud-page`, `crud-card`) and add module classes only for what differs:
+  `<div class="crud-page operator-page">`. Field widths and the button row come from the form kit (`columns`,
+  `FormActions`; the `forms` skill), not from CSS classes.
 - Variants and states are data or ARIA attributes selected in CSS, not classes computed in JS.
 
 ```css

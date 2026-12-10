@@ -6,6 +6,8 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 
 - Backend: global code in `app/` (Services, Actions, Support, Http, Models); features in `modules/<Name>/` (`app/{Http,Services,Actions}`, `routes/web.php`, `views/` Svelte pages rendered as `<Name>::Page`).
 - Frontend: Svelte code in `resources/frontend/` (`@/frontend/...`), CSS and images in `resources/assets/` (`@/assets/...`). Translations only in `lang/<locale>/messages.php` (`id`, `en`).
+- Components: `components/ui` (shadcn port), `components/form` (form kit: AppForm, FieldScope, elements; its input primitives in `form/controls` are internal), `components/table` (DataTable), `components/chart`, `components/page` (PageTitle, EmptyState, StatCard, StatGrid), `components/core` (internals). Layouts: `AppLayout` (signed-in, chrome in `layouts/parts`) and `AuthLayout` (guest screens); their look comes from `config/ui.php`.
+- Live reference of the frontend library: the Showcase module (`/showcase`, permission `showcase.read`; examples under `modules/Showcase/views/{examples,ui,blocks}`).
 
 ## Rules that always apply
 
@@ -13,6 +15,7 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 - Grants go through `App\Services\RbacService`; the frontend checks permissions only with `useCan()`. Activate `rbac`.
 - Every code change follows the `code-style` group skill for its language (`php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style`); project skills win over the generic ones on paths and conventions.
 - Dates from the backend are shown verbatim; all UI text goes through `t()`. Activate `data-conventions` and `i18n`.
+- Every input in pages, layouts and modules is a form kit element (in `AppForm` or `FieldScope`) and every form button a `ButtonElement`; no raw `<input>` / `<select>` / `<textarea>` (`tests/Unit/Architecture/FrontendElementsTest.php`). Activate `forms`.
 
 ## Skills
 
