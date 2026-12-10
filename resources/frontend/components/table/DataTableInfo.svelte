@@ -13,9 +13,9 @@ bulk buttons, "Copy selected" and "Clear".
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import DataTableCheckbox from './DataTableCheckbox.svelte';
     import DataTablePager from './DataTablePager.svelte';
     import { Button } from '@/frontend/components/ui/button';
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Kbd, KbdGroup } from '@/frontend/components/ui/kbd';
 
@@ -68,10 +68,10 @@ bulk buttons, "Copy selected" and "Clear".
 <div class="data-table-info" data-where={where}>
     {#if bulkMode}
         <div class="data-table-info-main data-table-bulk">
-            <Checkbox
+            <DataTableCheckbox
                 checked={table.allSelected || 'indeterminate'}
-                onCheckedChange={(checked) => (checked === true ? table.toggleAll(true) : table.clearSelection())}
-                aria-label={t('table.selectAll')}
+                label={t('table.selectAll')}
+                onchange={(checked) => (checked ? table.toggleAll(true) : table.clearSelection())}
             />
             <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
             {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}

@@ -1,7 +1,7 @@
 <!--
 @component
-DataTablePager — first / previous / "Page [n] of N" / next / last. The page box takes a number and opens it on
-Enter or when it loses focus. `compact` drops the first and last buttons (mobile).
+DataTablePager — first / previous / "Page [n] of N" / next / last. The page box (a TextElement in a FieldScope) takes a
+number and opens it on Enter or when it loses focus. `compact` drops the first and last buttons (mobile).
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -11,9 +11,9 @@ Enter or when it loses focus. `compact` drops the first and last buttons (mobile
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import { FieldScope, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
 
     /**
      * define types
@@ -35,27 +35,32 @@ Enter or when it loses focus. `compact` drops the first and last buttons (mobile
 
     /**
      * define variable
+     *
+     * `typed` is the text while the page box is edited; the box shows the current page otherwise. `box` is the
+     * FieldScope value over it.
      */
     const id = $props.id();
     const current = $derived(table.meta.current_page);
     const pages = $derived(Math.max(1, table.meta.last_page));
+    let typed = $state<string | null>(null);
+    const box: Record<string, unknown> = {
+        get page(): string {
+            return typed ?? String(current);
+        },
+        set page(value: unknown) {
+            typed = typeof value === 'string' ? value : '';
+        },
+    };
 
     /**
-     * open the typed page, or put the current one back when the box holds no number
+     * open the typed page (Enter or leaving the box), or show the current one again when the box holds no number
      */
-    function commit(input: HTMLInputElement) {
-        const page = Number(input.value);
-        if (Number.isFinite(page) && page >= 1) table.goTo(page);
-        input.value = String(table.page);
-    }
-
-    /**
-     * Enter opens the typed page
-     */
-    function onKeydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
-        if (event.key !== 'Enter') return;
+    function commit(event: Event) {
         event.preventDefault();
-        commit(event.currentTarget);
+        if (typed === null) return;
+        const page = Number(typed);
+        typed = null;
+        if (Number.isFinite(page) && page >= 1) table.goTo(page);
     }
 </script>
 
@@ -68,19 +73,13 @@ Enter or when it loses focus. `compact` drops the first and last buttons (mobile
     <Button variant="outline" size="icon-sm" disabled={current <= 1} onclick={() => table.goTo(current - 1)} aria-label={t('table.previousPage')}>
         <Icon name="chevron-left" />
     </Button>
-    <label class="data-table-page-input" for="{id}-page">
+    <form class="data-table-page-input" onsubmit={commit} onfocusout={commit}>
         <span>{t('table.pageLabel')}</span>
-        <Input
-            id="{id}-page"
-            inputmode="numeric"
-            autocomplete="off"
-            value={String(current)}
-            aria-label={t('table.pageInput')}
-            onkeydown={onKeydown}
-            onblur={(event) => commit(event.currentTarget)}
-        />
+        <FieldScope value={box} layout="stack" id="{id}-pager" class="data-table-scope">
+            <TextElement name="page" inputmode="numeric" autocomplete="off" ariaLabel={t('table.pageInput')} />
+        </FieldScope>
         <span>{t('table.pageOf', { pages: table.formatNumber(pages) })}</span>
-    </label>
+    </form>
     <Button variant="outline" size="icon-sm" disabled={current >= pages} onclick={() => table.goTo(current + 1)} aria-label={t('table.nextPage')}>
         <Icon name="chevron-right" />
     </Button>

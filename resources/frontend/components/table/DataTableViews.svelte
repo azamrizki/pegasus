@@ -1,7 +1,8 @@
 <!--
 @component
 DataTableViews — "Saved views": named combinations of search, sort and applied filters, kept in this browser.
-Click a view to open it, the trash button forgets it, and the form at the bottom saves the current one.
+Click a view to open it, the trash button forgets it, and the form at the bottom (a TextElement and a ButtonElement
+in a FieldScope) saves the current one.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -12,9 +13,9 @@ Click a view to open it, the trash button forgets it, and the form at the bottom
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
 
+    import { ButtonElement, FieldScope, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
     import { Popover, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
 
     /**
@@ -39,8 +40,8 @@ Click a view to open it, the trash button forgets it, and the form at the bottom
      * define variable
      */
     const id = $props.id();
+    const draft = $state({ name: '' });
     let open = $state(false);
-    let name = $state('');
 
     /**
      * open a view and close the popover
@@ -55,11 +56,11 @@ Click a view to open it, the trash button forgets it, and the form at the bottom
      */
     function save(event: SubmitEvent) {
         event.preventDefault();
-        const trimmed = name.trim();
+        const trimmed = draft.name.trim();
         if (!trimmed) return;
         table.saveView(trimmed);
         toast.success(t('table.viewSaved', { name: trimmed }));
-        name = '';
+        draft.name = '';
     }
 </script>
 
@@ -95,11 +96,10 @@ Click a view to open it, the trash button forgets it, and the form at the bottom
             <p class="data-table-views-empty">{t('table.noViews')}</p>
         {/if}
         <form class="data-table-views-form" onsubmit={save}>
-            <Input id="{id}-name" bind:value={name} placeholder={t('table.viewName')} aria-label={t('table.viewName')} maxlength={60} />
-            <Button type="submit" size="sm" disabled={!name.trim()}>
-                <Icon name="plus" />
-                {t('table.saveView')}
-            </Button>
+            <FieldScope value={draft} layout="stack" id="{id}-view" class="data-table-scope">
+                <TextElement name="name" class="data-table-grow" placeholder={t('table.viewName')} ariaLabel={t('table.viewName')} maxlength={60} autocomplete="off" />
+                <ButtonElement submit size="sm" icon="plus" label={t('table.saveView')} disabled={!draft.name.trim()} />
+            </FieldScope>
         </form>
     </PopoverContent>
 </Popover>

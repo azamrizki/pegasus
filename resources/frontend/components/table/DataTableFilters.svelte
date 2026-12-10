@@ -1,9 +1,10 @@
 <!--
 @component
 DataTableFilters — the filter panel above the table: title with the active count and the defaults hint, saved
-views, a collapse toggle (remembered), the page's fields in a 4-column grid, and a footer with the "Archived" switch
-(soft-deleting modules; it reloads at once), the changes not applied yet, "Reset to defaults" and "Apply filters"
-(Ctrl + Enter).
+views, a collapse toggle (remembered), the page's filter elements in a FieldScope grid over the draft
+(`table.filters`), each marked with a dot while it differs from the applied filters, and a footer with the "Archived"
+switch (soft-deleting modules; it reloads at once), the changes not applied yet, "Reset to defaults" and
+"Apply filters" (Enter in a field, or Ctrl + Enter).
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -15,12 +16,11 @@ views, a collapse toggle (remembered), the page's fields in a 4-column grid, and
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import DataTableViews from './DataTableViews.svelte';
+    import { ButtonElement, FieldScope, SwitchElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Kbd, KbdGroup } from '@/frontend/components/ui/kbd';
-    import { Label } from '@/frontend/components/ui/label';
-    import { Switch } from '@/frontend/components/ui/switch';
 
     /**
      * define types
@@ -48,6 +48,7 @@ views, a collapse toggle (remembered), the page's fields in a 4-column grid, and
      * define variable
      */
     const id = $props.id();
+    const scope = `${id}-filters`;
 
     /**
      * apply the draft
@@ -55,6 +56,20 @@ views, a collapse toggle (remembered), the page's fields in a 4-column grid, and
     function submit(event: SubmitEvent) {
         event.preventDefault();
         table.applyFilters();
+    }
+
+    /**
+     * Put `data-dirty` on the fields whose filter differs from the applied one (the dot after their label). A field is
+     * found by its control id (`<scope>-<name>`), else by a control named after the filter. Runs again when the
+     * changed keys do.
+     */
+    function markDirty(node: HTMLElement) {
+        const keys = table.dirtyKeys;
+        for (const field of node.querySelectorAll('.form-field[data-dirty]')) field.removeAttribute('data-dirty');
+        for (const key of keys) {
+            const control = node.querySelector(`#${CSS.escape(`${scope}-${key.replace(/[^\w-]+/g, '-')}`)}`) ?? node.querySelector(`[name="${CSS.escape(key)}"]`);
+            control?.closest('.form-field')?.setAttribute('data-dirty', '');
+        }
     }
 </script>
 
@@ -85,17 +100,16 @@ views, a collapse toggle (remembered), the page's fields in a 4-column grid, and
         </div>
     </div>
     {#if table.filtersOpen}
-        <form id="{id}-form" class="data-table-filters-form" onsubmit={submit}>
-            <div class="data-table-filters-grid">
+        <form id="{id}-form" class="data-table-filters-form" onsubmit={submit} {@attach markDirty}>
+            <FieldScope value={table.filters} layout="grid" id={scope} class="data-table-filters-grid">
                 {@render fields(table)}
-            </div>
+            </FieldScope>
             <div class="data-table-filters-foot">
                 <div class="data-table-filters-status">
                     {#if archivable}
-                        <div class="data-table-archive">
-                            <Switch id="{id}-archive" checked={table.archive} onCheckedChange={(checked) => table.setArchive(checked)} />
-                            <Label for="{id}-archive">{t('table.archived')}</Label>
-                        </div>
+                        <FieldScope value={table.query} layout="stack" id="{id}-archive" class="data-table-scope">
+                            <SwitchElement name="archive" class="data-table-archive" label={t('table.archived')} />
+                        </FieldScope>
                     {/if}
                     <span class="data-table-pending">
                         {#if table.dirty}
@@ -105,17 +119,13 @@ views, a collapse toggle (remembered), the page's fields in a 4-column grid, and
                     </span>
                 </div>
                 <div class="data-table-filters-actions">
-                    <Button type="button" variant="ghost" size="sm" onclick={table.resetFilters}>
-                        <Icon name="rotate-ccw" />
-                        {t('table.resetDefaults')}
-                    </Button>
-                    <Button type="submit" size="sm">
-                        {t('table.applyFilters')}
+                    <ButtonElement variant="ghost" size="sm" icon="rotate-ccw" label={t('table.resetDefaults')} onclick={table.resetFilters} />
+                    <ButtonElement submit size="sm" label={t('table.applyFilters')}>
                         <KbdGroup class="data-table-kbd-inverse">
                             <Kbd>Ctrl</Kbd>
                             <Kbd>↵</Kbd>
                         </KbdGroup>
-                    </Button>
+                    </ButtonElement>
                 </div>
             </div>
         </form>

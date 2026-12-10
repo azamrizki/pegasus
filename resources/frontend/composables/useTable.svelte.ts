@@ -151,8 +151,9 @@ export const REFRESH_OPTIONS = [0, 15, 30, 60, 300];
  * rows, the row selection, and the per-browser choices (visible columns, saved views, auto refresh). Created by
  * useTable(); handed to `<DataTable {table}>`.
  *
- * Filters have two copies: `filters` is the draft the filter fields bind to, `applied` is what the rows were
- * loaded with. `dirtyKeys` lists the fields changed but not applied yet.
+ * Filters have two copies: `filters` is the draft the filter elements write (DataTable binds its filter panel's
+ * FieldScope to it), `applied` is what the rows were loaded with. `dirtyKeys` lists the fields changed but not applied
+ * yet. `query` is the search / rows per page / archive trio as a FieldScope value, for the toolbar's elements.
  */
 export class Table<TRow> {
     readonly options: UseTableOptions<TRow>;
@@ -197,6 +198,12 @@ export class Table<TRow> {
         ),
     );
     readonly dirty = $derived(this.dirtyKeys.length > 0);
+    /**
+     * The live query fields as a FieldScope value: reading follows the table, writing runs setSearch (debounced),
+     * setPerPage or setArchive, so a TextElement `search`, a SelectElement `perPage` (string) and a SwitchElement
+     * `archive` drive the table. Accessors, not data: never use it with a ButtonElement `reset`.
+     */
+    readonly query: Record<string, unknown> = queryOf(this);
     readonly chips = $derived(
         Object.entries(this.applied)
             .filter(([, value]) => !isEmpty(value))
@@ -671,6 +678,32 @@ export class Table<TRow> {
             /** storage full or blocked: the choice lasts for this page only */
         }
     }
+}
+
+/**
+ * the accessor object behind `Table.query`
+ */
+function queryOf<TRow>(table: Table<TRow>): Record<string, unknown> {
+    return {
+        get search(): string {
+            return table.search;
+        },
+        set search(value: unknown) {
+            table.setSearch(typeof value === 'string' ? value : '');
+        },
+        get perPage(): string {
+            return String(table.perPage);
+        },
+        set perPage(value: unknown) {
+            table.setPerPage(Number(value) || table.perPageOptions[0]);
+        },
+        get archive(): boolean {
+            return table.archive;
+        },
+        set archive(value: unknown) {
+            table.setArchive(value === true);
+        },
+    };
 }
 
 /**

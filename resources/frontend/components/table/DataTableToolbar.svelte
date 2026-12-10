@@ -2,6 +2,7 @@
 @component
 DataTableToolbar — the top row of the table card: search (`/` focuses it), rows per page, the Columns menu, the
 archive switch, the share menu (export, copy rows, copy link), reload with auto refresh, then the page's buttons.
+The search, rows per page and archive switch are form elements in a FieldScope over `table.query`.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -15,12 +16,9 @@ archive switch, the share menu (export, copy rows, copy link), reload with auto 
     import DataTableColumns from './DataTableColumns.svelte';
     import DataTableExport from './DataTableExport.svelte';
     import DataTableRefresh from './DataTableRefresh.svelte';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
-    import { Icon } from '@/frontend/components/ui/icon';
+    import { FieldScope, SelectElement, SwitchElement, TextElement } from '@/frontend/components/form';
+    import { Label } from '@/frontend/components/form/controls/label';
     import { Kbd } from '@/frontend/components/ui/kbd';
-    import { Label } from '@/frontend/components/ui/label';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
-    import { Switch } from '@/frontend/components/ui/switch';
 
     /**
      * define types
@@ -28,6 +26,8 @@ archive switch, the share menu (export, copy rows, copy link), reload with auto 
     interface Props {
         table: Table<TRow>;
         columns: TableColumn<TRow>[];
+        /** the FieldScope id: the search input's id is `<scope>-search` */
+        scope: string;
         searchable?: boolean;
         searchPlaceholder?: string;
         exportable?: boolean;
@@ -35,13 +35,12 @@ archive switch, the share menu (export, copy rows, copy link), reload with auto 
         toolbar?: Snippet<[Table<TRow>]>;
         oncopyrows: () => void;
         oncopylink: () => void;
-        search?: HTMLInputElement | null;
     }
 
     /**
      * define props
      */
-    let { table, columns, searchable = true, searchPlaceholder, exportable = false, archivable = false, toolbar, oncopyrows, oncopylink, search = $bindable(null) }: Props = $props();
+    let { table, columns, scope, searchable = true, searchPlaceholder, exportable = false, archivable = false, toolbar, oncopyrows, oncopylink }: Props = $props();
 
     /**
      * define initialization
@@ -51,51 +50,28 @@ archive switch, the share menu (export, copy rows, copy link), reload with auto 
     /**
      * define variable
      */
-    const id = $props.id();
+    const sizes = $derived(table.perPageOptions.map((size) => ({ value: String(size), label: String(size) })));
 </script>
 
-<div class="data-table-toolbar">
-    {#if searchable}
-        <InputGroup class="data-table-search">
-            <InputGroupInput
-                bind:ref={search}
-                type="search"
-                value={table.search}
-                oninput={(event) => table.setSearch(event.currentTarget.value)}
-                placeholder={searchPlaceholder ?? t('table.search')}
-                aria-label={t('table.search')}
-            />
-            <InputGroupAddon>
-                <Icon name="search" />
-            </InputGroupAddon>
-            <InputGroupAddon align="inline-end" class="data-table-search-key">
-                <Kbd>/</Kbd>
-            </InputGroupAddon>
-        </InputGroup>
-    {/if}
-    <div class="data-table-tools">
-        <div class="data-table-per-page">
-            <Label for="{id}-rows">{t('table.rows')}</Label>
-            <Select value={String(table.perPage)} onValueChange={(value) => table.setPerPage(Number(value))}>
-                <SelectTrigger size="sm" class="data-table-per-page-trigger" id="{id}-rows">
-                    <SelectValue placeholder={String(table.perPage)} />
-                </SelectTrigger>
-                <SelectContent>
-                    {#each table.perPageOptions as size (size)}
-                        <SelectItem value={String(size)}>{size}</SelectItem>
-                    {/each}
-                </SelectContent>
-            </Select>
-        </div>
-        <DataTableColumns {table} {columns} />
-        {#if archivable}
-            <div class="data-table-archive">
-                <Switch id="{id}-archive" checked={table.archive} onCheckedChange={(checked) => table.setArchive(checked)} />
-                <Label for="{id}-archive">{t('table.archived')}</Label>
-            </div>
+<FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
+    <div class="data-table-toolbar">
+        {#if searchable}
+            <TextElement name="search" type="search" class="data-table-search" prefix="icon:search" placeholder={searchPlaceholder ?? t('table.search')} ariaLabel={t('table.search')} autocomplete="off">
+                <Kbd class="data-table-search-key">/</Kbd>
+            </TextElement>
         {/if}
-        <DataTableExport {exportable} ondownload={table.download} {oncopyrows} {oncopylink} />
-        <DataTableRefresh {table} />
-        {@render toolbar?.(table)}
+        <div class="data-table-tools">
+            <div class="data-table-per-page">
+                <Label for="{scope}-perPage">{t('table.rows')}</Label>
+                <SelectElement name="perPage" size="sm" class="data-table-per-page-select" options={sizes} />
+            </div>
+            <DataTableColumns {table} {columns} />
+            {#if archivable}
+                <SwitchElement name="archive" class="data-table-archive" label={t('table.archived')} />
+            {/if}
+            <DataTableExport {exportable} ondownload={table.download} {oncopyrows} {oncopylink} />
+            <DataTableRefresh {table} />
+            {@render toolbar?.(table)}
+        </div>
     </div>
-</div>
+</FieldScope>

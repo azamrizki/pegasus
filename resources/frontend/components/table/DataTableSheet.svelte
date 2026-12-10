@@ -1,8 +1,9 @@
 <!--
 @component
 DataTableSheet — the mobile "Filter" button (with the active count) and its "Filter & sort" bottom sheet: the
-page's filter fields stacked, sort column and direction, rows per page and the archive switch. Nothing reloads until "Show results"; "Reset" goes back to the
-default filters.
+page's filter elements stacked in a FieldScope over the draft (`table.filters`), then sort column and direction, rows
+per page and the archive switch in a FieldScope over their own draft. Nothing reloads until "Show results"; "Reset"
+goes back to the default filters.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -13,14 +14,11 @@ default filters.
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import { ButtonElement, FieldScope, SelectElement, SwitchElement, ToggleGroupElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Label } from '@/frontend/components/ui/label';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
     import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/frontend/components/ui/sheet';
-    import { Switch } from '@/frontend/components/ui/switch';
-    import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
 
     /**
      * define types
@@ -49,22 +47,24 @@ default filters.
      * Sort, page size and archive are drafts too: they are copied from the table each time the sheet opens.
      */
     const id = $props.id();
-    const sortable = $derived(columns.filter((column) => column.sortable !== false));
+    const sortOptions = $derived(columns.filter((column) => column.sortable !== false).map((column) => ({ value: column.sortKey ?? column.key, label: t(column.label) })));
+    const directions = $derived([
+        { value: 'asc', label: t('table.ascending') },
+        { value: 'desc', label: t('table.descending') },
+    ]);
+    const sizes = $derived(table.perPageOptions.map((size) => ({ value: String(size), label: String(size) })));
+    const draft = $state({ sortColumn: '', sortDir: 'desc', perPage: '25', archive: false });
     let open = $state(false);
-    let sortColumn = $state('');
-    let sortDir = $state<SortDir>('desc');
-    let perPage = $state('25');
-    let archive = $state(false);
 
     /**
      * copy the current view into the drafts when the sheet opens; closing throws the filter draft away
      */
     function onOpenChange(next: boolean) {
         if (next) {
-            sortColumn = table.sortColumn;
-            sortDir = table.sortDir;
-            perPage = String(table.perPage);
-            archive = table.archive;
+            draft.sortColumn = table.sortColumn;
+            draft.sortDir = table.sortDir;
+            draft.perPage = String(table.perPage);
+            draft.archive = table.archive;
         } else {
             table.discardFilters();
         }
@@ -75,10 +75,10 @@ default filters.
      */
     function submit(event: SubmitEvent) {
         event.preventDefault();
-        table.sortColumn = sortColumn;
-        table.sortDir = sortDir;
-        table.perPage = Number(perPage);
-        table.archive = archive;
+        table.sortColumn = draft.sortColumn || table.sortColumn;
+        table.sortDir = (draft.sortDir === 'asc' ? 'asc' : 'desc') satisfies SortDir;
+        table.perPage = Number(draft.perPage) || table.perPage;
+        table.archive = draft.archive;
         table.applyFilters();
         open = false;
     }
@@ -114,61 +114,24 @@ default filters.
             </SheetHeader>
             <div class="data-table-sheet-body">
                 {#if fields}
-                    {@render fields(table)}
+                    <FieldScope value={table.filters} layout="stack" id="{id}-filters">
+                        {@render fields(table)}
+                    </FieldScope>
                 {/if}
-                <div class="data-table-filter">
-                    <div class="data-table-filter-label">
-                        <Label for="{id}-sort">{t('table.sortLabel')}</Label>
-                    </div>
+                <FieldScope value={draft} layout="stack" id="{id}-view">
                     <div class="data-table-sheet-row">
-                        <Select bind:value={sortColumn}>
-                            <SelectTrigger id="{id}-sort" class="data-table-grow">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {#each sortable as column (column.key)}
-                                    <SelectItem value={column.sortKey ?? column.key}>{t(column.label)}</SelectItem>
-                                {/each}
-                            </SelectContent>
-                        </Select>
-                        <ToggleGroup type="single" variant="outline" value={sortDir} onValueChange={(value) => value && (sortDir = value as SortDir)}>
-                            <ToggleGroupItem value="asc" aria-label={t('table.ascending')}>
-                                <Icon name="arrow-up" />
-                            </ToggleGroupItem>
-                            <ToggleGroupItem value="desc" aria-label={t('table.descending')}>
-                                <Icon name="arrow-down" />
-                            </ToggleGroupItem>
-                        </ToggleGroup>
+                        <SelectElement name="sortColumn" class="data-table-grow" label={t('table.sortLabel')} options={sortOptions} />
+                        <ToggleGroupElement name="sortDir" variant="outline" options={directions} />
                     </div>
-                </div>
-                <div class="data-table-filter">
-                    <div class="data-table-filter-label">
-                        <Label for="{id}-rows">{t('table.perPage')}</Label>
-                    </div>
-                    <Select bind:value={perPage}>
-                        <SelectTrigger id="{id}-rows" class="data-table-grow">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {#each table.perPageOptions as size (size)}
-                                <SelectItem value={String(size)}>{size}</SelectItem>
-                            {/each}
-                        </SelectContent>
-                    </Select>
-                </div>
-                {#if archivable}
-                    <div class="data-table-archive">
-                        <Switch id="{id}-archive" bind:checked={archive} />
-                        <Label for="{id}-archive">{t('table.archive')}</Label>
-                    </div>
-                {/if}
+                    <SelectElement name="perPage" label={t('table.perPage')} options={sizes} />
+                    {#if archivable}
+                        <SwitchElement name="archive" label={t('table.archive')} />
+                    {/if}
+                </FieldScope>
             </div>
             <SheetFooter class="data-table-sheet-foot">
-                <Button type="button" variant="outline" onclick={reset}>
-                    <Icon name="rotate-ccw" />
-                    {t('table.filterReset')}
-                </Button>
-                <Button type="submit" class="data-table-grow">{t('table.showResults')}</Button>
+                <ButtonElement variant="outline" icon="rotate-ccw" label={t('table.filterReset')} onclick={reset} />
+                <ButtonElement submit class="data-table-grow" label={t('table.showResults')} />
             </SheetFooter>
         </form>
     </SheetContent>

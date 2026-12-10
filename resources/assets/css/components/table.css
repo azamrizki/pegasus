@@ -80,8 +80,13 @@
         @apply flex items-center gap-1;
     }
 
+    /* the FieldScope grid of the page's filter elements; a field changed but not applied gets a dot after its label */
     .data-table-filters-grid {
-        @apply grid grid-cols-2 gap-4 border-t p-4 lg:grid-cols-4;
+        @apply gap-4 border-t p-4;
+
+        .form-field[data-dirty] [data-slot='field-label']::after {
+            @apply inline-block size-1.5 shrink-0 rounded-full bg-amber-500 content-[''];
+        }
     }
 
     .data-table-filters-foot {
@@ -170,16 +175,17 @@
         @apply flex min-h-15 items-center gap-2 px-4 py-3;
     }
 
+    /* the search TextElement; its "/" hint shows from lg up */
     .data-table-search {
         @apply w-full max-w-sm min-w-0;
 
         [type='search']::-webkit-search-cancel-button {
             @apply appearance-none;
         }
-    }
 
-    .data-table-search-key {
-        @apply hidden lg:flex;
+        [data-slot='input-group-addon']:has(> .data-table-search-key) {
+            @apply hidden lg:flex;
+        }
     }
 
     .data-table-tools {
@@ -194,12 +200,13 @@
         }
     }
 
-    .data-table-per-page-trigger {
+    .data-table-per-page-select {
         @apply w-20;
     }
 
+    /* the archive SwitchElement, in the toolbar or the filter panel's footer */
     .data-table-archive {
-        @apply flex items-center gap-2 px-1 text-sm whitespace-nowrap;
+        @apply w-auto gap-2 px-1 whitespace-nowrap;
     }
 
     .data-table-refresh-now {
@@ -250,8 +257,16 @@
     .data-table-page-input {
         @apply mx-1.5 inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap tabular-nums;
 
-        [data-slot='input'] {
-            @apply h-8 w-14 px-1 text-center tabular-nums;
+        .form-field {
+            @apply w-14;
+        }
+
+        .form-text {
+            @apply h-8;
+        }
+
+        [data-slot='input-group-control'] {
+            @apply px-1 text-center tabular-nums;
         }
     }
 
@@ -521,6 +536,11 @@
     }
 }
 
+/* a FieldScope that only lends its elements a value: its box is left out of the layout */
+.app-form.data-table-scope {
+    @apply contents;
+}
+
 /* parts rendered in a portal (menus, popover, sheet) */
 .data-table-menu {
     @apply min-w-48;
@@ -559,7 +579,11 @@
 }
 
 .data-table-views-form {
-    @apply flex items-center gap-2 border-t pt-3;
+    @apply flex items-start gap-2 border-t pt-3;
+
+    .form-field-button {
+        @apply w-auto shrink-0;
+    }
 }
 
 .data-table-sheet {
@@ -571,15 +595,16 @@
 }
 
 .data-table-sheet-body {
-    @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2;
-
-    .data-table-archive {
-        @apply flex items-center gap-2 text-sm;
-    }
+    @apply flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-2;
 }
 
+/* sort column and direction side by side */
 .data-table-sheet-row {
-    @apply flex items-center gap-2;
+    @apply flex items-end gap-2;
+
+    > .form-field:last-child {
+        @apply w-auto shrink-0;
+    }
 }
 
 .data-table-sheet-foot {
@@ -588,41 +613,6 @@
 
 .data-table-grow {
     @apply min-w-0 flex-1;
-}
-
-/* a filter field, in the panel grid and in the sheet; its control fills the field */
-.data-table-filter {
-    @apply flex min-w-0 flex-col gap-2;
-
-    > [data-slot='native-select-wrapper'],
-    > [data-slot='select-trigger'],
-    .data-table-sheet-row [data-slot='select-trigger'] {
-        @apply w-full;
-    }
-
-    &[data-span='2'] {
-        @apply col-span-2;
-    }
-
-    &[data-span='4'] {
-        @apply col-span-2 lg:col-span-4;
-    }
-
-    .data-table-sheet & {
-        @apply col-span-1;
-    }
-}
-
-.data-table-filter-label {
-    @apply flex items-center gap-1.5;
-
-    .data-table-dirty {
-        @apply inline-block size-1.5 rounded-full bg-amber-500;
-    }
-}
-
-.data-table-filter-hint {
-    @apply ml-auto text-xs text-muted-foreground;
 }
 
 @keyframes data-table-progress {

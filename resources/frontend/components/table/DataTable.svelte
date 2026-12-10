@@ -7,6 +7,11 @@ Mobile: search, a "Filter & sort" sheet, sort and more menus, chips, cards and a
 Keys: `/` focuses the search, Ctrl + Enter applies changed filters or reloads.
 State and requests live in `useTable()` (composables/useTable.svelte.ts).
 
+Filters are plain form elements in the `filters` snippet: the panel (and the mobile sheet) puts them in a FieldScope
+over the draft `table.filters`, so each element's `name` is a filter key. They sit on the system columns of a
+12-column grid; give an element `columns` to size it (`columns={6}` for a wide one). The search, rows per page and
+archive switch are elements too, in a FieldScope over `table.query`.
+
 ```svelte
 <script module lang="ts">
     import AppLayout from '@/frontend/layouts/AppLayout.svelte';
@@ -23,12 +28,12 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { DateRangeElement, SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     interface Row {
         id: number;
@@ -43,7 +48,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     const confirm = useConfirm();
     const table = useTable<Row>({
         url: '/operator',
-        filters: { active: '' },
+        filters: { active: '', from: '', to: '' },
         filterLabels: { active: { label: 'common.status', format: (value) => t(value === '1' ? 'common.active' : 'common.inactive') } },
     });
 
@@ -69,10 +74,9 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
             <Button size="sm" onclick={() => router.visit('/operator/create')}><Icon name="plus" />{t('common.add')}</Button>
         {/if}
     {/snippet}
-    {#snippet filters(table)}
-        <DataTableFilter label="common.status" name="active" for="filter-active">
-            <FormSelect id="filter-active" bind:value={table.filters.active} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }]} />
-        </DataTableFilter>
+    {#snippet filters()}
+        <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }]} />
+        <DateRangeElement name="from" endName="to" label={t('common.created')} />
     {/snippet}
     {#snippet bulk({ keys, clear })}
         <Button size="sm" variant="outline" onclick={() => router.patch('/operator/bulk', { id: keys }, { onSuccess: () => { clear(); table.reload(); } })}>…</Button>
@@ -91,15 +95,14 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     import type { Snippet } from 'svelte';
     import type { RowKey, Table, TableCellContext, TableColumn } from '@/frontend/composables/useTable.svelte';
 
-    import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useIsMobile } from '@/frontend/composables/useIsMobile.svelte';
     import { useToast } from '@/frontend/composables/useToast';
     import { cellText, cellValue } from '@/frontend/composables/useTable.svelte';
     import { copyText } from '@/frontend/utils/clipboard';
-    import { setTableContext } from './context';
 
     import DataTableCards from './DataTableCards.svelte';
+    import DataTableCheckbox from './DataTableCheckbox.svelte';
     import DataTableChips from './DataTableChips.svelte';
     import DataTableFilters from './DataTableFilters.svelte';
     import DataTableInfo from './DataTableInfo.svelte';
@@ -108,8 +111,8 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     import DataTableSheet from './DataTableSheet.svelte';
     import DataTableToolbar from './DataTableToolbar.svelte';
     import DataTableValue from './DataTableValue.svelte';
+    import { FieldScope, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import {
         DropdownMenu,
         DropdownMenuContent,
@@ -122,7 +125,6 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     } from '@/frontend/components/ui/dropdown-menu';
     import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
     import { TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
@@ -151,7 +153,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
         numbered?: boolean;
         /** extra toolbar buttons, right-aligned (Add, ...) */
         toolbar?: Snippet<[Table<TRow>]>;
-        /** the filter fields (DataTableFilter); bind them to `table.filters.<name>` — the panel and the mobile sheet render them */
+        /** the filter elements (SelectElement, DateRangeElement, ...) named after the filter keys; the panel and the mobile sheet put them in a FieldScope over `table.filters` */
         filters?: Snippet<[Table<TRow>]>;
         /** a note after the filter panel title, such as the defaults */
         filterHint?: string;
@@ -199,20 +201,15 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     const mobile = useIsMobile();
 
     /**
-     * define injection
-     *
-     * The table object lives as long as the page that created it, so the context holds it once.
-     */
-    setTableContext(untrack(() => table) as Table<unknown>);
-
-    /**
      * define variable
      *
      * The column header is drawn twice: a zero-height copy inside the body table sizes the columns, and the
      * visible header (in the sticky block, outside the side-scrolling body) takes those widths and follows the
      * body's horizontal scroll. The skeleton only shows before the first page arrives; later loads dim the rows.
+     * The search box is a TextElement in the toolbar's FieldScope (`scope`), so its input id is `<scope>-search`.
      */
-    let search = $state<HTMLInputElement | null>(null);
+    const id = $props.id();
+    const scope = `${id}-query`;
     let head = $state<HTMLDivElement | null>(null);
     let body = $state<HTMLDivElement | null>(null);
     let bar = $state<HTMLDivElement | null>(null);
@@ -325,7 +322,8 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
         const target = event.target instanceof HTMLElement ? event.target : null;
         if (target?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
 
-        if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && search) {
+        const search = searchable ? document.getElementById(`${scope}-search`) : null;
+        if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && search instanceof HTMLInputElement) {
             if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
             event.preventDefault();
             search.focus();
@@ -367,11 +365,11 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
         {#if selectable}
             <TableHead class="data-table-select">
                 {#if interactive}
-                    <Checkbox
+                    <DataTableCheckbox
                         checked={table.allSelected || (table.someSelected && 'indeterminate')}
                         disabled={!table.selectableRows.length}
-                        onCheckedChange={(checked) => table.toggleAll(checked === true)}
-                        aria-label={t('table.selectAll')}
+                        label={t('table.selectAll')}
+                        onchange={(checked) => table.toggleAll(checked)}
                     />
                 {/if}
             </TableHead>
@@ -420,19 +418,9 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
 {#if mobile.matches}
     <div class={['data-table', 'data-table-mobile', className]}>
         {#if searchable}
-            <InputGroup class="data-table-search">
-                <InputGroupInput
-                    bind:ref={search}
-                    type="search"
-                    value={table.search}
-                    oninput={(event) => table.setSearch(event.currentTarget.value)}
-                    placeholder={searchPlaceholder ?? t('table.search')}
-                    aria-label={t('table.search')}
-                />
-                <InputGroupAddon>
-                    <Icon name="search" />
-                </InputGroupAddon>
-            </InputGroup>
+            <FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
+                <TextElement name="search" type="search" class="data-table-search" prefix="icon:search" placeholder={searchPlaceholder ?? t('table.search')} ariaLabel={t('table.search')} autocomplete="off" />
+            </FieldScope>
         {/if}
         <div class="data-table-mobile-tools">
             <DataTableSheet {table} {columns} fields={filters} {archivable} hint={filterHint} />
@@ -555,12 +543,12 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                     <DataTableToolbar
                         {table}
                         {columns}
+                        {scope}
                         {searchable}
                         {searchPlaceholder}
                         {exportable}
                         archivable={archivable && (!filters || !table.filtersOpen)}
                         {toolbar}
-                        bind:search
                         oncopyrows={() => copyRows(table.rows)}
                         oncopylink={copyLink}
                     />
@@ -614,11 +602,11 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                                     <TableRow data-state={table.isSelected(row) ? 'selected' : undefined}>
                                         {#if selectable}
                                             <TableCell class="data-table-select">
-                                                <Checkbox
+                                                <DataTableCheckbox
                                                     checked={table.isSelected(row)}
                                                     disabled={!table.canSelect(row)}
-                                                    onCheckedChange={(checked) => table.toggle(row, checked === true)}
-                                                    aria-label={t('table.selectRow')}
+                                                    label={t('table.selectRow')}
+                                                    onchange={(checked) => table.toggle(row, checked)}
                                                 />
                                             </TableCell>
                                         {/if}

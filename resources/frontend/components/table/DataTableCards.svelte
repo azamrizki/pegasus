@@ -13,9 +13,9 @@ card's corners.
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import DataTableCheckbox from './DataTableCheckbox.svelte';
     import DataTableRowMenu from './DataTableRowMenu.svelte';
     import DataTableValue from './DataTableValue.svelte';
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
 
     /**
@@ -65,12 +65,12 @@ card's corners.
             {@const context = { row, value: undefined, index }}
             <div class="data-table-item" data-state={table.isSelected(row) ? 'selected' : undefined}>
                 {#if selectable}
-                    <Checkbox
+                    <DataTableCheckbox
                         class="data-table-item-select"
                         checked={table.isSelected(row)}
                         disabled={!table.canSelect(row)}
-                        onCheckedChange={(checked) => table.toggle(row, checked === true)}
-                        aria-label={t('table.selectRow')}
+                        label={t('table.selectRow')}
+                        onchange={(checked) => table.toggle(row, checked)}
                     />
                 {/if}
                 <div class="data-table-item-body">
