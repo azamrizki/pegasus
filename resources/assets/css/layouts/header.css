@@ -59,9 +59,12 @@
     @apply flex min-w-0 flex-1 flex-col p-4 md:p-6;
 }
 
-/** Contained width (header toggle, saved in localStorage): the page sits centred in a 80rem column. */
+/**
+ * Contained width (header toggle, saved in localStorage): every page fills the same centred 80rem column, like
+ * /demo. `w-full` keeps a page from shrinking to its content, which `mx-auto` alone would do in this flex column.
+ */
 [data-layout='contained'] .app-content > * {
-    @apply mx-auto max-w-7xl;
+    @apply mx-auto w-full max-w-7xl;
 }
 
 /**

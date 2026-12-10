@@ -1,5 +1,6 @@
 /**
  * Field — shadcn/ui new-york-v4. Field orientation and legend variant come from data attributes.
+ * Project change: the description and error under a field are text-xs (shadcn: text-sm).
  */
 @layer components {
     .ui-field-set {
@@ -65,7 +66,7 @@
 
     /** [line-height:…], not leading-*: a consumer's text-* keeps its own line height (tailwind-merge drops leading-*) */
     .ui-field-description {
-        @apply text-sm [line-height:var(--leading-normal)] font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance;
+        @apply text-xs [line-height:var(--leading-normal)] font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance;
         @apply last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5;
         @apply [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
     }
@@ -83,7 +84,7 @@
     }
 
     .ui-field-error {
-        @apply text-sm font-normal text-destructive;
+        @apply text-xs font-normal text-destructive;
     }
 
     .ui-field-error-list {
