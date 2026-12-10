@@ -39,6 +39,7 @@
      */
     const header = $derived((page.props.pageHeader as PageHeader | null | undefined) ?? null);
     const heading = $derived(header?.label ?? title ?? '');
+    const collapsible = $derived(page.props.ui.sidebar.collapsible !== 'none');
     let layout = $state<'full' | 'contained'>('full');
 
     onMount(() => {
@@ -65,8 +66,10 @@
 </script>
 
 <header class="app-header">
-    <SidebarTrigger class="header-trigger" />
-    <Separator orientation="vertical" class="header-divider" />
+    {#if collapsible}
+        <SidebarTrigger class="header-trigger" />
+        <Separator orientation="vertical" class="header-divider" />
+    {/if}
 
     <Breadcrumb>
         <BreadcrumbList>

@@ -57,9 +57,10 @@
      * define variable
      *
      * Parents open as a flyout menu while the sidebar is collapsed to icons on desktop, where their sub list
-     * has no room.
+     * has no room. Variant, folding and side come from `config/ui.php` (shared `ui.sidebar`).
      */
     const path = $derived(page.url.split(/[?#]/)[0]);
+    const config = $derived(page.props.ui.sidebar);
     const version = $derived(page.props.app?.version);
     const flyout = $derived(sidebar.state === 'collapsed' && !sidebar.isMobile);
     const skeletonRows = ['a', 'b', 'c', 'd', 'e'];
@@ -110,7 +111,7 @@
     {/if}
 {/snippet}
 
-<Sidebar collapsible="icon">
+<Sidebar variant={config.variant} collapsible={config.collapsible} side={config.side}>
     <SidebarHeader class="app-sidebar-header">
         <SidebarMenu>
             <SidebarMenuItem>
@@ -235,5 +236,7 @@
     <SidebarFooter>
         <NavUser />
     </SidebarFooter>
-    <SidebarRail />
+    {#if config.collapsible !== 'none'}
+        <SidebarRail />
+    {/if}
 </Sidebar>

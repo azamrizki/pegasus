@@ -9,19 +9,8 @@
     import { xsrfHeaders } from '@/frontend/utils/echo';
 
     import PinController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinController';
-    import { PinInput } from '@/frontend/components/form';
-    import {
-        AlertDialog,
-        AlertDialogAction,
-        AlertDialogCancel,
-        AlertDialogContent,
-        AlertDialogDescription,
-        AlertDialogFooter,
-        AlertDialogHeader,
-        AlertDialogTitle,
-    } from '@/frontend/components/ui/alert-dialog';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
-    import { Spinner } from '@/frontend/components/ui/spinner';
+    import { ButtonElement, FieldScope, FormActions, PinElement } from '@/frontend/components/form';
+    import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from '@/frontend/components/ui/alert-dialog';
 
     /**
      * define types
@@ -49,22 +38,42 @@
     const needsPin = $derived(state.options.pin === true && page.props.auth.pin);
 
     /**
-     * closing by Escape or the Cancel button answers "no"; the Action answers "yes" before it closes
+     * the PIN element reads and writes the store through a FieldScope and shows the store's error
+     */
+    const values = {
+        get pin() {
+            return state.pin;
+        },
+        set pin(next: string) {
+            state.pin = next;
+        },
+    };
+    const errors = $derived({ pin: state.pinError ?? undefined });
+
+    /**
+     * closing by Escape answers "no", like the Cancel button
      */
     function handleOpenChange(open: boolean) {
         if (!open) state.cancel();
     }
 
     /**
+     * focus Cancel when the dialog opens, like the alert dialog's own Cancel button
+     */
+    function handleOpenAutoFocus(event: Event) {
+        event.preventDefault();
+        document.querySelector<HTMLElement>('.confirm-dialog-cancel')?.focus({ preventScroll: true });
+    }
+
+    /**
      * answer "yes"; with a PIN the dialog stays open until the server accepted it
      */
-    function handleConfirm(event: MouseEvent) {
+    function handleConfirm() {
         if (!needsPin) {
             state.confirm();
             return;
         }
 
-        event.preventDefault();
         void checkPin();
     }
 
@@ -105,28 +114,26 @@
 </script>
 
 <AlertDialog open={state.isOpen} onOpenChange={handleOpenChange}>
-    <AlertDialogContent>
+    <AlertDialogContent onOpenAutoFocus={handleOpenAutoFocus}>
         <AlertDialogHeader>
             <AlertDialogTitle>{state.options.title}</AlertDialogTitle>
             {#if state.options.description}
                 <AlertDialogDescription>{state.options.description}</AlertDialogDescription>
             {/if}
         </AlertDialogHeader>
-        {#if needsPin}
-            <Field data-invalid={!!state.pinError}>
-                <FieldLabel for="confirm-pin">{t('auth.pin.hint')}</FieldLabel>
-                <PinInput id="confirm-pin" bind:value={state.pin} invalid={!!state.pinError} disabled={state.checking} onComplete={() => void checkPin()} />
-                <FieldError errors={[{ message: state.pinError ?? undefined }]} />
-            </Field>
-        {/if}
-        <AlertDialogFooter>
-            <AlertDialogCancel>{state.options.cancelText ?? t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction variant={state.options.variant === 'destructive' ? 'destructive' : 'default'} disabled={state.checking} onclick={handleConfirm}>
-                {#if state.checking}
-                    <Spinner />
-                {/if}
-                {state.options.confirmText ?? t('common.confirm')}
-            </AlertDialogAction>
-        </AlertDialogFooter>
+        <FieldScope value={values} {errors} layout="stack" processing={state.checking}>
+            {#if needsPin}
+                <PinElement name="pin" label={t('auth.pin.hint')} onComplete={() => void checkPin()} />
+            {/if}
+            <FormActions>
+                <ButtonElement variant="outline" label={state.options.cancelText ?? t('common.cancel')} class="confirm-dialog-cancel" onclick={state.cancel} />
+                <ButtonElement
+                    variant={state.options.variant === 'destructive' ? 'destructive' : 'default'}
+                    label={state.options.confirmText ?? t('common.confirm')}
+                    loading={state.checking}
+                    onclick={handleConfirm}
+                />
+            </FormActions>
+        </FieldScope>
     </AlertDialogContent>
 </AlertDialog>

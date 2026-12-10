@@ -126,7 +126,8 @@ class HandleInertiaRequests extends Middleware
      *
      * `translations` is the `messages` catalog of the current locale. Its once
      * key carries the locale, so the client keeps the catalog between visits
-     * and the server sends it again only after the locale changes.
+     * and the server sends it again only after the locale changes. `ui` is the
+     * layout configuration of `config/ui.php` (sidebar and auth screens).
      *
      * @return array<string, callable|OnceProp>
      */
@@ -139,7 +140,42 @@ class HandleInertiaRequests extends Middleware
             ...parent::shareOnce($request),
             'translations' => Inertia::once(fn (): array => $this->langCatalog
                 ->all()[$locale] ?? [])->as("translations.{$locale}"),
+            'ui' => Inertia::once(fn (): array => $this->uiConfig()),
         ];
+    }
+
+    /**
+     * The layout options of `config/ui.php`, each one falling back to its
+     * default when the configured value is not one the frontend knows.
+     *
+     * @return array{sidebar: array{variant: string, collapsible: string, side: string}, auth: array{layout: string, image_side: string}}
+     */
+    private function uiConfig(): array
+    {
+        $config = $this->configRepository
+            ->get(['ui.sidebar.variant', 'ui.sidebar.collapsible', 'ui.sidebar.side', 'ui.auth.layout', 'ui.auth.image_side']);
+
+        return [
+            'sidebar' => [
+                'variant' => $this->option($config['ui.sidebar.variant'], ['sidebar', 'floating', 'inset']),
+                'collapsible' => $this->option($config['ui.sidebar.collapsible'], ['icon', 'offcanvas', 'none']),
+                'side' => $this->option($config['ui.sidebar.side'], ['left', 'right']),
+            ],
+            'auth' => [
+                'layout' => $this->option($config['ui.auth.layout'], ['image', 'split', 'card', 'muted', 'simple']),
+                'image_side' => $this->option($config['ui.auth.image_side'], ['left', 'right']),
+            ],
+        ];
+    }
+
+    /**
+     * The configured value when it is one of the allowed ones, else the first.
+     *
+     * @param  list<string>  $allowed
+     */
+    private function option(mixed $value, array $allowed): string
+    {
+        return is_string($value) && in_array($value, $allowed, true) ? $value : $allowed[0];
     }
 
     /**

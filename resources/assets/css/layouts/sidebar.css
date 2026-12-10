@@ -22,6 +22,19 @@
 }
 
 /**
+ * The floating and inset variants (config/ui.php `sidebar.variant`) keep shadcn's solid rounded panel on desktop: the
+ * photo would show around it. The mobile sheet keeps the glass.
+ */
+.ui-sidebar:is([data-variant='floating'], [data-variant='inset']) > .ui-sidebar-container:has(.app-sidebar-header) {
+    background: none;
+    --sidebar-accent: inherit;
+
+    .ui-sidebar-inner {
+        @apply bg-sidebar backdrop-blur-none backdrop-saturate-100;
+    }
+}
+
+/**
  * App sidebar content — brand, menu details and the operator menu (layouts/parts/Sidebar.svelte, NavUser.svelte).
  */
 .app-sidebar-logo {

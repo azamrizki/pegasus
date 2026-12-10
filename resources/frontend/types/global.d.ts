@@ -1,5 +1,6 @@
 import type { AppRelease, Auth, Flash } from '@/frontend/types/auth';
 import type { Messages } from '@/frontend/types/i18n';
+import type { UiConfig } from '@/frontend/types/ui';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -26,6 +27,7 @@ declare module '@inertiajs/core' {
             app: AppRelease;
             sidebarOpen: boolean;
             translations: Messages;
+            ui: UiConfig;
             [key: string]: unknown;
         };
     }

@@ -75,3 +75,18 @@ it('shares whether the operator set a PIN, never the PIN itself', function () {
             ->where('auth.pin', true)
             ->missing('auth.user.pin'));
 });
+
+it('shares the layout options of config/ui.php once, replacing unknown values with the defaults', function () {
+    config([
+        'ui.sidebar' => ['variant' => 'inset', 'collapsible' => 'offcanvas', 'side' => 'sideways'],
+        'ui.auth' => ['layout' => 'split', 'image_side' => 'right'],
+    ]);
+
+    $response = $this->get(route('auth.login'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('ui.sidebar', ['variant' => 'inset', 'collapsible' => 'offcanvas', 'side' => 'left'])
+        ->where('ui.auth', ['layout' => 'split', 'image_side' => 'right']));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('ui');
+});

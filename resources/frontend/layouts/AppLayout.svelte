@@ -54,6 +54,11 @@
     const sidebarOpen = page.props.sidebarOpen !== false;
 
     /**
+     * The sidebar's spacer takes its place in the flex row, so a right sidebar comes after the content (config/ui.php).
+     */
+    const sidebarSide = $derived(page.props.ui.sidebar.side);
+
+    /**
      * A partial reload keeps the previous `flash` prop (it is not in the response) and a history visit restores
      * an old page: both would replay a message already shown, so they are flagged before the page changes.
      */
@@ -84,7 +89,9 @@
 <svelte:window onpopstate={() => (replay = true)} />
 
 <SidebarProvider defaultOpen={sidebarOpen}>
-    <Sidebar {appName} />
+    {#if sidebarSide === 'left'}
+        <Sidebar {appName} />
+    {/if}
     <SidebarInset>
         <Topbar {appName} {title} />
         <div class="app-content">
@@ -92,6 +99,9 @@
         </div>
         <Footer {appName} />
     </SidebarInset>
+    {#if sidebarSide === 'right'}
+        <Sidebar {appName} />
+    {/if}
 </SidebarProvider>
 
 <ConfirmDialog state={confirm} />
