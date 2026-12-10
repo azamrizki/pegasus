@@ -1,5 +1,5 @@
 /**
- * StatCard and StatGrid (components/stat): the summary cards above a data table. Three lines that never wrap: title
+ * StatCard and StatGrid (components/page): the summary cards above a data table. Three lines that never wrap: title
  * and tinted icon, the value, and a meta line (delta pill, note, extra). Tones ride on `data-tone`. The grid is one
  * snapping, swipeable row on mobile, 2 columns from md, 4 from xl.
  *
