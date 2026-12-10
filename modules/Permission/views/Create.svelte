@@ -25,4 +25,4 @@
 
 <AppHead title={t('permission.create')} />
 
-<PermissionForm action={PermissionController.store.form()} title={t('permission.create')} />
+<PermissionForm action={PermissionController.store()} title={t('permission.create')} />

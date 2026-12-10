@@ -52,7 +52,7 @@
         </CardHeader>
         <CardContent>
             {#key module.id}
-                <ModuleForm action={ModuleController.update.form(module.id)} values={module} {groupOptions} {parentOptions} {permissionOptions} />
+                <ModuleForm action={ModuleController.update(module.id)} values={module} {groupOptions} {parentOptions} {permissionOptions} />
             {/key}
         </CardContent>
     </Card>

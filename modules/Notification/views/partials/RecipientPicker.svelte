@@ -1,17 +1,21 @@
 <!--
 @component
-RecipientPicker — a searchable checkbox list of operators or roles for the compose form. Every checked option is
-submitted as `name` (e.g. `operators[]`); rows hidden by the search stay in the form.
+RecipientPicker — a searchable checkbox list of operators or roles for the compose form, bound to the form field
+`name` (the checked options' values, in the order of `options`); rows hidden by the search keep their checked state.
 -->
 <script lang="ts">
     /**
      * define import
      */
+    import type { ElementProps } from '@/frontend/components/form';
+
+    import { useI18n } from '@/frontend/composables/useI18n';
+
+    import { FormField, useField } from '@/frontend/components/form';
     import { Checkbox } from '@/frontend/components/ui/checkbox';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Input } from '@/frontend/components/ui/input';
     import { Label } from '@/frontend/components/ui/label';
-    import { useI18n } from '@/frontend/composables/useI18n';
 
     /**
      * define types
@@ -21,18 +25,15 @@ submitted as `name` (e.g. `operators[]`); rows hidden by the search stay in the 
         label: string;
     }
 
-    interface Props {
-        options: Option[];
-        name: string;
+    interface Props extends Pick<ElementProps, 'name' | 'showIf'> {
         label: string;
-        disabled?: boolean;
-        invalid?: boolean;
+        options: Option[];
     }
 
     /**
      * define props
      */
-    let { options, name, label, disabled = false, invalid = false }: Props = $props();
+    let { name, label, showIf, options }: Props = $props();
 
     /**
      * define initialization
@@ -40,10 +41,15 @@ submitted as `name` (e.g. `operators[]`); rows hidden by the search stay in the 
     const { t } = useI18n();
 
     /**
+     * define injection
+     */
+    const field = useField<(string | number)[] | null>(() => name);
+
+    /**
      * define variable
      */
-    const id = $props.id();
     let search = $state('');
+    const selected = $derived(Array.isArray(field.value) ? field.value : []);
     const query = $derived(search.trim().toLowerCase());
     const matches = $derived(options.filter((option) => visible(option)).length);
 
@@ -55,6 +61,17 @@ submitted as `name` (e.g. `operators[]`); rows hidden by the search stay in the 
     }
 
     /**
+     * check or uncheck one option, keeping the order of the options
+     */
+    function toggle(value: string | number, checked: boolean) {
+        const next = new Set(selected);
+        if (checked) next.add(value);
+        else next.delete(value);
+        field.value = options.filter((option) => next.has(option.value)).map((option) => option.value);
+        field.blur();
+    }
+
+    /**
      * Enter in the search box filters only: it must not submit the form
      */
     function keepFormOpen(event: KeyboardEvent) {
@@ -62,20 +79,28 @@ submitted as `name` (e.g. `operators[]`); rows hidden by the search stay in the 
     }
 </script>
 
-<div class="notification-picker" data-invalid={invalid || undefined} role="group" aria-label={label}>
-    <div class="notification-picker-search">
-        <Icon name="search" class="notification-picker-search-icon" />
-        <Input type="search" bind:value={search} onkeydown={keepFormOpen} placeholder={t('notifications.fields.search')} aria-label={t('notifications.fields.search')} {disabled} />
+<FormField {label} error={field.error} {showIf}>
+    <div class="notification-picker" data-invalid={field.error ? '' : undefined} role="group" aria-label={label}>
+        <div class="notification-picker-search">
+            <Icon name="search" class="notification-picker-search-icon" />
+            <Input type="search" bind:value={search} onkeydown={keepFormOpen} placeholder={t('notifications.fields.search')} aria-label={t('notifications.fields.search')} disabled={field.disabled} />
+        </div>
+        <div class="notification-picker-list">
+            {#each options as option (option.value)}
+                <div class="notification-picker-item" hidden={!visible(option)}>
+                    <Checkbox
+                        id="{field.id}-{option.value}"
+                        value={String(option.value)}
+                        checked={selected.includes(option.value)}
+                        onCheckedChange={(checked) => toggle(option.value, checked === true)}
+                        disabled={field.disabled}
+                    />
+                    <Label for="{field.id}-{option.value}">{option.label}</Label>
+                </div>
+            {/each}
+            {#if matches === 0}
+                <p class="notification-picker-empty">{t('notifications.fields.noMatch')}</p>
+            {/if}
+        </div>
     </div>
-    <div class="notification-picker-list">
-        {#each options as option (option.value)}
-            <div class="notification-picker-item" hidden={!visible(option)}>
-                <Checkbox id="{id}-{option.value}" {name} value={String(option.value)} {disabled} />
-                <Label for="{id}-{option.value}">{option.label}</Label>
-            </div>
-        {/each}
-        {#if matches === 0}
-            <p class="notification-picker-empty">{t('notifications.fields.noMatch')}</p>
-        {/if}
-    </div>
-</div>
+</FormField>

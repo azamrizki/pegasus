@@ -13,11 +13,11 @@
      */
     import { onMount } from 'svelte';
     import { SvelteSet } from 'svelte/reactivity';
+    import { FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Input } from '@/frontend/components/ui/input';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
 
@@ -225,12 +225,7 @@
                 {/if}
             </span>
             <div class="log-viewer-filters">
-                <NativeSelect aria-label={t('logViewer.level')} bind:value={level} onchange={changeLevel} disabled={!selected}>
-                    <NativeSelectOption value="">{t('logViewer.allLevels')}</NativeSelectOption>
-                    {#each levels as item (item)}
-                        <NativeSelectOption value={item}>{t(`logViewer.levels.${item}`)}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect aria-label={t('logViewer.level')} bind:value={level} onValueChange={changeLevel} disabled={!selected} emptyLabel={t('logViewer.allLevels')} options={levels.map((item) => ({ value: item, label: t(`logViewer.levels.${item}`) }))} />
                 <div class="log-viewer-search">
                     <Icon name="search" />
                     <Input type="search" placeholder={t('logViewer.search')} aria-label={t('logViewer.search')} bind:value={search} oninput={changeSearch} disabled={!selected} />

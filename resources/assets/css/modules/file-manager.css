@@ -229,8 +229,11 @@
     }
 }
 
+/** the name dialog's AppForm: the dialog footer in its actions row spans the whole width */
 .fm-name-form {
-    @apply flex flex-col gap-4;
+    .form-actions {
+        @apply block;
+    }
 }
 
 .fm-preview {

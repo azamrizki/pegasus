@@ -1,5 +1,5 @@
 /**
- * Settings pages (pages/settings): profile, password, two-factor, sessions and preferences, inside the section
+ * Settings pages (pages/settings): profile, password, two-factor, PIN, sessions and preferences, inside the section
  * layout (pages/settings/partials/SettingsLayout.svelte). The nav is a scrollable tab row on mobile and a left
  * column from lg up.
  */
@@ -172,8 +172,13 @@
 }
 
 /**
- * Password-confirm dialogs of the settings pages: they render in a portal, outside `.settings`.
+ * Password-confirm dialogs of the settings pages (an AppForm in the dialog): they render in a portal, outside
+ * `.settings`. The AppForm button row takes the look of the dialog footer.
  */
 .settings-dialog-form {
-    @apply flex flex-col gap-4;
+    @apply gap-4;
+
+    .form-actions {
+        @apply flex-col-reverse items-stretch gap-2 pt-0 sm:flex-row sm:items-center sm:justify-end;
+    }
 }

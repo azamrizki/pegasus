@@ -50,7 +50,7 @@
         </CardHeader>
         <CardContent>
             {#key group.id}
-                <GroupForm action={ModuleGroupController.update.form(group.id)} values={group} />
+                <GroupForm action={ModuleGroupController.update(group.id)} values={group} />
             {/key}
         </CardContent>
     </Card>

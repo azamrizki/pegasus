@@ -42,4 +42,4 @@
 
 <AppHead title={t('permission.edit', { name: permission.name })} />
 
-<PermissionForm action={PermissionController.update.form(permission.id)} title={t('permission.editLabel')} subtitle={permission.name} name={permission.name} />
+<PermissionForm action={PermissionController.update(permission.id)} title={t('permission.editLabel')} subtitle={permission.name} name={permission.name} />

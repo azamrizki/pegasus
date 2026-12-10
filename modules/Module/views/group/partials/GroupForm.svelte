@@ -1,23 +1,26 @@
+<!--
+@component
+GroupForm — the menu group form shared by Create and Edit: the label and the active switch.
+-->
 <script lang="ts">
     /**
      * define import
      */
-    import { Form, router } from '@inertiajs/svelte';
+    import type { RouteDefinition } from '@/frontend/wayfinder';
+
+    import { useForm } from '@inertiajs/svelte';
+    import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
-    import { Input } from '@/frontend/components/ui/input';
-    import { Spinner } from '@/frontend/components/ui/spinner';
-    import { Switch } from '@/frontend/components/ui/switch';
+    import { AppForm, SwitchElement, TextElement } from '@/frontend/components/form';
 
     /**
      * define types
      */
     interface Props {
-        /** the target: `ModuleGroupController.store.form()` or `ModuleGroupController.update.form(id)` */
-        action: { action: string; method: 'get' | 'post' | 'put' | 'patch' | 'delete' };
+        /** the target: `ModuleGroupController.store()` or `ModuleGroupController.update(id)` */
+        action: RouteDefinition<'post'> | RouteDefinition<'put'>;
         values: { label: string; active: boolean };
     }
 
@@ -28,36 +31,17 @@
 
     /**
      * define initialization
+     *
+     * The form is seeded once from the props (the Edit page remounts it per group).
      */
     const { t } = useI18n();
-
-    /**
-     * define variable
-     */
-    const id = $props.id();
+    const form = useForm(
+        untrack(() => action),
+        untrack(() => ({ label: values.label, active: values.active })),
+    );
 </script>
 
-<Form {...action} class="crud-form">
-    {#snippet children({ errors, processing })}
-        <Field data-invalid={!!errors.label}>
-            <FieldLabel for="{id}-label">{t('moduleGroup.fields.label')}</FieldLabel>
-            <Input id="{id}-label" name="label" value={values.label} placeholder={t('moduleGroup.fields.labelPlaceholder')} disabled={processing} aria-invalid={!!errors.label} required />
-            <FieldError errors={[{ message: errors.label }]} />
-        </Field>
-
-        <Field orientation="horizontal">
-            <Switch id="{id}-active" name="active" value="1" defaultChecked={values.active} disabled={processing} />
-            <FieldLabel for="{id}-active">{t('moduleGroup.fields.active')}</FieldLabel>
-        </Field>
-
-        <div class="crud-form-actions">
-            <Button type="submit" disabled={processing}>
-                {#if processing}
-                    <Spinner />
-                {/if}
-                {t('common.save')}
-            </Button>
-            <Button type="button" variant="outline" disabled={processing} onclick={() => router.visit(ModuleGroupController.index.url())}>{t('common.cancel')}</Button>
-        </div>
-    {/snippet}
-</Form>
+<AppForm {form} cancelHref={ModuleGroupController.index.url()}>
+    <TextElement name="label" label={t('moduleGroup.fields.label')} placeholder={t('moduleGroup.fields.labelPlaceholder')} required />
+    <SwitchElement name="active" label={t('moduleGroup.fields.active')} />
+</AppForm>

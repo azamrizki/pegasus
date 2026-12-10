@@ -1,7 +1,7 @@
 /**
  * Notification module pages (modules/Notification/views). Nested under one page class, @apply only.
  *   index:  notification-stat-*, notification-breakdown-*, table cells; .notification-menu-label (row menu, in a portal)
- *   create: notification-icon-*, notification-target*, notification-picker-*
+ *   create: notification-icon-*, notification-picker-*
  *   detail: .notification-detail (the sheet renders in a portal, outside the page)
  */
 .notification-page {
@@ -69,14 +69,6 @@
         svg {
             @apply size-4;
         }
-    }
-
-    .notification-targets {
-        @apply flex flex-wrap gap-x-6 gap-y-2;
-    }
-
-    .notification-target {
-        @apply flex items-center gap-2;
     }
 
     .notification-picker {

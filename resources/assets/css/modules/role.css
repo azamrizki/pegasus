@@ -17,8 +17,4 @@
     .role-form-switch {
         @apply items-start self-center;
     }
-
-    .role-form-hint {
-        @apply inline-flex items-center gap-1 text-xs text-muted-foreground md:ml-auto;
-    }
 }

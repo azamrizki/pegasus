@@ -66,8 +66,23 @@
         @apply text-balance text-muted-foreground;
     }
 
-    .login-otp {
-        @apply justify-center;
+    /** The stacked AppForm of every auth screen: fields as close as the block's, the buttons full width. */
+    .login-fields {
+        @apply gap-4;
+
+        /** Every auth field is required, so the mark carries no information. */
+        .form-field-required {
+            @apply hidden;
+        }
+
+        .form-actions {
+            @apply flex-col items-stretch gap-3 pt-0;
+        }
+    }
+
+    /** The OTP and PIN boxes sit in the middle of their field. */
+    .login-otp .ui-input-otp-container {
+        @apply mx-auto justify-center;
     }
 
     .login-switch {

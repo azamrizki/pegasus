@@ -12,15 +12,18 @@
     /**
      * define import
      */
-    import { Form, page } from '@inertiajs/svelte';
+    import type { AnyForm } from '@/frontend/components/form';
+
+    import { page, useForm } from '@inertiajs/svelte';
+    import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
     import AppHead from '@/frontend/components/AppHead.svelte';
+    import { AppForm, FormField, PasswordElement, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
-    import { Field, FieldDescription, FieldError, FieldLabel } from '@/frontend/components/ui/field';
+    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Input } from '@/frontend/components/ui/input';
     import { Spinner } from '@/frontend/components/ui/spinner';
@@ -39,19 +42,66 @@
 
     /**
      * define initialization
+     *
+     * The profile form is seeded once from the shared `auth.user`; a successful save takes the stored values again.
      */
     const { t } = useI18n();
+    const form = useForm(SettingsController.updateProfile(), untrack(profileData));
+    const deleteForm = useForm(SettingsController.destroyAccount(), { password: '' });
 
     /**
      * define variable
      *
-     * The form starts from the shared `auth.user`; a successful save reloads it with the stored values.
+     * The delete dialog checks the password on submit only, so Precognition is off there.
      */
     const operator = $derived(page.props.auth.user);
     let deleting = $state(false);
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => {
+            form.defaults(profileData());
+            form.reset();
+        },
+    };
+    const deleteOptions = {
+        onSuccess: () => (deleting = false),
+        onError: () => deleteForm.reset(),
+    };
+
+    /**
+     * the editable profile fields of the signed-in operator
+     */
+    function profileData() {
+        const user = page.props.auth.user;
+
+        return {
+            fullname: user?.fullname ?? '',
+            email: user?.email ?? '',
+            phone: user?.phone ?? '',
+        };
+    }
+
+    /**
+     * open the delete dialog with an empty password field
+     */
+    function askDelete() {
+        deleteForm.reset();
+        deleteForm.clearErrors();
+        deleting = true;
+    }
 </script>
 
 <AppHead title={t('settings.nav.profile')} />
+
+{#snippet deleteActions(current: AnyForm)}
+    <Button type="button" variant="outline" disabled={current.processing} onclick={() => (deleting = false)}>{t('common.cancel')}</Button>
+    <Button type="submit" variant="destructive" disabled={current.processing}>
+        {#if current.processing}
+            <Spinner />
+        {/if}
+        {t('settings.account.delete')}
+    </Button>
+{/snippet}
 
 {#if operator}
     <Card class="settings-card">
@@ -60,38 +110,14 @@
             <CardDescription>{t('settings.profile.description')}</CardDescription>
         </CardHeader>
         <CardContent>
-            <Form {...SettingsController.updateProfile.form()} class="crud-form" options={{ preserveScroll: true }}>
-                {#snippet children({ errors, processing })}
-                    <Field class="crud-field-half" data-invalid={!!errors.fullname}>
-                        <FieldLabel for="settings-fullname">{t('settings.profile.fullname')}</FieldLabel>
-                        <Input id="settings-fullname" name="fullname" value={operator.fullname ?? ''} autocomplete="name" aria-invalid={!!errors.fullname} disabled={processing} required />
-                        <FieldError errors={[{ message: errors.fullname }]} />
-                    </Field>
-                    <Field class="crud-field-half">
-                        <FieldLabel for="settings-username">{t('settings.profile.username')}</FieldLabel>
-                        <Input id="settings-username" value={operator.username} disabled />
-                        <FieldDescription>{t('settings.profile.usernameHint')}</FieldDescription>
-                    </Field>
-                    <Field class="crud-field-half" data-invalid={!!errors.email}>
-                        <FieldLabel for="settings-email">{t('settings.profile.email')}</FieldLabel>
-                        <Input id="settings-email" name="email" type="email" value={operator.email ?? ''} autocomplete="email" aria-invalid={!!errors.email} disabled={processing} />
-                        <FieldError errors={[{ message: errors.email }]} />
-                    </Field>
-                    <Field class="crud-field-half" data-invalid={!!errors.phone}>
-                        <FieldLabel for="settings-phone">{t('settings.profile.phone')}</FieldLabel>
-                        <Input id="settings-phone" name="phone" value={operator.phone ?? ''} autocomplete="tel" aria-invalid={!!errors.phone} disabled={processing} />
-                        <FieldError errors={[{ message: errors.phone }]} />
-                    </Field>
-                    <div class="crud-form-actions">
-                        <Button type="submit" disabled={processing}>
-                            {#if processing}
-                                <Spinner />
-                            {/if}
-                            {t('settings.profile.save')}
-                        </Button>
-                    </div>
-                {/snippet}
-            </Form>
+            <AppForm {form} {options} submitLabel={t('settings.profile.save')}>
+                <TextElement name="fullname" label={t('settings.profile.fullname')} autocomplete="name" span="half" required />
+                <FormField label={t('settings.profile.username')} labelFor="settings-username" description={t('settings.profile.usernameHint')} span="half">
+                    <Input id="settings-username" value={operator.username} disabled />
+                </FormField>
+                <TextElement name="email" type="email" label={t('settings.profile.email')} autocomplete="email" span="half" />
+                <TextElement name="phone" label={t('settings.profile.phone')} autocomplete="tel" span="half" />
+            </AppForm>
         </CardContent>
     </Card>
 
@@ -102,7 +128,7 @@
                 <CardDescription>{t('settings.account.description')}</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button variant="destructive" onclick={() => (deleting = true)}>
+                <Button variant="destructive" onclick={askDelete}>
                     <Icon name="tabler:trash" />
                     {t('settings.account.delete')}
                 </Button>
@@ -115,24 +141,9 @@
                     <DialogTitle>{t('settings.account.confirmTitle')}</DialogTitle>
                     <DialogDescription>{t('settings.account.confirmDesc')}</DialogDescription>
                 </DialogHeader>
-                <Form {...SettingsController.destroyAccount.form()} class="settings-dialog-form" resetOnError>
-                    {#snippet children({ errors, processing })}
-                        <Field data-invalid={!!errors.password}>
-                            <FieldLabel for="settings-delete-password">{t('settings.account.passwordLabel')}</FieldLabel>
-                            <Input id="settings-delete-password" name="password" type="password" autocomplete="current-password" aria-invalid={!!errors.password} disabled={processing} required />
-                            <FieldError errors={[{ message: errors.password }]} />
-                        </Field>
-                        <DialogFooter>
-                            <Button type="button" variant="outline" disabled={processing} onclick={() => (deleting = false)}>{t('common.cancel')}</Button>
-                            <Button type="submit" variant="destructive" disabled={processing}>
-                                {#if processing}
-                                    <Spinner />
-                                {/if}
-                                {t('settings.account.delete')}
-                            </Button>
-                        </DialogFooter>
-                    {/snippet}
-                </Form>
+                <AppForm form={deleteForm} options={deleteOptions} precognitive={false} layout="stack" actions={deleteActions} class="settings-dialog-form">
+                    <PasswordElement name="password" label={t('settings.account.passwordLabel')} required />
+                </AppForm>
             </DialogContent>
         </Dialog>
     {/if}

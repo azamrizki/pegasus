@@ -24,11 +24,11 @@
 
     import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
     import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -193,11 +193,7 @@
         {/snippet}
         {#snippet filters(table)}
             <DataTableFilter label="common.status" name="active" for="operator-filter-active">
-                <NativeSelect id="operator-filter-active" bind:value={table.filters.active}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="1">{t('common.active')}</NativeSelectOption>
-                    <NativeSelectOption value="0">{t('common.inactive')}</NativeSelectOption>
-                </NativeSelect>
+                <FormSelect id="operator-filter-active" bind:value={table.filters.active} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
             </DataTableFilter>
         {/snippet}
         {#snippet bulk({ keys, clear })}

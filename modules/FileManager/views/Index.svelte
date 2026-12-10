@@ -11,6 +11,8 @@
     /**
      * define import
      */
+    import type { UseFormSubmitOptions } from '@inertiajs/core';
+    import type { AnyForm } from '@/frontend/components/form';
     import type { Entry, FileItem, Listing, ListResponse, UploadItem } from './partials/types';
 
     import { http, router, useForm } from '@inertiajs/svelte';
@@ -23,6 +25,7 @@
     import { entryKey, entryType, humanSize, isImage } from './partials/types';
 
     import FileManagerController from '@/frontend/actions/Modules/FileManager/Http/Controllers/FileManagerController';
+    import { AppForm, FormField } from '@/frontend/components/form';
     import {
         Breadcrumb,
         BreadcrumbItem,
@@ -44,7 +47,6 @@
         DialogTitle,
     } from '@/frontend/components/ui/dialog';
     import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Input } from '@/frontend/components/ui/input';
     import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
@@ -119,6 +121,21 @@
             t('fileManager.summary.files', { count: entries.length - folderCount }),
         ].join(' · '),
     );
+
+    /**
+     * The name dialog's store has no route: AppForm sends it to the folder or rename route of the open mode. A success
+     * closes the dialog and reloads the folder, errors stay in the dialog; a bad `path` shows under the name too.
+     */
+    const nameOptions: UseFormSubmitOptions = {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+            nameOpen = false;
+            selection.clear();
+            refresh();
+        },
+    };
+    const nameError = $derived(nameForm.errors.name ?? nameForm.errors.path);
 
     onMount(() => {
         void load('');
@@ -240,24 +257,6 @@
         nameForm.type = entry.kind;
         nameForm.name = entry.name;
         nameOpen = true;
-    }
-
-    /**
-     * submit the name dialog; a success closes it and reloads the folder, errors stay in the dialog
-     */
-    function submitName(event: SubmitEvent): void {
-        event.preventDefault();
-        const options = {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                nameOpen = false;
-                selection.clear();
-                refresh();
-            },
-        };
-        if (nameMode === 'folder') nameForm.post(FileManagerController.folder.url(), options);
-        else nameForm.patch(FileManagerController.rename.url(), options);
     }
 
     /**
@@ -391,6 +390,22 @@
 
 {#snippet entryMenu(entry: Entry)}
     <EntryMenu {entry} canRename={canUpdate} {canDelete} onopen={open} ondownload={download} onrename={rename} ondelete={(target) => remove([target])} />
+{/snippet}
+
+{#snippet nameActions(form: AnyForm)}
+    <DialogFooter>
+        <DialogClose>
+            {#snippet child({ props })}
+                <Button {...props} variant="outline">{t('common.cancel')}</Button>
+            {/snippet}
+        </DialogClose>
+        <Button type="submit" disabled={form.processing}>
+            {#if form.processing}
+                <Spinner />
+            {/if}
+            {nameMode === 'folder' ? t('fileManager.folderDialog.submit') : t('fileManager.renameDialog.submit')}
+        </Button>
+    </DialogFooter>
 {/snippet}
 
 <input bind:this={fileInput} type="file" multiple class="fm-file-input" onchange={onFilesPicked} />
@@ -625,32 +640,17 @@
 
 <Dialog bind:open={nameOpen}>
     <DialogContent>
-        <form class="fm-name-form" onsubmit={submitName}>
-            <DialogHeader>
-                <DialogTitle>{nameMode === 'folder' ? t('fileManager.folderDialog.title') : t('fileManager.renameDialog.title')}</DialogTitle>
-                <DialogDescription>
-                    {nameMode === 'folder' ? t('fileManager.folderDialog.description') : t('fileManager.renameDialog.description', { name: renaming?.name ?? '' })}
-                </DialogDescription>
-            </DialogHeader>
-            <Field data-invalid={!!(nameForm.errors.name || nameForm.errors.path)}>
-                <FieldLabel for="fm-name-input">{nameMode === 'folder' ? t('fileManager.folderDialog.label') : t('fileManager.renameDialog.label')}</FieldLabel>
-                <Input id="fm-name-input" bind:value={nameForm.name} autocomplete="off" maxlength={255} aria-invalid={!!(nameForm.errors.name || nameForm.errors.path)} required />
-                <FieldError errors={[{ message: nameForm.errors.name ?? nameForm.errors.path }]} />
-            </Field>
-            <DialogFooter>
-                <DialogClose>
-                    {#snippet child({ props })}
-                        <Button {...props} variant="outline">{t('common.cancel')}</Button>
-                    {/snippet}
-                </DialogClose>
-                <Button type="submit" disabled={nameForm.processing}>
-                    {#if nameForm.processing}
-                        <Spinner />
-                    {/if}
-                    {nameMode === 'folder' ? t('fileManager.folderDialog.submit') : t('fileManager.renameDialog.submit')}
-                </Button>
-            </DialogFooter>
-        </form>
+        <DialogHeader>
+            <DialogTitle>{nameMode === 'folder' ? t('fileManager.folderDialog.title') : t('fileManager.renameDialog.title')}</DialogTitle>
+            <DialogDescription>
+                {nameMode === 'folder' ? t('fileManager.folderDialog.description') : t('fileManager.renameDialog.description', { name: renaming?.name ?? '' })}
+            </DialogDescription>
+        </DialogHeader>
+        <AppForm form={nameForm} action={nameMode === 'folder' ? FileManagerController.folder() : FileManagerController.rename()} options={nameOptions} layout="stack" actions={nameActions} autocomplete="off" class="fm-name-form">
+            <FormField label={nameMode === 'folder' ? t('fileManager.folderDialog.label') : t('fileManager.renameDialog.label')} labelFor="fm-name-input" error={nameError}>
+                <Input id="fm-name-input" bind:value={nameForm.name} autocomplete="off" maxlength={255} aria-invalid={nameError ? true : undefined} disabled={nameForm.processing} required />
+            </FormField>
+        </AppForm>
     </DialogContent>
 </Dialog>
 

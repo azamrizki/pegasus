@@ -42,4 +42,4 @@
 
 <AppHead title={t('role.createTitle')} />
 
-<RoleForm action={RoleController.store.form()} title={t('role.createTitle')} {permissions} {modules} />
+<RoleForm action={RoleController.store()} title={t('role.createTitle')} {permissions} {modules} />

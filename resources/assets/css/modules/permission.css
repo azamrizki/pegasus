@@ -9,8 +9,4 @@
     .permission-form-subtitle {
         @apply ml-1 font-normal text-muted-foreground;
     }
-
-    .permission-form-hint {
-        @apply inline-flex items-center gap-1 text-xs text-muted-foreground md:ml-auto;
-    }
 }

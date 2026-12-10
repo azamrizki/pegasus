@@ -34,7 +34,7 @@
             <CardTitle class="module-card-title"><Icon name="tabler:category-plus" />{t('moduleGroup.create.heading')}</CardTitle>
         </CardHeader>
         <CardContent>
-            <GroupForm action={ModuleGroupController.store.form()} values={{ label: '', active: true }} />
+            <GroupForm action={ModuleGroupController.store()} values={{ label: '', active: true }} />
         </CardContent>
     </Card>
 </div>

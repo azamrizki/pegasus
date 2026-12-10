@@ -50,4 +50,4 @@
 
 <AppHead title={t('role.editTitle', { name: role.name })} />
 
-<RoleForm action={RoleController.update.form(role.id)} title={t('role.editHeading')} subtitle={role.name} {role} {permissions} {modules} />
+<RoleForm action={RoleController.update(role.id)} title={t('role.editHeading')} subtitle={role.name} {role} {permissions} {modules} />

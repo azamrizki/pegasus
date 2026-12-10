@@ -19,11 +19,10 @@
     import OperatorLogController from '@/frontend/actions/Modules/Log/Http/Controllers/OperatorLogController';
     import AppHead from '@/frontend/components/AppHead.svelte';
     import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
+    import { DatePicker, FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { DropdownMenuItem } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
@@ -150,25 +149,15 @@
     <DataTable {table} {columns} exportable>
         {#snippet filters(table)}
             <DataTableFilter label="log.operator.columns.event" name="event" for="{id}-event">
-                <NativeSelect id="{id}-event" bind:value={table.filters.event}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    {#each events as event (event)}
-                        <NativeSelectOption value={event}>{eventLabel(event)}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect id="{id}-event" bind:value={table.filters.event} emptyLabel={t('common.placeholderAll')} options={events.map((event) => ({ value: event, label: eventLabel(event) }))} />
             </DataTableFilter>
             <DataTableFilter label="log.operator.columns.operator" name="operator_id" for="{id}-operator">
-                <NativeSelect id="{id}-operator" bind:value={table.filters.operator_id}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    {#each operators as operator (operator.id)}
-                        <NativeSelectOption value={String(operator.id)}>{operator.label}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect id="{id}-operator" bind:value={table.filters.operator_id} emptyLabel={t('common.placeholderAll')} options={operators.map((operator) => ({ value: String(operator.id), label: operator.label }))} />
             </DataTableFilter>
             <DataTableFilter label="log.operator.filter.period" name={['date_from', 'date_to']} span={2} for="{id}-date-from">
                 <div class="log-operator-period">
-                    <Input id="{id}-date-from" type="date" aria-label={t('log.operator.filter.dateFrom')} title={t('log.operator.filter.dateFrom')} max={String(table.filters.date_to ?? '') || undefined} bind:value={table.filters.date_from} />
-                    <Input id="{id}-date-to" type="date" aria-label={t('log.operator.filter.dateTo')} title={t('log.operator.filter.dateTo')} min={String(table.filters.date_from ?? '') || undefined} bind:value={table.filters.date_to} />
+                    <DatePicker id="{id}-date-from" aria-label={t('log.operator.filter.dateFrom')} placeholder={t('log.operator.filter.dateFrom')} max={String(table.filters.date_to ?? '') || undefined} bind:value={table.filters.date_from} />
+                    <DatePicker id="{id}-date-to" aria-label={t('log.operator.filter.dateTo')} placeholder={t('log.operator.filter.dateTo')} min={String(table.filters.date_from ?? '') || undefined} bind:value={table.filters.date_to} />
                 </div>
             </DataTableFilter>
         {/snippet}

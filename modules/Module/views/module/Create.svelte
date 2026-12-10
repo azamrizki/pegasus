@@ -57,7 +57,7 @@
             <CardTitle class="module-card-title"><Icon name="tabler:apps" />{t('module.create.heading')}</CardTitle>
         </CardHeader>
         <CardContent>
-            <ModuleForm action={ModuleController.store.form()} {values} {groupOptions} {parentOptions} {permissionOptions} provisionHint />
+            <ModuleForm action={ModuleController.store()} {values} {groupOptions} {parentOptions} {permissionOptions} provisionHint />
         </CardContent>
     </Card>
 </div>

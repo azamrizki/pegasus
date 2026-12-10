@@ -1,9 +1,17 @@
+<!--
+@component
+PermissionPicker — the searchable permission checkboxes of the module form, grouped by slug. Bound to the form field
+`name` (a list of permission names); rows hidden by the search keep their checked state.
+-->
 <script lang="ts">
     /**
      * define import
      */
+    import type { ElementProps } from '@/frontend/components/form';
+
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import { FormField, useField } from '@/frontend/components/form';
     import { Checkbox } from '@/frontend/components/ui/checkbox';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Input } from '@/frontend/components/ui/input';
@@ -12,15 +20,9 @@
     /**
      * define types
      */
-    interface Props {
+    interface Props extends Pick<ElementProps, 'name' | 'label' | 'description'> {
         /** every permission name that can be picked */
         options: string[];
-        /** the names checked when the form opens */
-        selected?: string[];
-        /** the form field, submitted once per checked name */
-        name?: string;
-        disabled?: boolean;
-        invalid?: boolean;
     }
 
     interface PermissionGroup {
@@ -31,7 +33,7 @@
     /**
      * define props
      */
-    let { options, selected = [], name = 'permission[]', disabled = false, invalid = false }: Props = $props();
+    let { name, label, description, options }: Props = $props();
 
     /**
      * define initialization
@@ -39,11 +41,14 @@
     const { t } = useI18n();
 
     /**
-     * define variable
-     *
-     * Rows that do not match the search are hidden, not removed, so their checkboxes still submit.
+     * define injection
      */
-    const id = $props.id();
+    const field = useField<string[] | null>(() => name);
+
+    /**
+     * define variable
+     */
+    const selected = $derived(Array.isArray(field.value) ? field.value : []);
     let search = $state('');
     const query = $derived(search.trim().toLowerCase());
     const groups = $derived(groupBySlug(options));
@@ -69,6 +74,17 @@
     }
 
     /**
+     * check or uncheck one permission, keeping the order of the options
+     */
+    function toggle(permission: string, checked: boolean) {
+        const next = new Set(selected);
+        if (checked) next.add(permission);
+        else next.delete(permission);
+        field.value = options.filter((option) => next.has(option));
+        field.blur();
+    }
+
+    /**
      * whether a permission name passes the search
      */
     function visible(permission: string): boolean {
@@ -76,27 +92,35 @@
     }
 </script>
 
-<div class="module-permission-picker" data-invalid={invalid || undefined}>
-    <div class="module-permission-search">
-        <Icon name="search" class="module-permission-search-icon" />
-        <Input type="search" bind:value={search} onkeydown={keepFormOpen} placeholder={t('module.fields.permissionSearch')} aria-label={t('module.fields.permissionSearch')} {disabled} />
-    </div>
-    <div class="module-permission-list">
-        {#each groups as group (group.slug)}
-            <div class="module-permission-group" hidden={!group.names.some(visible)}>
-                <span class="module-permission-slug">{group.slug}</span>
-                <div class="module-permission-items">
-                    {#each group.names as permission (permission)}
-                        <div class="module-permission-item" hidden={!visible(permission)}>
-                            <Checkbox id="{id}-{permission}" {name} value={permission} defaultChecked={selected.includes(permission)} {disabled} />
-                            <Label for="{id}-{permission}">{permission.slice(group.slug.length + 1) || permission}</Label>
-                        </div>
-                    {/each}
+<FormField {label} {description} error={field.error}>
+    <div class="module-permission-picker" data-invalid={field.error ? '' : undefined}>
+        <div class="module-permission-search">
+            <Icon name="search" class="module-permission-search-icon" />
+            <Input type="search" bind:value={search} onkeydown={keepFormOpen} placeholder={t('module.fields.permissionSearch')} aria-label={t('module.fields.permissionSearch')} disabled={field.disabled} />
+        </div>
+        <div class="module-permission-list">
+            {#each groups as group (group.slug)}
+                <div class="module-permission-group" hidden={!group.names.some(visible)}>
+                    <span class="module-permission-slug">{group.slug}</span>
+                    <div class="module-permission-items">
+                        {#each group.names as permission (permission)}
+                            <div class="module-permission-item" hidden={!visible(permission)}>
+                                <Checkbox
+                                    id="{field.id}-{permission}"
+                                    value={permission}
+                                    checked={selected.includes(permission)}
+                                    onCheckedChange={(checked) => toggle(permission, checked === true)}
+                                    disabled={field.disabled}
+                                />
+                                <Label for="{field.id}-{permission}">{permission.slice(group.slug.length + 1) || permission}</Label>
+                            </div>
+                        {/each}
+                    </div>
                 </div>
-            </div>
-        {/each}
-        {#if matches === 0}
-            <p class="module-permission-empty">{t('module.fields.permissionEmpty')}</p>
-        {/if}
+            {/each}
+            {#if matches === 0}
+                <p class="module-permission-empty">{t('module.fields.permissionEmpty')}</p>
+            {/if}
+        </div>
     </div>
-</div>
+</FormField>

@@ -12,21 +12,36 @@
     /**
      * define import
      */
-    import { Form } from '@inertiajs/svelte';
+
+    import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import { Button } from '@/frontend/components/ui/button';
+    import { AppForm, PasswordElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
-    import { Input } from '@/frontend/components/ui/input';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define initialization
      */
     const { t } = useI18n();
+    const form = useForm(SettingsController.updatePassword(), {
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
+
+    /**
+     * define variable
+     *
+     * Precognition stays off: `password` is `confirmed`, so validating it on blur would flag a mismatch before the
+     * confirmation is typed. The fields are emptied after every answer, as before.
+     */
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => form.reset(),
+        onError: () => form.reset(),
+    };
 </script>
 
 <AppHead title={t('settings.nav.password')} />
@@ -37,31 +52,10 @@
         <CardDescription>{t('settings.password.description')}</CardDescription>
     </CardHeader>
     <CardContent>
-        <Form {...SettingsController.updatePassword.form()} class="crud-form" options={{ preserveScroll: true }} resetOnSuccess resetOnError>
-            {#snippet children({ errors, processing })}
-                <Field data-invalid={!!errors.current_password}>
-                    <FieldLabel for="settings-current-password">{t('settings.password.current')}</FieldLabel>
-                    <Input id="settings-current-password" name="current_password" type="password" autocomplete="current-password" aria-invalid={!!errors.current_password} disabled={processing} required />
-                    <FieldError errors={[{ message: errors.current_password }]} />
-                </Field>
-                <Field class="crud-field-half" data-invalid={!!errors.password}>
-                    <FieldLabel for="settings-new-password">{t('settings.password.new')}</FieldLabel>
-                    <Input id="settings-new-password" name="password" type="password" autocomplete="new-password" aria-invalid={!!errors.password} disabled={processing} required />
-                    <FieldError errors={[{ message: errors.password }]} />
-                </Field>
-                <Field class="crud-field-half">
-                    <FieldLabel for="settings-confirm-password">{t('settings.password.confirm')}</FieldLabel>
-                    <Input id="settings-confirm-password" name="password_confirmation" type="password" autocomplete="new-password" disabled={processing} required />
-                </Field>
-                <div class="crud-form-actions">
-                    <Button type="submit" disabled={processing}>
-                        {#if processing}
-                            <Spinner />
-                        {/if}
-                        {t('settings.password.update')}
-                    </Button>
-                </div>
-            {/snippet}
-        </Form>
+        <AppForm {form} {options} precognitive={false} submitLabel={t('settings.password.update')}>
+            <PasswordElement name="current_password" label={t('settings.password.current')} required />
+            <PasswordElement name="password" label={t('settings.password.new')} autocomplete="new-password" span="half" required />
+            <PasswordElement name="password_confirmation" label={t('settings.password.confirm')} autocomplete="new-password" span="half" required />
+        </AppForm>
     </CardContent>
 </Card>

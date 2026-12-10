@@ -39,12 +39,4 @@
     .operator-card-subtle {
         @apply font-normal text-muted-foreground;
     }
-
-    .operator-select {
-        @apply w-full;
-    }
-
-    .operator-form-hint {
-        @apply text-xs text-muted-foreground;
-    }
 }

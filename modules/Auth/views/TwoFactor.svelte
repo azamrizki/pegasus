@@ -2,17 +2,15 @@
     /**
      * define import
      */
-    import { Form, Link } from '@inertiajs/svelte';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldError, FieldGroup, FieldLabel } from '@/frontend/components/ui/field';
-    import { Input } from '@/frontend/components/ui/input';
-    import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS } from '@/frontend/components/ui/input-otp';
-    import { Spinner } from '@/frontend/components/ui/spinner';
+
+    import { Link, useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
-    import { PinInput } from '@/frontend/components/form';
     import TwoFactorController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorController';
+    import { AppForm, OtpElement, PinElement, TextElement } from '@/frontend/components/form';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Spinner } from '@/frontend/components/ui/spinner';
     import AuthCard from './partials/AuthCard.svelte';
 
     /**
@@ -32,6 +30,7 @@
      * define initialization
      */
     const { t } = useI18n();
+    const form = useForm(TwoFactorController.verify(), { code: '' });
 
     /**
      * define variable
@@ -40,52 +39,50 @@
      */
     let useRecovery = $state(false);
     const usePin = $derived(method === 'pin');
+    const options = { onError: () => form.reset() };
+
+    /**
+     */
+
+    /**
+     * send the code as soon as every box is filled
+     */
+    function submit() {
+        if (!form.processing) form.submit(options);
+    }
+
+    /**
+     * switch between the authenticator code and a recovery code, starting the new field empty
+     */
+    function toggleRecovery() {
+        useRecovery = !useRecovery;
+        form.reset('code');
+    }
 </script>
 
+{#snippet actions()}
+    <Button type="submit" disabled={form.processing}>
+        {#if form.processing}
+            <Spinner />
+        {/if}
+        {form.processing ? t('auth.2fa.verifying') : t('auth.2fa.verify')}
+    </Button>
+    {#if !usePin}
+        <Button type="button" variant="link" class="login-switch" onclick={toggleRecovery}>
+            {useRecovery ? t('auth.2fa.useAuthenticator') : t('auth.2fa.useRecovery')}
+        </Button>
+    {/if}
+    <Link href={AuthController.showLogin.url()} class="login-back">{t('auth.2fa.backToLogin')}</Link>
+{/snippet}
+
 <AuthCard title={usePin ? t('auth.2fa.pinTitle') : t('auth.2fa.title')} subtitle={usePin ? t('auth.2fa.pinHint') : t('auth.2fa.challengeHint')}>
-    <Form {...TwoFactorController.verify.form()} resetOnError>
-        {#snippet children({ errors, processing, submit })}
-            <FieldGroup>
-                <Field data-invalid={!!errors.code}>
-                    {#if usePin}
-                        <FieldLabel for="code">{t('auth.2fa.pinLabel')}</FieldLabel>
-                        <PinInput id="code" name="code" class="login-otp" invalid={!!errors.code} disabled={processing} onComplete={() => submit()} />
-                    {:else if useRecovery}
-                        <FieldLabel for="code">{t('auth.2fa.recoveryLabel')}</FieldLabel>
-                        <Input id="code" name="code" autocomplete="off" placeholder={t('auth.2fa.recoveryPlaceholder')} aria-invalid={!!errors.code} required />
-                    {:else}
-                        <FieldLabel for="code">{t('auth.2fa.codeLabel')}</FieldLabel>
-                        <InputOTP id="code" name="code" maxLength={6} pattern={REGEXP_ONLY_DIGITS} containerClass="login-otp" aria-invalid={!!errors.code} disabled={processing} onComplete={() => submit()}>
-                            <InputOTPGroup>
-                                <InputOTPSlot index={0} />
-                                <InputOTPSlot index={1} />
-                                <InputOTPSlot index={2} />
-                            </InputOTPGroup>
-                            <InputOTPSeparator />
-                            <InputOTPGroup>
-                                <InputOTPSlot index={3} />
-                                <InputOTPSlot index={4} />
-                                <InputOTPSlot index={5} />
-                            </InputOTPGroup>
-                        </InputOTP>
-                    {/if}
-                    <FieldError errors={[{ message: errors.code }]} />
-                </Field>
-                <Field>
-                    <Button type="submit" disabled={processing}>
-                        {#if processing}
-                            <Spinner />
-                        {/if}
-                        {processing ? t('auth.2fa.verifying') : t('auth.2fa.verify')}
-                    </Button>
-                    {#if !usePin}
-                        <Button type="button" variant="link" class="login-switch" onclick={() => (useRecovery = !useRecovery)}>
-                            {useRecovery ? t('auth.2fa.useAuthenticator') : t('auth.2fa.useRecovery')}
-                        </Button>
-                    {/if}
-                </Field>
-                <Link href={AuthController.showLogin.url()} class="login-back">{t('auth.2fa.backToLogin')}</Link>
-            </FieldGroup>
-        {/snippet}
-    </Form>
+    <AppForm {form} {options} precognitive={false} layout="stack" {actions} class="login-fields">
+        {#if usePin}
+            <PinElement name="code" label={t('auth.2fa.pinLabel')} class="login-otp" onComplete={submit} />
+        {:else if useRecovery}
+            <TextElement name="code" label={t('auth.2fa.recoveryLabel')} autocomplete="off" placeholder={t('auth.2fa.recoveryPlaceholder')} required />
+        {:else}
+            <OtpElement name="code" label={t('auth.2fa.codeLabel')} separator class="login-otp" onComplete={submit} />
+        {/if}
+    </AppForm>
 </AuthCard>

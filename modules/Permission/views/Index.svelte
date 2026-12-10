@@ -22,10 +22,10 @@
     import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
     import AppHead from '@/frontend/components/AppHead.svelte';
     import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { FormSelect } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -124,12 +124,7 @@
         {/snippet}
         {#snippet filters(table)}
             <DataTableFilter label="permission.fields.action" name="action" for="{id}-action">
-                <NativeSelect id="{id}-action" bind:value={table.filters.action}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    {#each permissionActions as action (action)}
-                        <NativeSelectOption value={action}>{t(`permission.actions.${action}`)}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
+                <FormSelect id="{id}-action" bind:value={table.filters.action} emptyLabel={t('common.placeholderAll')} options={permissionActions.map((action) => ({ value: action, label: t(`permission.actions.${action}`) }))} />
             </DataTableFilter>
         {/snippet}
     </DataTable>

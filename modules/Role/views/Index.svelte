@@ -24,11 +24,11 @@
     import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
     import AppHead from '@/frontend/components/AppHead.svelte';
     import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { FormSelect } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -154,11 +154,7 @@
         {/snippet}
         {#snippet filters(table)}
             <DataTableFilter label="role.fields.twoFactor" name="requires_2fa" for="{id}-requires-2fa">
-                <NativeSelect id="{id}-requires-2fa" bind:value={table.filters.requires_2fa}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="1">{t('role.filter.required')}</NativeSelectOption>
-                    <NativeSelectOption value="0">{t('role.filter.notRequired')}</NativeSelectOption>
-                </NativeSelect>
+                <FormSelect id="{id}-requires-2fa" bind:value={table.filters.requires_2fa} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('role.filter.required') }, { value: '0', label: t('role.filter.notRequired') }]} />
             </DataTableFilter>
         {/snippet}
         {#snippet menu({ row })}
