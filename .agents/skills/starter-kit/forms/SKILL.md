@@ -32,8 +32,8 @@ messages and attribute names in `i18n`.
 </script>
 
 <AppForm {form} cancelHref={BrandController.index.url()} saveShortcut confirmLeave>
-    <TextElement name="name" label={t('brand.fields.name')} span="half" required />
-    <SelectElement name="type" label={t('brand.fields.type')} span="half" options={types} />
+    <TextElement name="name" label={t('brand.fields.name')} required />
+    <SelectElement name="type" label={t('brand.fields.type')} options={types} />
     <SwitchElement name="active" label={t('brand.fields.active')} />
 </AppForm>
 ```
@@ -51,8 +51,8 @@ messages and attribute names in `i18n`.
 ## AppForm
 
 - Props: `form`, `action`, `options` (visit options: `preserveScroll`, `onSuccess`, `onError`, ...), `precognitive`
-  (`'blur'` default, `'change'`, `false`), `layout` (`grid` = 12 columns on md+, `stack` = one column), `disabled`,
-  `saveShortcut` (Ctrl/Cmd+S), `confirmLeave`, `submitLabel`, `cancelHref` / `oncancel`, `actions`, `onsubmit`.
+  (`'blur'` default, `'change'`, `false`), `layout` (`grid` = 12 columns, `stack` = one column), `columns` (default `columns` of every element), `disabled`,
+  `saveShortcut` (Ctrl/Cmd+S), `confirmLeave`, `submitLabel`, `submitIcon`, `cancelHref` / `oncancel`, `actions`, `onsubmit`.
 - Buttons: by default Save (+ Cancel when `cancelHref`/`oncancel`). `actions` replaces them with a snippet that receives
   the form (`{#snippet actions(form: AnyForm)}`); `actions={null}` renders none (wizards, button-only forms).
 - Dialogs: put `AppForm` inside the dialog, footer buttons in `actions`, close the dialog in `options.onSuccess`, and
@@ -76,29 +76,72 @@ messages and attribute names in `i18n`.
 
 ## Elements
 
-All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `description`, `info` (tooltip), `span`
-(`full` | `half` | `third` | `two-thirds` | `quarter`), `horizontal`, `required`, `disabled`, `showIf(values)`, `class`.
-Errors show under the field from `form.errors[name]` (or its first nested `name.*` error).
+All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `description`, `info` (tooltip), `columns`,
+`horizontal`, `required`, `disabled`, `showIf(values)`, `class`. Errors show under the field from `form.errors[name]`
+(or its first nested `name.*` error).
 
 | Element | Value |
 |---|---|
 | `TextElement` (`type` text/email/url/tel/search, prefix/suffix `icon:<name>`, `maxlength` counter), `PasswordElement`, `TextareaElement` | `string` |
 | `NumberElement` (min/max/step, −/+ buttons) | `number \| null` |
-| `SelectElement`, `ComboboxElement` (searchable), `RadioGroupElement`, `ToggleGroupElement` | `string` (ids as strings) |
-| `MultiSelectElement`, `CheckboxGroupElement` (layout column/row/cards), `TagsElement` | `string[]` |
+| `SelectElement`, `ComboboxElement` (searchable), `RadioGroupElement` (`itemColumns`), `ToggleGroupElement` | `string` (ids as strings) |
+| `IconElement` (preview + suggestions of the registered icons, `fallback`, `tone`) | `string` (`tabler:users`) |
+| `MultiSelectElement`, `CheckboxGroupElement` (layout column/row/cards, `itemColumns`, `searchable`, option `group` headings), `TagsElement` (`separators`, `max`, `lowercase`, `suggestions`) | `string[]` |
+| `PermissionMatrixElement` (`items`, `modules`) | `string[]` of permission names |
 | `CheckboxElement`, `SwitchElement` | `boolean` |
 | `SliderElement` (single or range) | `number` / `[number, number]` |
 | `DateElement`, `DateRangeElement` (`endName`), `TimeElement`, `DateTimeElement` | `Y-m-d`, `H:i`, `Y-m-d H:i:s` strings |
 | `PinElement`, `OtpElement` (`onComplete`) | `string` of digits |
 | `FileElement` (`multiple`, `accept`, `maxSize` KB, `maxFiles`, `existing`) | upload token or stored path; `string[]` with `multiple` |
 | `EditorElement` (Tiptap, `toolbar`) | HTML `string` |
-| `HiddenElement`, `StaticElement` | any / display only |
+| `HiddenElement`, `StaticElement` (`content`, `value` in a read-only input, or children) | any / display only |
 
 Options are `ChoiceOption[]`: `{ value, label, description?, disabled?, group? }`.
 
-Something the kit has no element for (icon picker, permission matrix, recipient picker): wrap your control in
-`FormField` and bind it with `useField(() => name)` (`field.value` get/set, `field.error`, `field.blur()`), like
-`modules/Module/views/module/partials/IconField.svelte`.
+**Pages use elements only (PATENT RULE).** No `FormField` + `Input` / `Checkbox` / `Combobox` hand-built in a page
+or module, no picker partials: the form of `modules/Notification/views/Create.svelte` is the reference (every field an
+element, buttons from `AppForm`: `submitLabel`, `submitIcon`, `cancelHref`). Typical replacements: a read-only value
+→ `StaticElement value`; an icon name → `IconElement`; a long searchable checklist (recipients, permissions) →
+`CheckboxGroupElement searchable` (+ option `group`); free-form lists (IPs, keywords) → `TagsElement separators`; a
+server error on another key → copy it in `options.onError` (`form.setError('name', errors.path)`).
+
+When the kit has nothing for a control, add a new element to the kit (`components/form/elements/<Name>Element.svelte`,
+exported from `index.ts`, registered in `schema/types.ts` + `FormSchema.svelte`, styled in `css/components/form/`):
+take `ElementProps`, bind with `useField(() => name, () => disabled)` (`field.value` get/set, `field.error`,
+`field.blur()`), render inside `FormField` with `{columns}` (plus `auto` when compact), like `IconElement` or
+`PermissionMatrixElement`. Then use it from the page.
+
+## Columns (Vueform port) (PATENT RULE)
+
+**Leave `columns` out and the system columns lay the form out; set it only to override, exactly as Vueform's
+`columns`.** Logic in `components/form/core/columns.ts` (port of Vueform's Columns service), CSS in
+`css/components/form/base.css`.
+
+- **`auto`** (Helios' `columnState`), the default of the compact elements (text, password, number, select, combobox,
+  multiselect, tags, checkbox, switch, toggle group, slider, dates, time, pin, otp, static): one field per row in a
+  narrow grid, then 2, 3, 4, 6 and 12 per row as the grid widens (36/56/72/96/192rem), so a field stays around
+  16-20rem wide even on an ultra-wide screen. It follows the grid the field sits in (container queries), so a dialog
+  stays one column. Textarea, editor, file, checkbox/radio groups, `FormField` and object/list take the whole row.
+- **Override** (viewport breakpoints like Vueform/Tailwind: `default`, `sm`, `md`, `lg`, `xl`, `2xl`):
+
+  ```svelte
+  <TextElement name="street" columns={6} />                                       <!-- container 6 of 12 -->
+  <TextElement name="city" columns={{ default: 12, sm: 8, md: 4 }} />             <!-- container per breakpoint -->
+  <TextElement name="code" columns={{ container: { default: 12, lg: 6 }, label: 3, wrapper: 8 }} />
+  <TextareaElement name="bio" columns={{ label: { default: 12, md: 3 } }} />       <!-- label beside from md -->
+  <TextElement name="x" columns={{ default: { container: 12 }, md: { container: 6, label: 4 } }} />
+  <SelectElement name="y" columns="auto" />                                       <!-- back to the system columns -->
+  ```
+
+  `container` = columns of the form grid; `label` = the label's columns inside it (12 = above the control, less =
+  beside it); `wrapper` = the control's columns in the space the label leaves. Like Vueform, the first key decides the
+  form (`container`/`label`/`wrapper` = per part, otherwise per breakpoint, a number meaning the container).
+- **Merging** as Vueform's getCols(): `{ container: 12, label: 12, wrapper: 12 }` < `<AppForm columns>` < the element's
+  `columns`, per breakpoint and part. Sizing the container (at any breakpoint) turns `auto` off; `'auto'` /
+  `container: 'auto'` turns it back on. A label or wrapper override keeps `auto` for the container.
+- A custom control in `FormField` takes `columns` too (`columns="auto"` when compact, or `auto` to default to it);
+  `CheckboxGroupElement` / `RadioGroupElement` split their options with `itemColumns` (1-4).
+- `layout="stack"` ignores the container sizes (one column).
 
 ## Layout and structure
 
