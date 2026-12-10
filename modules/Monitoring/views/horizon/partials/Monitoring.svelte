@@ -7,12 +7,12 @@
     import { onMount } from 'svelte';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/frontend/components/ui/empty';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { requestJson } from './http';
 
+    import { EmptyState } from '@/frontend/components/page';
     import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
 
     /**
@@ -60,12 +60,7 @@
     </CardHeader>
     <CardContent>
         {#if !tags.length}
-            <Empty>
-                <EmptyHeader>
-                    <EmptyMedia variant="icon"><Icon name="tabler:tags" /></EmptyMedia>
-                    <EmptyDescription>{t('horizon.empty.monitoring')}</EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <EmptyState icon="tabler:tags" description={t('horizon.empty.monitoring')} />
         {:else}
             <Table>
                 <TableHeader>

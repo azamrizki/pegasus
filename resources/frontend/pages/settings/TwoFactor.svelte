@@ -18,15 +18,12 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import TwoFactorSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorSettingsController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import { AppForm, OtpElement, PasswordElement } from '@/frontend/components/form';
+    import { PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, FormActions, OtpElement, PasswordElement, StaticElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
-    import { Field, FieldDescription, FieldLabel } from '@/frontend/components/ui/field';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
@@ -95,25 +92,15 @@
     }
 </script>
 
-<AppHead title={t('settings.nav.twoFactor')} />
+<PageTitle title={t('settings.nav.twoFactor')} />
 
 {#snippet confirmActions(current: AnyForm)}
-    <Button type="submit" disabled={current.processing}>
-        {#if current.processing}
-            <Spinner />
-        {/if}
-        {current.processing ? t('settings.2fa.confirming') : t('settings.2fa.confirm')}
-    </Button>
+    <ButtonElement submit label={current.processing ? t('settings.2fa.confirming') : t('settings.2fa.confirm')} />
 {/snippet}
 
-{#snippet disableActions(current: AnyForm)}
-    <Button type="button" variant="outline" disabled={current.processing} onclick={() => (disabling = false)}>{t('common.cancel')}</Button>
-    <Button type="submit" variant="destructive" disabled={current.processing}>
-        {#if current.processing}
-            <Spinner />
-        {/if}
-        {t('settings.2fa.confirmDisable')}
-    </Button>
+{#snippet disableActions()}
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (disabling = false)} />
+    <ButtonElement submit variant="destructive" label={t('settings.2fa.confirmDisable')} />
 {/snippet}
 
 <Card class="settings-card">
@@ -157,32 +144,23 @@
             {#if required}
                 <p class="settings-note">{t('settings.2fa.required')}</p>
             {:else}
-                <div class="settings-actions">
-                    <Button variant="destructive" onclick={askDisable}>
-                        <Icon name="tabler:shield-off" />
-                        {t('settings.2fa.disable')}
-                    </Button>
-                </div>
+                <FormActions>
+                    <ButtonElement variant="destructive" icon="tabler:shield-off" label={t('settings.2fa.disable')} onclick={askDisable} />
+                </FormActions>
             {/if}
         {:else if setup}
-            <Field>
-                <FieldDescription>{t('settings.2fa.keyHint')}</FieldDescription>
-                <FieldLabel>{t('settings.2fa.manualKey')}</FieldLabel>
-                <code class="settings-secret">{setup.secret}</code>
-                <Button variant="outline" href={setup.otpauthUri} class="settings-open-app">
-                    <Icon name="external-link" />
-                    {t('settings.2fa.openApp')}
-                </Button>
-            </Field>
-
             <AppForm form={confirmForm} options={confirmOptions} precognitive={false} layout="stack" actions={confirmActions}>
+                <StaticElement label={t('settings.2fa.manualKey')} description={t('settings.2fa.keyHint')}>
+                    <code class="settings-secret">{setup.secret}</code>
+                </StaticElement>
+                <ButtonElement variant="outline" icon="external-link" label={t('settings.2fa.openApp')} href={setup.otpauthUri} external />
                 <OtpElement name="code" label={t('settings.2fa.codeLabel')} separator onComplete={submitCode} />
             </AppForm>
 
             <AppForm form={cancelForm} {options} precognitive={false} actions={null}>
-                <div class="settings-actions">
-                    <Button type="submit" variant="ghost" disabled={cancelForm.processing}>{t('settings.2fa.cancel')}</Button>
-                </div>
+                <FormActions>
+                    <ButtonElement submit variant="ghost" label={t('settings.2fa.cancel')} />
+                </FormActions>
             </AppForm>
         {:else}
             <div class="settings-status" data-state="off">
@@ -194,15 +172,9 @@
             </div>
 
             <AppForm form={enableForm} {options} precognitive={false} actions={null}>
-                <div class="settings-actions">
-                    <Button type="submit" disabled={enableForm.processing}>
-                        {#if enableForm.processing}
-                            <Spinner />
-                        {/if}
-                        <Icon name="tabler:shield-lock" />
-                        {t('settings.2fa.enable')}
-                    </Button>
-                </div>
+                <FormActions>
+                    <ButtonElement submit icon="tabler:shield-lock" label={t('settings.2fa.enable')} />
+                </FormActions>
             </AppForm>
         {/if}
     </CardContent>

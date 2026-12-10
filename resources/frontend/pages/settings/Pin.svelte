@@ -15,16 +15,15 @@
     import type { AnyForm } from '@/frontend/components/form';
 
     import { page, router, useForm } from '@inertiajs/svelte';
+    import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import PinSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinSettingsController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import { AppForm, PasswordElement, PinElement } from '@/frontend/components/form';
-    import { Button } from '@/frontend/components/ui/button';
+    import { PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, CardRadioElement, FieldScope, PasswordElement, PinElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
@@ -80,7 +79,23 @@
     }
 
     /**
-     * store the idle minutes before the screen locks itself
+     * the lock-after choice of the FieldScope, following the stored one
+     */
+    let lock = $state({ lock_after: untrack(() => String(lockAfter)) });
+    const lockOptions = $derived(
+        lockAfterOptions.map((minutes) => ({
+            value: String(minutes),
+            label: minutes === 0 ? t('settings.pin.lockNever') : t('settings.pin.lockMinutes', { count: minutes }),
+            icon: 'tabler:lock',
+        })),
+    );
+
+    $effect(() => {
+        lock.lock_after = String(lockAfter);
+    });
+
+    /**
+     * store how long the app may stay idle before the lock screen
      */
     function setLockAfter(minutes: number) {
         if (minutes === lockAfter) return;
@@ -88,30 +103,18 @@
     }
 </script>
 
-<AppHead title={t('settings.nav.pin')} />
+<PageTitle title={t('settings.nav.pin')} />
 
 {#snippet pinActions(current: AnyForm)}
     {#if hasPin}
-        <Button type="button" variant="destructive" disabled={current.processing} onclick={askRemove}>
-            {t('settings.pin.remove')}
-        </Button>
+        <ButtonElement variant="destructive" label={t('settings.pin.remove')} onclick={askRemove} />
     {/if}
-    <Button type="submit" disabled={current.processing}>
-        {#if current.processing}
-            <Spinner />
-        {/if}
-        {current.processing ? t('settings.pin.saving') : hasPin ? t('settings.pin.change') : t('settings.pin.set')}
-    </Button>
+    <ButtonElement submit label={current.processing ? t('settings.pin.saving') : hasPin ? t('settings.pin.change') : t('settings.pin.set')} />
 {/snippet}
 
-{#snippet removeActions(current: AnyForm)}
-    <Button type="button" variant="outline" disabled={current.processing} onclick={() => (removing = false)}>{t('common.cancel')}</Button>
-    <Button type="submit" variant="destructive" disabled={current.processing}>
-        {#if current.processing}
-            <Spinner />
-        {/if}
-        {t('settings.pin.confirmRemove')}
-    </Button>
+{#snippet removeActions()}
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (removing = false)} />
+    <ButtonElement submit variant="destructive" label={t('settings.pin.confirmRemove')} />
 {/snippet}
 
 <Card class="settings-card">
@@ -149,14 +152,9 @@
         {#if !hasPin}
             <p class="settings-note">{t('settings.pin.lockNeedsPin')}</p>
         {/if}
-        <div class="settings-options" role="radiogroup" aria-label={t('settings.pin.lockTitle')}>
-            {#each lockAfterOptions as minutes (minutes)}
-                <button type="button" role="radio" class="settings-option" aria-checked={lockAfter === minutes} disabled={!hasPin} onclick={() => setLockAfter(minutes)}>
-                    <Icon name="tabler:lock" class="settings-option-icon" />
-                    <span class="settings-option-label">{minutes === 0 ? t('settings.pin.lockNever') : t('settings.pin.lockMinutes', { count: minutes })}</span>
-                </button>
-            {/each}
-        </div>
+        <FieldScope bind:value={lock} disabled={!hasPin} onchange={(_name, value) => setLockAfter(Number(value))}>
+            <CardRadioElement name="lock_after" options={lockOptions} itemColumns={3} />
+        </FieldScope>
     </CardContent>
 </Card>
 

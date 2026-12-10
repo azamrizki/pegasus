@@ -15,7 +15,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
     import { AppForm, CheckboxGroupElement, IconElement, RadioGroupElement, SelectElement, TextareaElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 
@@ -61,7 +61,7 @@
     const alert = $derived(form.type === 'alert');
 </script>
 
-<AppHead title={t('notifications.compose.title')} />
+<PageTitle title={t('notifications.compose.title')} />
 
 <div class="crud-page notification-page">
     <Card class="crud-card">

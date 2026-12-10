@@ -18,7 +18,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import WebConfigController from '@/frontend/actions/Modules/WebConfig/Http/Controllers/WebConfigController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
     import { AppForm, ComboboxElement, SelectElement, SwitchElement, TagsElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
@@ -82,7 +82,7 @@
     const timezoneOptions = $derived(timezones.map((timezone) => ({ value: timezone, label: timezone })));
 </script>
 
-<AppHead title={t('webConfig.title')} />
+<PageTitle title={t('webConfig.title')} />
 
 <div class="crud-page web-config-page">
     <Card class="crud-card">

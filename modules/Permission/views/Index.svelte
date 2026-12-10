@@ -20,9 +20,9 @@
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
-    import { FormSelect } from '@/frontend/components/form';
+    import { PageTitle } from '@/frontend/components/page';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
@@ -60,7 +60,6 @@
      *
      * The row menu is left out for operators who can neither edit nor delete, so no empty ⋯ menu shows.
      */
-    const id = $props.id();
     const permissionActions = ['read', 'create', 'update', 'delete'];
     const columns: TableColumn<Row>[] = [
         { key: 'name', label: 'common.name', class: 'permission-name-cell', copy: true },
@@ -90,7 +89,7 @@
     }
 </script>
 
-<AppHead title={t('permission.title')} />
+<PageTitle title={t('permission.title')} />
 
 {#snippet rowMenu({ row }: { row: Row })}
     <DropdownMenuLabel>{row.name}</DropdownMenuLabel>
@@ -122,10 +121,8 @@
                 </Button>
             {/if}
         {/snippet}
-        {#snippet filters(table)}
-            <DataTableFilter label="permission.fields.action" name="action" for="{id}-action">
-                <FormSelect id="{id}-action" bind:value={table.filters.action} emptyLabel={t('common.placeholderAll')} options={permissionActions.map((action) => ({ value: action, label: t(`permission.actions.${action}`) }))} />
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="action" label={t('permission.fields.action')} emptyLabel={t('common.placeholderAll')} options={permissionActions.map((action) => ({ value: action, label: t(`permission.actions.${action}`) }))} />
         {/snippet}
     </DataTable>
 </div>

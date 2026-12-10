@@ -16,7 +16,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
     import RoleForm from './partials/RoleForm.svelte';
 
     /**
@@ -48,6 +48,6 @@
     const { t } = useI18n();
 </script>
 
-<AppHead title={t('role.editTitle', { name: role.name })} />
+<PageTitle title={t('role.editTitle', { name: role.name })} />
 
 <RoleForm action={RoleController.update(role.id)} title={t('role.editHeading')} subtitle={role.name} {role} {permissions} {modules} />

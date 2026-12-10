@@ -18,6 +18,7 @@
     import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
     import ModuleForm from './partials/ModuleForm.svelte';
 
     /**
@@ -38,9 +39,7 @@
     const { t } = useI18n();
 </script>
 
-<svelte:head>
-    <title>{t('module.edit.title', { name: module.label })}</title>
-</svelte:head>
+<PageTitle title={t('module.edit.title', { name: module.label })} />
 
 <div class="crud-page module-page">
     <Card class="crud-card">

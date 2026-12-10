@@ -4,7 +4,7 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
@@ -65,7 +65,7 @@
     }
 </script>
 
-<AppHead title="{error.status} — {title}" />
+<PageTitle title="{error.status} — {title}" />
 
 <main class="error-page">
     <Card class="error-page-card">

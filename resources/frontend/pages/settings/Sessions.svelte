@@ -12,21 +12,18 @@
     /**
      * define import
      */
-    import type { AnyForm } from '@/frontend/components/form';
     import type { IconName } from '@/frontend/components/ui/icon';
 
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import { AppForm, PasswordElement } from '@/frontend/components/form';
+    import { PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, FormActions, PasswordElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
@@ -119,16 +116,11 @@
     }
 </script>
 
-<AppHead title={t('settings.nav.sessions')} />
+<PageTitle title={t('settings.nav.sessions')} />
 
-{#snippet actions(current: AnyForm)}
-    <Button type="button" variant="outline" disabled={current.processing} onclick={() => (open = false)}>{t('common.cancel')}</Button>
-    <Button type="submit" variant="destructive" disabled={current.processing}>
-        {#if current.processing}
-            <Spinner />
-        {/if}
-        {target ? t('settings.sessions.revoke') : t('settings.sessions.revokeAll')}
-    </Button>
+{#snippet actions()}
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (open = false)} />
+    <ButtonElement submit variant="destructive" label={target ? t('settings.sessions.revoke') : t('settings.sessions.revokeAll')} />
 {/snippet}
 
 <Card class="settings-card">
@@ -152,7 +144,7 @@
                             <p class="settings-list-detail">IP {session.ip_address ?? '—'} · {t('settings.sessions.lastActivity')}: {session.last_activity ?? '—'}</p>
                         </div>
                         {#if !session.is_current}
-                            <Button variant="outline" size="sm" onclick={() => ask(session)}>{t('settings.sessions.revoke')}</Button>
+                            <ButtonElement variant="outline" size="sm" label={t('settings.sessions.revoke')} onclick={() => ask(session)} />
                         {/if}
                     </li>
                 {/each}
@@ -162,9 +154,9 @@
         {/if}
 
         {#if hasOthers}
-            <div class="settings-actions">
-                <Button variant="destructive" onclick={() => ask()}>{t('settings.sessions.revokeAll')}</Button>
-            </div>
+            <FormActions>
+                <ButtonElement variant="destructive" label={t('settings.sessions.revokeAll')} onclick={() => ask()} />
+            </FormActions>
         {/if}
     </CardContent>
 </Card>

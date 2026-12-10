@@ -16,13 +16,10 @@
 @import './components/ui/bubble.css';
 @import './components/ui/button.css';
 @import './components/ui/button-group.css';
-@import './components/ui/calendar.css';
 @import './components/ui/card.css';
 @import './components/ui/carousel.css';
 @import './components/ui/chart.css';
-@import './components/ui/checkbox.css';
 @import './components/ui/collapsible.css';
-@import './components/ui/combobox.css';
 @import './components/ui/command.css';
 @import './components/ui/context-menu.css';
 @import './components/ui/dialog.css';
@@ -30,39 +27,27 @@
 @import './components/ui/drawer.css';
 @import './components/ui/dropdown-menu.css';
 @import './components/ui/empty.css';
-@import './components/ui/field.css';
-@import './components/ui/form.css';
 @import './components/ui/hover-card.css';
-@import './components/ui/input.css';
-@import './components/ui/input-group.css';
-@import './components/ui/input-otp.css';
 @import './components/ui/item.css';
 @import './components/ui/kbd.css';
-@import './components/ui/label.css';
 @import './components/ui/marker.css';
 @import './components/ui/menubar.css';
 @import './components/ui/message.css';
 @import './components/ui/message-scroller.css';
-@import './components/ui/native-select.css';
 @import './components/ui/navigation-menu.css';
 @import './components/ui/pagination.css';
 @import './components/ui/popover.css';
 @import './components/ui/progress.css';
-@import './components/ui/radio-group.css';
 @import './components/ui/resizable.css';
 @import './components/ui/scroll-area.css';
-@import './components/ui/select.css';
 @import './components/ui/separator.css';
 @import './components/ui/sheet.css';
 @import './components/ui/sidebar.css';
 @import './components/ui/skeleton.css';
-@import './components/ui/slider.css';
 @import './components/ui/sonner.css';
 @import './components/ui/spinner.css';
-@import './components/ui/switch.css';
 @import './components/ui/table.css';
 @import './components/ui/tabs.css';
-@import './components/ui/textarea.css';
 @import './components/ui/toggle.css';
 @import './components/ui/toggle-group.css';
 @import './components/ui/tooltip.css';
@@ -70,7 +55,22 @@
 
 /** App components */
 @import './components/table.css';
-@import './components/stat.css';
+@import './components/page.css';
+@import './components/chart.css';
+@import './components/form/controls/calendar.css';
+@import './components/form/controls/checkbox.css';
+@import './components/form/controls/combobox.css';
+@import './components/form/controls/field.css';
+@import './components/form/controls/input.css';
+@import './components/form/controls/input-group.css';
+@import './components/form/controls/input-otp.css';
+@import './components/form/controls/label.css';
+@import './components/form/controls/native-select.css';
+@import './components/form/controls/radio-group.css';
+@import './components/form/controls/select.css';
+@import './components/form/controls/slider.css';
+@import './components/form/controls/switch.css';
+@import './components/form/controls/textarea.css';
 @import './components/form/base.css';
 @import './components/form/controls.css';
 @import './components/form/pin-input.css';
@@ -80,6 +80,14 @@
 @import './components/form/file.css';
 @import './components/form/editor.css';
 @import './components/form/structure.css';
+@import './components/form/group.css';
+@import './components/form/cards.css';
+@import './components/form/money.css';
+@import './components/form/color.css';
+@import './components/form/dates.css';
+@import './components/form/matrix.css';
+@import './components/form/phone.css';
+@import './components/form/signature.css';
 
 /** Layouts — app chrome and pages */
 @import './layouts/sidebar.css';
@@ -88,9 +96,6 @@
 @import './layouts/notification.css';
 @import './layouts/error.css';
 @import './layouts/dashboard.css';
-@import './layouts/demo.css';
-@import './layouts/demo-table.css';
-@import './layouts/demo-form.css';
 @import './layouts/login.css';
 @import './layouts/crud.css';
 @import './layouts/settings.css';
@@ -106,6 +111,9 @@
 @import './modules/monitoring.css';
 @import './modules/web-config.css';
 @import './modules/file-manager.css';
+@import './modules/showcase.css';
+@import './modules/showcase-ui.css';
+@import './modules/showcase-blocks.css';
 
 @source '../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../../storage/framework/views/*.php';

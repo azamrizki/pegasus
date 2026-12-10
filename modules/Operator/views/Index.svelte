@@ -23,12 +23,13 @@
     import { copyText } from '@/frontend/utils/clipboard';
 
     import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
-    import { FormSelect } from '@/frontend/components/form';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
 
     /**
      * define types
@@ -160,9 +161,7 @@
     }
 </script>
 
-<svelte:head>
-    <title>{t('operator.title')}</title>
-</svelte:head>
+<PageTitle title={t('operator.title')} />
 
 {#snippet roles({ row }: { row: Row })}
     {#if row.roles.length}
@@ -191,10 +190,8 @@
                 </Button>
             {/if}
         {/snippet}
-        {#snippet filters(table)}
-            <DataTableFilter label="common.status" name="active" for="operator-filter-active">
-                <FormSelect id="operator-filter-active" bind:value={table.filters.active} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
         {/snippet}
         {#snippet bulk({ keys, clear })}
             <Button size="sm" variant="outline" onclick={() => setActive(keys, true, clear)}>

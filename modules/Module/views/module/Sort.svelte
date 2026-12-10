@@ -20,9 +20,10 @@
     import { toIconName } from '@/frontend/utils/icon';
 
     import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
-    import { Button } from '@/frontend/components/ui/button';
+    import { ButtonElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
 
     /**
      * define types
@@ -236,18 +237,12 @@
 
 {#snippet arrows(scope: Scope, containerId: number | null, index: number, count: number, label: string)}
     <div class="module-sort-arrows">
-        <Button size="icon-xs" variant="ghost" aria-label={t('module.sort.moveUp', { label })} disabled={saving || index === 0} onclick={() => move(scope, containerId, index, index - 1)}>
-            <Icon name="arrow-up" />
-        </Button>
-        <Button size="icon-xs" variant="ghost" aria-label={t('module.sort.moveDown', { label })} disabled={saving || index === count - 1} onclick={() => move(scope, containerId, index, index + 1)}>
-            <Icon name="arrow-down" />
-        </Button>
+        <ButtonElement size="icon-xs" variant="ghost" icon="arrow-up" ariaLabel={t('module.sort.moveUp', { label })} disabled={saving || index === 0} onclick={() => move(scope, containerId, index, index - 1)} />
+        <ButtonElement size="icon-xs" variant="ghost" icon="arrow-down" ariaLabel={t('module.sort.moveDown', { label })} disabled={saving || index === count - 1} onclick={() => move(scope, containerId, index, index + 1)} />
     </div>
 {/snippet}
 
-<svelte:head>
-    <title>{t('module.sort.title')}</title>
-</svelte:head>
+<PageTitle title={t('module.sort.title')} />
 
 <div class="crud-page module-page">
     <Card class="crud-card">

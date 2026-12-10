@@ -19,9 +19,9 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
+    import { CardRadioElement, FieldScope } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types
@@ -49,23 +49,39 @@
      * The inline script in app.blade.php applies the saved theme (localStorage `theme`, absent = system) before
      * first paint, so the choice is only read back once mounted.
      */
-    let theme = $state<Theme>('system');
+    let preferences = $state({ theme: 'system' as Theme, locale: i18n.locale });
     const themeIcons: Record<Theme, IconName> = {
         light: 'tabler:sun',
         dark: 'tabler:moon',
         system: 'tabler:device-desktop',
     };
+    const themeOptions = $derived(themes.map((option) => ({ value: option, label: t(`theme.${option}`), icon: themeIcons[option] })));
+    const localeOptions = $derived(i18n.locales.map((code) => ({ value: code, label: t(`language.${code}`), badge: code.toUpperCase() })));
 
     onMount(() => {
         const saved = localStorage.getItem('theme');
-        theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+        preferences.theme = saved === 'light' || saved === 'dark' ? saved : 'system';
     });
+
+    /**
+     * the locale follows the server: the response of a change carries the new one
+     */
+    $effect(() => {
+        preferences.locale = i18n.locale;
+    });
+
+    /**
+     * a choice changed: apply it
+     */
+    function change(name: string, value: unknown) {
+        if (name === 'theme') setTheme(value as Theme);
+        else if (name === 'locale') setLocale(String(value));
+    }
 
     /**
      * apply the theme to <html>, remember it in the browser ("system" forgets it) and store it on the account
      */
     function setTheme(next: Theme) {
-        theme = next;
         const dark = next === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : next === 'dark';
         document.documentElement.classList.toggle('dark', dark);
         if (next === 'system') localStorage.removeItem('theme');
@@ -82,7 +98,7 @@
     }
 </script>
 
-<AppHead title={t('settings.nav.preferences')} />
+<PageTitle title={t('settings.nav.preferences')} />
 
 <Card class="settings-card">
     <CardHeader>
@@ -90,14 +106,9 @@
         <CardDescription>{t('theme.description')}</CardDescription>
     </CardHeader>
     <CardContent>
-        <div class="settings-options" role="radiogroup" aria-label={t('theme.title')}>
-            {#each themes as option (option)}
-                <button type="button" role="radio" class="settings-option" aria-checked={theme === option} onclick={() => setTheme(option)}>
-                    <Icon name={themeIcons[option]} class="settings-option-icon" />
-                    <span class="settings-option-label">{t(`theme.${option}`)}</span>
-                </button>
-            {/each}
-        </div>
+        <FieldScope bind:value={preferences} onchange={change}>
+            <CardRadioElement name="theme" options={themeOptions} itemColumns={3} />
+        </FieldScope>
     </CardContent>
 </Card>
 
@@ -107,13 +118,8 @@
         <CardDescription>{t('language.description')}</CardDescription>
     </CardHeader>
     <CardContent>
-        <div class="settings-options" role="radiogroup" aria-label={t('language.title')}>
-            {#each i18n.locales as code (code)}
-                <button type="button" role="radio" class="settings-option" aria-checked={i18n.locale === code} onclick={() => setLocale(code)}>
-                    <span class="settings-option-code">{code}</span>
-                    <span class="settings-option-label">{t(`language.${code}`)}</span>
-                </button>
-            {/each}
-        </div>
+        <FieldScope bind:value={preferences} onchange={change}>
+            <CardRadioElement name="locale" options={localeOptions} itemColumns={3} />
+        </FieldScope>
     </CardContent>
 </Card>

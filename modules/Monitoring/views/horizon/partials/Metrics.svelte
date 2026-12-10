@@ -2,26 +2,19 @@
     /**
      * define import
      */
-    import type { ChartConfig } from '@/frontend/components/ui/chart';
+    import type { ChartSeries } from '@/frontend/components/chart';
     import type { HorizonSnapshot } from './types';
 
     import { onMount } from 'svelte';
-    import { CartesianGrid, Line, LineChart, XAxis, YAxis } from '@/frontend/components/core/chart';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import {
-        ChartContainer,
-        ChartLegend,
-        ChartLegendContent,
-        ChartTooltip,
-        ChartTooltipContent,
-    } from '@/frontend/components/ui/chart';
-    import { Empty, EmptyDescription, EmptyHeader } from '@/frontend/components/ui/empty';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Spinner } from '@/frontend/components/ui/spinner';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { requestJson } from './http';
 
+    import { EmptyState } from '@/frontend/components/page';
     import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
+    import { LineChart } from '@/frontend/components/chart';
 
     /**
      * define initialization
@@ -38,10 +31,10 @@
     let selected = $state<string | null>(null);
     let snapshots = $state.raw<HorizonSnapshot[]>([]);
     let loadingSnapshots = $state(false);
-    const chartConfig = $derived({
-        throughput: { label: t('horizon.throughput'), color: 'var(--chart-1)' },
-        runtime: { label: t('horizon.runtimeSeconds'), color: 'var(--chart-2)' },
-    } satisfies ChartConfig);
+    const series = $derived<ChartSeries[]>([
+        { key: 'throughput', label: t('horizon.throughput') },
+        { key: 'runtime', label: t('horizon.runtimeSeconds'), axis: 'right' },
+    ]);
 
     /**
      * fetch the measured queue and job names; a failure shows empty lists
@@ -90,9 +83,7 @@
             </CardHeader>
             <CardContent>
                 {#if !queues.length}
-                    <Empty>
-                        <EmptyHeader><EmptyDescription>{t('horizon.empty.metrics')}</EmptyDescription></EmptyHeader>
-                    </Empty>
+                    <EmptyState description={t('horizon.empty.metrics')} />
                 {:else}
                     <ul class="horizon-metric-list">
                         {#each queues as queue (queue)}
@@ -119,9 +110,7 @@
             </CardHeader>
             <CardContent>
                 {#if !jobs.length}
-                    <Empty>
-                        <EmptyHeader><EmptyDescription>{t('horizon.empty.metrics')}</EmptyDescription></EmptyHeader>
-                    </Empty>
+                    <EmptyState description={t('horizon.empty.metrics')} />
                 {:else}
                     <ul class="horizon-metric-list">
                         {#each jobs as job (job)}
@@ -145,30 +134,18 @@
                 {#if loadingSnapshots}
                     <div class="horizon-chart-state"><Spinner /></div>
                 {:else if !snapshots.length}
-                    <Empty>
-                        <EmptyHeader><EmptyDescription>{t('horizon.empty.snapshots')}</EmptyDescription></EmptyHeader>
-                    </Empty>
+                    <EmptyState description={t('horizon.empty.snapshots')} />
                 {:else}
-                    <ChartContainer config={chartConfig} class="horizon-chart">
-                        <LineChart data={snapshots} margin={{ left: 0, right: 0 }}>
-                            <CartesianGrid vertical={false} />
-                            <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
-                            <YAxis yAxisId="throughput" tickLine={false} axisLine={false} width={40} allowDecimals={false} />
-                            <YAxis yAxisId="runtime" orientation="right" tickLine={false} axisLine={false} width={48} />
-                            <ChartTooltip cursor={false}>
-                                {#snippet content(props)}
-                                    <ChartTooltipContent {...props} indicator="dot" />
-                                {/snippet}
-                            </ChartTooltip>
-                            <ChartLegend>
-                                {#snippet content(props)}
-                                    <ChartLegendContent {...props} />
-                                {/snippet}
-                            </ChartLegend>
-                            <Line yAxisId="throughput" dataKey="throughput" type="monotone" stroke="var(--color-throughput)" strokeWidth={2} dot={false} />
-                            <Line yAxisId="runtime" dataKey="runtime" type="monotone" stroke="var(--color-runtime)" strokeWidth={2} dot={false} />
-                        </LineChart>
-                    </ChartContainer>
+                    <LineChart
+                        data={snapshots}
+                        x="label"
+                        {series}
+                        curve="monotone"
+                        yAxis={{ decimals: false }}
+                        tooltip={{ indicator: 'dot' }}
+                        legend
+                        height={300}
+                    />
                 {/if}
             </CardContent>
         </Card>

@@ -17,7 +17,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
     import { AppForm, PasswordElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 
@@ -44,7 +44,7 @@
     };
 </script>
 
-<AppHead title={t('settings.nav.password')} />
+<PageTitle title={t('settings.nav.password')} />
 
 <Card class="settings-card">
     <CardHeader>

@@ -16,6 +16,7 @@
     import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
     import GroupForm from './partials/GroupForm.svelte';
 
     /**
@@ -36,9 +37,7 @@
     const { t } = useI18n();
 </script>
 
-<svelte:head>
-    <title>{t('moduleGroup.edit.title', { name: group.label })}</title>
-</svelte:head>
+<PageTitle title={t('moduleGroup.edit.title', { name: group.label })} />
 
 <div class="crud-page module-page">
     <Card class="crud-card">

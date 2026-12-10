@@ -13,16 +13,15 @@
      */
     import { onMount } from 'svelte';
     import { SvelteSet } from 'svelte/reactivity';
-    import { FormSelect } from '@/frontend/components/form';
-    import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
 
     import LogViewerController from '@/frontend/actions/Modules/Log/Http/Controllers/LogViewerController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
+    import { FieldScope, SelectElement, TextElement } from '@/frontend/components/form';
+    import { Badge } from '@/frontend/components/ui/badge';
+    import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types
@@ -70,7 +69,8 @@
      * define variable
      *
      * Entries are replaced wholesale (a new file or filter) or appended (older pages), never mutated, so they
-     * are raw state; the open details are tracked by entry id.
+     * are raw state; the open details are tracked by entry id. `filter` is the level and search the toolbar's
+     * elements write.
      */
     const SEARCH_DEBOUNCE = 350;
 
@@ -81,10 +81,9 @@
     let hasMore = $state(false);
     let loading = $state(false);
     let loadingMore = $state(false);
-    let level = $state('');
-    let search = $state('');
+    const filter = $state({ level: '', search: '' });
     const expanded = new SvelteSet<number>();
-    const filtered = $derived(level !== '' || search.trim() !== '');
+    const filtered = $derived(filter.level !== '' || filter.search.trim() !== '');
 
     let controller: AbortController | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -94,7 +93,7 @@
      */
     async function fetchPage(before: number | null, signal: AbortSignal): Promise<LogPage> {
         const url = LogViewerController.content.url({
-            query: { file: selected, before, level: level || null, search: search.trim() || null },
+            query: { file: selected, before, level: filter.level || null, search: filter.search.trim() || null },
         });
         const response = await fetch(url, {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -156,6 +155,14 @@
     }
 
     /**
+     * reload the selected file at once for a new level, or once typing pauses for the search
+     */
+    function changeFilter(name: string) {
+        if (name === 'level') changeLevel();
+        else changeSearch();
+    }
+
+    /**
      * reload the selected file once the level changes
      */
     function changeLevel() {
@@ -193,7 +200,7 @@
     });
 </script>
 
-<AppHead title={t('logViewer.title')} />
+<PageTitle title={t('logViewer.title')} />
 
 <div class="log-viewer">
     <aside class="log-viewer-files" aria-label={t('logViewer.files')}>
@@ -225,11 +232,10 @@
                 {/if}
             </span>
             <div class="log-viewer-filters">
-                <FormSelect aria-label={t('logViewer.level')} bind:value={level} onValueChange={changeLevel} disabled={!selected} emptyLabel={t('logViewer.allLevels')} options={levels.map((item) => ({ value: item, label: t(`logViewer.levels.${item}`) }))} />
-                <div class="log-viewer-search">
-                    <Icon name="search" />
-                    <Input type="search" placeholder={t('logViewer.search')} aria-label={t('logViewer.search')} bind:value={search} oninput={changeSearch} disabled={!selected} />
-                </div>
+                <FieldScope value={filter} layout="inline" disabled={!selected} onchange={changeFilter}>
+                    <SelectElement name="level" ariaLabel={t('logViewer.level')} emptyLabel={t('logViewer.allLevels')} options={levels.map((item) => ({ value: item, label: t(`logViewer.levels.${item}`) }))} />
+                    <TextElement name="search" type="search" prefix="icon:search" placeholder={t('logViewer.search')} ariaLabel={t('logViewer.search')} autocomplete="off" />
+                </FieldScope>
                 <Button size="icon-sm" variant="outline" aria-label={t('logViewer.reload')} title={t('logViewer.reload')} disabled={!selected || loading} onclick={() => selected && open(selected)}>
                     <Icon name="refresh-cw" />
                 </Button>

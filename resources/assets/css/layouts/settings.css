@@ -50,10 +50,6 @@
         @apply flex flex-col gap-5;
     }
 
-    .settings-actions {
-        @apply flex flex-wrap items-center gap-3;
-    }
-
     .settings-note {
         @apply text-sm text-muted-foreground;
     }
@@ -88,10 +84,6 @@
 
     .settings-secret {
         @apply rounded-md bg-muted px-3 py-2 font-mono text-sm break-all;
-    }
-
-    .settings-open-app {
-        @apply self-start;
     }
 
     .settings-recovery {
@@ -148,26 +140,6 @@
 
     .settings-list-detail {
         @apply text-xs text-muted-foreground;
-    }
-
-    .settings-options {
-        @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
-    }
-
-    .settings-option {
-        @apply flex flex-col items-center gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-muted aria-checked:border-primary aria-checked:bg-muted aria-checked:ring-1 aria-checked:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
-
-        .settings-option-icon {
-            @apply size-5;
-        }
-
-        .settings-option-code {
-            @apply font-mono text-xs font-semibold uppercase;
-        }
-
-        .settings-option-label {
-            @apply font-medium;
-        }
     }
 }
 

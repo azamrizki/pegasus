@@ -21,10 +21,6 @@
         @apply flex flex-wrap items-center gap-2;
     }
 
-    .fm-search {
-        @apply h-8 w-full sm:w-56;
-    }
-
     .fm-button-label {
         @apply hidden sm:inline;
     }
@@ -195,10 +191,6 @@
     .fm-row-thumb {
         @apply size-8 shrink-0 rounded-md object-cover;
     }
-}
-
-.fm-file-input {
-    @apply hidden;
 }
 
 .fm-drop-area {

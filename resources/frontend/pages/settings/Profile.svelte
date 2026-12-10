@@ -12,20 +12,15 @@
     /**
      * define import
      */
-    import type { AnyForm } from '@/frontend/components/form';
-
     import { page, useForm } from '@inertiajs/svelte';
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import { AppForm, PasswordElement, StaticElement, TextElement } from '@/frontend/components/form';
-    import { Button } from '@/frontend/components/ui/button';
+    import { PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, FormActions, PasswordElement, StaticElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
@@ -90,16 +85,11 @@
     }
 </script>
 
-<AppHead title={t('settings.nav.profile')} />
+<PageTitle title={t('settings.nav.profile')} />
 
-{#snippet deleteActions(current: AnyForm)}
-    <Button type="button" variant="outline" disabled={current.processing} onclick={() => (deleting = false)}>{t('common.cancel')}</Button>
-    <Button type="submit" variant="destructive" disabled={current.processing}>
-        {#if current.processing}
-            <Spinner />
-        {/if}
-        {t('settings.account.delete')}
-    </Button>
+{#snippet deleteActions()}
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (deleting = false)} />
+    <ButtonElement submit variant="destructive" label={t('settings.account.delete')} />
 {/snippet}
 
 {#if operator}
@@ -125,10 +115,9 @@
                 <CardDescription>{t('settings.account.description')}</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button variant="destructive" onclick={askDelete}>
-                    <Icon name="tabler:trash" />
-                    {t('settings.account.delete')}
-                </Button>
+                <FormActions>
+                    <ButtonElement variant="destructive" icon="tabler:trash" label={t('settings.account.delete')} onclick={askDelete} />
+                </FormActions>
             </CardContent>
         </Card>
 

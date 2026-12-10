@@ -20,6 +20,7 @@
     import { AppForm } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
     import OperatorFields from './partials/OperatorFields.svelte';
 
     /**
@@ -57,9 +58,7 @@
     );
 </script>
 
-<svelte:head>
-    <title>{t('operator.editTitle', { name: operator.username })}</title>
-</svelte:head>
+<PageTitle title={t('operator.editTitle', { name: operator.username })} />
 
 <div class="crud-page operator-page">
     <Card class="crud-card">

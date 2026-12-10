@@ -11,17 +11,19 @@
     /**
      * $STUDLY_NAME$: default page rendered by Inertia::render('$STUDLY_NAME$::Index').
      * The page header (icon + title) comes from the `modules` row whose alias the
-     * controller sets in $moduleAlias. Replace the placeholder below with real UI.
+     * controller sets in $moduleAlias. Replace the placeholder below with real UI:
+     * a list is useTable() + DataTable (filters as form elements in its `filters`
+     * snippet), a form is useForm() + AppForm with form kit elements only.
      */
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
-    import { Card, CardContent } from '@/frontend/components/ui/card';
+    import { EmptyState, PageTitle } from '@/frontend/components/page';
 </script>
 
-<AppHead title="$STUDLY_NAME$" />
+<PageTitle title="$STUDLY_NAME$" />
 
-<Card>
-    <CardContent>
-        Welcome to the <strong>$STUDLY_NAME$</strong> module. Start building it in
-        <code>modules/$STUDLY_NAME$/views/Index.svelte</code>.
-    </CardContent>
-</Card>
+<div class="$KEBAB_NAME$-page">
+    <EmptyState
+        icon="tabler:box"
+        title="$STUDLY_NAME$"
+        description="Start building this module in modules/$STUDLY_NAME$/views/Index.svelte."
+    />
+</div>

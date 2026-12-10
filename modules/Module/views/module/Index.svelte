@@ -22,12 +22,13 @@
     import { toIconName } from '@/frontend/utils/icon';
 
     import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
-    import { FormSelect } from '@/frontend/components/form';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
 
     /**
      * define initialization
@@ -50,7 +51,6 @@
      *
      * The row menu is left out for operators who can neither edit nor delete, so no empty ⋯ menu shows.
      */
-    const id = $props.id();
     const columns: TableColumn<Row>[] = [
         { key: 'label', label: 'module.columns.label', sub: 'name' },
         { key: 'name', label: 'module.columns.name', copy: true, hidden: true },
@@ -164,9 +164,7 @@
     {/if}
 {/snippet}
 
-<svelte:head>
-    <title>{t('module.title')}</title>
-</svelte:head>
+<PageTitle title={t('module.title')} />
 
 <div class="crud-page module-page">
     <DataTable {table} {columns} exportable archivable numbered menu={hasMenu ? rowMenu : undefined}>
@@ -181,10 +179,8 @@
             {/if}
         {/snippet}
 
-        {#snippet filters(table)}
-            <DataTableFilter label="common.status" name="active" for="{id}-active">
-                <FormSelect id="{id}-active" bind:value={table.filters.active} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
         {/snippet}
     </DataTable>
 </div>

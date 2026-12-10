@@ -9,13 +9,13 @@
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/frontend/components/ui/empty';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
     import { requestJson } from './http';
 
+    import { EmptyState } from '@/frontend/components/page';
     import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
 
     /**
@@ -109,12 +109,7 @@
     </CardHeader>
     <CardContent>
         {#if !jobs.length}
-            <Empty>
-                <EmptyHeader>
-                    <EmptyMedia variant="icon"><Icon name="tabler:inbox" /></EmptyMedia>
-                    <EmptyDescription>{empty}</EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <EmptyState icon="tabler:inbox" description={empty} />
         {:else}
             <Table>
                 <TableHeader>

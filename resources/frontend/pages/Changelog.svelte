@@ -17,7 +17,7 @@
     import { page } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AppHead from '@/frontend/components/app/AppHead.svelte';
+    import { PageTitle } from '@/frontend/components/page';
     import { Card, CardContent } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
 
@@ -92,7 +92,7 @@
     }
 </script>
 
-<AppHead title={t('changelog.title')} />
+<PageTitle title={t('changelog.title')} />
 
 <div class="changelog">
     <Card class="changelog-hero">
