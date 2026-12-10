@@ -54,8 +54,8 @@
     <CardContent>
         <AppForm {form} {options} precognitive={false} submitLabel={t('settings.password.update')}>
             <PasswordElement name="current_password" label={t('settings.password.current')} required />
-            <PasswordElement name="password" label={t('settings.password.new')} autocomplete="new-password" span="half" required />
-            <PasswordElement name="password_confirmation" label={t('settings.password.confirm')} autocomplete="new-password" span="half" required />
+            <PasswordElement name="password" label={t('settings.password.new')} autocomplete="new-password" required />
+            <PasswordElement name="password_confirmation" label={t('settings.password.confirm')} autocomplete="new-password" required />
         </AppForm>
     </CardContent>
 </Card>

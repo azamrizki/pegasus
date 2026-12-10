@@ -15,9 +15,7 @@ and the two switches.
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
-    import { AppForm, SelectElement, SwitchElement, TextElement } from '@/frontend/components/form';
-    import IconField from './IconField.svelte';
-    import PermissionPicker from './PermissionPicker.svelte';
+    import { AppForm, CheckboxGroupElement, IconElement, SelectElement, SwitchElement, TextElement } from '@/frontend/components/form';
 
     /**
      * define types
@@ -64,21 +62,41 @@ and the two switches.
     /**
      * define variable
      *
-     * A sub-menu takes its place from the parent, so the group select is hidden and its value not sent.
+     * A sub-menu takes its place from the parent, so the group select is hidden and its value not sent. Permissions
+     * are listed under their slug.
      */
     const parentChoices = $derived(parentOptions.map((option) => ({ value: String(option.id), label: option.label })));
     const groupChoices = $derived(groupOptions.map((option) => ({ value: String(option.id), label: option.label })));
+    const permissionChoices = $derived(permissionOptions.map(permissionChoice));
+
+    /**
+     * `operator.read` → the `read` checkbox under the `operator` heading
+     */
+    function permissionChoice(permission: string) {
+        const dot = permission.lastIndexOf('.');
+        const group = dot > 0 ? permission.slice(0, dot) : permission;
+        return { value: permission, label: dot > 0 ? permission.slice(dot + 1) : permission, group };
+    }
 </script>
 
 <AppForm {form} cancelHref={ModuleController.index.url()}>
-    <SelectElement name="parent_id" label={t('module.fields.parent')} description={t('module.fields.parentHint')} emptyLabel={t('module.fields.parentNone')} options={parentChoices} span="half" />
-    <SelectElement name="module_groups_id" label={t('module.fields.group')} emptyLabel={t('common.placeholderSelect')} options={groupChoices} span="half" showIf={(data) => data.parent_id === ''} />
-    <TextElement name="name" label={t('module.fields.name')} placeholder={t('module.fields.namePlaceholder')} span="half" required />
-    <TextElement name="label" label={t('module.fields.label')} placeholder={t('module.fields.labelPlaceholder')} span="half" required />
-    <IconField name="icon" label={t('module.fields.icon')} description={t('module.fields.iconHint')} placeholder="tabler:users" span="third" />
-    <TextElement name="url" label={t('module.fields.url')} placeholder="/operator" span="third" />
-    <TextElement name="route_name" label={t('module.fields.routeName')} placeholder="operator.index" span="third" />
-    <PermissionPicker name="permission" label={t('module.fields.permission')} description={provisionHint ? t('module.fields.permissionHint') : undefined} options={permissionOptions} />
-    <SwitchElement name="external" label={t('module.fields.external')} span="half" />
-    <SwitchElement name="active" label={t('module.fields.active')} span="half" />
+    <SelectElement name="parent_id" label={t('module.fields.parent')} description={t('module.fields.parentHint')} emptyLabel={t('module.fields.parentNone')} options={parentChoices} />
+    <SelectElement name="module_groups_id" label={t('module.fields.group')} emptyLabel={t('common.placeholderSelect')} options={groupChoices} showIf={(data) => data.parent_id === ''} />
+    <TextElement name="name" label={t('module.fields.name')} placeholder={t('module.fields.namePlaceholder')} required />
+    <TextElement name="label" label={t('module.fields.label')} placeholder={t('module.fields.labelPlaceholder')} required />
+    <IconElement name="icon" label={t('module.fields.icon')} description={t('module.fields.iconHint')} placeholder="tabler:users" />
+    <TextElement name="url" label={t('module.fields.url')} placeholder="/operator" />
+    <TextElement name="route_name" label={t('module.fields.routeName')} placeholder="operator.index" />
+    <CheckboxGroupElement
+        name="permission"
+        label={t('module.fields.permission')}
+        description={provisionHint ? t('module.fields.permissionHint') : undefined}
+        options={permissionChoices}
+        searchable
+        searchPlaceholder={t('module.fields.permissionSearch')}
+        emptyText={t('module.fields.permissionEmpty')}
+        layout="row"
+    />
+    <SwitchElement name="external" label={t('module.fields.external')} />
+    <SwitchElement name="active" label={t('module.fields.active')} />
 </AppForm>

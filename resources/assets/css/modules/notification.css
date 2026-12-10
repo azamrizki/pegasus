@@ -1,7 +1,6 @@
 /**
  * Notification module pages (modules/Notification/views). Nested under one page class, @apply only.
  *   index:  notification-stat-*, notification-breakdown-*, table cells; .notification-menu-label (row menu, in a portal)
- *   create: notification-icon-*, notification-picker-*
  *   detail: .notification-detail (the sheet renders in a portal, outside the page)
  */
 .notification-page {
@@ -53,54 +52,6 @@
         &[data-complete] {
             @apply text-primary;
         }
-    }
-
-    .notification-icon-input {
-        @apply flex items-center gap-2;
-    }
-
-    .notification-icon-preview {
-        @apply flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary;
-
-        &[data-type='alert'] {
-            @apply bg-destructive/10 text-destructive;
-        }
-
-        svg {
-            @apply size-4;
-        }
-    }
-
-    .notification-picker {
-        @apply flex flex-col gap-3 rounded-md border p-3;
-
-        &[data-invalid] {
-            @apply border-destructive;
-        }
-    }
-
-    .notification-picker-search {
-        @apply relative;
-
-        input {
-            @apply pl-8;
-        }
-    }
-
-    .notification-picker-search-icon {
-        @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
-    }
-
-    .notification-picker-list {
-        @apply grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3;
-    }
-
-    .notification-picker-item {
-        @apply flex items-center gap-2;
-    }
-
-    .notification-picker-empty {
-        @apply text-sm text-muted-foreground;
     }
 }
 

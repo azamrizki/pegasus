@@ -134,8 +134,8 @@
 
         <AppForm {form} {options} precognitive={false} actions={pinActions}>
             <PasswordElement name="current_password" label={t('settings.pin.currentPassword')} required />
-            <PinElement name="pin" label={t('settings.pin.new')} span="half" />
-            <PinElement name="pin_confirmation" label={t('settings.pin.confirm')} span="half" />
+            <PinElement name="pin" label={t('settings.pin.new')} />
+            <PinElement name="pin_confirmation" label={t('settings.pin.confirm')} />
         </AppForm>
     </CardContent>
 </Card>

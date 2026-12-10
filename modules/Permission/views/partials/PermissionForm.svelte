@@ -56,7 +56,7 @@ PermissionForm — the permission form shared by Create and Edit: one name field
         </CardHeader>
         <CardContent>
             <AppForm {form} cancelHref={PermissionController.index.url()} saveShortcut autocomplete="off">
-                <TextElement name="name" label={t('permission.fields.name')} placeholder={t('permission.fields.namePlaceholder')} span="half" required />
+                <TextElement name="name" label={t('permission.fields.name')} placeholder={t('permission.fields.namePlaceholder')} required />
             </AppForm>
         </CardContent>
     </Card>

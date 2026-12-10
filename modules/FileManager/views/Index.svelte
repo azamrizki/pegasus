@@ -25,7 +25,7 @@
     import { entryKey, entryType, humanSize, isImage } from './partials/types';
 
     import FileManagerController from '@/frontend/actions/Modules/FileManager/Http/Controllers/FileManagerController';
-    import { AppForm, FormField } from '@/frontend/components/form';
+    import { AppForm, TextElement } from '@/frontend/components/form';
     import {
         Breadcrumb,
         BreadcrumbItem,
@@ -48,7 +48,6 @@
     } from '@/frontend/components/ui/dialog';
     import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
     import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
     import { Spinner } from '@/frontend/components/ui/spinner';
@@ -134,8 +133,10 @@
             selection.clear();
             refresh();
         },
+        onError: (errors) => {
+            if (errors.path && !errors.name) nameForm.setError('name', errors.path);
+        },
     };
-    const nameError = $derived(nameForm.errors.name ?? nameForm.errors.path);
 
     onMount(() => {
         void load('');
@@ -647,9 +648,13 @@
             </DialogDescription>
         </DialogHeader>
         <AppForm form={nameForm} action={nameMode === 'folder' ? FileManagerController.folder() : FileManagerController.rename()} options={nameOptions} layout="stack" actions={nameActions} autocomplete="off" class="fm-name-form">
-            <FormField label={nameMode === 'folder' ? t('fileManager.folderDialog.label') : t('fileManager.renameDialog.label')} labelFor="fm-name-input" error={nameError}>
-                <Input id="fm-name-input" bind:value={nameForm.name} autocomplete="off" maxlength={255} aria-invalid={nameError ? true : undefined} disabled={nameForm.processing} required />
-            </FormField>
+            <TextElement
+                name="name"
+                label={nameMode === 'folder' ? t('fileManager.folderDialog.label') : t('fileManager.renameDialog.label')}
+                maxlength={255}
+                autocomplete="off"
+                required
+            />
         </AppForm>
     </DialogContent>
 </Dialog>

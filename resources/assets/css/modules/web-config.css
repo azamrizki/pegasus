@@ -18,10 +18,6 @@
         @apply inline-flex items-center gap-1 text-xs font-normal text-muted-foreground;
     }
 
-    .web-config-ip-list {
-        @apply w-full;
-    }
-
     .web-config-recovery {
         @apply flex items-start gap-2 text-sm text-muted-foreground;
     }

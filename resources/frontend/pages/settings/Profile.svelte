@@ -20,12 +20,11 @@
 
     import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import { AppForm, FormField, PasswordElement, TextElement } from '@/frontend/components/form';
+    import { AppForm, PasswordElement, StaticElement, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
     import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
@@ -111,12 +110,10 @@
         </CardHeader>
         <CardContent>
             <AppForm {form} {options} submitLabel={t('settings.profile.save')}>
-                <TextElement name="fullname" label={t('settings.profile.fullname')} autocomplete="name" span="half" required />
-                <FormField label={t('settings.profile.username')} labelFor="settings-username" description={t('settings.profile.usernameHint')} span="half">
-                    <Input id="settings-username" value={operator.username} disabled />
-                </FormField>
-                <TextElement name="email" type="email" label={t('settings.profile.email')} autocomplete="email" span="half" />
-                <TextElement name="phone" label={t('settings.profile.phone')} autocomplete="tel" span="half" />
+                <TextElement name="fullname" label={t('settings.profile.fullname')} autocomplete="name" required />
+                <StaticElement label={t('settings.profile.username')} description={t('settings.profile.usernameHint')} value={operator.username} />
+                <TextElement name="email" type="email" label={t('settings.profile.email')} autocomplete="email" />
+                <TextElement name="phone" label={t('settings.profile.phone')} autocomplete="tel" />
             </AppForm>
         </CardContent>
     </Card>

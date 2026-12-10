@@ -15,7 +15,7 @@ store on it, so the fields validate live through Precognition.
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
-    import { AppForm, PermissionMatrix, SwitchElement, TextElement } from '@/frontend/components/form';
+    import { AppForm, PermissionMatrixElement, SwitchElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 
     /**
@@ -55,18 +55,6 @@ store on it, so the fields validate live through Precognition.
             permissions: [...role.permissions],
         }),
     );
-
-    /**
-     * define variable
-     */
-    const permissionError = $derived(permissionErrorOf(form.errors));
-
-    /**
-     * the first error of the permission list or of one of its items (`permissions.3`)
-     */
-    function permissionErrorOf(errors: Record<string, string | undefined>): string | undefined {
-        return errors.permissions ?? Object.entries(errors).find(([key, message]) => key.startsWith('permissions.') && message)?.[1];
-    }
 </script>
 
 <div class="crud-page role-page">
@@ -81,17 +69,9 @@ store on it, so the fields validate live through Precognition.
         </CardHeader>
         <CardContent>
             <AppForm {form} cancelHref={RoleController.index.url()} saveShortcut autocomplete="off">
-                <TextElement name="name" label={t('role.fields.name')} placeholder={t('role.fields.namePlaceholder')} span="half" required />
-                <SwitchElement name="requires_2fa" label={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} span="half" class="role-form-switch" />
-                <PermissionMatrix
-                    name="permissions"
-                    label={t('role.fields.permissions')}
-                    items={permissions}
-                    {modules}
-                    bind:value={form.permissions}
-                    disabled={form.processing}
-                    error={permissionError}
-                />
+                <TextElement name="name" label={t('role.fields.name')} placeholder={t('role.fields.namePlaceholder')} required />
+                <SwitchElement name="requires_2fa" label={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} class="role-form-switch" />
+                <PermissionMatrixElement name="permissions" label={t('role.fields.permissions')} items={permissions} {modules} />
             </AppForm>
         </CardContent>
     </Card>

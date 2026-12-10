@@ -19,11 +19,10 @@
 
     import WebConfigController from '@/frontend/actions/Modules/WebConfig/Http/Controllers/WebConfigController';
     import AppHead from '@/frontend/components/AppHead.svelte';
-    import { AppForm, ComboboxElement, SelectElement, SwitchElement } from '@/frontend/components/form';
+    import { AppForm, ComboboxElement, SelectElement, SwitchElement, TagsElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
-    import IpListField from './partials/IpListField.svelte';
 
     /**
      * define types
@@ -76,6 +75,8 @@
      * Without `web-config.update` the forms are read-only and have no Save button.
      */
     const canUpdate = $derived(can('web-config.update'));
+    /** an IP list entry ends with a space, a comma or a semicolon (Enter too) */
+    const IP_SEPARATORS = [' ', ',', ';'];
     const actions = $derived(canUpdate ? undefined : null);
     const localeOptions = $derived(locales.map((code) => ({ value: code, label: t(`language.${code}`) })));
     const timezoneOptions = $derived(timezones.map((timezone) => ({ value: timezone, label: timezone })));
@@ -97,7 +98,7 @@
         <CardContent>
             <AppForm form={maintenanceForm} options={{ preserveScroll: true }} disabled={!canUpdate} submitLabel={t('webConfig.save')} {actions}>
                 <SwitchElement name="maintenance" label={t('webConfig.maintenance.toggle')} />
-                <IpListField name="maintenance_whitelist" label={t('webConfig.maintenance.whitelist')} description={t('webConfig.maintenance.whitelistHint')} placeholder={t('webConfig.ipPlaceholder')} />
+                <TagsElement name="maintenance_whitelist" label={t('webConfig.maintenance.whitelist')} description={t('webConfig.maintenance.whitelistHint')} placeholder={t('webConfig.ipPlaceholder')} separators={IP_SEPARATORS} />
             </AppForm>
         </CardContent>
     </Card>
@@ -117,8 +118,8 @@
         </CardHeader>
         <CardContent>
             <AppForm form={accessForm} options={{ preserveScroll: true }} disabled={!canUpdate} submitLabel={t('webConfig.save')} {actions}>
-                <IpListField name="access_whitelist" label={t('webConfig.access.whitelist')} description={t('webConfig.access.whitelistHint')} placeholder={t('webConfig.ipPlaceholder')} />
-                <IpListField name="access_blacklist" label={t('webConfig.access.blacklist')} description={t('webConfig.access.blacklistHint')} placeholder={t('webConfig.ipPlaceholder')} />
+                <TagsElement name="access_whitelist" label={t('webConfig.access.whitelist')} description={t('webConfig.access.whitelistHint')} placeholder={t('webConfig.ipPlaceholder')} separators={IP_SEPARATORS} />
+                <TagsElement name="access_blacklist" label={t('webConfig.access.blacklist')} description={t('webConfig.access.blacklistHint')} placeholder={t('webConfig.ipPlaceholder')} separators={IP_SEPARATORS} />
                 <p class="web-config-recovery">
                     <Icon name="tabler:lifebuoy" />
                     {t('webConfig.access.recovery')}
@@ -134,8 +135,8 @@
         </CardHeader>
         <CardContent>
             <AppForm form={regionalForm} options={{ preserveScroll: true }} disabled={!canUpdate} submitLabel={t('webConfig.save')} {actions}>
-                <SelectElement name="locale" label={t('webConfig.regional.locale')} options={localeOptions} span="half" />
-                <ComboboxElement name="timezone" label={t('webConfig.regional.timezone')} placeholder={t('webConfig.regional.timezoneSearch')} emptyText={t('webConfig.regional.timezoneEmpty')} options={timezoneOptions} span="half" />
+                <SelectElement name="locale" label={t('webConfig.regional.locale')} options={localeOptions} />
+                <ComboboxElement name="timezone" label={t('webConfig.regional.timezone')} placeholder={t('webConfig.regional.timezoneSearch')} emptyText={t('webConfig.regional.timezoneEmpty')} options={timezoneOptions} />
             </AppForm>
         </CardContent>
     </Card>
