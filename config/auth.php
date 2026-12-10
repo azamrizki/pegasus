@@ -114,4 +114,21 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Self Registration
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, guests may create their own operator account at
+    | /auth/register (otherwise the route answers 404 and the login page
+    | shows no sign-up link). New accounts get the role named here and are
+    | signed in right away.
+    |
+    */
+
+    'registration' => [
+        'enabled' => (bool) env('AUTH_REGISTRATION', false),
+        'role' => env('AUTH_REGISTRATION_ROLE', 'operator'),
+    ],
+
 ];

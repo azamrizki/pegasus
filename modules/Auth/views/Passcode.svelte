@@ -7,10 +7,8 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
-    import { AppForm, PasswordElement } from '@/frontend/components/form';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Spinner } from '@/frontend/components/ui/spinner';
-    import AuthCard from './partials/AuthCard.svelte';
+    import { AppForm, ButtonElement, PasswordElement } from '@/frontend/components/form';
+    import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';
 
     /**
      * define initialization
@@ -28,16 +26,11 @@
 </script>
 
 {#snippet actions()}
-    <Button type="submit" disabled={form.processing}>
-        {#if form.processing}
-            <Spinner />
-        {/if}
-        {form.processing ? t('auth.passcode.verifying') : t('auth.passcode.continue')}
-    </Button>
+    <ButtonElement submit label={form.processing ? t('auth.passcode.verifying') : t('auth.passcode.continue')} />
 {/snippet}
 
-<AuthCard title={t('auth.passcode.title')} subtitle={t('auth.passcode.hint')}>
+<AuthLayout title={t('auth.passcode.title')} subtitle={t('auth.passcode.hint')}>
     <AppForm {form} {options} precognitive={false} layout="stack" {actions} class="login-fields">
         <PasswordElement name="passcode" label={t('auth.passcode.label')} autocomplete="off" required />
     </AppForm>
-</AuthCard>
+</AuthLayout>

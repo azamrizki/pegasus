@@ -10,6 +10,7 @@ use Inertia\Response;
 use Modules\Auth\Http\Requests\LoginRequest;
 use Modules\Auth\Http\Requests\PasscodeRequest;
 use Modules\Auth\Services\AuthService;
+use Modules\Auth\Services\RegistrationService;
 
 /**
  * Sign-in by username and password, sign-out, and the passcode gate.
@@ -18,14 +19,18 @@ class AuthController extends Controller
 {
     public function __construct(
         private readonly AuthService $authService,
+        private readonly RegistrationService $registrationService,
     ) {}
 
     /**
-     * Show the login form.
+     * Show the login form, with the sign-up link while registration is open.
      */
     public function showLogin(): Response
     {
-        return Inertia::render('Auth::Login');
+        $canRegister = $this->registrationService
+            ->enabled();
+
+        return Inertia::render('Auth::Login', ['canRegister' => $canRegister]);
     }
 
     /**

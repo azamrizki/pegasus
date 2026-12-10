@@ -1,22 +1,52 @@
 /**
- * Auth screens (login, 2FA challenge, 2FA setup, passcode) — shadcn's login-04 block with the halves swapped:
- * the picture sits on the left, the form on the right. Only the picture gets glass: a frosted pane carrying the
- * brand floats on a sharp photo, while the form stays a solid card. Photos: "Holo" in light mode, "Ocean" in dark
- * mode (Unsplash License, gOfXb8eW4g8 and rMRT4hF-Fsg).
+ * Auth screens (layouts/AuthLayout.svelte: sign in, sign up, 2FA challenge and setup, passcode, lock) after shadcn's
+ * login blocks, one look per `data-variant` (config/ui.php `auth.layout`):
+ *
+ *   image:  login-04, a card with the picture beside the form (the picture on `data-image-side`);
+ *   split:  login-02, form and picture each fill half the page;
+ *   card:   login-01, a centred card;  muted: login-03, the card on a muted page under the brand;
+ *   simple: login-05, the bare form.
+ *
+ * Only the picture gets glass: a frosted pane carrying the brand floats on a sharp photo. Photos: "Holo" in light
+ * mode, "Ocean" in dark mode (Unsplash License, gOfXb8eW4g8 and rMRT4hF-Fsg).
  */
 .login {
-    @apply flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10;
+    @apply flex min-h-svh flex-col items-center justify-center bg-background p-6 md:p-10;
+
+    &:is([data-variant='image'], [data-variant='muted']) {
+        @apply bg-muted;
+    }
+
+    &[data-variant='split'] {
+        @apply grid items-stretch p-0 lg:grid-cols-2;
+    }
 
     .login-wrap {
-        @apply flex w-full max-w-sm flex-col gap-6 md:max-w-4xl;
+        @apply flex w-full max-w-sm flex-col gap-6;
+    }
+
+    &[data-variant='image'] .login-wrap {
+        @apply md:max-w-4xl;
     }
 
     .login-card {
-        @apply overflow-hidden p-0;
+        @apply overflow-hidden;
+    }
+
+    &[data-variant='image'] .login-card {
+        @apply p-0;
     }
 
     .login-card-content {
         @apply grid p-0 md:grid-cols-2;
+    }
+
+    .login-card-header {
+        @apply text-center;
+    }
+
+    .login-card-title {
+        @apply text-xl;
     }
 
     .login-picture {
@@ -29,41 +59,101 @@
         }
     }
 
+    &[data-variant='split'] .login-picture {
+        @apply md:hidden lg:block;
+    }
+
+    &[data-image-side='right'] .login-picture {
+        @apply order-last;
+    }
+
+    &[data-variant='split'][data-image-side='left'] .login-picture {
+        @apply lg:-order-1;
+    }
+
     .login-pane {
         @apply absolute inset-5 flex flex-col justify-end gap-1 rounded-xl border border-white/45 bg-card/35 p-5 text-foreground shadow-[0_8px_32px_rgb(0_0_0/12%),inset_0_1px_0_oklch(1_0_0/40%)] backdrop-blur-md backdrop-saturate-140 dark:border-white/18 dark:bg-card/40;
-    }
 
-    .login-pane-brand {
-        @apply flex items-center gap-2 text-lg font-semibold;
-    }
-
-    .login-pane-logo {
-        @apply flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground;
+        .login-brand {
+            @apply self-start text-lg font-semibold;
+        }
     }
 
     .login-pane-tagline {
         @apply text-sm text-foreground/75;
     }
 
+    .login-brand {
+        @apply flex items-center gap-2 self-center font-medium;
+    }
+
+    .login-logo {
+        @apply flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground;
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .login-split-main {
+        @apply flex flex-col gap-4 p-6 md:p-10;
+
+        > .login-brand {
+            @apply md:self-start;
+        }
+    }
+
+    .login-split-body {
+        @apply flex flex-1 items-center justify-center;
+
+        .login-form {
+            @apply w-full max-w-xs p-0 md:p-0;
+        }
+    }
+
     .login-form {
         @apply flex flex-col gap-6 p-6 md:p-8;
+    }
+
+    &:is([data-variant='card'], [data-variant='muted'], [data-variant='simple']) .login-form {
+        @apply p-0 md:p-0;
+    }
+
+    &:is([data-variant='card'], [data-variant='muted']) .login-card .login-form {
+        @apply px-6;
     }
 
     .login-heading {
         @apply flex flex-col items-center gap-2 text-center;
     }
 
-    /** The picture pane is hidden below md, so the logo moves above the heading there. */
-    .login-mobile-logo {
-        @apply flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground md:hidden;
+    /** The image variant hides the picture (and its brand) below md, so the logo moves above the heading there. */
+    .login-heading-logo .login-logo {
+        @apply size-9;
+    }
+
+    &[data-variant='image'] .login-heading-logo {
+        @apply md:hidden;
     }
 
     .login-title {
         @apply text-2xl font-bold;
     }
 
+    &[data-variant='simple'] .login-title {
+        @apply text-xl;
+    }
+
     .login-subtitle {
-        @apply text-balance text-muted-foreground;
+        @apply text-sm text-balance text-muted-foreground;
+    }
+
+    &[data-variant='image'] .login-subtitle {
+        @apply text-base;
+    }
+
+    .login-footer {
+        @apply px-6 text-center text-sm text-balance text-muted-foreground;
     }
 
     /** The stacked AppForm of every auth screen: fields as close as the block's, the buttons full width. */
@@ -105,7 +195,11 @@
         }
     }
 
-    .login-terms {
-        @apply px-6 text-center;
+    .login-alt {
+        @apply text-center text-sm text-muted-foreground;
+
+        a {
+            @apply text-foreground underline underline-offset-4;
+        }
     }
 }

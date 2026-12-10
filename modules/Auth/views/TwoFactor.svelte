@@ -8,10 +8,8 @@
 
     import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
     import TwoFactorController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorController';
-    import { AppForm, OtpElement, PinElement, TextElement } from '@/frontend/components/form';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Spinner } from '@/frontend/components/ui/spinner';
-    import AuthCard from './partials/AuthCard.svelte';
+    import { AppForm, ButtonElement, OtpElement, PinElement, TextElement } from '@/frontend/components/form';
+    import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';
 
     /**
      * define types
@@ -61,21 +59,14 @@
 </script>
 
 {#snippet actions()}
-    <Button type="submit" disabled={form.processing}>
-        {#if form.processing}
-            <Spinner />
-        {/if}
-        {form.processing ? t('auth.2fa.verifying') : t('auth.2fa.verify')}
-    </Button>
+    <ButtonElement submit label={form.processing ? t('auth.2fa.verifying') : t('auth.2fa.verify')} />
     {#if !usePin}
-        <Button type="button" variant="link" class="login-switch" onclick={toggleRecovery}>
-            {useRecovery ? t('auth.2fa.useAuthenticator') : t('auth.2fa.useRecovery')}
-        </Button>
+        <ButtonElement variant="link" class="login-switch" label={useRecovery ? t('auth.2fa.useAuthenticator') : t('auth.2fa.useRecovery')} onclick={toggleRecovery} />
     {/if}
     <Link href={AuthController.showLogin.url()} class="login-back">{t('auth.2fa.backToLogin')}</Link>
 {/snippet}
 
-<AuthCard title={usePin ? t('auth.2fa.pinTitle') : t('auth.2fa.title')} subtitle={usePin ? t('auth.2fa.pinHint') : t('auth.2fa.challengeHint')}>
+<AuthLayout title={usePin ? t('auth.2fa.pinTitle') : t('auth.2fa.title')} subtitle={usePin ? t('auth.2fa.pinHint') : t('auth.2fa.challengeHint')}>
     <AppForm {form} {options} precognitive={false} layout="stack" {actions} class="login-fields">
         {#if usePin}
             <PinElement name="code" label={t('auth.2fa.pinLabel')} class="login-otp" onComplete={submit} />
@@ -85,4 +76,4 @@
             <OtpElement name="code" label={t('auth.2fa.codeLabel')} separator class="login-otp" onComplete={submit} />
         {/if}
     </AppForm>
-</AuthCard>
+</AuthLayout>
