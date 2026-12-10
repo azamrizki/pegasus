@@ -3,21 +3,12 @@
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DemoFormController;
-use App\Http\Controllers\DemoTableController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
-    Route::inertia('/demo', 'Demo')->name('demo');
-    Route::get('/demo/table', [DemoTableController::class, 'index'])->name('demo.table');
-    Route::get('/demo/table/table', [DemoTableController::class, 'table'])->name('demo.table.rows');
-    Route::get('/demo/form', [DemoFormController::class, 'index'])->name('demo.form');
-    Route::post('/demo/form', [DemoFormController::class, 'store'])->name('demo.form.store');
-    Route::post('/demo/form/wizard', [DemoFormController::class, 'wizard'])->name('demo.form.wizard');
-    Route::inertia('/components', 'components/Index')->name('components');
     Route::get('/changelog', [ChangelogController::class, 'index'])->name('changelog');
 
     /** Direct uploads: sign a PUT URL to the bucket for one file of a form (App\Services\UploadService). */

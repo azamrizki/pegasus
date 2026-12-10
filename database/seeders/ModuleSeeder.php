@@ -17,7 +17,7 @@ class ModuleSeeder extends Seeder
      * Structure:
      *   Home
      *     - Dashboard
-     *     - Demo
+     *     - Showcase
      *     - File Manager
      *     - Web Config
      *   Access
@@ -51,7 +51,7 @@ class ModuleSeeder extends Seeder
         $modules = [
             /** Home */
             ['alias' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'tabler:layout-dashboard', 'url' => '/', 'route_name' => 'home', 'group' => 'home', 'order' => 1],
-            ['alias' => 'demo', 'label' => 'Demo', 'icon' => 'tabler:components', 'url' => '/demo', 'route_name' => 'demo', 'group' => 'home', 'order' => 2],
+            ['alias' => 'showcase', 'label' => 'Showcase', 'icon' => 'tabler:components', 'url' => '/showcase', 'route_name' => 'showcase.index', 'permission' => ['showcase.read'], 'group' => 'home', 'order' => 2],
             ['alias' => 'file-manager', 'label' => 'File Manager', 'icon' => 'tabler:folder', 'url' => '/file-manager', 'route_name' => 'file-manager.index', 'permission' => ['file-manager.read'], 'group' => 'home', 'order' => 3],
             ['alias' => 'web-config', 'label' => 'Web Config', 'icon' => 'tabler:settings-cog', 'url' => '/web-config', 'route_name' => 'web-config.index', 'permission' => ['web-config.read'], 'group' => 'home', 'order' => 4],
 
@@ -80,6 +80,9 @@ class ModuleSeeder extends Seeder
             /** Monitoring children */
             ['alias' => 'horizon', 'label' => 'Horizon', 'icon' => 'tabler:chart-line', 'url' => '/monitor/horizon', 'route_name' => 'monitor.horizon.index', 'permission' => ['horizon.read'], 'parent' => 'monitoring-root', 'order' => 1],
         ];
+
+        /** Entries this seeder used to create whose page is gone: `demo` became the Showcase module. */
+        Module::withTrashed()->whereIn('alias', ['demo'])->forceDelete();
 
         foreach ($modules as $module) {
             Module::query()->updateOrCreate(

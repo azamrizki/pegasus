@@ -1,0 +1,74 @@
+/**
+ * Showcase blocks page (modules/Showcase/views/Blocks.svelte, examples in views/blocks): the width of a lone chart,
+ * the side-by-side chart rows, the dashboard stack, and the frame that holds a whole auth screen or a sidebar layout
+ * inside the page. Nested under one page class, @apply only.
+ */
+.showcase-blocks {
+    @apply contents;
+
+    /** A chart alone in its example stays as wide as shadcn's chart card. */
+    .showcase-example-preview > .app-chart {
+        @apply mx-auto w-full max-w-xl;
+    }
+
+    .showcase-blocks-chart-pair {
+        @apply grid gap-6 md:grid-cols-2;
+    }
+
+    .showcase-blocks-chart-trio {
+        @apply grid gap-6 md:grid-cols-3;
+    }
+
+    .showcase-blocks-dashboard {
+        @apply flex min-w-0 flex-col gap-4;
+    }
+
+    /**
+     * A screen in a box: the transform makes the frame the containing block of the sidebar's fixed panel, and the
+     * full-screen heights of the auth layout and the sidebar wrapper shrink to the frame.
+     */
+    .showcase-blocks-frame {
+        @apply relative h-150 transform-gpu overflow-auto rounded-lg border;
+
+        .login,
+        .ui-sidebar-wrapper {
+            @apply min-h-full;
+        }
+
+        .ui-sidebar-container {
+            @apply h-full;
+        }
+
+        &[data-kind='sidebar'] {
+            @apply h-100 overflow-hidden;
+        }
+    }
+
+    .showcase-blocks-sidebar-logo {
+        @apply flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground;
+
+        svg {
+            @apply size-4;
+        }
+    }
+
+    .showcase-blocks-sidebar-brand {
+        @apply truncate font-medium;
+    }
+
+    .showcase-blocks-sidebar-header {
+        @apply flex h-12 shrink-0 items-center gap-2 border-b px-3 text-sm font-medium;
+    }
+
+    .showcase-blocks-sidebar-body {
+        @apply grid flex-1 auto-rows-min grid-cols-3 gap-3 p-3;
+    }
+
+    .showcase-blocks-sidebar-tile {
+        @apply aspect-video rounded-lg bg-muted/50;
+    }
+
+    .showcase-blocks-sidebar-wide {
+        @apply col-span-3 h-32 rounded-lg bg-muted/50;
+    }
+}

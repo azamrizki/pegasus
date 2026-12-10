@@ -1,0 +1,206 @@
+/**
+ * Showcase module pages (modules/Showcase/views): the side navigation, the example blocks with their source, the
+ * overview cards, and the few classes the examples themselves use. Nested under one page class, @apply only.
+ */
+.showcase-page {
+    @apply grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] xl:gap-8;
+
+    /** Side navigation: a column that sticks below the app header on lg+, rows of links below. */
+    .showcase-nav {
+        @apply flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:self-start lg:overflow-y-auto;
+    }
+
+    .showcase-sections {
+        @apply flex gap-1 overflow-x-auto max-lg:pb-1 lg:flex-col;
+    }
+
+    .showcase-section-link {
+        @apply inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground;
+
+        svg {
+            @apply size-4;
+        }
+
+        &[data-active] {
+            @apply bg-accent font-medium text-accent-foreground;
+        }
+    }
+
+    .showcase-toc {
+        @apply flex flex-col gap-2;
+    }
+
+    .showcase-toc-title {
+        @apply px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase max-lg:hidden;
+    }
+
+    .showcase-toc-groups {
+        @apply flex flex-wrap gap-1.5 lg:flex-col lg:gap-2;
+    }
+
+    .showcase-toc-group {
+        @apply block rounded-md px-3 py-1 text-sm font-medium hover:bg-accent max-lg:rounded-full max-lg:border max-lg:text-xs;
+    }
+
+    .showcase-toc-items {
+        @apply ml-3 flex flex-col border-l pl-2 max-lg:hidden;
+    }
+
+    .showcase-toc-item {
+        @apply block truncate py-0.5 text-xs text-muted-foreground hover:text-foreground;
+    }
+
+    .showcase-main {
+        @apply flex min-w-0 flex-col gap-8;
+    }
+
+    .showcase-heading {
+        @apply flex flex-col gap-1;
+    }
+
+    .showcase-title {
+        @apply text-2xl font-semibold tracking-tight;
+    }
+
+    .showcase-description {
+        @apply max-w-3xl text-sm text-muted-foreground;
+    }
+
+    /** Overview: one card per section. */
+    .showcase-cards {
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3;
+    }
+
+    .showcase-card {
+        @apply flex flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground shadow-xs transition-colors hover:bg-accent/50;
+    }
+
+    .showcase-card-icon {
+        @apply mb-1 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary;
+
+        svg {
+            @apply size-5;
+        }
+    }
+
+    .showcase-card-title {
+        @apply flex items-center gap-2 font-semibold;
+    }
+
+    .showcase-card-description {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .showcase-card-groups {
+        @apply text-xs text-muted-foreground;
+    }
+
+    /** A group of examples and each example: title, live preview, source. */
+    .showcase-group {
+        @apply flex scroll-mt-20 flex-col gap-8;
+    }
+
+    .showcase-group-title {
+        @apply flex items-center gap-2 border-b pb-2 text-lg font-semibold;
+    }
+
+    .showcase-example {
+        @apply flex min-w-0 scroll-mt-20 flex-col gap-3;
+    }
+
+    .showcase-example-header {
+        @apply flex flex-col gap-1;
+    }
+
+    .showcase-example-title {
+        @apply font-medium;
+
+        a {
+            @apply hover:underline;
+        }
+    }
+
+    .showcase-example-description {
+        @apply max-w-3xl text-sm text-muted-foreground;
+    }
+
+    .showcase-example-preview {
+        @apply min-w-0 rounded-lg border bg-background p-4 md:p-6;
+    }
+
+    .showcase-code {
+        @apply min-w-0 overflow-hidden rounded-lg border bg-muted/40;
+
+        &[data-state='open'] .showcase-code-bar {
+            @apply border-b;
+        }
+    }
+
+    .showcase-code-bar {
+        @apply flex items-center justify-between gap-2 py-1 pr-1 pl-3;
+    }
+
+    .showcase-code-path {
+        @apply flex min-w-0 items-center gap-1.5 font-mono text-xs text-muted-foreground;
+
+        svg {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .showcase-code-actions {
+        @apply flex shrink-0 items-center gap-1;
+    }
+
+    .showcase-code-body {
+        @apply max-h-120 overflow-auto p-4 font-mono text-xs leading-relaxed;
+    }
+
+    /** examples/validation/Profile.svelte */
+    .showcase-status {
+        @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+    }
+
+    /** examples/table/Transactions.svelte */
+    .showcase-table {
+        @apply flex w-full min-w-0 flex-col gap-4;
+    }
+
+    .showcase-table-amount {
+        @apply font-medium tabular-nums;
+    }
+
+    .showcase-table-type {
+        @apply inline-flex items-center gap-1 text-[0.8125rem];
+
+        svg {
+            @apply size-3.5 rounded-full p-px;
+        }
+
+        &[data-kind='deposit'] svg {
+            @apply bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-kind='withdraw'] svg {
+            @apply bg-sky-500/10 text-sky-600 dark:text-sky-400;
+        }
+    }
+
+    .showcase-table-status {
+        &[data-status='accepted'] {
+            @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-status='pending'] {
+            @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+        }
+
+        &[data-status='processing'] {
+            @apply border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400;
+        }
+
+        &[data-status='rejected'] {
+            @apply border-destructive/30 bg-destructive/10 text-destructive;
+        }
+    }
+}

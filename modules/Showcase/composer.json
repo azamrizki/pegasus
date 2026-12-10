@@ -1,0 +1,30 @@
+{
+    "name": "pegasus/showcase",
+    "description": "",
+    "authors": [
+        {
+            "name": "Azam Rizki",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Showcase\\": "app/",
+            "Modules\\Showcase\\Database\\Factories\\": "database/factories/",
+            "Modules\\Showcase\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Showcase\\Tests\\": "tests/"
+        }
+    }
+}

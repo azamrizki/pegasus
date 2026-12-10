@@ -1,0 +1,28 @@
+/**
+ * Showcase ui components page (modules/Showcase/views/Ui.svelte): the shadcn examples sit centred in their preview,
+ * as on ui.shadcn.com. The wrapper adds no box of its own, so the groups keep the page's spacing. @apply only.
+ */
+.showcase-ui {
+    @apply contents;
+
+    .showcase-example-preview {
+        @apply flex min-h-40 items-center justify-center;
+    }
+
+    /** ui/message-scroller/parts/ChatComposer.svelte: the queued message in a field frame, the buttons under it */
+    .showcase-ui-composer {
+        @apply flex w-full flex-col rounded-md border border-input shadow-xs dark:bg-input/30;
+    }
+
+    .showcase-ui-composer-text {
+        @apply line-clamp-2 h-14 px-3 py-2.5 text-sm opacity-60;
+
+        &[data-status='ready'] {
+            @apply opacity-100;
+        }
+    }
+
+    .showcase-ui-composer-actions {
+        @apply items-center px-3 pt-1 pb-3;
+    }
+}
