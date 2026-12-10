@@ -29,7 +29,7 @@ here.
     /**
      * define props
      */
-    let { name, label, description, info, span, required, disabled = false, showIf, class: className, size = 'default' }: Props = $props();
+    let { name, label, description, info, columns, required, disabled = false, showIf, class: className, size = 'default' }: Props = $props();
 
     /**
      * define injection
@@ -48,7 +48,7 @@ here.
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} horizontal {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto horizontal {required} {showIf} class={className}>
     <Switch
         id={field.id}
         name={field.name}

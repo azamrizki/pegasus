@@ -6,7 +6,7 @@ appear; `emptyLabel` adds a first option with the value `''` ("None") and is the
 given. A choice validates right away (Precognition), without waiting for blur.
 
 ```svelte
-<SelectElement name="role" label={t('operator.fields.role')} options={roles} emptyLabel={t('common.none')} span="half" />
+<SelectElement name="role" label={t('operator.fields.role')} options={roles} emptyLabel={t('common.none')} />
 ```
 -->
 <script lang="ts">
@@ -46,7 +46,7 @@ given. A choice validates right away (Precognition), without waiting for blur.
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -94,7 +94,7 @@ given. A choice validates right away (Precognition), without waiting for blur.
     <SelectItem value={option.value} disabled={option.disabled}>{option.label}</SelectItem>
 {/snippet}
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <Select value={current} onValueChange={change} name={field.name} disabled={field.disabled} {required}>
         <SelectTrigger id={field.id} {size} class="form-select-trigger" aria-invalid={field.error ? true : undefined}>
             <SelectValue placeholder={placeholder ?? emptyLabel} />

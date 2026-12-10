@@ -1,16 +1,26 @@
 <!--
 @component
 FormField — the frame of every form element: label (with `*` and an info tooltip), the control, a description and the
-error of the field, the grid span and the `showIf` condition. Elements render their control as `children`; pass
+error of the field, its `columns` and the `showIf` condition. Elements render their control as `children`; pass
 `labelFor` when the label targets a single control, leave it out for groups (it becomes a legend-like title).
+
+`columns` is Vueform's option (core/columns.ts): the container size in the form grid, and with `label` / `wrapper`
+below 12 the label beside the control and the control narrower. Without `columns` here or on AppForm, `auto` puts the
+field on the system columns (compact elements) and a plain FormField takes the whole row.
+
+```svelte
+<FormField label={t('module.fields.icon')} labelFor={field.id} error={field.error} columns="auto">...</FormField>
+<FormField label={t('x.fields.code')} labelFor={id} columns={{ container: { default: 12, lg: 6 }, label: { default: 12, md: 4 } }}>...</FormField>
+```
 -->
 <script lang="ts">
     /**
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { FieldSpan } from './types';
+    import type { ElementColumns } from './core/columns';
 
+    import { columnsLayout } from './core/columns';
     import { getFormContext } from './core/context.svelte';
 
     import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/frontend/components/ui/field';
@@ -27,7 +37,10 @@ error of the field, the grid span and the `showIf` condition. Elements render th
         description?: string;
         info?: string;
         error?: string;
-        span?: FieldSpan;
+        /** Vueform columns: container / label / wrapper sizes, per breakpoint, or `'auto'` */
+        columns?: ElementColumns;
+        /** without `columns` (here or on AppForm), sit on the system columns instead of the whole row */
+        auto?: boolean;
         horizontal?: boolean;
         required?: boolean;
         showIf?: (values: Record<string, unknown>) => boolean;
@@ -38,7 +51,7 @@ error of the field, the grid span and the `showIf` condition. Elements render th
     /**
      * define props
      */
-    let { label, labelFor, description, info, error, span = 'full', horizontal = false, required = false, showIf, class: className, children }: Props = $props();
+    let { label, labelFor, description, info, error, columns, auto = false, horizontal = false, required = false, showIf, class: className, children }: Props = $props();
 
     /**
      * define injection
@@ -49,6 +62,8 @@ error of the field, the grid span and the `showIf` condition. Elements render th
      * define variable
      */
     const visible = $derived(showIf ? showIf(form.values) : true);
+    const layout = $derived(columnsLayout([form.columns, columns], { auto, hasLabel: !!label, inner: !horizontal }));
+    const split = $derived(layout.tokens.split(' ').includes('grid'));
 </script>
 
 {#snippet title()}
@@ -81,7 +96,13 @@ error of the field, the grid span and the `showIf` condition. Elements render th
 {/snippet}
 
 {#if visible}
-    <Field class={['form-field', className]} data-span={span} data-invalid={error ? 'true' : undefined} orientation={horizontal ? 'horizontal' : 'vertical'}>
+    <Field
+        class={['form-field', className]}
+        data-col={layout.tokens || undefined}
+        style={layout.style || undefined}
+        data-invalid={error ? 'true' : undefined}
+        orientation={horizontal ? 'horizontal' : 'vertical'}
+    >
         {#if horizontal}
             {@render children()}
             <FieldContent>
@@ -89,6 +110,13 @@ error of the field, the grid span and the `showIf` condition. Elements render th
                 {#if description}<FieldDescription>{description}</FieldDescription>{/if}
                 <FieldError errors={[{ message: error }]} />
             </FieldContent>
+        {:else if split}
+            {#if label}<div class="form-field-label">{@render title()}</div>{/if}
+            <div class="form-field-inner">
+                <div class="form-field-control">{@render children()}</div>
+                {#if description}<FieldDescription>{description}</FieldDescription>{/if}
+                <FieldError errors={[{ message: error }]} />
+            </div>
         {:else}
             {@render title()}
             {@render children()}

@@ -13,8 +13,8 @@ Create the store with the Wayfinder route so Laravel Precognition can validate f
 </script>
 
 <AppForm {form} cancelHref={OperatorController.index.url()} saveShortcut>
-    <TextElement name="username" label={t('operator.fields.username')} span="half" required />
-    <TextElement name="email" type="email" label={t('operator.fields.email')} span="half" />
+    <TextElement name="username" label={t('operator.fields.username')} required />
+    <TextElement name="email" type="email" label={t('operator.fields.email')} />
     <SelectElement name="role" label={t('operator.fields.role')} options={roles} />
 </AppForm>
 ```
@@ -27,6 +27,8 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
      */
     import type { UrlMethodPair, UseFormSubmitOptions } from '@inertiajs/core';
     import type { Snippet } from 'svelte';
+    import type { IconName } from '@/frontend/components/ui/icon';
+    import type { ElementColumns } from './core/columns';
     import type { AnyForm, PrecognitiveMode } from './core/context.svelte';
 
     import { router } from '@inertiajs/svelte';
@@ -47,8 +49,10 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
         options?: UseFormSubmitOptions;
         /** when Precognition validates a field; `blur` by default, `false` to turn it off */
         precognitive?: PrecognitiveMode;
-        /** `grid`: 12 columns on md+ with element spans; `stack`: one column */
+        /** `grid`: 12 columns, each element sized by its `columns`; `stack`: one column */
         layout?: 'grid' | 'stack';
+        /** default `columns` of every element (Vueform's form-level option); an element's own `columns` wins */
+        columns?: ElementColumns;
         disabled?: boolean;
         /** submit with Ctrl+S / Cmd+S and show the tip next to the buttons */
         saveShortcut?: boolean;
@@ -56,6 +60,8 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
         confirmLeave?: boolean;
         /** label of the default submit button; `common.save` by default */
         submitLabel?: string;
+        /** icon of the default submit button (`send`, `device-floppy`, ...) */
+        submitIcon?: IconName;
         /** where the default Cancel button goes; without it (and `oncancel`) there is no Cancel */
         cancelHref?: string;
         oncancel?: () => void;
@@ -78,10 +84,12 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
         options = {},
         precognitive = 'blur',
         layout = 'grid',
+        columns,
         disabled = false,
         saveShortcut = false,
         confirmLeave = false,
         submitLabel,
+        submitIcon,
         cancelHref,
         oncancel,
         actions,
@@ -106,6 +114,7 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
         id: () => id ?? generatedId,
         precognitive: () => precognitive,
         disabled: () => disabled,
+        columns: () => columns,
     });
     setFormContext(context);
 
@@ -168,7 +177,7 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
 <form bind:this={element} id={id ?? generatedId} class={['app-form', className]} data-layout={layout} {autocomplete} onsubmit={handleSubmit}>
     {@render children()}
     {#if actions === undefined}
-        <FormActions {form} busy={context.busy} {submitLabel} {cancelHref} {oncancel} {saveShortcut} />
+        <FormActions {form} busy={context.busy} {submitLabel} {submitIcon} {cancelHref} {oncancel} {saveShortcut} />
     {:else if actions}
         <div class="form-actions">{@render actions(form)}</div>
     {/if}

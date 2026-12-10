@@ -44,7 +44,7 @@ ComboboxElement — a searchable single choice on the ui Combobox: type to filte
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, options, placeholder, emptyText, clearable = false }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, options, placeholder, emptyText, clearable = false }: Props = $props();
 
     /**
      * define initialization
@@ -115,7 +115,7 @@ ComboboxElement — a searchable single choice on the ui Combobox: type to filte
     </ComboboxItem>
 {/snippet}
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <Combobox
         id={field.id}
         {items}

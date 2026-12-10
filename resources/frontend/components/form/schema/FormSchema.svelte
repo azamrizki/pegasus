@@ -8,9 +8,9 @@ inside an AppForm; a schema can live in a prop sent by Laravel or in a constant 
 <script lang="ts">
     const form = useForm(BrandController.store(), { name: '', type: '', contacts: [] });
     const schema: FormSchemaItem[] = [
-        { type: 'text', name: 'name', label: t('brand.fields.name'), span: 'half', required: true },
-        { type: 'select', name: 'type', label: t('brand.fields.type'), span: 'half', options: types },
-        { type: 'list', name: 'contacts', label: t('brand.fields.contacts'), item: [{ type: 'text', inputType: 'email', name: 'email', span: 'half' }] },
+        { type: 'text', name: 'name', label: t('brand.fields.name'), required: true },
+        { type: 'select', name: 'type', label: t('brand.fields.type'), options: types },
+        { type: 'list', name: 'contacts', label: t('brand.fields.contacts'), item: [{ type: 'text', inputType: 'email', name: 'email' }] },
     ];
 </script>
 
@@ -33,10 +33,12 @@ inside an AppForm; a schema can live in a prop sent by Laravel or in a constant 
     import EditorElement from '../elements/EditorElement.svelte';
     import FileElement from '../elements/FileElement.svelte';
     import HiddenElement from '../elements/HiddenElement.svelte';
+    import IconElement from '../elements/IconElement.svelte';
     import MultiSelectElement from '../elements/MultiSelectElement.svelte';
     import NumberElement from '../elements/NumberElement.svelte';
     import OtpElement from '../elements/OtpElement.svelte';
     import PasswordElement from '../elements/PasswordElement.svelte';
+    import PermissionMatrixElement from '../elements/PermissionMatrixElement.svelte';
     import PinElement from '../elements/PinElement.svelte';
     import RadioGroupElement from '../elements/RadioGroupElement.svelte';
     import SelectElement from '../elements/SelectElement.svelte';
@@ -98,6 +100,8 @@ inside an AppForm; a schema can live in a prop sent by Laravel or in a constant 
         otp: OtpElement,
         file: FileElement,
         hidden: HiddenElement,
+        icon: IconElement,
+        permissionmatrix: PermissionMatrixElement,
         static: StaticElement,
     };
 

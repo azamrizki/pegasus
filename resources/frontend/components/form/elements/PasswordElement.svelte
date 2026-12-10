@@ -5,7 +5,7 @@ PasswordElement — a password field with an eye button that shows or hides the 
 characters used.
 
 ```svelte
-<PasswordElement name="password" label={t('operator.fields.password')} autocomplete="new-password" span="half" required />
+<PasswordElement name="password" label={t('operator.fields.password')} autocomplete="new-password" required />
 ```
 -->
 <script lang="ts">
@@ -42,7 +42,7 @@ characters used.
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -85,7 +85,7 @@ characters used.
     }
 </script>
 
-<FormField {label} labelFor={field.id} description={hint} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} description={hint} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <InputGroup class="form-text" data-disabled={field.disabled ? '' : undefined}>
         <InputGroupInput
             {@attach focusOnMount}

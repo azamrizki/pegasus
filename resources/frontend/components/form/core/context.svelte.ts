@@ -3,6 +3,8 @@
  */
 import type { InertiaFormProps, InertiaPrecognitiveForm } from '@inertiajs/svelte';
 
+import type { ElementColumns } from './columns';
+
 import { createContext } from 'svelte';
 import { getPath, setPath, toIdFragment } from './path';
 
@@ -31,6 +33,8 @@ export interface FormContextSource {
     id: () => string;
     precognitive: () => PrecognitiveMode;
     disabled: () => boolean;
+    /** the form's `columns`, merged under each element's own */
+    columns: () => ElementColumns | undefined;
 }
 
 /**
@@ -60,6 +64,11 @@ export class FormContextState {
     /** fields are disabled while the form is sent, or when AppForm is disabled */
     get disabled(): boolean {
         return this.#source.disabled() || this.form.processing;
+    }
+
+    /** the default columns of the elements (Vueform's form-level `columns`) */
+    get columns(): ElementColumns | undefined {
+        return this.#source.columns();
     }
 
     /** whether this form validates through Precognition */

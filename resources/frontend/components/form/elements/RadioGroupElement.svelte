@@ -2,10 +2,10 @@
 @component
 RadioGroupElement — one choice out of a short list, all options in sight. The value is the chosen option's `value`,
 `''` while nothing is chosen. `layout` lays the options out in a column (default), a wrapping row, or as bordered cards
-that show the label with its description; `columns` (1-4) splits the column and card layouts into a grid on md+.
+that show the label with its description; `itemColumns` (1-4) splits the column and card layouts into a grid on md+.
 
 ```svelte
-<RadioGroupElement name="plan" label={t('billing.fields.plan')} options={plans} layout="cards" columns={3} required />
+<RadioGroupElement name="plan" label={t('billing.fields.plan')} options={plans} layout="cards" itemColumns={3} required />
 ```
 -->
 <script lang="ts">
@@ -27,7 +27,7 @@ that show the label with its description; `columns` (1-4) splits the column and 
         options: ChoiceOption[];
         layout?: 'column' | 'row' | 'cards';
         /** grid columns of the column and card layouts on md+ */
-        columns?: 1 | 2 | 3 | 4;
+        itemColumns?: 1 | 2 | 3 | 4;
     }
 
     /**
@@ -38,7 +38,7 @@ that show the label with its description; `columns` (1-4) splits the column and 
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -46,7 +46,7 @@ that show the label with its description; `columns` (1-4) splits the column and 
         class: className,
         options,
         layout = 'column',
-        columns = 1,
+        itemColumns = 1,
     }: Props = $props();
 
     /**
@@ -71,19 +71,19 @@ that show the label with its description; `columns` (1-4) splits the column and 
     }
 </script>
 
-<FormField {label} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} {description} {info} error={field.error} {columns} {horizontal} {required} {showIf} class={className}>
     <RadioGroup
         id={field.id}
         value={current}
         onValueChange={change}
         name={field.name}
         disabled={field.disabled}
-        orientation={layout === 'row' ? 'horizontal' : layout === 'column' && columns === 1 ? 'vertical' : undefined}
+        orientation={layout === 'row' ? 'horizontal' : layout === 'column' && itemColumns === 1 ? 'vertical' : undefined}
         aria-label={label}
         aria-invalid={field.error ? true : undefined}
         class="form-choices"
         data-layout={layout}
-        data-columns={layout === 'row' ? undefined : columns}
+        data-columns={layout === 'row' ? undefined : itemColumns}
     >
         {#each options as option (option.value)}
             {@const optionId = `${field.id}-${toIdFragment(option.value)}`}

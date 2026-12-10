@@ -4,7 +4,7 @@ TimeElement — a time of day on the TimePicker (an hour column and a minute col
 `H:i` string, `''` when empty; `minuteStep` sets the minutes offered.
 
 ```svelte
-<TimeElement name="opens_at" label={t('shop.fields.opensAt')} minuteStep={15} span="quarter" />
+<TimeElement name="opens_at" label={t('shop.fields.opensAt')} minuteStep={15} />
 ```
 -->
 <script lang="ts">
@@ -31,7 +31,7 @@ TimeElement — a time of day on the TimePicker (an hour column and a minute col
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, minuteStep = 5, placeholder }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, minuteStep = 5, placeholder }: Props = $props();
 
     /**
      * define injection
@@ -42,7 +42,7 @@ TimeElement — a time of day on the TimePicker (an hour column and a minute col
     );
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <TimePicker
         id={field.id}
         bind:value={() => field.value ?? '', (next) => (field.value = next ?? '')}

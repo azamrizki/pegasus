@@ -77,7 +77,7 @@ on the server with `App\Rules\PendingUploadRule` and save it with `UploadService
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -323,7 +323,7 @@ on the server with `App\Rules\PendingUploadRule` and save it with `UploadService
     }
 </script>
 
-<FormField {label} labelFor={field.id} description={hint} {info} error={field.error ?? notice ?? undefined} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} description={hint} {info} error={field.error ?? notice ?? undefined} {columns} {horizontal} {required} {showIf} class={className}>
     <div class="form-file" data-disabled={field.disabled ? '' : undefined}>
         <input
             bind:this={input}

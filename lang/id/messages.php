@@ -538,6 +538,7 @@ return [
         'minutes' => 'Menit',
         'clear' => 'Hapus',
         'noResults' => 'Tidak ada hasil.',
+        'search' => 'Cari…',
         'errorCount' => '{count} kesalahan',
         'list' => [
             'add' => 'Tambah item',

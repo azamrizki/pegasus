@@ -1,36 +1,58 @@
 /**
- * AppForm (components/form): the 12-column grid of the elements (one column below md), their spans, the sections and
- * the Save / Cancel row. Element-specific rules live in the other files of this folder.
+ * AppForm (components/form): the 12-column grid of the elements, their spans, the sections and the Save / Cancel row.
+ * Element-specific rules live in the other files of this folder.
+ *
+ * Elements size themselves with Vueform's `columns` (core/columns.ts): `data-col` lists what is set, the sizes are
+ * CSS variables. Every grid body (the form, a section, an object, a list row, a tab, a step) is also a size
+ * container for the system columns (`auto`), which follow the grid a field sits in, not the viewport.
  */
 .app-form {
     @apply grid grid-cols-1 gap-5;
 
     &[data-layout='grid'] {
-        @apply md:grid-cols-12;
+        @apply @container grid-cols-12;
 
         > *,
         .form-section-body > * {
-            @apply md:col-span-12;
+            @apply col-span-12;
         }
 
         .form-section-body {
-            @apply grid grid-cols-1 gap-5 md:grid-cols-12;
+            @apply @container grid grid-cols-12 gap-5;
         }
 
-        [data-span='half'] {
-            @apply md:col-span-6;
+        /**
+         * System columns (`columns="auto"`, Helios' columnState): one field per row in a narrow grid, then 2, 3, 4, 6
+         * and 12 per row as the grid widens, so a field stays around 16-20rem wide instead of stretching across an
+         * ultra-wide screen. Container queries: they follow the grid the field sits in, not the viewport.
+         */
+        [data-col~='auto'] {
+            @apply @xl:col-span-6 @4xl:col-span-4 @6xl:col-span-3 @min-[96rem]:col-span-2 @min-[192rem]:col-span-1;
         }
 
-        [data-span='third'] {
-            @apply md:col-span-4;
+        /** Vueform `columns` (core/columns.ts): the container size per viewport breakpoint, read from --col-c* */
+        [data-col~='c'] {
+            @apply col-span-(--col-c);
         }
 
-        [data-span='two-thirds'] {
-            @apply md:col-span-8;
+        [data-col~='c-sm'] {
+            @apply sm:col-span-(--col-c-sm);
         }
 
-        [data-span='quarter'] {
-            @apply md:col-span-3;
+        [data-col~='c-md'] {
+            @apply md:col-span-(--col-c-md);
+        }
+
+        [data-col~='c-lg'] {
+            @apply lg:col-span-(--col-c-lg);
+        }
+
+        [data-col~='c-xl'] {
+            @apply xl:col-span-(--col-c-xl);
+        }
+
+        [data-col~='c-2xl'] {
+            @apply 2xl:col-span-(--col-c-2xl);
         }
     }
 
@@ -41,6 +63,116 @@
 
 .form-field {
     @apply min-w-0;
+
+    /**
+     * Vueform `columns` with `label` / `wrapper` below 12: the field is a 12-column grid, the label takes --col-l*
+     * (beside the control when below 12, aligned with it through --col-lh*) and the rest (--col-i*) holds the
+     * control, --col-w* wide, with the description and error under it.
+     */
+    &[data-col~='grid'] {
+        @apply grid grid-cols-12 gap-x-3 gap-y-1.5;
+
+        > .form-field-label,
+        > .form-field-inner {
+            @apply col-span-12;
+        }
+
+        > .form-field-label {
+            @apply flex items-center;
+        }
+
+        > .form-field-inner {
+            @apply grid grid-cols-12 content-start gap-y-1.5;
+
+            > * {
+                @apply col-span-12;
+            }
+        }
+    }
+
+    &[data-col~='l'] {
+        > .form-field-label {
+            @apply col-span-(--col-l) min-h-(--col-lh);
+        }
+
+        > .form-field-inner {
+            @apply col-span-(--col-i);
+        }
+    }
+
+    &[data-col~='l-sm'] {
+        > .form-field-label {
+            @apply sm:col-span-(--col-l-sm) sm:min-h-(--col-lh-sm);
+        }
+
+        > .form-field-inner {
+            @apply sm:col-span-(--col-i-sm);
+        }
+    }
+
+    &[data-col~='l-md'] {
+        > .form-field-label {
+            @apply md:col-span-(--col-l-md) md:min-h-(--col-lh-md);
+        }
+
+        > .form-field-inner {
+            @apply md:col-span-(--col-i-md);
+        }
+    }
+
+    &[data-col~='l-lg'] {
+        > .form-field-label {
+            @apply lg:col-span-(--col-l-lg) lg:min-h-(--col-lh-lg);
+        }
+
+        > .form-field-inner {
+            @apply lg:col-span-(--col-i-lg);
+        }
+    }
+
+    &[data-col~='l-xl'] {
+        > .form-field-label {
+            @apply xl:col-span-(--col-l-xl) xl:min-h-(--col-lh-xl);
+        }
+
+        > .form-field-inner {
+            @apply xl:col-span-(--col-i-xl);
+        }
+    }
+
+    &[data-col~='l-2xl'] {
+        > .form-field-label {
+            @apply 2xl:col-span-(--col-l-2xl) 2xl:min-h-(--col-lh-2xl);
+        }
+
+        > .form-field-inner {
+            @apply 2xl:col-span-(--col-i-2xl);
+        }
+    }
+
+    &[data-col~='w'] > .form-field-inner > .form-field-control {
+        @apply col-span-(--col-w);
+    }
+
+    &[data-col~='w-sm'] > .form-field-inner > .form-field-control {
+        @apply sm:col-span-(--col-w-sm);
+    }
+
+    &[data-col~='w-md'] > .form-field-inner > .form-field-control {
+        @apply md:col-span-(--col-w-md);
+    }
+
+    &[data-col~='w-lg'] > .form-field-inner > .form-field-control {
+        @apply lg:col-span-(--col-w-lg);
+    }
+
+    &[data-col~='w-xl'] > .form-field-inner > .form-field-control {
+        @apply xl:col-span-(--col-w-xl);
+    }
+
+    &[data-col~='w-2xl'] > .form-field-inner > .form-field-control {
+        @apply 2xl:col-span-(--col-w-2xl);
+    }
 
     .form-field-required {
         @apply ml-0.5 text-destructive;

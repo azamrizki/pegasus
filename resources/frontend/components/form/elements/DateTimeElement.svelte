@@ -5,7 +5,7 @@ with the seconds always `00`, `''` while no date is chosen; a time picked before
 a time takes `00:00`.
 
 ```svelte
-<DateTimeElement name="published_at" label={t('post.fields.publishedAt')} minuteStep={15} span="half" />
+<DateTimeElement name="published_at" label={t('post.fields.publishedAt')} minuteStep={15} />
 ```
 -->
 <script lang="ts">
@@ -38,7 +38,7 @@ a time takes `00:00`.
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, min, max, minuteStep = 5, placeholder }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, min, max, minuteStep = 5, placeholder }: Props = $props();
 
     /**
      * define initialization
@@ -84,7 +84,7 @@ a time takes `00:00`.
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <div class="form-date-time">
         <DatePicker id={field.id} value={date} {min} {max} placeholder={placeholder ?? t('form.pickDate')} disabled={field.disabled} invalid={!!field.error} onValueChange={changeDate} />
         <TimePicker id="{field.id}-time" value={time} {minuteStep} disabled={field.disabled} invalid={!!field.error} class="form-date-time-time" onValueChange={changeTime} />

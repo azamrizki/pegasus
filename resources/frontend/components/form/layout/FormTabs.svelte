@@ -9,8 +9,8 @@ first tab with errors opens. The tab bar fills in once the tabs registered (afte
 <AppForm {form}>
     <FormTabs>
         <FormTab value="account" label={t('operator.tabs.account')} fields={['username', 'email']}>
-            <TextElement name="username" span="half" />
-            <TextElement name="email" type="email" span="half" />
+            <TextElement name="username" />
+            <TextElement name="email" type="email" />
         </FormTab>
         <FormTab value="address" label={t('operator.tabs.address')} icon="map" fields={['address']}>
             <ObjectElement name="address">...</ObjectElement>

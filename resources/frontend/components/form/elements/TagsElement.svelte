@@ -1,7 +1,7 @@
 <!--
 @component
-TagsElement — free-text tags as chips: type a tag and press Enter or a comma (or leave the field) to add it; pasting
-`a, b, c` adds each. Tags are trimmed (and lowercased with `lowercase`), duplicates and blanks are skipped, `max`
+TagsElement — free-text tags as chips: type a tag and press Enter or a separator (a comma by default; `separators`
+changes them, `[',', ' ', ';']` for IP lists) or leave the field to add it; pasting `a, b, c` adds each. Tags are trimmed (and lowercased with `lowercase`), duplicates and blanks are skipped, `max`
 caps the count; Backspace in the empty input removes the last chip. `suggestions` are offered in a list while
 typing. The value is the tags (a string array).
 
@@ -32,12 +32,14 @@ typing. The value is the tags (a string array).
         max?: number;
         /** store every tag in lower case */
         lowercase?: boolean;
+        /** keys that end a tag (besides Enter); a pasted text is split on them and on new lines */
+        separators?: string[];
     }
 
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, suggestions = [], placeholder, max, lowercase = false }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, suggestions = [], placeholder, max, lowercase = false, separators = [','] }: Props = $props();
 
     /**
      * define injection
@@ -92,7 +94,7 @@ typing. The value is the tags (a string array).
      * add the typed tags (comma or line separated) and empty the input; tells whether a tag was added
      */
     function commit(): boolean {
-        const entries = draft.split(/[,\n]+/);
+        const entries = [...separators, '\n'].reduce<string[]>((parts, separator) => parts.flatMap((part) => part.split(separator)), [draft]);
         draft = '';
         return store(clean([...tags, ...entries]));
     }
@@ -117,7 +119,7 @@ typing. The value is the tags (a string array).
             return;
         }
         const highlighted = event.currentTarget.hasAttribute('aria-activedescendant');
-        if (event.key === ',' || (event.key === 'Enter' && !highlighted && draft.trim() !== '')) {
+        if (separators.includes(event.key) || (event.key === 'Enter' && !highlighted && draft.trim() !== '')) {
             event.preventDefault();
             commit();
         }
@@ -131,7 +133,7 @@ typing. The value is the tags (a string array).
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <Combobox
         multiple
         id={field.id}

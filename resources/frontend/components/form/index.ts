@@ -1,6 +1,14 @@
 /**
  * define export
  */
+export type {
+    ColumnBreakpoint,
+    ColumnParts,
+    ColumnSizes,
+    ColumnsByBreakpoint,
+    ColumnsByPart,
+    ElementColumns,
+} from './core/columns';
 export type { AnyForm, PrecognitiveMode } from './core/context.svelte';
 export type { FieldBinding } from './core/useField.svelte';
 export type { EditorTool, EditorToolbarOption } from './elements/editor/types';
@@ -9,7 +17,6 @@ export type {
     ChoiceOption,
     ElementProps,
     ExistingFile,
-    FieldSpan,
     FormSelectOption,
     ModuleOption,
     PermissionItem,
@@ -42,10 +49,12 @@ export { default as DateTimeElement } from './elements/DateTimeElement.svelte';
 export { default as EditorElement } from './elements/EditorElement.svelte';
 export { default as FileElement } from './elements/FileElement.svelte';
 export { default as HiddenElement } from './elements/HiddenElement.svelte';
+export { default as IconElement } from './elements/IconElement.svelte';
 export { default as MultiSelectElement } from './elements/MultiSelectElement.svelte';
 export { default as NumberElement } from './elements/NumberElement.svelte';
 export { default as OtpElement } from './elements/OtpElement.svelte';
 export { default as PasswordElement } from './elements/PasswordElement.svelte';
+export { default as PermissionMatrixElement } from './elements/PermissionMatrixElement.svelte';
 export { default as PinElement } from './elements/PinElement.svelte';
 export { default as RadioGroupElement } from './elements/RadioGroupElement.svelte';
 export { default as SelectElement } from './elements/SelectElement.svelte';

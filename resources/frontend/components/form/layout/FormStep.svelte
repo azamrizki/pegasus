@@ -6,7 +6,7 @@ rule keys Next checks (see FormSteps).
 
 ```svelte
 <FormStep title={t('operator.steps.account')} fields={['username', 'email']}>
-    <TextElement name="username" span="half" required />
+    <TextElement name="username" required />
 </FormStep>
 ```
 -->

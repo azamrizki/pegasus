@@ -42,7 +42,7 @@ starts a new range, the second one ends it and closes; closing after one day kee
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, endName, min, max, placeholder }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, endName, min, max, placeholder }: Props = $props();
 
     /**
      * define initialization
@@ -152,7 +152,7 @@ starts a new range, the second one ends it and closes; closing after one day kee
     }
 </script>
 
-<FormField {label} labelFor={start.id} {description} {info} {error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={start.id} {description} {info} {error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <Popover bind:open onOpenChange={openChange}>
         <PopoverTrigger>
             {#snippet child({ props })}

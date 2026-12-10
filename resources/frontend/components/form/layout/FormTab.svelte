@@ -6,7 +6,7 @@ the tab (see FormTabs).
 
 ```svelte
 <FormTab value="security" label={t('operator.tabs.security')} fields={['password', 'roles']}>
-    <TextElement name="password" span="half" />
+    <TextElement name="password" />
 </FormTab>
 ```
 -->

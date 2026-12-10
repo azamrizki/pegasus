@@ -43,7 +43,7 @@ value starts at `min` (`[min, max]` for a range). `showValue` prints the current
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -83,7 +83,7 @@ value starts at `min` (`[min, max]` for a range). `showValue` prints the current
     }
 </script>
 
-<FormField {label} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className ? `form-slider ${className}` : 'form-slider'}>
+<FormField {label} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className ? `form-slider ${className}` : 'form-slider'}>
     {#if showValue}
         <output class="form-slider-value" for={field.id} data-labelled={label ? '' : undefined}>{printed}</output>
     {/if}

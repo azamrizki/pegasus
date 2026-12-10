@@ -49,7 +49,7 @@ only; the server renders the frame and the toolbar. Clean the HTML on the server
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -171,7 +171,7 @@ only; the server renders the frame and the toolbar. Clean the HTML on the server
     }
 </script>
 
-<FormField {label} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} {description} {info} error={field.error} {columns} {horizontal} {required} {showIf} class={className}>
     <div
         class="form-editor"
         data-disabled={field.disabled ? '' : undefined}

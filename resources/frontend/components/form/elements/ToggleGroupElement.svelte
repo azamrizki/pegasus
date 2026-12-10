@@ -42,7 +42,7 @@ ToggleGroupElement — a bar of toggle buttons, one per option. Single (default)
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -86,7 +86,7 @@ ToggleGroupElement — a bar of toggle buttons, one per option. Single (default)
     {/each}
 {/snippet}
 
-<FormField {label} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     {#if multiple}
         <ToggleGroup
             type="multiple"

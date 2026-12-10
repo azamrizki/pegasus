@@ -1,4 +1,9 @@
 /**
+ * define import
+ */
+import type { ElementColumns } from './core/columns';
+
+/**
  * define types
  */
 
@@ -24,9 +29,6 @@ export interface FormSelectOption {
     label: string;
 }
 
-/** columns a field takes in the AppForm grid (12 columns on md+, one below) */
-export type FieldSpan = 'full' | 'half' | 'third' | 'two-thirds' | 'quarter';
-
 /**
  * The props every form element shares. `name` is a dot path into the useForm() data (`email`, `address.city`); inside
  * an ObjectElement or a ListElement row it is relative to that prefix.
@@ -38,7 +40,11 @@ export interface ElementProps {
     description?: string;
     /** shown in a tooltip next to the label */
     info?: string;
-    span?: FieldSpan;
+    /**
+     * Vueform columns: `6`, `{ container: 6, label: 3 }`, `{ default: 12, md: 6 }`, ... (core/columns.ts); without
+     * it the compact elements take the system columns (`'auto'`) and the others the whole row
+     */
+    columns?: ElementColumns;
     /** the label beside the control instead of above it */
     horizontal?: boolean;
     /** marks the label with `*`; the server still decides */

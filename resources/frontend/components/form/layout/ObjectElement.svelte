@@ -8,10 +8,10 @@ created as `{}` when the data has none yet. An error on the object key itself sh
 <AppForm {form}>
     <ObjectElement name="address" label={t('operator.fields.address')}>
         <TextElement name="street" label={t('operator.fields.street')} />
-        <TextElement name="city" label={t('operator.fields.city')} span="half" />
+        <TextElement name="city" label={t('operator.fields.city')} />
         <ObjectElement name="geo">
-            <TextElement name="lat" span="half" />
-            <TextElement name="lng" span="half" />
+            <TextElement name="lat" />
+            <TextElement name="lng" />
         </ObjectElement>
     </ObjectElement>
 </AppForm>
@@ -22,9 +22,10 @@ created as `{}` when the data has none yet. An error on the object key itself sh
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { FieldSpan } from '../types';
+    import type { ElementColumns } from '../core/columns';
 
     import { untrack } from 'svelte';
+    import { columnsLayout } from '../core/columns';
     import { getFormContext, getNamePrefix, setNamePrefixContext } from '../core/context.svelte';
     import { getPath, joinName, setPath } from '../core/path';
 
@@ -38,7 +39,8 @@ created as `{}` when the data has none yet. An error on the object key itself sh
         name: string;
         label?: string;
         description?: string;
-        span?: FieldSpan;
+        /** Vueform columns of the block in the form grid (the container part); the whole row by default */
+        columns?: ElementColumns;
         /** a line above the object */
         separated?: boolean;
         class?: string;
@@ -48,12 +50,13 @@ created as `{}` when the data has none yet. An error on the object key itself sh
     /**
      * define props
      */
-    let { name, label, description, span = 'full', separated = false, class: className, children }: Props = $props();
+    let { name, label, description, columns, separated = false, class: className, children }: Props = $props();
 
     /**
      * define injection
      */
     const form = getFormContext();
+    const layout = $derived(columnsLayout([form.columns, columns], { auto: false, hasLabel: false, inner: false }));
     const outer = getNamePrefix();
     const prefix = $derived(joinName(outer?.(), name));
     setNamePrefixContext(() => prefix);
@@ -72,7 +75,8 @@ created as `{}` when the data has none yet. An error on the object key itself sh
 
 </script>
 
-<section class={['form-object', className]} data-span={span} data-separated={separated ? '' : undefined} data-invalid={error ? '' : undefined}>
+<section class={['form-object', className]} data-col={layout.tokens || undefined}
+    style={layout.style || undefined} data-separated={separated ? '' : undefined} data-invalid={error ? '' : undefined}>
     {#if label || description || error}
         <header class="form-object-header">
             {#if label}<h3 class="form-object-title">{label}</h3>{/if}

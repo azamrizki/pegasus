@@ -538,6 +538,7 @@ return [
         'minutes' => 'Minutes',
         'clear' => 'Clear',
         'noResults' => 'No results found.',
+        'search' => 'Search…',
         'errorCount' => '1 error | {count} errors',
         'list' => [
             'add' => 'Add item',

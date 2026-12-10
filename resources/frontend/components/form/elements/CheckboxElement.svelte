@@ -28,7 +28,7 @@ nothing here.
     /**
      * define props
      */
-    let { name, label, description, info, span, required, disabled = false, showIf, class: className }: Props = $props();
+    let { name, label, description, info, columns, required, disabled = false, showIf, class: className }: Props = $props();
 
     /**
      * define injection
@@ -47,7 +47,7 @@ nothing here.
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} horizontal {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto horizontal {required} {showIf} class={className}>
     <Checkbox
         id={field.id}
         name={field.name}

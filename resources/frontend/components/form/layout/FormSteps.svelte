@@ -14,8 +14,8 @@ goes to the next step instead of submitting. After a submit the server rejected,
 <AppForm {form} actions={null}>
     <FormSteps submitLabel={t('operator.create')}>
         <FormStep title={t('operator.steps.account')} fields={['username', 'email']}>
-            <TextElement name="username" span="half" required />
-            <TextElement name="email" type="email" span="half" />
+            <TextElement name="username" required />
+            <TextElement name="email" type="email" />
         </FormStep>
         <FormStep title={t('operator.steps.roles')} description={t('operator.steps.rolesHint')} fields={['roles']}>
             ...

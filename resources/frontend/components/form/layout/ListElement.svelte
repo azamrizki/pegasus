@@ -12,8 +12,8 @@ are created during the render when the list is empty.
 ```svelte
 <ListElement name="contacts" label={t('operator.fields.contacts')} newItem={() => ({ type: 'email', value: '' })} min={1} max={5} sortable initial={1}>
     {#snippet item({ index })}
-        <SelectElement name="type" options={types} span="third" />
-        <TextElement name="value" label={t('operator.fields.contact', { number: index + 1 })} span="two-thirds" />
+        <SelectElement name="type" options={types} />
+        <TextElement name="value" label={t('operator.fields.contact', { number: index + 1 })} />
     {/snippet}
 </ListElement>
 ```
@@ -23,10 +23,11 @@ are created during the render when the list is empty.
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { FieldSpan } from '../types';
+    import type { ElementColumns } from '../core/columns';
 
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
+    import { columnsLayout } from '../core/columns';
     import { getFormContext, getNamePrefix } from '../core/context.svelte';
     import { joinName, setPath } from '../core/path';
 
@@ -52,7 +53,8 @@ are created during the render when the list is empty.
         name: string;
         label?: string;
         description?: string;
-        span?: FieldSpan;
+        /** Vueform columns of the block in the form grid (the container part); the whole row by default */
+        columns?: ElementColumns;
         /** marks the label with `*`; the server still decides */
         required?: boolean;
         /** the value of a new row; `{}` by default */
@@ -80,7 +82,7 @@ are created during the render when the list is empty.
         name,
         label,
         description,
-        span = 'full',
+        columns,
         required = false,
         newItem = () => ({}),
         min = 0,
@@ -103,6 +105,7 @@ are created during the render when the list is empty.
      * define injection
      */
     const form = getFormContext();
+    const layout = $derived(columnsLayout([form.columns, columns], { auto: false, hasLabel: false, inner: false }));
     const outer = getNamePrefix();
 
     /**
@@ -243,7 +246,8 @@ are created during the render when the list is empty.
     }
 </script>
 
-<section class={['form-list', className]} data-span={span} data-invalid={error ? '' : undefined} aria-labelledby={label ? `${id}-label` : undefined}>
+<section class={['form-list', className]} data-col={layout.tokens || undefined}
+    style={layout.style || undefined} data-invalid={error ? '' : undefined} aria-labelledby={label ? `${id}-label` : undefined}>
     {#if label || description}
         <header class="form-list-header">
             {#if label}

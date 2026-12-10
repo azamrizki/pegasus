@@ -5,7 +5,7 @@ The value is a number, or `null` when empty. ArrowUp / ArrowDown step it; on blu
 rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suffix` are text inside the field.
 
 ```svelte
-<NumberElement name="quantity" label={t('order.fields.quantity')} min={1} max={99} span="third" required />
+<NumberElement name="quantity" label={t('order.fields.quantity')} min={1} max={99} required />
 <NumberElement name="price" min={0} step={0.5} decimals={2} prefix="Rp" />
 ```
 -->
@@ -49,7 +49,7 @@ rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suf
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -209,7 +209,7 @@ rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suf
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <InputGroup class="form-number" data-disabled={field.disabled ? '' : undefined}>
         <InputGroupAddon align="inline-start">
             <InputGroupButton

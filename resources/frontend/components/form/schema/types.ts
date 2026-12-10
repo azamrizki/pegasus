@@ -11,10 +11,12 @@ import type DateTimeElement from '../elements/DateTimeElement.svelte';
 import type EditorElement from '../elements/EditorElement.svelte';
 import type FileElement from '../elements/FileElement.svelte';
 import type HiddenElement from '../elements/HiddenElement.svelte';
+import type IconElement from '../elements/IconElement.svelte';
 import type MultiSelectElement from '../elements/MultiSelectElement.svelte';
 import type NumberElement from '../elements/NumberElement.svelte';
 import type OtpElement from '../elements/OtpElement.svelte';
 import type PasswordElement from '../elements/PasswordElement.svelte';
+import type PermissionMatrixElement from '../elements/PermissionMatrixElement.svelte';
 import type PinElement from '../elements/PinElement.svelte';
 import type RadioGroupElement from '../elements/RadioGroupElement.svelte';
 import type SelectElement from '../elements/SelectElement.svelte';
@@ -65,10 +67,12 @@ export interface FormSchemaElements {
     otp: ComponentProps<typeof OtpElement>;
     file: ComponentProps<typeof FileElement>;
     hidden: ComponentProps<typeof HiddenElement>;
+    icon: ComponentProps<typeof IconElement>;
+    permissionmatrix: ComponentProps<typeof PermissionMatrixElement>;
     static: Plain<ComponentProps<typeof StaticElement>>;
 }
 
-/** one field of a schema: `{ type: 'text', name: 'email', label: 'Email', span: 'half' }` */
+/** one field of a schema: `{ type: 'text', name: 'email', label: 'Email' }` */
 export type FormSchemaField = {
     [K in keyof FormSchemaElements]: { type: K } & FormSchemaElements[K];
 }[keyof FormSchemaElements];

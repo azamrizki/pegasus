@@ -36,7 +36,7 @@ the other options are disabled. The value is the chosen options' `value`s (a str
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, options, placeholder, emptyText, max }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, options, placeholder, emptyText, max }: Props = $props();
 
     /**
      * define initialization
@@ -79,7 +79,7 @@ the other options are disabled. The value is the chosen options' `value`s (a str
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <Combobox
         multiple
         id={field.id}

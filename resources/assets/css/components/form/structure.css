@@ -1,17 +1,18 @@
 /**
  * AppForm structure (components/form/layout): ObjectElement, ListElement, FormTabs / FormTab and FormSteps /
- * FormStep. Their bodies keep the 12-column grid of `.app-form[data-layout='grid']` for the elements inside; the
- * wrapper selector is in :where() so the `data-span` rules of base.css still win.
+ * FormStep. Their bodies keep the 12-column grid of `.app-form[data-layout='grid']` for the elements inside, each a
+ * size container of its own (see base.css); the wrapper selector is in :where() so the `data-col` rules of base.css
+ * still win.
  */
 :where(.app-form[data-layout='grid']) {
     .form-object-body,
     .form-list-row-body,
     .form-tab,
     .form-step {
-        @apply grid grid-cols-1 gap-5 md:grid-cols-12;
+        @apply @container grid grid-cols-12 gap-5;
 
         > * {
-            @apply md:col-span-12;
+            @apply col-span-12;
         }
     }
 }

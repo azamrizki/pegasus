@@ -40,7 +40,7 @@ height it starts from. `maxlength` with `counter` shows the characters used.
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -76,7 +76,7 @@ height it starts from. `maxlength` with `counter` shows the characters used.
     }
 </script>
 
-<FormField {label} labelFor={field.id} description={hint} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} description={hint} {info} error={field.error} {columns} {horizontal} {required} {showIf} class={className}>
     <Textarea
         {@attach focusOnMount}
         id={field.id}

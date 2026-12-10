@@ -4,7 +4,7 @@ DateElement — a date field on the DatePicker (Popover + Calendar). The value i
 `min` / `max` take the same form. Picking the chosen day again clears it.
 
 ```svelte
-<DateElement name="birth_date" label={t('operator.fields.birthDate')} max="2010-12-31" span="half" />
+<DateElement name="birth_date" label={t('operator.fields.birthDate')} max="2010-12-31" />
 ```
 -->
 <script lang="ts">
@@ -34,7 +34,7 @@ DateElement — a date field on the DatePicker (Popover + Calendar). The value i
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, min, max, placeholder }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, min, max, placeholder }: Props = $props();
 
     /**
      * define initialization
@@ -50,7 +50,7 @@ DateElement — a date field on the DatePicker (Popover + Calendar). The value i
     );
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <DatePicker
         id={field.id}
         bind:value={() => field.value ?? '', (next) => (field.value = String(next ?? ''))}

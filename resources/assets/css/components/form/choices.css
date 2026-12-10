@@ -1,6 +1,7 @@
 /**
  * Form elements (components/form/elements): number stepper, textarea, select trigger, the option lists of the checkbox
- * and radio groups (column, row and card layouts), the toggle group, the slider value and static content.
+ * and radio groups (column, row and card layouts, headings, search box), the icon preview, the toggle group, the slider
+ * value and static content.
  */
 
 /** NumberElement: the value lines up in figures */
@@ -75,6 +76,58 @@
     }
 }
 
+/** CheckboxGroupElement: group headings, and with `searchable` a bordered box with a search input and a scrolling list */
+.form-choices-box {
+    @apply flex flex-col gap-3;
+
+    .form-choices-heading {
+        @apply col-span-full basis-full font-mono text-xs font-medium text-muted-foreground;
+
+        &:not(:first-child) {
+            @apply pt-1;
+        }
+    }
+
+    .form-choices-empty {
+        @apply py-4 text-center text-sm text-muted-foreground;
+    }
+
+    &[data-searchable] {
+        @apply rounded-md border p-3;
+
+        &[data-invalid] {
+            @apply border-destructive;
+        }
+
+        .form-choices {
+            @apply max-h-72 overflow-y-auto pr-1;
+        }
+
+        .form-choices-search {
+            @apply relative;
+
+            input {
+                @apply pl-8;
+            }
+        }
+
+        .form-choices-search-icon {
+            @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
+        }
+    }
+}
+
+/** IconElement: the preview of the typed icon in front of the input */
+.form-icon .form-icon-preview {
+    &[data-tone='primary'] {
+        @apply text-primary;
+    }
+
+    &[data-tone='destructive'] {
+        @apply text-destructive;
+    }
+}
+
 /** ToggleGroupElement: the bar wraps on narrow screens */
 .form-toggle-group {
     @apply flex-wrap;
@@ -93,7 +146,11 @@
     }
 }
 
-/** StaticElement: read-only content in the field's text style */
+/** StaticElement: read-only content in the field's text style, or a read-only input (`value`) */
 .form-static {
     @apply text-sm wrap-break-word;
+}
+
+.form-static-input {
+    @apply bg-muted/50 text-muted-foreground;
 }

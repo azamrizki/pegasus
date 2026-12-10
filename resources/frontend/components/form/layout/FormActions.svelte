@@ -7,12 +7,14 @@ form is sent, Cancel as a link or a callback, and the Ctrl+S tip.
     /**
      * define import
      */
+    import type { IconName } from '@/frontend/components/ui/icon';
     import type { AnyForm } from '../core/context.svelte';
 
     import { router } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import { Button } from '@/frontend/components/ui/button';
+    import { Icon } from '@/frontend/components/ui/icon';
     import { Kbd } from '@/frontend/components/ui/kbd';
     import { Spinner } from '@/frontend/components/ui/spinner';
 
@@ -24,6 +26,8 @@ form is sent, Cancel as a link or a callback, and the Ctrl+S tip.
         /** an element still works (an upload in flight): Save waits */
         busy?: boolean;
         submitLabel?: string;
+        /** icon in front of the submit label (replaced by the spinner while sending) */
+        submitIcon?: IconName;
         cancelHref?: string;
         oncancel?: () => void;
         saveShortcut?: boolean;
@@ -32,7 +36,7 @@ form is sent, Cancel as a link or a callback, and the Ctrl+S tip.
     /**
      * define props
      */
-    let { form, busy = false, submitLabel, cancelHref, oncancel, saveShortcut = false }: Props = $props();
+    let { form, busy = false, submitLabel, submitIcon, cancelHref, oncancel, saveShortcut = false }: Props = $props();
 
     /**
      * define initialization
@@ -57,6 +61,8 @@ form is sent, Cancel as a link or a callback, and the Ctrl+S tip.
     <Button type="submit" disabled={form.processing || busy}>
         {#if form.processing || busy}
             <Spinner />
+        {:else if submitIcon}
+            <Icon name={submitIcon} />
         {/if}
         {submitLabel ?? t('common.save')}
     </Button>

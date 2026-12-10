@@ -4,7 +4,7 @@ TextElement — a one-line text field: text, email, url, tel or search. `prefix`
 sit inside the field; `maxlength` with `counter` shows the characters left.
 
 ```svelte
-<TextElement name="email" type="email" label={t('operator.fields.email')} span="half" required />
+<TextElement name="email" type="email" label={t('operator.fields.email')} required />
 <TextElement name="website" type="url" prefix="https://" />
 ```
 -->
@@ -47,7 +47,7 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
         label,
         description,
         info,
-        span,
+        columns,
         horizontal,
         required,
         disabled = false,
@@ -103,7 +103,7 @@ sit inside the field; `maxlength` with `counter` shows the characters left.
     </InputGroupAddon>
 {/snippet}
 
-<FormField {label} labelFor={field.id} description={hint} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} description={hint} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <InputGroup class="form-text" data-disabled={field.disabled ? '' : undefined}>
         {#if prefix}{@render addon(prefix, 'inline-start')}{/if}
         <InputGroupInput

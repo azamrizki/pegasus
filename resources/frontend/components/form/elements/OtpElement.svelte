@@ -37,7 +37,7 @@ typed code (a string); a complete code is validated at once and handed to `onCom
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, length = 6, pattern = 'digits', separator = false, onComplete }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, length = 6, pattern = 'digits', separator = false, onComplete }: Props = $props();
 
     /**
      * define injection
@@ -68,7 +68,7 @@ typed code (a string); a complete code is validated at once and handed to `onCom
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <InputOTP
         id={field.id}
         bind:value={() => field.value ?? '', (next) => (field.value = next)}

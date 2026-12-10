@@ -29,7 +29,7 @@ a complete PIN is validated at once and handed to `onComplete`.
     /**
      * define props
      */
-    let { name, label, description, info, span, horizontal, required, disabled = false, showIf, class: className, onComplete }: Props = $props();
+    let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, onComplete }: Props = $props();
 
     /**
      * define injection
@@ -48,6 +48,6 @@ a complete PIN is validated at once and handed to `onComplete`.
     }
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {span} {horizontal} {required} {showIf} class={className}>
+<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
     <PinInput id={field.id} bind:value={() => field.value ?? '', (next) => (field.value = next)} invalid={!!field.error} disabled={field.disabled} onComplete={complete} />
 </FormField>
