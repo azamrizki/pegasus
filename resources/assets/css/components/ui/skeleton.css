@@ -1,8 +1,26 @@
 /**
- * Skeleton — shadcn/ui new-york-v4.
+ * Skeleton — shadcn/ui new-york-v4. It fades in after 300ms (`animate-skeleton`), so a load that finishes sooner
+ * never flashes the placeholder; the pulse runs underneath.
  */
+@theme {
+    --animate-skeleton:
+        skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite, skeleton-in 300ms ease-out 300ms backwards;
+
+    @keyframes skeleton-pulse {
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    @keyframes skeleton-in {
+        from {
+            opacity: 0;
+        }
+    }
+}
+
 @layer components {
     .ui-skeleton {
-        @apply animate-pulse rounded-md bg-accent;
+        @apply animate-skeleton rounded-md bg-accent motion-reduce:animate-none;
     }
 }

@@ -205,7 +205,8 @@ archive switch are elements too, in a FieldScope over `table.query`.
      *
      * The column header is drawn twice: a zero-height copy inside the body table sizes the columns, and the
      * visible header (in the sticky block, outside the side-scrolling body) takes those widths and follows the
-     * body's horizontal scroll. The skeleton only shows before the first page arrives; later loads dim the rows.
+     * body's horizontal scroll. The skeleton only shows before the first page arrives (after a short wait), and the
+     * rows body then fades in once; later loads swap the rows in place and dim them only when slow.
      * The search box is a TextElement in the toolbar's FieldScope (`scope`), so its input id is `<scope>-search`.
      */
     const id = $props.id();
@@ -582,8 +583,8 @@ archive switch are elements too, in a FieldScope over `table.query`.
                         <TableHeader class="data-table-sizer" aria-hidden="true">
                             {@render headRow(false)}
                         </TableHeader>
-                        <TableBody>
-                            {#if skeleton}
+                        {#if skeleton}
+                            <TableBody class="data-table-skeleton-rows">
                                 {#each skeletonRows as row (row)}
                                     <TableRow>
                                         {#if lead}
@@ -597,7 +598,9 @@ archive switch are elements too, in a FieldScope over `table.query`.
                                         {/if}
                                     </TableRow>
                                 {/each}
-                            {:else}
+                            </TableBody>
+                        {:else}
+                            <TableBody class="data-table-rows">
                                 {#each table.rows as row, index (table.keyOf(row))}
                                     <TableRow data-state={table.isSelected(row) ? 'selected' : undefined}>
                                         {#if selectable}
@@ -625,8 +628,8 @@ archive switch are elements too, in a FieldScope over `table.query`.
                                         {/if}
                                     </TableRow>
                                 {/each}
-                            {/if}
-                        </TableBody>
+                            </TableBody>
+                        {/if}
                         {#if firstTotal >= 0 && !skeleton}
                             <TableFooter class="data-table-totals">
                                 <TableRow>

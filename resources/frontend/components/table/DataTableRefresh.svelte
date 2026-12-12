@@ -61,12 +61,12 @@ the seconds to the next reload with a thin bar; the clock waits while rows are s
         variant="outline"
         size="sm"
         class="data-table-refresh-now"
-        disabled={table.loading}
+        aria-busy={table.loading}
         onclick={table.reload}
         aria-label={t('table.reload')}
         title={table.refresh ? t('table.refreshIn', { seconds: table.refreshLeft }) : t('table.reload')}
     >
-        <Icon name="refresh-cw" class={[{ 'animate-spin': table.loading && table.loaded }]} />
+        <Icon name="refresh-cw" class={[{ 'data-table-refresh-spin': table.loading && table.loaded }]} />
         {#if table.refresh}
             <span class="data-table-refresh-count">{table.refreshLeft}s</span>
             <span class="data-table-refresh-bar" style:--progress="{progress}%"></span>
