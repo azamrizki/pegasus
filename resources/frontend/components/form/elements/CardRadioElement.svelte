@@ -3,11 +3,11 @@
 CardRadioElement — one choice out of a few, each option a selectable card with an optional icon, badge and description
 (plans, delivery methods, themes). The value is the chosen option's `value`, `''` while nothing is chosen. Radio group
 semantics: Tab enters the group, the arrow keys move and choose. `itemColumns` (1-4) sets the cards per row on md+.
-An option's `icon` is a registered icon name (`tabler:rocket`); an unknown name shows none.
+An option's `icon` is a registered icon name (`tabler:rocket`); an unknown name shows none. With
+`plans = [{ value: 'pro', label: 'Pro', description: '10 seats', icon: 'tabler:rocket', badge: 'Popular' }]`:
 
 ```svelte
 <CardRadioElement name="plan" label={t('billing.fields.plan')} options={plans} itemColumns={3} required />
-<!-- plans = [{ value: 'pro', label: 'Pro', description: '10 seats', icon: 'tabler:rocket', badge: 'Popular' }] -->
 ```
 -->
 <script lang="ts">

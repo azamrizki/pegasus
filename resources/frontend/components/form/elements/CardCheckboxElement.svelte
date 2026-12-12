@@ -4,11 +4,11 @@ CardCheckboxElement — several choices out of a few, each option a selectable c
 description (features, add-ons, channels). The value is the array of the checked options' values, in the order they
 were checked. `itemColumns` (1-4) sets the cards per row on md+. `max` disables the unchecked cards once that many are
 checked; `min` keeps the last checked cards from being unchecked once that many are checked (the server still
-validates both). An option's `icon` is a registered icon name (`tabler:mail`); an unknown name shows none.
+validates both). An option's `icon` is a registered icon name (`tabler:mail`); an unknown name shows none. With
+`channels = [{ value: 'mail', label: 'Email', description: 'Daily digest', icon: 'tabler:mail', badge: 'Beta' }]`:
 
 ```svelte
 <CardCheckboxElement name="channels" label={t('notification.fields.channels')} options={channels} itemColumns={2} max={2} />
-<!-- channels = [{ value: 'mail', label: 'Email', description: 'Daily digest', icon: 'tabler:mail', badge: 'Beta' }] -->
 ```
 -->
 <script lang="ts">
