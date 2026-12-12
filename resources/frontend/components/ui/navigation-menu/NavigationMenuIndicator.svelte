@@ -4,13 +4,13 @@
      */
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
-    import Portal from '@/frontend/components/core/Portal.svelte';
+    import { Portal } from '@/frontend/components/core';
 
-    import { observeResize } from './utils';
+    import { observeResize } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { getNavigationMenuContext } from './context';
+    import { getNavigationMenuContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

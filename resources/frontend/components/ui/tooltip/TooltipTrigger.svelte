@@ -9,7 +9,7 @@
     import { onMount } from 'svelte';
     import { createAttachmentKey } from 'svelte/attachments';
 
-    import { getTooltipContext } from './context';
+    import { getTooltipContext } from '@/frontend/lib/ui/tooltip/context';
 
     /**
      * define types

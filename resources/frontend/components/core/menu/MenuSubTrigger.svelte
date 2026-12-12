@@ -5,10 +5,10 @@
     import type { ComponentProps } from 'svelte';
 
     import { onDestroy } from 'svelte';
-    import { SUB_OPEN_KEYS, composeEventHandlers, whenMouse } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { SUB_OPEN_KEYS, composeEventHandlers, whenMouse } from '@/frontend/lib/core/composables/useMenu.svelte';
 
     import MenuItemImpl from './MenuItemImpl.svelte';
-    import { getMenuContentContext, getMenuContext, getMenuRootContext, getMenuSubContext } from './context';
+    import { getMenuContentContext, getMenuContext, getMenuRootContext, getMenuSubContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

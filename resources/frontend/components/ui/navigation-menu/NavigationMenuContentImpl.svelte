@@ -5,16 +5,16 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import type { NavigationMenuItemContext, NavigationMenuLayerHandlers } from './context';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import type { NavigationMenuItemContext, NavigationMenuLayerHandlers } from '@/frontend/lib/ui/navigation-menu/context';
 
-    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import { getTabbables } from '@/frontend/components/core/composables/useFocusScope.svelte';
+    import { dismissableLayer } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import { getTabbables } from '@/frontend/lib/core/composables/useFocusScope.svelte';
 
-    import { FocusGroup } from './focusGroup';
-    import { ROOT_CONTENT_DISMISS, focusFirst } from './utils';
+    import { FocusGroup } from '@/frontend/lib/ui/navigation-menu/focusGroup';
+    import { ROOT_CONTENT_DISMISS, focusFirst } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { getNavigationMenuContext, setFocusGroupContext } from './context';
+    import { getNavigationMenuContext, setFocusGroupContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

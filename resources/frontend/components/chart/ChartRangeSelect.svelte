@@ -11,7 +11,7 @@ chart-area-interactive and dashboard-01. Clicking the pressed item again keeps i
     /**
      * define import
      */
-    import type { ChartRange } from './types';
+    import type { ChartRange } from '@/frontend/types/components/chart';
 
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
 

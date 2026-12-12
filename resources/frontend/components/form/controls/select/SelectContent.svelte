@@ -4,15 +4,15 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/frontend/components/core/composables/usePopper.svelte';
-    import type { SelectPosition } from './types';
+    import type { PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/lib/core/composables/usePopper.svelte';
+    import type { SelectPosition } from '@/frontend/types/components/form/controls/select';
 
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
-    import Portal from '@/frontend/components/core/Portal.svelte';
+    import { Portal } from '@/frontend/components/core';
 
-    import { getSelectContext, setSelectContentContext } from './context';
+    import { getSelectContext, setSelectContentContext } from '@/frontend/lib/form/controls/select/context';
 
     import SelectContentImpl from './SelectContentImpl.svelte';
     import SelectScrollDownButton from './SelectScrollDownButton.svelte';

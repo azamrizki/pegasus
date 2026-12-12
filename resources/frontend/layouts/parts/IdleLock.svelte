@@ -11,7 +11,7 @@ is shared through localStorage, so working in one tab keeps the others unlocked.
     import { page, router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
 
-    import PinController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinController';
+    import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
     import { ACTIVITY_KEY, LOCKED_KEY, lockScreen } from '@/frontend/utils/lock';
 
     /**

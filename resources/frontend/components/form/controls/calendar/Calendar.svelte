@@ -17,15 +17,15 @@
         Labels,
         Matcher,
         Modifiers,
-    } from './types';
-    import type { MoveBy, MoveDir } from '@/frontend/components/core/composables/useCalendar.svelte';
+    } from '@/frontend/types/components/form/controls/calendar';
+    import type { MoveBy, MoveDir } from '@/frontend/lib/core/composables/useCalendar.svelte';
 
-    import { useCalendar } from '@/frontend/components/core/composables/useCalendar.svelte';
+    import { useCalendar } from '@/frontend/lib/core/composables/useCalendar.svelte';
     import { Icon } from '@/frontend/components/ui/icon';
 
     import CalendarDayButton from './CalendarDayButton.svelte';
 
-    import { addDays, DateLib } from './dateLib';
+    import { addDays, DateLib } from '@/frontend/lib/form/controls/calendar/dateLib';
 
     /**
      * define types

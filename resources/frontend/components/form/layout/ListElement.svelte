@@ -23,13 +23,13 @@ are created during the render when the list is empty.
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ElementColumns } from '../core/columns';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
 
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { columnsLayout } from '../core/columns';
-    import { getFormContext, getNamePrefix } from '../core/context.svelte';
-    import { joinName } from '../core/path';
+    import { columnsLayout } from '@/frontend/lib/form/core/columns';
+    import { getFormContext, getNamePrefix } from '@/frontend/lib/form/core/context.svelte';
+    import { joinName } from '@/frontend/lib/form/core/path';
 
     import { Button } from '@/frontend/components/ui/button';
     import { FieldError } from '@/frontend/components/form/controls/field';

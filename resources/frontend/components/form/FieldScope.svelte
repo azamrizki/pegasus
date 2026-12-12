@@ -24,11 +24,11 @@ for toolbars) or `stack` (one column).
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ElementColumns } from './core/columns';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
 
     import { untrack } from 'svelte';
 
-    import { FormContextState, setFormContext } from './core/context.svelte';
+    import { FormContextState, setFormContext } from '@/frontend/lib/form/core/context.svelte';
 
     /**
      * define types

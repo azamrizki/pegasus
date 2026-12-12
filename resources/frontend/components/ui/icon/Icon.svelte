@@ -3,9 +3,9 @@
      * define import
      */
     import type { SVGAttributes } from 'svelte/elements';
-    import type { IconName } from './icons';
+    import type { IconName } from '@/frontend/lib/ui/icon/icons';
 
-    import { icons } from './icons';
+    import { icons } from '@/frontend/lib/ui/icon/icons';
 
     /**
      * define types

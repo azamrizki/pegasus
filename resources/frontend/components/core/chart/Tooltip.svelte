@@ -2,14 +2,14 @@
     /**
      * define import
      */
-    import type { AnimationActive, AnimationEasing, AxisId, Coordinate, CursorProps, DefaultTooltipContentProps, SvgAttributes, TooltipContentProps, TooltipPayloadEntry } from './types';
+    import type { AnimationActive, AnimationEasing, AxisId, Coordinate, CursorProps, DefaultTooltipContentProps, SvgAttributes, TooltipContentProps, TooltipPayloadEntry } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy, untrack } from 'svelte';
 
-    import { prefersReducedMotion } from './animation.svelte';
-    import { getChartContext } from './context';
-    import { live } from './util';
+    import { prefersReducedMotion } from '@/frontend/lib/core/chart/animation.svelte';
+    import { getChartContext } from '@/frontend/lib/core/chart/context';
+    import { live } from '@/frontend/lib/core/chart/util';
 
     import Cursor from './Cursor.svelte';
     import DefaultTooltipContent from './DefaultTooltipContent.svelte';

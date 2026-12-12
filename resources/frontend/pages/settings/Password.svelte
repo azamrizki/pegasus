@@ -16,7 +16,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
+    import SettingsController from '@/frontend/wayfinder/actions/App/Http/Controllers/SettingsController';
     import { PageTitle } from '@/frontend/components/page';
     import { AppForm, PasswordElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';

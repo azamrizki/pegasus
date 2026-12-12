@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getPopoverContext } from './context';
+    import { getPopoverContext } from '@/frontend/lib/ui/popover/context';
 
     /**
      * define types

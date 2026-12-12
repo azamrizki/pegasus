@@ -3,10 +3,10 @@
  */
 import type { IconName } from '@/frontend/components/ui/icon';
 
-import ShowcaseBlockController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseBlockController';
-import ShowcaseController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseController';
-import ShowcaseFormController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseFormController';
-import ShowcaseTableController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseTableController';
+import ShowcaseBlockController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseBlockController';
+import ShowcaseController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseController';
+import ShowcaseFormController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseFormController';
+import ShowcaseTableController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseTableController';
 
 /**
  * define types

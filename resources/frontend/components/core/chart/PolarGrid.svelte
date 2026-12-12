@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { AxisId, SvgAttributes } from './types';
+    import type { AxisId, SvgAttributes } from '@/frontend/types/components/core/chart';
 
-    import { svgAttributesOf } from './polar';
-    import { getPolarContext } from './polarState.svelte';
-    import { polarToCartesian } from './util';
+    import { svgAttributesOf } from '@/frontend/lib/core/chart/polar';
+    import { getPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+    import { polarToCartesian } from '@/frontend/lib/core/chart/util';
 
     import ZIndexLayer from './ZIndexLayer.svelte';
 

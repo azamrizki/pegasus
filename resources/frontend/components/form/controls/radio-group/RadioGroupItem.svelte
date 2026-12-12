@@ -6,8 +6,8 @@
 
     import { untrack } from 'svelte';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
-    import { getRadioGroupContext } from './context';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
+    import { getRadioGroupContext } from '@/frontend/lib/form/controls/radio-group/context';
 
     /**
      * define types

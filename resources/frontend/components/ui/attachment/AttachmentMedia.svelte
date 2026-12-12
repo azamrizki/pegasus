@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { AttachmentMediaVariant } from './types';
+    import type { AttachmentMediaVariant } from '@/frontend/types/components/ui/attachment';
 
     /**
      * define types

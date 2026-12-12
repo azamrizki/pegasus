@@ -1,7 +1,12 @@
 /**
  * define export
  */
-export type { AttachmentMediaVariant, AttachmentOrientation, AttachmentSize, AttachmentState } from './types';
+export type {
+    AttachmentMediaVariant,
+    AttachmentOrientation,
+    AttachmentSize,
+    AttachmentState,
+} from '@/frontend/types/components/ui/attachment';
 
 export { default as Attachment } from './Attachment.svelte';
 export { default as AttachmentAction } from './AttachmentAction.svelte';

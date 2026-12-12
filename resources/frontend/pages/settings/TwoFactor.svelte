@@ -17,7 +17,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import TwoFactorSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorSettingsController';
+    import TwoFactorSettingsController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/TwoFactorSettingsController';
     import { PageTitle } from '@/frontend/components/page';
     import { AppForm, ButtonElement, FormActions, OtpElement, PasswordElement, StaticElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';

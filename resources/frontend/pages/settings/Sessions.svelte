@@ -17,7 +17,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
+    import SettingsController from '@/frontend/wayfinder/actions/App/Http/Controllers/SettingsController';
     import { PageTitle } from '@/frontend/components/page';
     import { AppForm, ButtonElement, FormActions, PasswordElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';

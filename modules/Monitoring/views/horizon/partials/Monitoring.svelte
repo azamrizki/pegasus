@@ -13,7 +13,7 @@
     import { requestJson } from './http';
 
     import { EmptyState } from '@/frontend/components/page';
-    import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
+    import HorizonController from '@/frontend/wayfinder/actions/Modules/Monitoring/Http/Controllers/HorizonController';
 
     /**
      * define initialization

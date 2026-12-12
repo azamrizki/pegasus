@@ -19,7 +19,7 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { StatTone, StatTrend } from './types';
+    import type { StatTone, StatTrend } from '@/frontend/types/components/page';
 
     import { useI18n } from '@/frontend/composables/useI18n';
 

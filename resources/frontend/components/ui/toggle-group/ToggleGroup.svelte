@@ -6,11 +6,11 @@
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
     import type { ToggleSize, ToggleVariant } from '@/frontend/components/ui/toggle';
-    import type { Orientation } from '@/frontend/components/core/composables/useRovingFocus.svelte';
+    import type { Orientation } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
 
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { useRovingFocus } from '@/frontend/components/core/composables/useRovingFocus.svelte';
-    import { setToggleGroupContext } from './context';
+    import { useRovingFocus } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
+    import { setToggleGroupContext } from '@/frontend/lib/ui/toggle-group/context';
 
     /**
      * define types

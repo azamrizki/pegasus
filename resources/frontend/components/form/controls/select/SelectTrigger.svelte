@@ -4,12 +4,12 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLButtonAttributes } from 'svelte/elements';
-    import type { SelectTriggerSize } from './types';
+    import type { SelectTriggerSize } from '@/frontend/types/components/form/controls/select';
 
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getSelectContext } from './context';
-    import { createTypeahead, findNextItem, shouldShowPlaceholder } from './typeahead';
+    import { getSelectContext } from '@/frontend/lib/form/controls/select/context';
+    import { createTypeahead, findNextItem, shouldShowPlaceholder } from '@/frontend/lib/form/controls/select/typeahead';
 
     /**
      * define types

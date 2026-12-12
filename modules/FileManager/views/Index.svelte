@@ -24,7 +24,7 @@
     import { pickFiles } from '@/frontend/utils/files';
     import { entryKey, entryType, humanSize, isImage } from './partials/types';
 
-    import FileManagerController from '@/frontend/actions/Modules/FileManager/Http/Controllers/FileManagerController';
+    import FileManagerController from '@/frontend/wayfinder/actions/Modules/FileManager/Http/Controllers/FileManagerController';
     import { EmptyState, PageTitle } from '@/frontend/components/page';
     import { AppForm, ButtonElement, FieldScope, TextElement } from '@/frontend/components/form';
     import { DataTableCheckbox } from '@/frontend/components/table';

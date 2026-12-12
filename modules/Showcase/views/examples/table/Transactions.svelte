@@ -10,7 +10,7 @@
     import { useToast } from '@/frontend/composables/useToast';
     import { copyText } from '@/frontend/utils/clipboard';
 
-    import ShowcaseTableController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseTableController';
+    import ShowcaseTableController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseTableController';
     import { StatCard, StatGrid } from '@/frontend/components/page';
     import { NumberElement, SelectElement } from '@/frontend/components/form';
     import { DataTable, DataTableCell } from '@/frontend/components/table';

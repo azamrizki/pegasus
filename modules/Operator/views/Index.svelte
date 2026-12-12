@@ -22,7 +22,7 @@
     import { useToast } from '@/frontend/composables/useToast';
     import { copyText } from '@/frontend/utils/clipboard';
 
-    import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
+    import OperatorController from '@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';

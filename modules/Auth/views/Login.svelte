@@ -5,8 +5,8 @@
     import { Link, useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
-    import RegisterController from '@/frontend/actions/Modules/Auth/Http/Controllers/RegisterController';
+    import AuthController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/AuthController';
+    import RegisterController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/RegisterController';
     import { AppForm, ButtonElement, CheckboxElement, PasswordElement, TextElement } from '@/frontend/components/form';
     import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';
 

@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { InputGroupAddonAlign } from './types';
+    import type { InputGroupAddonAlign } from '@/frontend/types/components/form/controls/input-group';
 
     /**
      * define types

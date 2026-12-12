@@ -5,17 +5,17 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/frontend/components/core/composables/usePopper.svelte';
-    import type { Point } from './grace';
+    import type { PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/lib/core/composables/usePopper.svelte';
+    import type { Point } from '@/frontend/lib/ui/tooltip/grace';
 
-    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { dismissableLayer } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
-    import Portal from '@/frontend/components/core/Portal.svelte';
+    import { Portal } from '@/frontend/components/core';
 
-    import { getTooltipContext } from './context';
-    import { getGraceArea, isPointInPolygon } from './grace';
+    import { getTooltipContext } from '@/frontend/lib/ui/tooltip/context';
+    import { getGraceArea, isPointInPolygon } from '@/frontend/lib/ui/tooltip/grace';
 
     /**
      * define types

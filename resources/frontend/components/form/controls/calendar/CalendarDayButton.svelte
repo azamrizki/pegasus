@@ -3,7 +3,7 @@
      * define import
      */
     import type { ComponentProps } from 'svelte';
-    import type { CalendarDay, Modifiers } from './types';
+    import type { CalendarDay, Modifiers } from '@/frontend/types/components/form/controls/calendar';
 
     import { Button } from '@/frontend/components/ui/button';
 

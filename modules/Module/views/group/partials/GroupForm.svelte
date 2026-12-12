@@ -6,13 +6,13 @@ GroupForm — the menu group form shared by Create and Edit: the label and the a
     /**
      * define import
      */
-    import type { RouteDefinition } from '@/frontend/wayfinder';
+    import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
 
     import { useForm } from '@inertiajs/svelte';
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
+    import ModuleGroupController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleGroupController';
     import { AppForm, SwitchElement, TextElement } from '@/frontend/components/form';
 
     /**

@@ -7,9 +7,9 @@
     import type { Direction } from '@/frontend/components/ui/direction';
 
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { useRovingFocus } from '@/frontend/components/core/composables/useRovingFocus.svelte';
+    import { useRovingFocus } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
 
-    import { setMenubarContext } from './context';
+    import { setMenubarContext } from '@/frontend/lib/ui/menubar/context';
 
     /**
      * define types

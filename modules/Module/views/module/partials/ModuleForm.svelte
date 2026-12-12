@@ -7,14 +7,14 @@ and the two switches.
     /**
      * define import
      */
-    import type { RouteDefinition } from '@/frontend/wayfinder';
+    import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
     import type { ModuleOption, ModuleValues } from '../types';
 
     import { useForm } from '@inertiajs/svelte';
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
+    import ModuleController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleController';
     import { AppForm, CheckboxGroupElement, IconElement, SelectElement, SwitchElement, TextElement } from '@/frontend/components/form';
 
     /**

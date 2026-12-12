@@ -8,7 +8,7 @@
     import { useTable } from '@/frontend/composables/useTable.svelte';
     import { DAILY_VISITORS, dayName } from '../charts/parts/data';
 
-    import ShowcaseTableController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseTableController';
+    import ShowcaseTableController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseTableController';
     import { AreaChart } from '@/frontend/components/chart';
     import { StatCard, StatGrid } from '@/frontend/components/page';
     import { DataTable } from '@/frontend/components/table';

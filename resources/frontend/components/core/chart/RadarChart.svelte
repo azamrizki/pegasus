@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { PolarChartProps } from './polar';
+    import type { PolarChartProps } from '@/frontend/lib/core/chart/polar';
 
     import PolarChart from './PolarChart.svelte';
 

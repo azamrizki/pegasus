@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { MarkerVariant } from './types';
+    import type { MarkerVariant } from '@/frontend/types/components/ui/marker';
 
     /**
      * define types

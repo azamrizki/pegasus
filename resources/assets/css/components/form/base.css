@@ -2,7 +2,7 @@
  * AppForm and FieldScope (components/form): the 12-column grid of the elements, their spans, the sections and the Save / Cancel row.
  * Element-specific rules live in the other files of this folder.
  *
- * Elements size themselves with Vueform's `columns` (core/columns.ts): `data-col` lists what is set, the sizes are
+ * Elements size themselves with Vueform's `columns` (lib/form/core/columns.ts): `data-col` lists what is set, the sizes are
  * CSS variables. Every grid body (the form, a section, an object, a list row, a tab, a step) is also a size
  * container for the system columns (`auto`), which follow the grid a field sits in, not the viewport.
  */
@@ -30,7 +30,7 @@
             @apply @xl:col-span-6 @4xl:col-span-4 @6xl:col-span-3 @min-[96rem]:col-span-2 @min-[192rem]:col-span-1;
         }
 
-        /** Vueform `columns` (core/columns.ts): the container size per viewport breakpoint, read from --col-c* */
+        /** Vueform `columns` (lib/form/core/columns.ts): the container size per viewport breakpoint, read from --col-c* */
         [data-col~='c'] {
             @apply col-span-(--col-c);
         }

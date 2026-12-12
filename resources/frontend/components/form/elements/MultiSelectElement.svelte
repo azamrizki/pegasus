@@ -12,10 +12,10 @@ the other options are disabled. The value is the chosen options' `value`s (a str
     /**
      * define import
      */
-    import type { ChoiceOption, ElementProps } from '../types';
+    import type { ChoiceOption, ElementProps } from '@/frontend/types/components/form';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxItem, ComboboxList } from '@/frontend/components/form/controls/combobox';
     import FormField from '../FormField.svelte';

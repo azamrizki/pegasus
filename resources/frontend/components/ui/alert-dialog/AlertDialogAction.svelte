@@ -7,7 +7,7 @@
     import type { ButtonSize, ButtonVariant } from '@/frontend/components/ui/button';
 
     import { Button } from '@/frontend/components/ui/button';
-    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
+    import { getDialogContext } from '@/frontend/lib/ui/dialog/context';
 
     /**
      * define types

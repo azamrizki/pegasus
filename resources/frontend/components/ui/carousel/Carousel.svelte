@@ -4,12 +4,12 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { CarouselOrientation } from './context';
-    import type { CarouselApi, CarouselOptions, CarouselPluginType } from './engine';
+    import type { CarouselOrientation } from '@/frontend/lib/ui/carousel/context';
+    import type { CarouselApi, CarouselOptions, CarouselPluginType } from '@/frontend/lib/ui/carousel/engine';
 
     import { untrack } from 'svelte';
-    import { setCarouselContext } from './context';
-    import { createCarousel } from './engine';
+    import { setCarouselContext } from '@/frontend/lib/ui/carousel/context';
+    import { createCarousel } from '@/frontend/lib/ui/carousel/engine';
 
     /**
      * define types

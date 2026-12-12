@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { MenuItemVariant } from './types';
+export type { MenuItemVariant } from '@/frontend/types/components/ui/context-menu';
 
 export { default as ContextMenu } from './ContextMenu.svelte';
 export { default as ContextMenuCheckboxItem } from './ContextMenuCheckboxItem.svelte';

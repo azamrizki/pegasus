@@ -7,7 +7,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ShowcaseController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseController';
+    import ShowcaseController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseController';
     import { AppForm, ButtonElement, TextElement } from '@/frontend/components/form';
 
     /**

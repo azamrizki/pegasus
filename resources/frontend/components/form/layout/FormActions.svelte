@@ -20,7 +20,7 @@ button, without the field frame.
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import { setButtonRowContext } from '../core/context.svelte';
+    import { setButtonRowContext } from '@/frontend/lib/form/core/context.svelte';
     import ButtonElement from '../elements/ButtonElement.svelte';
 
     import { Kbd } from '@/frontend/components/ui/kbd';

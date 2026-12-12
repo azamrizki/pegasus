@@ -14,13 +14,13 @@ type, a status). The value is the typed name (a string).
      * define import
      */
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
     import { toIconName } from '@/frontend/utils/icon';
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { icons } from '@/frontend/components/ui/icon/icons';
+    import { icons } from '@/frontend/lib/ui/icon/icons';
     import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/form/controls/input-group';
     import FormField from '../FormField.svelte';
 

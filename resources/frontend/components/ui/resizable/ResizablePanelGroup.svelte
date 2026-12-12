@@ -4,10 +4,10 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ResizableLayout, ResizableOrientation } from '@/frontend/components/core/composables/useResizable.svelte';
+    import type { ResizableLayout, ResizableOrientation } from '@/frontend/lib/core/composables/useResizable.svelte';
 
-    import { ResizableGroup } from '@/frontend/components/core/composables/useResizable.svelte';
-    import { setResizableGroupContext } from './context';
+    import { ResizableGroup } from '@/frontend/lib/core/composables/useResizable.svelte';
+    import { setResizableGroupContext } from '@/frontend/lib/ui/resizable/context';
 
     /**
      * define types

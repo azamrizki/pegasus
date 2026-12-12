@@ -6,11 +6,11 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { ScrollAreaMetrics, ScrollAreaOrientation, ScrollAreaScrollbarSlot, ScrollAreaType } from './context';
+    import type { ScrollAreaMetrics, ScrollAreaOrientation, ScrollAreaScrollbarSlot, ScrollAreaType } from '@/frontend/lib/ui/scroll-area/context';
 
     import { onDestroy } from 'svelte';
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { setScrollAreaContext } from './context';
+    import { setScrollAreaContext } from '@/frontend/lib/ui/scroll-area/context';
 
     import ScrollBar from './ScrollBar.svelte';
 

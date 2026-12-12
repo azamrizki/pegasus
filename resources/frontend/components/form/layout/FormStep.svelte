@@ -15,10 +15,10 @@ rule keys Next checks (see FormSteps).
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { FormStepItem } from './structure.svelte';
+    import type { FormStepItem } from '@/frontend/lib/form/layout/structure.svelte';
 
     import { onDestroy } from 'svelte';
-    import { getFormStepsContext } from './structure.svelte';
+    import { getFormStepsContext } from '@/frontend/lib/form/layout/structure.svelte';
 
     /**
      * define types

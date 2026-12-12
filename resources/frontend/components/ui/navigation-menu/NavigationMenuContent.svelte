@@ -5,17 +5,17 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { NavigationMenuLayerHandlers, NavigationMenuViewportContent } from './context';
+    import type { NavigationMenuLayerHandlers, NavigationMenuViewportContent } from '@/frontend/lib/ui/navigation-menu/context';
 
     import { onDestroy, untrack } from 'svelte';
     import { createAttachmentKey } from 'svelte/attachments';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
     import NavigationMenuContentImpl from './NavigationMenuContentImpl.svelte';
 
-    import { whenMouse } from './utils';
+    import { whenMouse } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { getNavigationMenuContext, getNavigationMenuItemContext } from './context';
+    import { getNavigationMenuContext, getNavigationMenuItemContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

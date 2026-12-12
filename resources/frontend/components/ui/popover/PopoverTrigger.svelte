@@ -8,7 +8,7 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
 
-    import { getPopoverContext } from './context';
+    import { getPopoverContext } from '@/frontend/lib/ui/popover/context';
 
     /**
      * define types

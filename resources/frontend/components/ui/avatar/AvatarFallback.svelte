@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getAvatarContext } from './context';
+    import { getAvatarContext } from '@/frontend/lib/ui/avatar/context';
 
     /**
      * define types

@@ -3,10 +3,10 @@
      * define import
      */
     import type { HTMLImgAttributes } from 'svelte/elements';
-    import type { ImageLoadingStatus } from './context';
+    import type { ImageLoadingStatus } from '@/frontend/lib/ui/avatar/context';
 
     import { untrack } from 'svelte';
-    import { getAvatarContext } from './context';
+    import { getAvatarContext } from '@/frontend/lib/ui/avatar/context';
 
     /**
      * define types

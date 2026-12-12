@@ -13,9 +13,9 @@ typed code (a string); a complete code is validated at once and handed to `onCom
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from '@/frontend/components/form/controls/input-otp';
     import FormField from '../FormField.svelte';

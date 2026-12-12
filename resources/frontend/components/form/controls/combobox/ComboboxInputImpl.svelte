@@ -4,8 +4,8 @@
      */
     import type { HTMLInputAttributes } from 'svelte/elements';
 
-    import { getComboboxChipsContext, getComboboxContext, hasComboboxChipsContext, hasComboboxPopupContext } from './context';
-    import { VISUALLY_HIDDEN } from './utils';
+    import { getComboboxChipsContext, getComboboxContext, hasComboboxChipsContext, hasComboboxPopupContext } from '@/frontend/lib/form/controls/combobox/context';
+    import { VISUALLY_HIDDEN } from '@/frontend/lib/form/controls/combobox/utils';
 
     /**
      * define types

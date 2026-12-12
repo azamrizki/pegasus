@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { MenuItemVariant } from './types';
+export type { MenuItemVariant } from '@/frontend/types/components/ui/menubar';
 
 export { default as Menubar } from './Menubar.svelte';
 export { default as MenubarCheckboxItem } from './MenubarCheckboxItem.svelte';

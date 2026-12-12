@@ -2,13 +2,13 @@
     /**
      * define import
      */
-    import type { LegendContentProps, LegendPayloadEntry, LegendSettings } from './types';
+    import type { LegendContentProps, LegendPayloadEntry, LegendSettings } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy, untrack } from 'svelte';
 
-    import { getChartContext } from './context';
-    import { live } from './util';
+    import { getChartContext } from '@/frontend/lib/core/chart/context';
+    import { live } from '@/frontend/lib/core/chart/util';
 
     import DefaultLegendContent from './DefaultLegendContent.svelte';
 

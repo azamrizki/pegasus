@@ -8,8 +8,8 @@
 
     import { onDestroy, untrack } from 'svelte';
 
-    import { getChartContext, setLabelViewBoxContext } from './context';
-    import { PolarState, setPolarContext } from './polarState.svelte';
+    import { getChartContext, setLabelViewBoxContext } from '@/frontend/lib/core/chart/context';
+    import { PolarState, setPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
 
     /**
      * define types

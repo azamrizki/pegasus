@@ -8,7 +8,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { xsrfHeaders } from '@/frontend/utils/echo';
 
-    import PinController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinController';
+    import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
     import { ButtonElement, FieldScope, FormActions, PinElement } from '@/frontend/components/form';
     import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from '@/frontend/components/ui/alert-dialog';
 

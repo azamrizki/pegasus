@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getCommandContext, setCommandGroupContext } from './context';
+    import { getCommandContext, setCommandGroupContext } from '@/frontend/lib/ui/command/context';
 
     /**
      * define types

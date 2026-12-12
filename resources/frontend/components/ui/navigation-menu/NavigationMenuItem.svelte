@@ -5,11 +5,11 @@
     import type { Snippet } from 'svelte';
     import type { HTMLLiAttributes } from 'svelte/elements';
 
-    import { getTabbables } from '@/frontend/components/core/composables/useFocusScope.svelte';
+    import { getTabbables } from '@/frontend/lib/core/composables/useFocusScope.svelte';
 
-    import { focusFirst, removeFromTabOrder } from './utils';
+    import { focusFirst, removeFromTabOrder } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { setNavigationMenuItemContext } from './context';
+    import { setNavigationMenuItemContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

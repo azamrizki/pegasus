@@ -8,4 +8,4 @@ export { default as ChartContainer } from './ChartContainer.svelte';
 export { default as ChartLegendContent } from './ChartLegendContent.svelte';
 export { default as ChartStyle } from './ChartStyle.svelte';
 export { default as ChartTooltipContent } from './ChartTooltipContent.svelte';
-export type { ChartConfig, ChartTooltipFormatterProps } from './types';
+export type { ChartConfig, ChartTooltipFormatterProps } from '@/frontend/types/components/ui/chart';

@@ -15,10 +15,10 @@ without `#` gets one. Any other text is kept as typed (so the server rejects it 
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/form/controls/input-group';
     import { Button } from '@/frontend/components/ui/button';

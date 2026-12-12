@@ -13,9 +13,9 @@ scrollable tab row on mobile) beside the page. Pages use it after AppLayout: `la
     import { Link, page } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
-    import PinSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinSettingsController';
-    import TwoFactorSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorSettingsController';
+    import SettingsController from '@/frontend/wayfinder/actions/App/Http/Controllers/SettingsController';
+    import PinSettingsController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinSettingsController';
+    import TwoFactorSettingsController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/TwoFactorSettingsController';
     import { Icon } from '@/frontend/components/ui/icon';
 
     /**

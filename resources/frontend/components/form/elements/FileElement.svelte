@@ -16,13 +16,13 @@ on the server with `App\Rules\PendingUploadRule` and save it with `UploadService
      * define import
      */
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { ElementProps, ExistingFile } from '../types';
+    import type { ElementProps, ExistingFile } from '@/frontend/types/components/form';
 
     import { onMount } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { UploadError, uploadFile } from '@/frontend/utils/upload';
-    import { getFormContext } from '../core/context.svelte';
-    import { useField } from '../core/useField.svelte';
+    import { getFormContext } from '@/frontend/lib/form/core/context.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import {
         Attachment,

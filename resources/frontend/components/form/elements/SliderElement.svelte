@@ -13,9 +13,9 @@ value starts at `min` (`[min, max]` for a range). `showValue` prints the current
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Slider } from '@/frontend/components/form/controls/slider';
     import FormField from '../FormField.svelte';

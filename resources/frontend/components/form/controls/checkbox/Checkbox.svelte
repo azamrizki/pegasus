@@ -4,7 +4,7 @@
      */
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLButtonAttributes } from 'svelte/elements';
-    import type { CheckedState } from './types';
+    import type { CheckedState } from '@/frontend/types/components/form/controls/checkbox';
 
     import { untrack } from 'svelte';
     import { Icon } from '@/frontend/components/ui/icon';

@@ -17,8 +17,8 @@ export type {
     Labels,
     Matcher,
     Modifiers,
-} from './types';
+} from '@/frontend/types/components/form/controls/calendar';
 
-export { addDays, DateLib } from './dateLib';
+export { addDays, DateLib } from '@/frontend/lib/form/controls/calendar/dateLib';
 export { default as Calendar } from './Calendar.svelte';
 export { default as CalendarDayButton } from './CalendarDayButton.svelte';

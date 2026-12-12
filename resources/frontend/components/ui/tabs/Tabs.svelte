@@ -5,11 +5,11 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { Orientation } from '@/frontend/components/core/composables/useRovingFocus.svelte';
-    import type { TabsActivationMode } from './context';
+    import type { Orientation } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
+    import type { TabsActivationMode } from '@/frontend/lib/ui/tabs/context';
 
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { setTabsContext } from './context';
+    import { setTabsContext } from '@/frontend/lib/ui/tabs/context';
 
     /**
      * define types

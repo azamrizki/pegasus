@@ -12,12 +12,12 @@ field's or the first of its items (`permissions.3`). Takes the whole row by defa
     /**
      * define import
      */
-    import type { ElementProps, ModuleOption, PermissionItem } from '../types';
+    import type { ElementProps, ModuleOption, PermissionItem } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import FormField from '../FormField.svelte';
-    import PermissionMatrix from '../controls/PermissionMatrix.svelte';
+    import { PermissionMatrix } from '../controls';
 
     /**
      * define types

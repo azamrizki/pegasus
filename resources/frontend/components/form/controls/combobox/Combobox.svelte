@@ -3,13 +3,13 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ComboboxItemRecord } from './context';
-    import type { ComboboxChangeReason, ComboboxFilter } from './types';
+    import type { ComboboxItemRecord } from '@/frontend/lib/form/controls/combobox/context';
+    import type { ComboboxChangeReason, ComboboxFilter } from '@/frontend/types/components/form/controls/combobox';
 
     import { tick, untrack } from 'svelte';
-    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/lib/core/composables/usePopper.svelte';
 
-    import { setComboboxContext } from './context';
+    import { setComboboxContext } from '@/frontend/lib/form/controls/combobox/context';
     import {
         VISUALLY_HIDDEN,
         getCollatorFilter,
@@ -17,7 +17,7 @@
         itemEquals,
         stringifyAsLabel,
         stringifyAsValue,
-    } from './utils';
+    } from '@/frontend/lib/form/controls/combobox/utils';
 
     /**
      * define types

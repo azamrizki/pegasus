@@ -17,17 +17,14 @@ that bar (one color per category, as in chart-bar-mixed).
      * define import
      */
     import type { BarShapeProps } from '@/frontend/components/core/chart';
-    import type { ChartAxisOptions, ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from './types';
+    import type { ChartAxisOptions, ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { Bar, BarChart as CoreBarChart, Cell, LabelList, Rectangle } from '@/frontend/components/core/chart';
 
-    import { field, numberFormat, seriesColor, toChartConfig, tooltipOptions } from './utils';
+    import { field, numberFormat, seriesColor, toChartConfig, tooltipOptions } from '@/frontend/lib/chart/utils';
 
-    import CartesianAxes from './parts/CartesianAxes.svelte';
-    import ChartFrame from './parts/ChartFrame.svelte';
-    import ChartLegendLayer from './parts/ChartLegendLayer.svelte';
-    import ChartTooltipLayer from './parts/ChartTooltipLayer.svelte';
+    import { CartesianAxes, ChartFrame, ChartLegendLayer, ChartTooltipLayer } from './parts';
 
     /**
      * define types

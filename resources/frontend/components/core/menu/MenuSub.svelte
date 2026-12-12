@@ -5,9 +5,9 @@
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
-    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/lib/core/composables/usePopper.svelte';
 
-    import { getMenuContext, setMenuContext, setMenuSubContext } from './context';
+    import { getMenuContext, setMenuContext, setMenuSubContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

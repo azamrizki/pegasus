@@ -19,9 +19,9 @@ shows no label.
     import type { Snippet } from 'svelte';
     import type { HTMLInputAttributes } from 'svelte/elements';
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
     import FormField from '../FormField.svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';

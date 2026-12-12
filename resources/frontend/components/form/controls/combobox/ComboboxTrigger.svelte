@@ -7,7 +7,7 @@
 
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getComboboxContext } from './context';
+    import { getComboboxContext } from '@/frontend/lib/form/controls/combobox/context';
 
     /**
      * define types

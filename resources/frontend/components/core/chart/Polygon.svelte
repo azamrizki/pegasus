@@ -4,10 +4,10 @@
     /**
      * define import
      */
-    import type { Coordinate } from './types';
+    import type { Coordinate } from '@/frontend/types/components/core/chart';
     import type { SVGAttributes } from 'svelte/elements';
 
-    import { getPolygonPath, getRangePolygonPath } from './polar';
+    import { getPolygonPath, getRangePolygonPath } from '@/frontend/lib/core/chart/polar';
 
     /**
      * define types

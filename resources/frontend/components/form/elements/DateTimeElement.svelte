@@ -12,14 +12,13 @@ a time takes `00:00`.
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
-    import DatePicker from '../controls/DatePicker.svelte';
+    import { DatePicker, TimePicker } from '../controls';
     import FormField from '../FormField.svelte';
-    import TimePicker from '../controls/TimePicker.svelte';
 
     /**
      * define types

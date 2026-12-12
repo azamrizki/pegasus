@@ -4,14 +4,14 @@
      */
     import type { Snippet } from 'svelte';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { SelectItemRecord, SelectUserSelection } from './context';
+    import type { SelectItemRecord, SelectUserSelection } from '@/frontend/lib/form/controls/select/context';
 
     import { untrack } from 'svelte';
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/lib/core/composables/usePopper.svelte';
 
-    import { setSelectContext } from './context';
-    import { shouldShowPlaceholder } from './typeahead';
+    import { setSelectContext } from '@/frontend/lib/form/controls/select/context';
+    import { shouldShowPlaceholder } from '@/frontend/lib/form/controls/select/typeahead';
 
     /**
      * define types

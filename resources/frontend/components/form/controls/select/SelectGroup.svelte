@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { setSelectGroupContext } from './context';
+    import { setSelectGroupContext } from '@/frontend/lib/form/controls/select/context';
 
     /**
      * define types

@@ -2,7 +2,7 @@
 @component
 PhoneElement — a phone number as a country dial code plus the national number (Vueform's Phone element). The value is
 E.164-like: `+` then digits only (`+628123456789`), `''` while the number is empty. The country chooser is a
-searchable list in front of the input (`countries`, default the built-in list of elements/phone/countries.ts with
+searchable list in front of the input (`countries`, default the built-in list of lib/form/elements/phone/countries.ts with
 Indonesia first; names in the app locale); `defaultCountry` is used while the value has no dial code. The input takes
 digits, spaces and dashes and drops the leading 0 of the national number; pasting a `+` number picks its country. An
 existing value picks the country with the longest matching dial code (the chosen or default one on a tie, `+1`).
@@ -16,12 +16,12 @@ existing value picks the country with the longest matching dial code (the chosen
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
-    import type { PhoneCountry } from './phone/countries';
+    import type { ElementProps } from '@/frontend/types/components/form';
+    import type { PhoneCountry } from '@/frontend/lib/form/elements/phone/countries';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { useField } from '../core/useField.svelte';
-    import { PHONE_COUNTRIES } from './phone/countries';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
+    import { PHONE_COUNTRIES } from '@/frontend/lib/form/elements/phone/countries';
 
     import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/frontend/components/ui/command';
     import { Icon } from '@/frontend/components/ui/icon';

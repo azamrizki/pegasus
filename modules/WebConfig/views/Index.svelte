@@ -17,7 +17,7 @@
     import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import WebConfigController from '@/frontend/actions/Modules/WebConfig/Http/Controllers/WebConfigController';
+    import WebConfigController from '@/frontend/wayfinder/actions/Modules/WebConfig/Http/Controllers/WebConfigController';
     import { PageTitle } from '@/frontend/components/page';
     import { AppForm, ComboboxElement, SelectElement, SwitchElement, TagsElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';

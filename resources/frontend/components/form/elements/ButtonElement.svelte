@@ -17,13 +17,13 @@ while it is sent or an upload is in flight), `reset` puts the values back, `href
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ButtonSize, ButtonVariant } from '@/frontend/components/ui/button/types';
+    import type { ButtonSize, ButtonVariant } from '@/frontend/types/components/ui/button';
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { ElementColumns } from '../core/columns';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
 
     import { router } from '@inertiajs/svelte';
 
-    import { findFormContext, inButtonRow } from '../core/context.svelte';
+    import { findFormContext, inButtonRow } from '@/frontend/lib/form/core/context.svelte';
     import FormField from '../FormField.svelte';
 
     import { Button } from '@/frontend/components/ui/button';

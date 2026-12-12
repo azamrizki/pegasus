@@ -4,9 +4,9 @@
      */
     import type { Snippet } from 'svelte';
 
-    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/lib/core/composables/usePopper.svelte';
 
-    import { setPopoverContext } from './context';
+    import { setPopoverContext } from '@/frontend/lib/ui/popover/context';
 
     /**
      * define types

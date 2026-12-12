@@ -15,7 +15,7 @@ wraps each row in one (`items.2`); a moved row gets its new index through the re
      */
     import type { Snippet } from 'svelte';
 
-    import { setNamePrefixContext } from '../core/context.svelte';
+    import { setNamePrefixContext } from '@/frontend/lib/form/core/context.svelte';
 
     /**
      * define types

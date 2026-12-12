@@ -6,8 +6,6 @@
 /public/hot
 /public/storage
 /ssl
-/resources/frontend/actions
-/resources/frontend/routes
 /resources/frontend/wayfinder
 /storage/*.key
 /storage/pail

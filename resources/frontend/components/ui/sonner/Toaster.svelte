@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { ToasterProps } from './types';
+    import type { ToasterProps } from '@/frontend/types/components/ui/sonner';
 
     import { createSubscriber } from 'svelte/reactivity';
     import { Icon } from '@/frontend/components/ui/icon';

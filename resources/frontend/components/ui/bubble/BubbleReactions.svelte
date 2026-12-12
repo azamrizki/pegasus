@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { BubbleAlign, BubbleReactionsSide } from './types';
+    import type { BubbleAlign, BubbleReactionsSide } from '@/frontend/types/components/ui/bubble';
 
     /**
      * define types

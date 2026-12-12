@@ -4,17 +4,17 @@
     /**
      * define import
      */
-    import type { RadialBarSectorItem, RadialBarShapeProps } from './polar';
-    import type { AnimationActive, AnimationEasing, AxisId, DataKey, GraphicalItemSettings, ItemLabel, LabelListEntry, LegendPayloadEntry, SvgAttributes, TooltipEntrySettings } from './types';
+    import type { RadialBarSectorItem, RadialBarShapeProps } from '@/frontend/lib/core/chart/polar';
+    import type { AnimationActive, AnimationEasing, AxisId, DataKey, GraphicalItemSettings, ItemLabel, LabelListEntry, LegendPayloadEntry, SvgAttributes, TooltipEntrySettings } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy, untrack } from 'svelte';
 
-    import { ChartAnimation } from './animation.svelte';
-    import { getChartContext, setCellRegistry, setLabelListContext } from './context';
-    import { computeRadialBarSectors, svgAttributesOf } from './polar';
-    import { getPolarContext } from './polarState.svelte';
-    import { getTooltipNameProp, interpolate, live } from './util';
+    import { ChartAnimation } from '@/frontend/lib/core/chart/animation.svelte';
+    import { getChartContext, setCellRegistry, setLabelListContext } from '@/frontend/lib/core/chart/context';
+    import { computeRadialBarSectors, svgAttributesOf } from '@/frontend/lib/core/chart/polar';
+    import { getPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+    import { getTooltipNameProp, interpolate, live } from '@/frontend/lib/core/chart/util';
 
     import LabelList from './LabelList.svelte';
     import Sector from './Sector.svelte';

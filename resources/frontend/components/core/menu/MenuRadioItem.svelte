@@ -4,10 +4,10 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { getCheckedState } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { getCheckedState } from '@/frontend/lib/core/composables/useMenu.svelte';
 
     import MenuItem from './MenuItem.svelte';
-    import { getMenuRadioGroupContext, hasMenuRadioGroupContext, setMenuItemIndicatorContext } from './context';
+    import { getMenuRadioGroupContext, hasMenuRadioGroupContext, setMenuItemIndicatorContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

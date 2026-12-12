@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { EmptyMediaVariant } from './types';
+export type { EmptyMediaVariant } from '@/frontend/types/components/ui/empty';
 
 export { default as Empty } from './Empty.svelte';
 export { default as EmptyContent } from './EmptyContent.svelte';

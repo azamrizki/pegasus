@@ -16,7 +16,7 @@
         SIDEBAR_WIDTH,
         SIDEBAR_WIDTH_ICON,
         setSidebarContext,
-    } from './context';
+    } from '@/frontend/lib/ui/sidebar/context';
 
     /**
      * define types

@@ -16,17 +16,14 @@ value), otherwise the value itself is the label and the colors run through `var(
      * define import
      */
     import type { PieLabelProps, PieSectorShapeProps } from '@/frontend/components/core/chart';
-    import type { ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from './types';
+    import type { ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { LabelList, Pie, PieChart as CorePieChart, Sector, Text } from '@/frontend/components/core/chart';
 
-    import { categoryRows, numberFormat, tooltipOptions } from './utils';
+    import { categoryRows, numberFormat, tooltipOptions } from '@/frontend/lib/chart/utils';
 
-    import ChartCenterLabel from './parts/ChartCenterLabel.svelte';
-    import ChartFrame from './parts/ChartFrame.svelte';
-    import ChartLegendLayer from './parts/ChartLegendLayer.svelte';
-    import ChartTooltipLayer from './parts/ChartTooltipLayer.svelte';
+    import { ChartCenterLabel, ChartFrame, ChartLegendLayer, ChartTooltipLayer } from './parts';
 
     /**
      * define types

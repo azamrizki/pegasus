@@ -4,10 +4,10 @@
     /**
      * define import
      */
-    import type { TextAnchor, VerticalAnchor } from './types';
+    import type { TextAnchor, VerticalAnchor } from '@/frontend/types/components/core/chart';
     import type { SVGAttributes } from 'svelte/elements';
 
-    import { getStartDy, getStringSize, isNumber, isNumOrStr, isWellBehavedNumber } from './util';
+    import { getStartDy, getStringSize, isNumber, isNumOrStr, isWellBehavedNumber } from '@/frontend/lib/core/chart/util';
 
     /**
      * define types

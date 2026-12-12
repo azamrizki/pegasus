@@ -6,7 +6,7 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { getAccordionContext, getAccordionItemContext } from './context';
+    import { getAccordionContext, getAccordionItemContext } from '@/frontend/lib/ui/accordion/context';
 
     /**
      * define types

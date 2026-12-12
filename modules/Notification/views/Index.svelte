@@ -20,7 +20,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
+    import NotificationController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationController';
     import { PageTitle } from '@/frontend/components/page';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable, DataTableCell } from '@/frontend/components/table';

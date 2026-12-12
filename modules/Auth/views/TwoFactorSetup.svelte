@@ -6,8 +6,8 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
-    import TwoFactorController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorController';
+    import AuthController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/AuthController';
+    import TwoFactorController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/TwoFactorController';
     import { AppForm, ButtonElement, FormActions, OtpElement, StaticElement } from '@/frontend/components/form';
     import { Separator } from '@/frontend/components/ui/separator';
     import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';

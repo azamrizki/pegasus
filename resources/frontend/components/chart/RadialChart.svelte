@@ -20,17 +20,14 @@ RadialChart — values as bars bent around a center (shadcn's chart-radial-* blo
     /**
      * define import
      */
-    import type { ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from './types';
+    import type { ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { LabelList, PolarAngleAxis, PolarGrid, PolarRadiusAxis, RadialBar, RadialBarChart } from '@/frontend/components/core/chart';
 
-    import { categoryRows, numberFormat, seriesColor, toChartConfig, tooltipOptions } from './utils';
+    import { categoryRows, numberFormat, seriesColor, toChartConfig, tooltipOptions } from '@/frontend/lib/chart/utils';
 
-    import ChartCenterLabel from './parts/ChartCenterLabel.svelte';
-    import ChartFrame from './parts/ChartFrame.svelte';
-    import ChartLegendLayer from './parts/ChartLegendLayer.svelte';
-    import ChartTooltipLayer from './parts/ChartTooltipLayer.svelte';
+    import { ChartCenterLabel, ChartFrame, ChartLegendLayer, ChartTooltipLayer } from './parts';
 
     /**
      * define types

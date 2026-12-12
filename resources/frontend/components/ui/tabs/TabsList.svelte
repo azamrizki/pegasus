@@ -4,10 +4,10 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { TabsListVariant } from './types';
+    import type { TabsListVariant } from '@/frontend/types/components/ui/tabs';
 
-    import { useRovingFocus } from '@/frontend/components/core/composables/useRovingFocus.svelte';
-    import { getTabsContext, setTabsListContext } from './context';
+    import { useRovingFocus } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
+    import { getTabsContext, setTabsListContext } from '@/frontend/lib/ui/tabs/context';
 
     /**
      * define types

@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { ChartConfig } from './types';
+    import type { ChartConfig } from '@/frontend/types/components/ui/chart';
 
     /**
      * define types

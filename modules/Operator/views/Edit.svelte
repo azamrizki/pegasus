@@ -16,7 +16,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
+    import OperatorController from '@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController';
     import { AppForm } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';

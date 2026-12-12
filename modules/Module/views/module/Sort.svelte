@@ -19,7 +19,7 @@
     import { useToast } from '@/frontend/composables/useToast';
     import { toIconName } from '@/frontend/utils/icon';
 
-    import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
+    import ModuleController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleController';
     import { ButtonElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';

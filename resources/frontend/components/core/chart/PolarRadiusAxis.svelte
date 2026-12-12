@@ -4,16 +4,16 @@
     /**
      * define import
      */
-    import type { PolarAxisSettings, PolarTickProps } from './polar';
-    import type { AxisDomain, AxisId, DataKey, PolarViewBox, ScaleType, SvgAttributes, TextAnchor } from './types';
+    import type { PolarAxisSettings, PolarTickProps } from '@/frontend/lib/core/chart/polar';
+    import type { AxisDomain, AxisId, DataKey, PolarViewBox, ScaleType, SvgAttributes, TextAnchor } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
 
-    import { setLabelViewBoxContext } from './context';
-    import { svgAttributesOf } from './polar';
-    import { getPolarContext } from './polarState.svelte';
-    import { live, polarToCartesian } from './util';
+    import { setLabelViewBoxContext } from '@/frontend/lib/core/chart/context';
+    import { svgAttributesOf } from '@/frontend/lib/core/chart/polar';
+    import { getPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+    import { live, polarToCartesian } from '@/frontend/lib/core/chart/util';
 
     import Label from './Label.svelte';
     import Text from './Text.svelte';

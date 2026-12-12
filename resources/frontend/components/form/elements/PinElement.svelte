@@ -11,12 +11,12 @@ a complete PIN is validated at once and handed to `onComplete`.
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import FormField from '../FormField.svelte';
-    import PinInput from '../controls/PinInput.svelte';
+    import { PinInput } from '../controls';
 
     /**
      * define types

@@ -7,9 +7,9 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
     import { getMenuContext } from '@/frontend/components/core/menu';
-    import { composeEventHandlers } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { composeEventHandlers } from '@/frontend/lib/core/composables/useMenu.svelte';
 
-    import { getDropdownMenuContext } from './context';
+    import { getDropdownMenuContext } from '@/frontend/lib/ui/dropdown-menu/context';
 
     /**
      * define types

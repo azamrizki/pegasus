@@ -6,7 +6,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
+    import AuthController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/AuthController';
     import { AppForm, ButtonElement, PasswordElement } from '@/frontend/components/form';
     import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';
 

@@ -8,7 +8,7 @@
 
     import { onDestroy } from 'svelte';
 
-    import { getChartContext } from './context';
+    import { getChartContext } from '@/frontend/lib/core/chart/context';
 
     /**
      * define types

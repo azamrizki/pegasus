@@ -5,8 +5,8 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { Orientation } from '@/frontend/components/core/composables/useRovingFocus.svelte';
-    import type { NavigationMenuTrigger, NavigationMenuViewportContent } from './context';
+    import type { Orientation } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
+    import type { NavigationMenuTrigger, NavigationMenuViewportContent } from '@/frontend/lib/ui/navigation-menu/context';
 
     import { onDestroy, untrack } from 'svelte';
     import { SvelteMap } from 'svelte/reactivity';
@@ -14,7 +14,7 @@
 
     import NavigationMenuViewport from './NavigationMenuViewport.svelte';
 
-    import { setNavigationMenuContext } from './context';
+    import { setNavigationMenuContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

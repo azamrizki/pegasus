@@ -4,15 +4,15 @@
     /**
      * define import
      */
-    import type { AnimationActive, AnimationEasing, AxisId, BarRectangleItem, BarShapeProps, DataKey, GraphicalItemSettings, ItemLabel, LabelListEntry, SvgAttributes } from './types';
+    import type { AnimationActive, AnimationEasing, AxisId, BarRectangleItem, BarShapeProps, DataKey, GraphicalItemSettings, ItemLabel, LabelListEntry, SvgAttributes } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy, untrack } from 'svelte';
 
-    import { ChartAnimation } from './animation.svelte';
-    import { computeBarRectangles } from './cartesian';
-    import { getChartContext, setCellRegistry, setLabelListContext } from './context';
-    import { getTooltipNameProp, interpolate, live, toSvgAttributes } from './util';
+    import { ChartAnimation } from '@/frontend/lib/core/chart/animation.svelte';
+    import { computeBarRectangles } from '@/frontend/lib/core/chart/cartesian';
+    import { getChartContext, setCellRegistry, setLabelListContext } from '@/frontend/lib/core/chart/context';
+    import { getTooltipNameProp, interpolate, live, toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import LabelList from './LabelList.svelte';
     import Rectangle from './Rectangle.svelte';

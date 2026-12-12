@@ -6,7 +6,7 @@
      */
     import type { SVGAttributes } from 'svelte/elements';
 
-    import { isNumber } from './util';
+    import { isNumber } from '@/frontend/lib/core/chart/util';
 
     /**
      * define types

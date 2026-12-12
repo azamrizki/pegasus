@@ -7,7 +7,7 @@
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getSidebarContext } from './context';
+    import { getSidebarContext } from '@/frontend/lib/ui/sidebar/context';
 
     /**
      * define types

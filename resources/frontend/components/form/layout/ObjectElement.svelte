@@ -22,12 +22,12 @@ created as `{}` when the data has none yet. An error on the object key itself sh
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ElementColumns } from '../core/columns';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
 
     import { untrack } from 'svelte';
-    import { columnsLayout } from '../core/columns';
-    import { getFormContext, getNamePrefix, setNamePrefixContext } from '../core/context.svelte';
-    import { joinName } from '../core/path';
+    import { columnsLayout } from '@/frontend/lib/form/core/columns';
+    import { getFormContext, getNamePrefix, setNamePrefixContext } from '@/frontend/lib/form/core/context.svelte';
+    import { joinName } from '@/frontend/lib/form/core/path';
 
     import { FieldError } from '@/frontend/components/form/controls/field';
 

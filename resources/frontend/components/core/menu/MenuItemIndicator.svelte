@@ -5,10 +5,10 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getCheckedState } from '@/frontend/components/core/composables/useMenu.svelte';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { getCheckedState } from '@/frontend/lib/core/composables/useMenu.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
-    import { getMenuItemIndicatorContext } from './context';
+    import { getMenuItemIndicatorContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

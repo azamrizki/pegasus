@@ -28,8 +28,8 @@ first tab with errors opens. The tab bar fills in once the tabs registered (afte
 
     import { onMount } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { getFormContext } from '../core/context.svelte';
-    import { countErrors, FormTabsState, onSubmitErrors, setFormTabsContext } from './structure.svelte';
+    import { getFormContext } from '@/frontend/lib/form/core/context.svelte';
+    import { countErrors, FormTabsState, onSubmitErrors, setFormTabsContext } from '@/frontend/lib/form/layout/structure.svelte';
 
     import { Badge } from '@/frontend/components/ui/badge';
     import { Icon } from '@/frontend/components/ui/icon';

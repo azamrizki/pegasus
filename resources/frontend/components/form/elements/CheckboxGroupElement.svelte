@@ -16,11 +16,11 @@ checked state.
     /**
      * define import
      */
-    import type { ChoiceOption, ElementProps } from '../types';
+    import type { ChoiceOption, ElementProps } from '@/frontend/types/components/form';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { toIdFragment } from '../core/path';
-    import { useField } from '../core/useField.svelte';
+    import { toIdFragment } from '@/frontend/lib/form/core/path';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Checkbox } from '@/frontend/components/form/controls/checkbox';
     import { Icon } from '@/frontend/components/ui/icon';

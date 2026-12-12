@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { SvgAttributes } from './types';
+    import type { SvgAttributes } from '@/frontend/types/components/core/chart';
 
     import { onDestroy } from 'svelte';
 
-    import { getCellRegistry } from './context';
+    import { getCellRegistry } from '@/frontend/lib/core/chart/context';
 
     /**
      * define props

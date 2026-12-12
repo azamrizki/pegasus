@@ -8,7 +8,7 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
 
-    import { getDialogContext } from './context';
+    import { getDialogContext } from '@/frontend/lib/ui/dialog/context';
 
     /**
      * define types

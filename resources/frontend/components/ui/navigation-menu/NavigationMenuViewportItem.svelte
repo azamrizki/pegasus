@@ -3,9 +3,9 @@
      * define import
      */
     import type { Attachment } from 'svelte/attachments';
-    import type { NavigationMenuViewportContent } from './context';
+    import type { NavigationMenuViewportContent } from '@/frontend/lib/ui/navigation-menu/context';
 
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
     import NavigationMenuContentImpl from './NavigationMenuContentImpl.svelte';
 

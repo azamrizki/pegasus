@@ -7,7 +7,7 @@ audience, date (verbatim from the server) and an unread dot. Clicking reports th
     /**
      * define import
      */
-    import type { AppNotification } from '@/frontend/types/notification';
+    import type { AppNotification } from '@/frontend/types/app/notification';
 
     import { Badge } from '@/frontend/components/ui/badge';
     import { Icon } from '@/frontend/components/ui/icon';

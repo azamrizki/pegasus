@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { BubbleAlign, BubbleReactionsSide, BubbleVariant } from './types';
+export type { BubbleAlign, BubbleReactionsSide, BubbleVariant } from '@/frontend/types/components/ui/bubble';
 
 export { default as Bubble } from './Bubble.svelte';
 export { default as BubbleContent } from './BubbleContent.svelte';

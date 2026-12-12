@@ -2,8 +2,8 @@
     /**
      * define import
      */
-    import type { PolarChartProps } from './polar';
-    import type { ChartName } from './types';
+    import type { PolarChartProps } from '@/frontend/lib/core/chart/polar';
+    import type { ChartName } from '@/frontend/types/components/core/chart';
 
     import ChartRoot from './ChartRoot.svelte';
     import PolarRoot from './PolarRoot.svelte';

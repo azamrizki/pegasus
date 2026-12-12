@@ -13,7 +13,7 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
+    import PermissionController from '@/frontend/wayfinder/actions/Modules/Permission/Http/Controllers/PermissionController';
     import { PageTitle } from '@/frontend/components/page';
     import PermissionForm from './partials/PermissionForm.svelte';
 

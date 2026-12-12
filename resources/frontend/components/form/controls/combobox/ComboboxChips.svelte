@@ -4,11 +4,11 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ComboboxChipRecord } from './context';
+    import type { ComboboxChipRecord } from '@/frontend/lib/form/controls/combobox/context';
 
     import { untrack } from 'svelte';
 
-    import { getComboboxContext, setComboboxChipsContext } from './context';
+    import { getComboboxContext, setComboboxChipsContext } from '@/frontend/lib/form/controls/combobox/context';
 
     /**
      * define types

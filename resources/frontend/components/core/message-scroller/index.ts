@@ -13,9 +13,17 @@ export type {
     MessageScrollerScrollAlign,
     MessageScrollerScrollOptions,
     MessageScrollerVisibilityState,
-} from './types';
+} from '@/frontend/types/components/core/message-scroller';
 
-export { getMessageScrollerContext, setMessageScrollerContext } from './context';
-export { MessageScrollerController } from './controller.svelte';
-export { useMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility } from './hooks';
-export { DEFAULT_SCROLL_EDGE_THRESHOLD, DEFAULT_SCROLL_MARGIN, DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK } from './types';
+export { getMessageScrollerContext, setMessageScrollerContext } from '@/frontend/lib/core/message-scroller/context';
+export { MessageScrollerController } from '@/frontend/lib/core/message-scroller/controller.svelte';
+export {
+    useMessageScroller,
+    useMessageScrollerScrollable,
+    useMessageScrollerVisibility,
+} from '@/frontend/lib/core/message-scroller/hooks';
+export {
+    DEFAULT_SCROLL_EDGE_THRESHOLD,
+    DEFAULT_SCROLL_MARGIN,
+    DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
+} from '@/frontend/types/components/core/message-scroller';

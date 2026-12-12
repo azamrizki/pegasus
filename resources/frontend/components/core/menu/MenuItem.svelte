@@ -4,10 +4,10 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { ITEM_SELECT, SELECTION_KEYS, composeEventHandlers } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { ITEM_SELECT, SELECTION_KEYS, composeEventHandlers } from '@/frontend/lib/core/composables/useMenu.svelte';
 
     import MenuItemImpl from './MenuItemImpl.svelte';
-    import { getMenuContentContext, getMenuRootContext } from './context';
+    import { getMenuContentContext, getMenuRootContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

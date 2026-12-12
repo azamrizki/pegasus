@@ -13,17 +13,14 @@ with `axis: 'right'` is drawn against a second value axis on the right (shown wh
     /**
      * define import
      */
-    import type { ChartAxisOptions, ChartCurve, ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from './types';
+    import type { ChartAxisOptions, ChartCurve, ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { LabelList, Line, LineChart as CoreLineChart } from '@/frontend/components/core/chart';
 
-    import { numberFormat, seriesColor, toChartConfig, tooltipOptions } from './utils';
+    import { numberFormat, seriesColor, toChartConfig, tooltipOptions } from '@/frontend/lib/chart/utils';
 
-    import CartesianAxes from './parts/CartesianAxes.svelte';
-    import ChartFrame from './parts/ChartFrame.svelte';
-    import ChartLegendLayer from './parts/ChartLegendLayer.svelte';
-    import ChartTooltipLayer from './parts/ChartTooltipLayer.svelte';
+    import { CartesianAxes, ChartFrame, ChartLegendLayer, ChartTooltipLayer } from './parts';
 
     /**
      * define types

@@ -16,16 +16,16 @@ only; the server renders the frame and the toolbar. Clean the HTML on the server
      * define import
      */
     import type { Editor } from '@tiptap/core';
-    import type { ElementProps } from '../types';
-    import type { EditorSnapshot, EditorToolbarOption } from './editor/types';
+    import type { ElementProps } from '@/frontend/types/components/form';
+    import type { EditorSnapshot, EditorToolbarOption } from '@/frontend/types/components/form/editor';
 
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { useField } from '../core/useField.svelte';
-    import { editorValue, readSnapshot, resolveToolGroups, starterKitOptions } from './editor/tools';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
+    import { editorValue, readSnapshot, resolveToolGroups, starterKitOptions } from '@/frontend/lib/form/elements/editor/tools';
 
     import FormField from '../FormField.svelte';
-    import EditorToolbar from './editor/EditorToolbar.svelte';
+    import { EditorToolbar } from './editor';
 
     /**
      * define types

@@ -9,12 +9,12 @@ store on it, so the fields validate live through Precognition.
      * define import
      */
     import type { ModuleOption, PermissionItem } from '@/frontend/components/form';
-    import type { RouteDefinition } from '@/frontend/wayfinder';
+    import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
 
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
+    import RoleController from '@/frontend/wayfinder/actions/Modules/Role/Http/Controllers/RoleController';
     import { AppForm, PermissionMatrixElement, SwitchElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 

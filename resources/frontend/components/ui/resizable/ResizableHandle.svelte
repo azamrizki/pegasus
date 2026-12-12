@@ -5,7 +5,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { Icon } from '@/frontend/components/ui/icon';
-    import { getResizableGroupContext } from './context';
+    import { getResizableGroupContext } from '@/frontend/lib/ui/resizable/context';
 
     /**
      * define types

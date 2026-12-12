@@ -13,7 +13,7 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
+    import ModuleGroupController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleGroupController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
     import { PageTitle } from '@/frontend/components/page';

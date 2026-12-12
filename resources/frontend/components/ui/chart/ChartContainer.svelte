@@ -2,13 +2,13 @@
     /**
      * define import
      */
-    import type { ChartConfig } from './types';
+    import type { ChartConfig } from '@/frontend/types/components/ui/chart';
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { ResponsiveContainer } from '@/frontend/components/core/chart';
 
-    import { setChartConfig } from './context';
+    import { setChartConfig } from '@/frontend/lib/ui/chart/context';
 
     import ChartStyle from './ChartStyle.svelte';
 

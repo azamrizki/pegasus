@@ -12,10 +12,10 @@ that show the label with its description; `itemColumns` (1-4) splits the column 
     /**
      * define import
      */
-    import type { ChoiceOption, ElementProps } from '../types';
+    import type { ChoiceOption, ElementProps } from '@/frontend/types/components/form';
 
-    import { toIdFragment } from '../core/path';
-    import { useField } from '../core/useField.svelte';
+    import { toIdFragment } from '@/frontend/lib/form/core/path';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { RadioGroup, RadioGroupItem } from '@/frontend/components/form/controls/radio-group';
     import FormField from '../FormField.svelte';

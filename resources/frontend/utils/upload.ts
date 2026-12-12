@@ -3,7 +3,7 @@
  */
 import { xsrfHeaders } from '@/frontend/utils/echo';
 
-import UploadController from '@/frontend/actions/App/Http/Controllers/UploadController';
+import UploadController from '@/frontend/wayfinder/actions/App/Http/Controllers/UploadController';
 
 /**
  * define types

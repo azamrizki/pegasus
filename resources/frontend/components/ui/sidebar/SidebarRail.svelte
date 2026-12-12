@@ -4,7 +4,7 @@
      */
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
-    import { getSidebarContext } from './context';
+    import { getSidebarContext } from '@/frontend/lib/ui/sidebar/context';
 
     /**
      * define types

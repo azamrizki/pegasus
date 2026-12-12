@@ -3,7 +3,7 @@
      * define import
      */
     import type { ComponentProps } from 'svelte';
-    import type { InputGroupButtonSize } from './types';
+    import type { InputGroupButtonSize } from '@/frontend/types/components/form/controls/input-group';
 
     import { Button } from '@/frontend/components/ui/button';
 

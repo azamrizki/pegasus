@@ -8,12 +8,12 @@ PermissionForm — the permission form shared by Create and Edit: one name field
     /**
      * define import
      */
-    import type { RouteDefinition } from '@/frontend/wayfinder';
+    import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
 
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
+    import PermissionController from '@/frontend/wayfinder/actions/Modules/Permission/Http/Controllers/PermissionController';
     import { AppForm, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 

@@ -32,8 +32,8 @@ goes to the next step instead of submitting. After a submit the server rejected,
 
     import { onMount, untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { getFormContext } from '../core/context.svelte';
-    import { countErrors, FormStepsState, onSubmitErrors, setFormStepsContext } from './structure.svelte';
+    import { getFormContext } from '@/frontend/lib/form/core/context.svelte';
+    import { countErrors, FormStepsState, onSubmitErrors, setFormStepsContext } from '@/frontend/lib/form/layout/structure.svelte';
 
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';

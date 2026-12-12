@@ -5,10 +5,10 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { ClassValue, HTMLInputAttributes } from 'svelte/elements';
-    import type { InputOTPSlotState } from './context';
+    import type { InputOTPSlotState } from '@/frontend/lib/form/controls/input-otp/context';
 
     import { untrack } from 'svelte';
-    import { setInputOTPContext } from './context';
+    import { setInputOTPContext } from '@/frontend/lib/form/controls/input-otp/context';
 
     /**
      * define types

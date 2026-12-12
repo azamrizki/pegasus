@@ -11,9 +11,9 @@ height it starts from. `maxlength` with `counter` shows the characters used.
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Textarea } from '@/frontend/components/form/controls/textarea';
     import FormField from '../FormField.svelte';

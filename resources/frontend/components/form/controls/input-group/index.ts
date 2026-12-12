@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { InputGroupAddonAlign, InputGroupButtonSize } from './types';
+export type { InputGroupAddonAlign, InputGroupButtonSize } from '@/frontend/types/components/form/controls/input-group';
 
 export { default as InputGroup } from './InputGroup.svelte';
 export { default as InputGroupAddon } from './InputGroupAddon.svelte';

@@ -3,14 +3,14 @@
      * define import
      */
     import type { Attachment } from 'svelte/attachments';
-    import type { HeightT, Offset, Position, ToasterProps, ToastT } from './types';
+    import type { HeightT, Offset, Position, ToasterProps, ToastT } from '@/frontend/types/components/ui/sonner';
 
     import { onMount } from 'svelte';
     import { MediaQuery } from 'svelte/reactivity';
 
     import SonnerToast from './SonnerToast.svelte';
 
-    import { ToastState } from './state.svelte';
+    import { ToastState } from '@/frontend/lib/ui/sonner/state.svelte';
 
     /**
      * define props

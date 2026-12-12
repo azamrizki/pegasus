@@ -14,10 +14,10 @@ rounded to `decimals`. A comma is read as the decimal separator. `prefix` / `suf
     /**
      * define import
      */
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
     import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from '@/frontend/components/form/controls/input-group';

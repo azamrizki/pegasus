@@ -21,7 +21,7 @@
     import { useTable } from '@/frontend/composables/useTable.svelte';
     import { toIconName } from '@/frontend/utils/icon';
 
-    import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
+    import ModuleController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleController';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';

@@ -5,8 +5,8 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getSelectContext } from './context';
-    import { shouldShowPlaceholder } from './typeahead';
+    import { getSelectContext } from '@/frontend/lib/form/controls/select/context';
+    import { shouldShowPlaceholder } from '@/frontend/lib/form/controls/select/typeahead';
 
     /**
      * define types

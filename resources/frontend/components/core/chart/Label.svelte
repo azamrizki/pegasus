@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { CartesianViewBox, LabelContentProps, LabelPosition, PolarViewBox, SvgAttributes, TextAnchor, VerticalAnchor } from './types';
+    import type { CartesianViewBox, LabelContentProps, LabelPosition, PolarViewBox, SvgAttributes, TextAnchor, VerticalAnchor } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
-    import { getLabelViewBoxContext, hasLabelViewBoxContext } from './context';
-    import { getCartesianPosition, isNullish, isNumber, mathSign, polarToCartesian, toSvgAttributes } from './util';
+    import { getLabelViewBoxContext, hasLabelViewBoxContext } from '@/frontend/lib/core/chart/context';
+    import { getCartesianPosition, isNullish, isNumber, mathSign, polarToCartesian, toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import Text from './Text.svelte';
     import ZIndexLayer from './ZIndexLayer.svelte';

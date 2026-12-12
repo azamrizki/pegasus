@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { LegendContentProps, LegendPayloadEntry } from './types';
+    import type { LegendContentProps, LegendPayloadEntry } from '@/frontend/types/components/core/chart';
 
     import { symbol as d3Symbol, symbolCircle, symbolCross, symbolDiamond, symbolSquare, symbolStar, symbolTriangle, symbolWye } from 'd3-shape';
 

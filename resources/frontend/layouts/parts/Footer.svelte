@@ -5,7 +5,7 @@
     import { Link, page } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ChangelogController from '@/frontend/actions/App/Http/Controllers/ChangelogController';
+    import ChangelogController from '@/frontend/wayfinder/actions/App/Http/Controllers/ChangelogController';
 
     /**
      * define types

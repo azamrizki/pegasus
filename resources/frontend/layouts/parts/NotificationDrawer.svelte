@@ -9,7 +9,7 @@ shows only with `notification.read`.
      * define import
      */
     import type { NotificationInbox } from '@/frontend/composables/useNotifications.svelte';
-    import type { AppNotification } from '@/frontend/types/notification';
+    import type { AppNotification } from '@/frontend/types/app/notification';
 
     import { router } from '@inertiajs/svelte';
     import { Badge } from '@/frontend/components/ui/badge';
@@ -21,7 +21,7 @@ shows only with `notification.read`.
     import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
+    import NotificationController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationController';
     import NotificationItem from '@/frontend/layouts/parts/NotificationItem.svelte';
 
     /**

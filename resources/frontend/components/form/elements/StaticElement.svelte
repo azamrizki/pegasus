@@ -16,7 +16,7 @@ a `content` string, a `value` shown in a read-only input (a username that cannot
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
     import { Input } from '@/frontend/components/form/controls/input';
     import FormField from '../FormField.svelte';

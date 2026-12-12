@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ItemMediaVariant } from './types';
+    import type { ItemMediaVariant } from '@/frontend/types/components/ui/item';
 
     /**
      * define types

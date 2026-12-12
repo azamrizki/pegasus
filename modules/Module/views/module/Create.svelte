@@ -15,7 +15,7 @@
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
+    import ModuleController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
     import { PageTitle } from '@/frontend/components/page';

@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getSelectContentContext } from './context';
+    import { getSelectContentContext } from '@/frontend/lib/form/controls/select/context';
 
     /**
      * define types

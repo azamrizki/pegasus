@@ -5,9 +5,9 @@
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
-    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/lib/core/composables/usePopper.svelte';
 
-    import { setHoverCardContext } from './context';
+    import { setHoverCardContext } from '@/frontend/lib/ui/hover-card/context';
 
     /**
      * define types

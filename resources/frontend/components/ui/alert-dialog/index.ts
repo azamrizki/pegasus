@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { AlertDialogSize } from './types';
+export type { AlertDialogSize } from '@/frontend/types/components/ui/alert-dialog';
 
 export { default as AlertDialog } from './AlertDialog.svelte';
 export { default as AlertDialogAction } from './AlertDialogAction.svelte';

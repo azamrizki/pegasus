@@ -13,10 +13,10 @@ focus while a button is pressed with the mouse; arrow keys move between the butt
      * define import
      */
     import type { Editor } from '@tiptap/core';
-    import type { EditorSnapshot, EditorTool } from './types';
+    import type { EditorSnapshot, EditorTool } from '@/frontend/types/components/form/editor';
 
     import { useI18n } from '@/frontend/composables/useI18n';
-    import { EDITOR_TOOLS, normalizeLinkUrl } from './tools';
+    import { EDITOR_TOOLS, normalizeLinkUrl } from '@/frontend/lib/form/elements/editor/tools';
 
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';

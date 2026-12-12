@@ -14,7 +14,7 @@
     import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
+    import NotificationController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationController';
     import { PageTitle } from '@/frontend/components/page';
     import { AppForm, CheckboxGroupElement, IconElement, RadioGroupElement, SelectElement, TextareaElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';

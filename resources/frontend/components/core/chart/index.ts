@@ -44,20 +44,27 @@
 /**
  * define export
  */
+export { default as ActivePoints } from './ActivePoints.svelte';
 export { default as Area } from './Area.svelte';
 export { default as AreaChart } from './AreaChart.svelte';
 export { default as Bar } from './Bar.svelte';
 export { default as BarChart } from './BarChart.svelte';
+export { default as CartesianAxis } from './CartesianAxis.svelte';
 export { default as CartesianGrid } from './CartesianGrid.svelte';
 export { default as Cell } from './Cell.svelte';
 export { default as ComposedChart } from './ComposedChart.svelte';
+export { default as Cursor } from './Cursor.svelte';
 export { default as Curve } from './Curve.svelte';
+export { default as DefaultLegendContent } from './DefaultLegendContent.svelte';
+export { default as DefaultTooltipContent } from './DefaultTooltipContent.svelte';
 export { default as Dot } from './Dot.svelte';
 export { default as Label } from './Label.svelte';
 export { default as LabelList } from './LabelList.svelte';
 export { default as Legend } from './Legend.svelte';
 export { default as Line } from './Line.svelte';
 export { default as LineChart } from './LineChart.svelte';
+export { default as PolarChart } from './PolarChart.svelte';
+export { default as PolarRoot } from './PolarRoot.svelte';
 export { default as Rectangle } from './Rectangle.svelte';
 export { default as ResponsiveContainer } from './ResponsiveContainer.svelte';
 export { default as Text } from './Text.svelte';
@@ -66,11 +73,17 @@ export { default as XAxis } from './XAxis.svelte';
 export { default as YAxis } from './YAxis.svelte';
 export { default as ZIndexLayer } from './ZIndexLayer.svelte';
 export { default as ChartRoot } from './ChartRoot.svelte';
-export { ChartState } from './state.svelte';
-export { ChartAnimation, prefersReducedMotion } from './animation.svelte';
-export * from './context';
-export * from './types';
-export { getCurvePath, getRectanglePath, getValueByDataKey, polarToCartesian, Z_INDEX } from './util';
+export { ChartState } from '@/frontend/lib/core/chart/state.svelte';
+export { ChartAnimation, prefersReducedMotion } from '@/frontend/lib/core/chart/animation.svelte';
+export * from '@/frontend/lib/core/chart/context';
+export * from '@/frontend/types/components/core/chart';
+export {
+    getCurvePath,
+    getRectanglePath,
+    getValueByDataKey,
+    polarToCartesian,
+    Z_INDEX,
+} from '@/frontend/lib/core/chart/util';
 export { default as Pie } from './Pie.svelte';
 export { default as PieChart } from './PieChart.svelte';
 export { default as PolarAngleAxis } from './PolarAngleAxis.svelte';
@@ -82,8 +95,8 @@ export { default as RadarChart } from './RadarChart.svelte';
 export { default as RadialBar } from './RadialBar.svelte';
 export { default as RadialBarChart } from './RadialBarChart.svelte';
 export { default as Sector } from './Sector.svelte';
-export { PolarState, getPolarContext, hasPolarContext } from './polarState.svelte';
-export { getPolygonPath, getSectorPath } from './polar';
+export { PolarState, getPolarContext, hasPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+export { getPolygonPath, getSectorPath } from '@/frontend/lib/core/chart/polar';
 export type {
     PieLabelLineProps,
     PieLabelProps,
@@ -95,4 +108,4 @@ export type {
     RadarShapeProps,
     RadialBarSectorItem,
     RadialBarShapeProps,
-} from './polar';
+} from '@/frontend/lib/core/chart/polar';

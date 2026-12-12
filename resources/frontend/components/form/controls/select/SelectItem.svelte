@@ -4,12 +4,12 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { SelectItemRecord } from './context';
+    import type { SelectItemRecord } from '@/frontend/lib/form/controls/select/context';
 
     import { untrack } from 'svelte';
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getSelectContentContext, getSelectContext } from './context';
+    import { getSelectContentContext, getSelectContext } from '@/frontend/lib/form/controls/select/context';
 
     /**
      * define types

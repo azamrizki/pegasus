@@ -6,8 +6,8 @@
     import { page, useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
-    import PinController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinController';
+    import AuthController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/AuthController';
+    import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
     import { AppForm, ButtonElement, FormActions, PinElement } from '@/frontend/components/form';
     import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';
 

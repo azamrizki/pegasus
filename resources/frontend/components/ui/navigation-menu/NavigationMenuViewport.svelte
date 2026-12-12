@@ -6,13 +6,13 @@
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { onDestroy, untrack } from 'svelte';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
     import NavigationMenuViewportItem from './NavigationMenuViewportItem.svelte';
 
-    import { observeResize, whenMouse } from './utils';
+    import { observeResize, whenMouse } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { getNavigationMenuContext } from './context';
+    import { getNavigationMenuContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

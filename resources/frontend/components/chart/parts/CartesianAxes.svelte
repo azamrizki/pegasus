@@ -7,7 +7,7 @@ category axis on the left and the value axis at the bottom. Internal to `compone
     /**
      * define import
      */
-    import type { ChartAxisOptions, ChartValueFormat } from '../types';
+    import type { ChartAxisOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
     import { CartesianGrid, XAxis, YAxis } from '@/frontend/components/core/chart';
 

@@ -28,14 +28,14 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
     import type { UrlMethodPair, UseFormSubmitOptions } from '@inertiajs/core';
     import type { Snippet } from 'svelte';
     import type { IconName } from '@/frontend/components/ui/icon';
-    import type { ElementColumns } from './core/columns';
-    import type { AnyForm, PrecognitiveMode } from './core/context.svelte';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
+    import type { AnyForm, PrecognitiveMode } from '@/frontend/lib/form/core/context.svelte';
 
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import { FormContextState, setFormContext } from './core/context.svelte';
+    import { FormContextState, setFormContext } from '@/frontend/lib/form/core/context.svelte';
     import FormActions from './layout/FormActions.svelte';
 
     /**

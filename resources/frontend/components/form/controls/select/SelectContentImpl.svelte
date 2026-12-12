@@ -4,20 +4,20 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/frontend/components/core/composables/usePopper.svelte';
-    import type { Presence } from '@/frontend/components/core/composables/usePresence.svelte';
-    import type { SelectItemRecord } from './context';
-    import type { SelectPosition } from './types';
+    import type { PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/lib/core/composables/usePopper.svelte';
+    import type { Presence } from '@/frontend/lib/core/composables/usePresence.svelte';
+    import type { SelectItemRecord } from '@/frontend/lib/form/controls/select/context';
+    import type { SelectPosition } from '@/frontend/types/components/form/controls/select';
 
     import { onMount, untrack } from 'svelte';
-    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import { focusScope, useFocusGuards } from '@/frontend/components/core/composables/useFocusScope.svelte';
-    import { composeEventHandlers } from '@/frontend/components/core/composables/useMenu.svelte';
-    import { hideOthers, lockScroll } from '@/frontend/components/core/composables/useScrollLock';
+    import { dismissableLayer } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import { focusScope, useFocusGuards } from '@/frontend/lib/core/composables/useFocusScope.svelte';
+    import { composeEventHandlers } from '@/frontend/lib/core/composables/useMenu.svelte';
+    import { hideOthers, lockScroll } from '@/frontend/lib/core/composables/useScrollLock';
 
-    import { getSelectContext, setSelectContentContext } from './context';
-    import { createTypeahead, findNextItem } from './typeahead';
+    import { getSelectContext, setSelectContentContext } from '@/frontend/lib/form/controls/select/context';
+    import { createTypeahead, findNextItem } from '@/frontend/lib/form/controls/select/typeahead';
 
     /**
      * define types

@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { DataKey, LabelContentProps, LabelListEntry, LabelPosition, SvgAttributes } from './types';
+    import type { DataKey, LabelContentProps, LabelListEntry, LabelPosition, SvgAttributes } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
-    import { getLabelListContext, hasLabelListContext } from './context';
-    import { getValueByDataKey, isNullish } from './util';
+    import { getLabelListContext, hasLabelListContext } from '@/frontend/lib/core/chart/context';
+    import { getValueByDataKey, isNullish } from '@/frontend/lib/core/chart/util';
 
     import Label from './Label.svelte';
     import ZIndexLayer from './ZIndexLayer.svelte';

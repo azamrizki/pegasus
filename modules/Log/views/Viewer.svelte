@@ -16,7 +16,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
 
-    import LogViewerController from '@/frontend/actions/Modules/Log/Http/Controllers/LogViewerController';
+    import LogViewerController from '@/frontend/wayfinder/actions/Modules/Log/Http/Controllers/LogViewerController';
     import { PageTitle } from '@/frontend/components/page';
     import { FieldScope, SelectElement, TextElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';

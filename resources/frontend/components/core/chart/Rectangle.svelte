@@ -6,7 +6,7 @@
      */
     import type { SVGAttributes } from 'svelte/elements';
 
-    import { getRectanglePath, isWellBehavedNumber } from './util';
+    import { getRectanglePath, isWellBehavedNumber } from '@/frontend/lib/core/chart/util';
 
     /**
      * define types

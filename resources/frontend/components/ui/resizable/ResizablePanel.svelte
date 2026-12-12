@@ -4,9 +4,9 @@
      */
     import type { Snippet } from 'svelte';
     import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-    import type { ResizablePanelSize, ResizableSize } from '@/frontend/components/core/composables/useResizable.svelte';
+    import type { ResizablePanelSize, ResizableSize } from '@/frontend/lib/core/composables/useResizable.svelte';
 
-    import { getResizableGroupContext } from './context';
+    import { getResizableGroupContext } from '@/frontend/lib/ui/resizable/context';
 
     /**
      * define types

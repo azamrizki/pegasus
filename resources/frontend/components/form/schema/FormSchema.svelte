@@ -22,7 +22,7 @@ inside an AppForm; a schema can live in a prop sent by Laravel or in a constant 
      * define import
      */
     import type { Component } from 'svelte';
-    import type { FormSchemaElements, FormSchemaField, FormSchemaItem } from './types';
+    import type { FormSchemaElements, FormSchemaField, FormSchemaItem } from '@/frontend/types/components/form/schema';
 
     import ButtonElement from '../elements/ButtonElement.svelte';
     import CardCheckboxElement from '../elements/CardCheckboxElement.svelte';

@@ -4,7 +4,7 @@
      */
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getInputOTPContext } from './context';
+    import { getInputOTPContext } from '@/frontend/lib/form/controls/input-otp/context';
 
     /**
      * define types

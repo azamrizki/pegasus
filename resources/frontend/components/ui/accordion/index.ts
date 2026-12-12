@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { AccordionOrientation } from './context';
+export type { AccordionOrientation } from '@/frontend/lib/ui/accordion/context';
 
 export { default as Accordion } from './Accordion.svelte';
 export { default as AccordionContent } from './AccordionContent.svelte';

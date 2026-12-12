@@ -14,9 +14,9 @@ ToggleGroupElement — a bar of toggle buttons, one per option. Single (default)
      * define import
      */
     import type { ToggleSize, ToggleVariant } from '@/frontend/components/ui/toggle';
-    import type { ChoiceOption, ElementProps } from '../types';
+    import type { ChoiceOption, ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
     import FormField from '../FormField.svelte';

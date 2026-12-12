@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getComboboxContext } from './context';
+    import { getComboboxContext } from '@/frontend/lib/form/controls/combobox/context';
 
     /**
      * define types

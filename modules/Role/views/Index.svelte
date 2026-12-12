@@ -21,7 +21,7 @@
     import { useToast } from '@/frontend/composables/useToast';
     import { copyText } from '@/frontend/utils/clipboard';
 
-    import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
+    import RoleController from '@/frontend/wayfinder/actions/Modules/Role/Http/Controllers/RoleController';
     import { PageTitle } from '@/frontend/components/page';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable } from '@/frontend/components/table';

@@ -6,8 +6,8 @@
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { untrack } from 'svelte';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
-    import { getTabsContext } from './context';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
+    import { getTabsContext } from '@/frontend/lib/ui/tabs/context';
 
     /**
      * define types

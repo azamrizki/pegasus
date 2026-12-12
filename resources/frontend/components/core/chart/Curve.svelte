@@ -4,10 +4,10 @@
     /**
      * define import
      */
-    import type { Coordinate, CurvePoint, CurveType } from './types';
+    import type { Coordinate, CurvePoint, CurveType } from '@/frontend/types/components/core/chart';
     import type { SVGAttributes } from 'svelte/elements';
 
-    import { getCurvePath } from './util';
+    import { getCurvePath } from '@/frontend/lib/core/chart/util';
 
     /**
      * define types

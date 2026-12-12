@@ -13,9 +13,9 @@ given. A choice validates right away (Precognition), without waiting for blur.
     /**
      * define import
      */
-    import type { ChoiceOption, ElementProps } from '../types';
+    import type { ChoiceOption, ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/frontend/components/form/controls/select';
     import FormField from '../FormField.svelte';

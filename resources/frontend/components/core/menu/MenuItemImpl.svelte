@@ -6,9 +6,9 @@
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { createAttachmentKey } from 'svelte/attachments';
-    import { composeEventHandlers, focusFirst, whenMouse } from '@/frontend/components/core/composables/useMenu.svelte';
+    import { composeEventHandlers, focusFirst, whenMouse } from '@/frontend/lib/core/composables/useMenu.svelte';
 
-    import { getMenuContentContext } from './context';
+    import { getMenuContentContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

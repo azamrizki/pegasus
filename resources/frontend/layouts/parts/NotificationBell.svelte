@@ -8,7 +8,7 @@ its link.
     /**
      * define import
      */
-    import type { AppNotification } from '@/frontend/types/notification';
+    import type { AppNotification } from '@/frontend/types/app/notification';
 
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';

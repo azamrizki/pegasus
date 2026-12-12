@@ -3,18 +3,18 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { TooltipState } from './context';
+    import type { TooltipState } from '@/frontend/lib/ui/tooltip/context';
 
     import { onDestroy } from 'svelte';
-    import { usePopper } from '@/frontend/components/core/composables/usePopper.svelte';
+    import { usePopper } from '@/frontend/lib/core/composables/usePopper.svelte';
 
     import {
         getTooltipProviderContext,
         hasTooltipProviderContext,
         setTooltipContext,
         setTooltipProviderContext,
-    } from './context';
-    import { createTooltipProvider } from './provider';
+    } from '@/frontend/lib/ui/tooltip/context';
+    import { createTooltipProvider } from '@/frontend/lib/ui/tooltip/provider';
 
     /**
      * define types

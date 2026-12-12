@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { AxisId, SvgAttributes } from './types';
+    import type { AxisId, SvgAttributes } from '@/frontend/types/components/core/chart';
 
-    import { getChartContext } from './context';
-    import { gridCoordinates } from './cartesian';
-    import { isNumber, toSvgAttributes } from './util';
+    import { getChartContext } from '@/frontend/lib/core/chart/context';
+    import { gridCoordinates } from '@/frontend/lib/core/chart/cartesian';
+    import { isNumber, toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import ZIndexLayer from './ZIndexLayer.svelte';
 

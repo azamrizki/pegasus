@@ -17,7 +17,7 @@ like any element: `{ container: 6 }`, `{ label: 3 }` (label beside the group), p
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ElementColumns } from '../core/columns';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
 
     import FormField from '../FormField.svelte';
 

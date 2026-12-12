@@ -4,15 +4,15 @@
     /**
      * define import
      */
-    import type { AnimationActive, AnimationEasing, AxisId, CurvePoint, CurveType, DataKey, DotProps, GraphicalItemSettings, ItemDot, ItemLabel, LabelListEntry, SvgAttributes } from './types';
+    import type { AnimationActive, AnimationEasing, AxisId, CurvePoint, CurveType, DataKey, DotProps, GraphicalItemSettings, ItemDot, ItemLabel, LabelListEntry, SvgAttributes } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
 
-    import { ChartAnimation } from './animation.svelte';
-    import { computeArea } from './cartesian';
-    import { getChartContext, setLabelListContext } from './context';
-    import { getTooltipNameProp, interpolate, isNumber, isWellBehavedNumber, live, toSvgAttributes } from './util';
+    import { ChartAnimation } from '@/frontend/lib/core/chart/animation.svelte';
+    import { computeArea } from '@/frontend/lib/core/chart/cartesian';
+    import { getChartContext, setLabelListContext } from '@/frontend/lib/core/chart/context';
+    import { getTooltipNameProp, interpolate, isNumber, isWellBehavedNumber, live, toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import ActivePoints from './ActivePoints.svelte';
     import Curve from './Curve.svelte';

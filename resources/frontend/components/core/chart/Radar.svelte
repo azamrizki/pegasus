@@ -4,17 +4,17 @@
     /**
      * define import
      */
-    import type { RadarPoint, RadarShapeProps } from './polar';
-    import type { AnimationActive, AnimationEasing, AxisId, CurvePoint, DataKey, DotProps, GraphicalItemSettings, ItemDot, ItemLabel, LabelListEntry, SvgAttributes } from './types';
+    import type { RadarPoint, RadarShapeProps } from '@/frontend/lib/core/chart/polar';
+    import type { AnimationActive, AnimationEasing, AxisId, CurvePoint, DataKey, DotProps, GraphicalItemSettings, ItemDot, ItemLabel, LabelListEntry, SvgAttributes } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
 
-    import { ChartAnimation } from './animation.svelte';
-    import { getChartContext, setLabelListContext } from './context';
-    import { computeRadarPoints, svgAttributesOf } from './polar';
-    import { getPolarContext } from './polarState.svelte';
-    import { getTooltipNameProp, interpolate, live } from './util';
+    import { ChartAnimation } from '@/frontend/lib/core/chart/animation.svelte';
+    import { getChartContext, setLabelListContext } from '@/frontend/lib/core/chart/context';
+    import { computeRadarPoints, svgAttributesOf } from '@/frontend/lib/core/chart/polar';
+    import { getPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+    import { getTooltipNameProp, interpolate, live } from '@/frontend/lib/core/chart/util';
 
     import ActivePoints from './ActivePoints.svelte';
     import Dot from './Dot.svelte';

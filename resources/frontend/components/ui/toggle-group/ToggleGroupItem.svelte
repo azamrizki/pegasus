@@ -6,7 +6,7 @@
     import type { HTMLButtonAttributes } from 'svelte/elements';
     import type { ToggleSize, ToggleVariant } from '@/frontend/components/ui/toggle';
 
-    import { getToggleGroupContext } from './context';
+    import { getToggleGroupContext } from '@/frontend/lib/ui/toggle-group/context';
 
     /**
      * define types

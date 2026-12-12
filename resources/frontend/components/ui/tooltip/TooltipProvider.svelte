@@ -6,8 +6,8 @@
 
     import { onDestroy } from 'svelte';
 
-    import { setTooltipProviderContext } from './context';
-    import { createTooltipProvider } from './provider';
+    import { setTooltipProviderContext } from '@/frontend/lib/ui/tooltip/context';
+    import { createTooltipProvider } from '@/frontend/lib/ui/tooltip/provider';
 
     /**
      * define types

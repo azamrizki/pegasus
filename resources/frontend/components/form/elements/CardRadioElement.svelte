@@ -14,16 +14,16 @@ An option's `icon` is a registered icon name (`tabler:rocket`); an unknown name 
     /**
      * define import
      */
-    import type { CardOption, ElementProps } from '../types';
+    import type { CardOption, ElementProps } from '@/frontend/types/components/form';
 
     import { toIconName } from '@/frontend/utils/icon';
-    import { toIdFragment } from '../core/path';
-    import { useField } from '../core/useField.svelte';
+    import { toIdFragment } from '@/frontend/lib/form/core/path';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { RadioGroup, RadioGroupItem } from '@/frontend/components/form/controls/radio-group';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { icons } from '@/frontend/components/ui/icon/icons';
+    import { icons } from '@/frontend/lib/ui/icon/icons';
     import FormField from '../FormField.svelte';
 
     /**

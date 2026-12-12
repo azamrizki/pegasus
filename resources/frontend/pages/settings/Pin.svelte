@@ -18,7 +18,7 @@
     import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import PinSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinSettingsController';
+    import PinSettingsController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinSettingsController';
     import { PageTitle } from '@/frontend/components/page';
     import { AppForm, ButtonElement, CardRadioElement, FieldScope, PasswordElement, PinElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';

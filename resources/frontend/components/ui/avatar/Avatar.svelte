@@ -4,10 +4,10 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ImageLoadingStatus } from './context';
-    import type { AvatarSize } from './types';
+    import type { ImageLoadingStatus } from '@/frontend/lib/ui/avatar/context';
+    import type { AvatarSize } from '@/frontend/types/components/ui/avatar';
 
-    import { setAvatarContext } from './context';
+    import { setAvatarContext } from '@/frontend/lib/ui/avatar/context';
 
     /**
      * define types

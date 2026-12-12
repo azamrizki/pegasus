@@ -4,11 +4,11 @@
      */
     import type { ComponentProps, Snippet } from 'svelte';
     import type { HTMLButtonAttributes } from 'svelte/elements';
-    import type { SidebarMenuButtonSize, SidebarMenuButtonVariant } from './types';
+    import type { SidebarMenuButtonSize, SidebarMenuButtonVariant } from '@/frontend/types/components/ui/sidebar';
 
     import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
-    import { getSidebarContext } from './context';
+    import { getSidebarContext } from '@/frontend/lib/ui/sidebar/context';
 
     /**
      * define types

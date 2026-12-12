@@ -13,16 +13,14 @@ draws a `polygon` (default) or `circle` web, or `none`; `gridFill` tints it with
     /**
      * define import
      */
-    import type { ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from './types';
+    import type { ChartRow, ChartSeries, ChartTooltipOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { PolarAngleAxis, PolarGrid, Radar, RadarChart as CoreRadarChart } from '@/frontend/components/core/chart';
 
-    import { numberFormat, seriesColor, toChartConfig, tooltipOptions } from './utils';
+    import { numberFormat, seriesColor, toChartConfig, tooltipOptions } from '@/frontend/lib/chart/utils';
 
-    import ChartFrame from './parts/ChartFrame.svelte';
-    import ChartLegendLayer from './parts/ChartLegendLayer.svelte';
-    import ChartTooltipLayer from './parts/ChartTooltipLayer.svelte';
+    import { ChartFrame, ChartLegendLayer, ChartTooltipLayer } from './parts';
 
     /**
      * define types

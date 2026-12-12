@@ -14,7 +14,7 @@ export type {
     ChartSeries,
     ChartTooltipOptions,
     ChartValueFormat,
-} from './types';
+} from '@/frontend/types/components/chart';
 
 export { default as AreaChart } from './AreaChart.svelte';
 export { default as BarChart } from './BarChart.svelte';

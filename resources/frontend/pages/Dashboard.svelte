@@ -18,7 +18,7 @@
     import { onMount } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import DashboardController from '@/frontend/actions/App/Http/Controllers/DashboardController';
+    import DashboardController from '@/frontend/wayfinder/actions/App/Http/Controllers/DashboardController';
     import { EmptyState, PageTitle, StatCard, StatGrid } from '@/frontend/components/page';
     import { AreaChart, ChartRangeSelect, PieChart } from '@/frontend/components/chart';
     import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';

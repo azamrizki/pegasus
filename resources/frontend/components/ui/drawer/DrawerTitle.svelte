@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getDrawerContext } from './context';
+    import { getDrawerContext } from '@/frontend/lib/ui/drawer/context';
 
     /**
      * define types

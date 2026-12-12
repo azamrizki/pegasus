@@ -4,7 +4,7 @@ FormField — the frame of every form element: label (with `*` and an info toolt
 error of the field, its `columns` and the `showIf` condition. Elements render their control as `children`; pass
 `labelFor` when the label targets a single control, leave it out for groups (it becomes a legend-like title).
 
-`columns` is Vueform's option (core/columns.ts): the container size in the form grid, and with `label` / `wrapper`
+`columns` is Vueform's option (lib/form/core/columns.ts): the container size in the form grid, and with `label` / `wrapper`
 below 12 the label beside the control and the control narrower. Without `columns` here or on AppForm, `auto` puts the
 field on the system columns (compact elements) and a plain FormField takes the whole row.
 
@@ -18,10 +18,10 @@ field on the system columns (compact elements) and a plain FormField takes the w
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { ElementColumns } from './core/columns';
+    import type { ElementColumns } from '@/frontend/lib/form/core/columns';
 
-    import { columnsLayout } from './core/columns';
-    import { getFormContext } from './core/context.svelte';
+    import { columnsLayout } from '@/frontend/lib/form/core/columns';
+    import { getFormContext } from '@/frontend/lib/form/core/context.svelte';
 
     import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/frontend/components/form/controls/field';
     import { Icon } from '@/frontend/components/ui/icon';

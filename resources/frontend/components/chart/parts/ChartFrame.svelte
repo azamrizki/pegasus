@@ -11,7 +11,7 @@ height a cartesian chart keeps shadcn's 16:9 box and a polar one a 250px square.
     import type { ChartConfig } from '@/frontend/components/ui/chart';
     import type { Snippet } from 'svelte';
 
-    import { heightStyle } from '../utils';
+    import { heightStyle } from '@/frontend/lib/chart/utils';
 
     import { ChartContainer } from '@/frontend/components/ui/chart';
 

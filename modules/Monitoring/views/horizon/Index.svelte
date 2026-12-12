@@ -20,7 +20,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { requestJson } from './partials/http';
 
-    import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
+    import HorizonController from '@/frontend/wayfinder/actions/Modules/Monitoring/Http/Controllers/HorizonController';
     import { PageTitle } from '@/frontend/components/page';
     import Dashboard from './partials/Dashboard.svelte';
     import JobList from './partials/JobList.svelte';

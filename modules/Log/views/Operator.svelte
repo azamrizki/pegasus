@@ -16,7 +16,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import OperatorLogController from '@/frontend/actions/Modules/Log/Http/Controllers/OperatorLogController';
+    import OperatorLogController from '@/frontend/wayfinder/actions/Modules/Log/Http/Controllers/OperatorLogController';
     import { PageTitle } from '@/frontend/components/page';
     import { DateRangeElement, SelectElement } from '@/frontend/components/form';
     import { DataTable, DataTableCell } from '@/frontend/components/table';

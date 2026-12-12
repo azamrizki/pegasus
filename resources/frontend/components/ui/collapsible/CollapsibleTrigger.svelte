@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
-    import { getCollapsibleContext } from './context';
+    import { getCollapsibleContext } from '@/frontend/lib/ui/collapsible/context';
 
     /**
      * define types

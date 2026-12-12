@@ -5,7 +5,7 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
 
-    import ShowcaseController from '@/frontend/actions/Modules/Showcase/Http/Controllers/ShowcaseController';
+    import ShowcaseController from '@/frontend/wayfinder/actions/Modules/Showcase/Http/Controllers/ShowcaseController';
     import { ButtonElement, FieldScope } from '@/frontend/components/form';
 
     /**

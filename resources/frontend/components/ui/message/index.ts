@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { MessageAlign } from './types';
+export type { MessageAlign } from '@/frontend/types/components/ui/message';
 
 export { default as Message } from './Message.svelte';
 export { default as MessageAvatar } from './MessageAvatar.svelte';

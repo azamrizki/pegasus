@@ -17,7 +17,7 @@ Nothing is sent when nothing is ticked: backends treat a missing field as an emp
      * define import
      */
     import type { CheckedState } from '@/frontend/components/form/controls/checkbox';
-    import type { ModuleOption, PermissionItem, PermissionMatrixMode } from '../types';
+    import type { ModuleOption, PermissionItem, PermissionMatrixMode } from '@/frontend/types/components/form';
 
     import { Checkbox } from '@/frontend/components/form/controls/checkbox';
     import { FieldError } from '@/frontend/components/form/controls/field';

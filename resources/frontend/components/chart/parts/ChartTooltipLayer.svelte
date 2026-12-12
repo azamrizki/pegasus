@@ -8,9 +8,9 @@ Rendered inside a core chart root (AreaChart, PieChart, ...). Internal to `compo
      * define import
      */
     import type { ChartTooltipFormatterProps } from '@/frontend/components/ui/chart';
-    import type { ChartTooltipOptions, ChartValueFormat } from '../types';
+    import type { ChartTooltipOptions, ChartValueFormat } from '@/frontend/types/components/chart';
 
-    import { getChartConfig, getPayloadConfigFromPayload } from '@/frontend/components/ui/chart/context';
+    import { getChartConfig, getPayloadConfigFromPayload } from '@/frontend/lib/ui/chart/context';
 
     import { ChartTooltip, ChartTooltipContent } from '@/frontend/components/ui/chart';
     import { Icon } from '@/frontend/components/ui/icon';

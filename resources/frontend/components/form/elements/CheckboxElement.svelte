@@ -13,9 +13,9 @@ nothing here.
      * define import
      */
     import type { CheckedState } from '@/frontend/components/form/controls/checkbox';
-    import type { ElementProps } from '../types';
+    import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useField } from '../core/useField.svelte';
+    import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
     import { Checkbox } from '@/frontend/components/form/controls/checkbox';
     import FormField from '../FormField.svelte';

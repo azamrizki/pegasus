@@ -7,7 +7,7 @@
 
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getSelectContentContext } from './context';
+    import { getSelectContentContext } from '@/frontend/lib/form/controls/select/context';
 
     import SelectScrollButtonImpl from './SelectScrollButtonImpl.svelte';
 

@@ -3,7 +3,7 @@
  */
 import { router } from '@inertiajs/svelte';
 
-import PinController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinController';
+import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
 
 /**
  * define variable

@@ -4,19 +4,19 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import type { AlertDialogSize } from './types';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import type { AlertDialogSize } from '@/frontend/types/components/ui/alert-dialog';
 
     import { onMount } from 'svelte';
-    import { getDialogContext } from '@/frontend/components/ui/dialog/context';
-    import { dismissableLayer } from '@/frontend/components/core/composables/useDismissableLayer.svelte';
-    import { focus, focusScope, useFocusGuards } from '@/frontend/components/core/composables/useFocusScope.svelte';
-    import { usePresence } from '@/frontend/components/core/composables/usePresence.svelte';
-    import { hideOthers } from '@/frontend/components/core/composables/useScrollLock';
+    import { getDialogContext } from '@/frontend/lib/ui/dialog/context';
+    import { dismissableLayer } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import { focus, focusScope, useFocusGuards } from '@/frontend/lib/core/composables/useFocusScope.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
+    import { hideOthers } from '@/frontend/lib/core/composables/useScrollLock';
 
     import AlertDialogOverlay from './AlertDialogOverlay.svelte';
     import AlertDialogPortal from './AlertDialogPortal.svelte';
-    import { setAlertDialogContentContext } from './context';
+    import { setAlertDialogContentContext } from '@/frontend/lib/ui/alert-dialog/context';
 
     /**
      * define types

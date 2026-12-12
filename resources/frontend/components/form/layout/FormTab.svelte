@@ -18,7 +18,7 @@ the tab (see FormTabs).
     import type { IconName } from '@/frontend/components/ui/icon';
 
     import { onDestroy } from 'svelte';
-    import { getFormTabsContext } from './structure.svelte';
+    import { getFormTabsContext } from '@/frontend/lib/form/layout/structure.svelte';
 
     import { TabsContent } from '@/frontend/components/ui/tabs';
 

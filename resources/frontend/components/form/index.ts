@@ -8,12 +8,12 @@ export type {
     ColumnsByBreakpoint,
     ColumnsByPart,
     ElementColumns,
-} from './core/columns';
-export type { AnyForm, PrecognitiveMode } from './core/context.svelte';
-export type { FieldBinding } from './core/useField.svelte';
-export type { EditorTool, EditorToolbarOption } from './elements/editor/types';
-export type { PhoneCountry } from './elements/phone/countries';
-export type { FormSchemaItem } from './schema/types';
+} from '@/frontend/lib/form/core/columns';
+export type { AnyForm, PrecognitiveMode } from '@/frontend/lib/form/core/context.svelte';
+export type { FieldBinding } from '@/frontend/lib/form/core/useField.svelte';
+export type { EditorTool, EditorToolbarOption } from '@/frontend/types/components/form/editor';
+export type { PhoneCountry } from '@/frontend/lib/form/elements/phone/countries';
+export type { FormSchemaItem } from '@/frontend/types/components/form/schema';
 export type {
     CardOption,
     ChoiceOption,
@@ -23,10 +23,10 @@ export type {
     ModuleOption,
     PermissionItem,
     PermissionMatrixMode,
-} from './types';
+} from '@/frontend/types/components/form';
 
-export { findFormContext, getFormContext, getNamePrefix } from './core/context.svelte';
-export { useField } from './core/useField.svelte';
+export { findFormContext, getFormContext, getNamePrefix } from '@/frontend/lib/form/core/context.svelte';
+export { useField } from '@/frontend/lib/form/core/useField.svelte';
 
 export { default as AppForm } from './AppForm.svelte';
 export { default as FieldScope } from './FieldScope.svelte';
@@ -80,4 +80,4 @@ export { default as TextareaElement } from './elements/TextareaElement.svelte';
 export { default as TimeElement } from './elements/TimeElement.svelte';
 export { default as ToggleGroupElement } from './elements/ToggleGroupElement.svelte';
 
-export { PHONE_COUNTRIES } from './elements/phone/countries';
+export { PHONE_COUNTRIES } from '@/frontend/lib/form/elements/phone/countries';

@@ -5,11 +5,11 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { Orientation } from '@/frontend/components/core/composables/useRovingFocus.svelte';
+    import type { Orientation } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
 
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { useRovingFocus } from '@/frontend/components/core/composables/useRovingFocus.svelte';
-    import { setRadioGroupContext } from './context';
+    import { useRovingFocus } from '@/frontend/lib/core/composables/useRovingFocus.svelte';
+    import { setRadioGroupContext } from '@/frontend/lib/form/controls/radio-group/context';
 
     /**
      * define types

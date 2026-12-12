@@ -4,18 +4,18 @@
     /**
      * define import
      */
-    import type { PieLabelLineProps, PieLabelProps, PieSectorItem, PieSectorShapeProps, PieSettings } from './polar';
-    import type { AnimationActive, AnimationEasing, DataKey, GraphicalItemSettings, LabelListEntry, LegendPayloadEntry, SvgAttributes, TextAnchor } from './types';
+    import type { PieLabelLineProps, PieLabelProps, PieSectorItem, PieSectorShapeProps, PieSettings } from '@/frontend/lib/core/chart/polar';
+    import type { AnimationActive, AnimationEasing, DataKey, GraphicalItemSettings, LabelListEntry, LegendPayloadEntry, SvgAttributes, TextAnchor } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy, untrack } from 'svelte';
     import { on } from 'svelte/events';
 
-    import { ChartAnimation } from './animation.svelte';
-    import { getChartContext, setCellRegistry, setLabelListContext } from './context';
-    import { computePieSectors, pickSvgProps, svgAttributesOf } from './polar';
-    import { getPolarContext } from './polarState.svelte';
-    import { getTooltipNameProp, getValueByDataKey, interpolate, live, polarToCartesian } from './util';
+    import { ChartAnimation } from '@/frontend/lib/core/chart/animation.svelte';
+    import { getChartContext, setCellRegistry, setLabelListContext } from '@/frontend/lib/core/chart/context';
+    import { computePieSectors, pickSvgProps, svgAttributesOf } from '@/frontend/lib/core/chart/polar';
+    import { getPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+    import { getTooltipNameProp, getValueByDataKey, interpolate, live, polarToCartesian } from '@/frontend/lib/core/chart/util';
 
     import Curve from './Curve.svelte';
     import LabelList from './LabelList.svelte';
