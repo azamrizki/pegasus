@@ -47,7 +47,7 @@ class TwoFactorSettingsController extends Controller
             'setup' => $pendingEnrollment,
             'recoveryCodes' => is_array($recoveryCodes) ? array_values(array_filter($recoveryCodes, is_string(...))) : null,
             'recoveryCodesLeft' => count($unusedRecoveryCodes),
-        ], ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings']);
+        ], ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings'], __('messages.settings.description'));
     }
 
     /**

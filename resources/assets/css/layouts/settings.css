@@ -6,18 +6,6 @@
 .settings {
     @apply flex flex-col gap-6;
 
-    .settings-heading {
-        @apply flex flex-col gap-1;
-    }
-
-    .settings-title {
-        @apply text-xl font-semibold tracking-tight;
-    }
-
-    .settings-description {
-        @apply text-sm text-muted-foreground;
-    }
-
     .settings-body {
         @apply flex flex-col gap-6 lg:flex-row lg:items-start;
     }

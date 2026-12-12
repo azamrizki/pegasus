@@ -21,7 +21,7 @@ class ShowcaseController extends Controller
      */
     public function index(): Response
     {
-        return $this->render('Showcase::Index');
+        return $this->render('Showcase::Index', [], __('messages.showcase.sections.overview.title'), __('messages.showcase.sections.overview.description'));
     }
 
     /**
@@ -29,7 +29,7 @@ class ShowcaseController extends Controller
      */
     public function elements(): Response
     {
-        return $this->render('Showcase::Elements', [], __('messages.showcase.sections.elements.title'));
+        return $this->render('Showcase::Elements', [], __('messages.showcase.sections.elements.title'), __('messages.showcase.sections.elements.description'));
     }
 
     /**
@@ -37,7 +37,7 @@ class ShowcaseController extends Controller
      */
     public function ui(): Response
     {
-        return $this->render('Showcase::Ui', [], __('messages.showcase.sections.ui.title'));
+        return $this->render('Showcase::Ui', [], __('messages.showcase.sections.ui.title'), __('messages.showcase.sections.ui.description'));
     }
 
     /**

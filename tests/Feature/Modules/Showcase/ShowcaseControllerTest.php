@@ -46,13 +46,14 @@ describe('elements', function () {
 });
 
 describe('ui', function () {
-    it('shows the ui components under the section title', function () {
+    it('shows the ui components under the section title and description', function () {
         $this->seed(ModuleSeeder::class);
 
         $this->get(route('showcase.ui'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Showcase::Ui')
-                ->where('pageHeader.label', fn (string $label): bool => str_ends_with($label, '> '.__('messages.showcase.sections.ui.title'))));
+                ->where('pageHeader.label', fn (string $label): bool => str_ends_with($label, '> '.__('messages.showcase.sections.ui.title')))
+                ->where('pageHeader.description', __('messages.showcase.sections.ui.description')));
     });
 });
 

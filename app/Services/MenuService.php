@@ -52,14 +52,18 @@ final readonly class MenuService
      * The page header of a module page: its menu label and icon. A string
      * title is appended as `Label > Title`; an array title replaces the
      * header for pages that have no menu entry (Settings, Changelog, ...).
+     * A description, when given, is the line under the title; without one
+     * the frontend derives it from the page's action (`pageHeader.index`).
      *
      * @param  string|array{label: string, icon?: string|null}|null  $title
-     * @return array{label: string, icon: string|null}|null
+     * @return array{label: string, icon: string|null, description?: string}|null
      */
-    public function pageHeader(?string $alias, string|array|null $title = null): ?array
+    public function pageHeader(?string $alias, string|array|null $title = null, ?string $description = null): ?array
     {
+        $extra = $description === null || $description === '' ? [] : ['description' => $description];
+
         if (is_array($title)) {
-            return ['label' => $title['label'], 'icon' => $title['icon'] ?? null];
+            return ['label' => $title['label'], 'icon' => $title['icon'] ?? null, ...$extra];
         }
 
         $module = $alias === null ? null : collect($this->tree()['modules'])->firstWhere('alias', $alias);
@@ -73,6 +77,7 @@ final readonly class MenuService
         return [
             'label' => $title === null || $title === '' ? $module['label'] : "{$module['label']} > {$title}",
             'icon' => is_string($icon) ? $icon : null,
+            ...$extra,
         ];
     }
 

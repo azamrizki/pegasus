@@ -28,6 +28,6 @@ class ShowcaseBlockController extends Controller
         $stats = $this->transactionService
             ->stats();
 
-        return $this->render('Showcase::Blocks', ['stats' => $stats], __('messages.showcase.sections.blocks.title'));
+        return $this->render('Showcase::Blocks', ['stats' => $stats], __('messages.showcase.sections.blocks.title'), __('messages.showcase.sections.blocks.description'));
     }
 }

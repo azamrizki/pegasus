@@ -15,6 +15,7 @@
     import ConfirmDialog from '@/frontend/layouts/parts/ConfirmDialog.svelte';
     import Footer from '@/frontend/layouts/parts/Footer.svelte';
     import IdleLock from '@/frontend/layouts/parts/IdleLock.svelte';
+    import PageHeader from '@/frontend/layouts/parts/PageHeader.svelte';
     import Sidebar from '@/frontend/layouts/parts/Sidebar.svelte';
     import Topbar from '@/frontend/layouts/parts/Topbar.svelte';
 
@@ -95,6 +96,7 @@
     <SidebarInset>
         <Topbar {appName} {title} />
         <div class="app-content">
+            <PageHeader />
             {@render children?.()}
         </div>
         <Footer {appName} />

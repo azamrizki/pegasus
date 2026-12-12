@@ -1,8 +1,9 @@
 <!--
 @component
 ShowcaseLayout — the frame of every showcase page: the side navigation (the sections, then "on this page" with the
-groups and examples of the current page), the page title and description, then the page content. Below lg the
-sections become a scrolling row of links and "on this page" a row of group links.
+groups and examples of the current page), then the page content; the title and description are the app's page
+header (the controller's `pageHeader`). Below lg the sections become a scrolling row of links and "on this page" a
+row of group links.
 
 ```svelte
 <ShowcaseLayout section="elements" {groups}>
@@ -78,11 +79,6 @@ sections become a scrolling row of links and "on this page" a row of group links
     </aside>
 
     <div class="showcase-main">
-        <header class="showcase-heading">
-            <h1 class="showcase-title">{t(`showcase.sections.${section}.title`)}</h1>
-            <p class="showcase-description">{t(`showcase.sections.${section}.description`)}</p>
-        </header>
-
         {@render children()}
     </div>
 </div>

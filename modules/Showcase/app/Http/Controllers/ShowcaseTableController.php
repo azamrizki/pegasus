@@ -29,7 +29,7 @@ class ShowcaseTableController extends Controller
         $stats = $this->transactionService
             ->stats();
 
-        return $this->render('Showcase::Table', ['stats' => $stats], __('messages.showcase.sections.table.title'));
+        return $this->render('Showcase::Table', ['stats' => $stats], __('messages.showcase.sections.table.title'), __('messages.showcase.sections.table.description'));
     }
 
     /**

@@ -23,10 +23,11 @@ abstract class Controller
      * @param  string|array{label: string, icon?: string|null}|null  $title  Null shows the module label,
      *                                                                       a string is appended as `Label > Title`,
      *                                                                       an array replaces the header.
+     * @param  string|null  $description  The line under the title; null lets the page derive it from its action.
      */
-    protected function render(string $page, array $props = [], string|array|null $title = null): Response
+    protected function render(string $page, array $props = [], string|array|null $title = null, ?string $description = null): Response
     {
-        $header = app(MenuService::class)->pageHeader($this->moduleAlias, $title);
+        $header = app(MenuService::class)->pageHeader($this->moduleAlias, $title, $description);
 
         return Inertia::render($page, ['pageHeader' => $header] + $props);
     }

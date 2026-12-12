@@ -55,9 +55,11 @@ export type MenuGroup = {
 };
 
 /**
- * The `pageHeader` prop module controllers pass: the menu label (and icon) of the current page.
+ * The `pageHeader` prop module controllers pass: the menu label (and icon) of the current page, and the line under
+ * it when the controller gives one (else the page header derives it from the page's action).
  */
 export type PageHeader = {
     label: string;
     icon: string | null;
+    description?: string;
 };

@@ -57,11 +57,6 @@ scrollable tab row on mobile) beside the page. Pages use it after AppLayout: `la
 </script>
 
 <div class="settings">
-    <header class="settings-heading">
-        <h1 class="settings-title">{t('settings.title')}</h1>
-        <p class="settings-description">{t('settings.description')}</p>
-    </header>
-
     <div class="settings-body">
         <nav class="settings-nav" aria-label={t('settings.nav.label')}>
             {#each items as item (item.key)}

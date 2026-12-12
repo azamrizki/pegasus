@@ -36,6 +36,7 @@ class ShowcaseFormController extends Controller
                 ],
             ],
             __('messages.showcase.sections.forms.title'),
+            __('messages.showcase.sections.forms.description'),
         );
     }
 
