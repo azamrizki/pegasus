@@ -11,7 +11,7 @@
 ## Files NOT covered here, on purpose:
 ##   - storage/logs/laravel-*.log   → Laravel's `daily` channel prunes itself
 ##                                    (LOG_DAILY_DAYS, default 14)
-##   - storage/logs/{horizon,reverb}.log
+##   - storage/logs/{horizon,reverb,ssr}.log
 ##                                  → supervisor rotates its own child logs
 ##                                    (stdout_logfile_maxbytes/backups)
 ##
@@ -132,7 +132,7 @@ CONFIG_CONTENT="# Managed by scripts/logrotate-setup — edits will be overwritt
 # App: ${APP_NAME_RAW}
 #
 # laravel-*.log is rotated by Laravel's own \`daily\` channel (LOG_DAILY_DAYS).
-# horizon.log / reverb.log are rotated by supervisor (stdout_logfile_maxbytes).
+# horizon.log / reverb.log / ssr.log are rotated by supervisor (stdout_logfile_maxbytes).
 
 ${LOG_DIR}/schedule.log
 ${LOG_DIR}/pm2-*.log {

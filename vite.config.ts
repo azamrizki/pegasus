@@ -72,7 +72,8 @@ export default defineConfig({
                 }),
             ],
         }),
-        inertia({ ssr: 'resources/frontend/app.ts' }),
+        // The SSR server only answers Laravel on this host (config/inertia.php `ssr.url`).
+        inertia({ ssr: { entry: 'resources/frontend/app.ts', host: '127.0.0.1', port: 13714 } }),
         tailwindcss(),
         svelte(),
         devHttps(),

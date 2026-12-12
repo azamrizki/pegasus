@@ -3,12 +3,13 @@
 ##
 ## Pegasus — Supervisor Deployment Script
 ##
-## Interactively manages the long-running queue/WebSocket daemons under a single
-## supervisor config file. You choose which features to enable; both program
-## blocks live in ONE file (/etc/supervisor/conf.d/<app-slug>.conf):
+## Interactively manages the long-running queue/WebSocket/SSR daemons under a
+## single supervisor config file. You choose which features to enable; every
+## program block lives in ONE file (/etc/supervisor/conf.d/<app-slug>.conf):
 ##
-##   - Horizon  → `php artisan horizon`      (Redis queue worker + dashboard)
-##   - Reverb   → `php artisan reverb:start`  (WebSocket server, Pusher protocol)
+##   - Horizon  → `php artisan horizon`           (Redis queue worker + dashboard)
+##   - Reverb   → `php artisan reverb:start`       (WebSocket server, Pusher protocol)
+##   - SSR      → `php artisan inertia:start-ssr`  (Inertia server-side rendering)
 ##
 ## Disabling a feature removes its block and stops the process on the next
 ## supervisor update — the single config file is always the source of truth.
@@ -17,8 +18,11 @@
 ##   - Run with sudo     → applies the config and (re)starts the enabled programs.
 ##
 ## Feature selection is interactive by default. Pass flags to skip the prompts:
-##   --horizon / --no-horizon   --reverb / --no-reverb
+##   --horizon / --no-horizon   --reverb / --no-reverb   --ssr / --no-ssr
 ##   --user <name>              run programs as this user (default: www-data)
+##   --node <path>              node binary for SSR (default: INERTIA_SSR_RUNTIME
+##                              from .env, else `node` on PATH)
+##   --slug <name>              config/program name prefix (default: APP_NAME slug)
 ##
 
 set -e
@@ -44,7 +48,10 @@ step()    { echo -e "\n${BOLD}── $1 ──${RESET}"; }
 ## Empty means "ask interactively"; a flag forces the choice (1/0).
 ENABLE_HORIZON=""
 ENABLE_REVERB=""
+ENABLE_SSR=""
 RUN_USER_ARG=""
+NODE_ARG=""
+SLUG_ARG=""
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -52,6 +59,12 @@ while [ "$#" -gt 0 ]; do
         --no-horizon)  ENABLE_HORIZON=0 ;;
         --reverb)      ENABLE_REVERB=1 ;;
         --no-reverb)   ENABLE_REVERB=0 ;;
+        --ssr)         ENABLE_SSR=1 ;;
+        --no-ssr)      ENABLE_SSR=0 ;;
+        --node)        shift; NODE_ARG="${1:-}" ;;
+        --node=*)      NODE_ARG="${1#*=}" ;;
+        --slug)        shift; SLUG_ARG="${1:-}" ;;
+        --slug=*)      SLUG_ARG="${1#*=}" ;;
         --user)        shift; RUN_USER_ARG="${1:-}" ;;
         --user=*)      RUN_USER_ARG="${1#*=}" ;;
         -h|--help)
@@ -61,10 +74,13 @@ Usage: $0 [options]
   (no flag)        ask interactively which features to enable
   --horizon        enable Horizon            --no-horizon   disable Horizon
   --reverb         enable Reverb             --no-reverb    disable Reverb
+  --ssr            enable Inertia SSR        --no-ssr       disable Inertia SSR
   --user <name>    run programs as this user (default: www-data)
+  --node <path>    node binary for SSR (default: INERTIA_SSR_RUNTIME, else node)
+  --slug <name>    config/program name prefix (default: slug of APP_NAME)
 
 Run with sudo to apply; run without sudo for a dry-run preview.
-Both features are written into a single config file: <app-slug>.conf
+All features are written into a single config file: <app-slug>.conf
 EOF
             exit 0
             ;;
@@ -119,14 +135,17 @@ fi
 if [ -z "$APP_NAME_RAW" ]; then
     APP_NAME_RAW="$(basename "$PROJECT_ROOT")"
 fi
-APP_SLUG="$(echo "$APP_NAME_RAW" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')"
+APP_SLUG="$(echo "${SLUG_ARG:-$APP_NAME_RAW}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')"
 APP_SLUG=${APP_SLUG:-app}
 
 CONF_FILE="/etc/supervisor/conf.d/${APP_SLUG}.conf"
 HORIZON_PROGRAM="${APP_SLUG}-horizon"
 REVERB_PROGRAM="${APP_SLUG}-reverb"
+SSR_PROGRAM="${APP_SLUG}-ssr"
 HORIZON_LOG="${PROJECT_ROOT}/storage/logs/horizon.log"
 REVERB_LOG="${PROJECT_ROOT}/storage/logs/reverb.log"
+SSR_LOG="${PROJECT_ROOT}/storage/logs/ssr.log"
+SSR_BUNDLE="${PROJECT_ROOT}/bootstrap/ssr/app.js"
 
 ## Run user: --user flag wins, else www-data, else the invoking user.
 DEFAULT_USER="${RUN_USER_ARG:-www-data}"
@@ -164,9 +183,32 @@ ask_enable() {
 
 ENABLE_HORIZON="$(ask_enable Horizon "$ENABLE_HORIZON" y)"
 ENABLE_REVERB="$(ask_enable Reverb "$ENABLE_REVERB" y)"
+ENABLE_SSR="$(ask_enable SSR "$ENABLE_SSR" y)"
 
-if [ "$ENABLE_HORIZON" -eq 0 ] && [ "$ENABLE_REVERB" -eq 0 ]; then
+if [ "$ENABLE_HORIZON" -eq 0 ] && [ "$ENABLE_REVERB" -eq 0 ] && [ "$ENABLE_SSR" -eq 0 ]; then
     error "Nothing to do — at least one feature must be enabled."
+fi
+
+## SSR runs on node, which root's PATH often lacks (nvm installs per user):
+## --node wins, then INERTIA_SSR_RUNTIME from .env, then `node` on PATH.
+NODE_BIN=""
+if [ "$ENABLE_SSR" -eq 1 ]; then
+    NODE_BIN="$NODE_ARG"
+    if [ -z "$NODE_BIN" ] && [ -f "$PROJECT_ROOT/.env" ]; then
+        NODE_BIN="$(grep -E '^INERTIA_SSR_RUNTIME=' "$PROJECT_ROOT/.env" | head -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//')"
+    fi
+    NODE_BIN="${NODE_BIN:-node}"
+    NODE_BIN="$(command -v "$NODE_BIN" || true)"
+    if [ -z "$NODE_BIN" ]; then
+        if [ "$DRY_RUN" -eq 1 ]; then
+            warn "node not found (pass --node <path>); the real run would stop here."
+            NODE_BIN="node"
+        else
+            error "node not found — pass --node <path> or set INERTIA_SSR_RUNTIME in .env."
+        fi
+    fi
+    success "Node binary: $NODE_BIN"
+    [ -f "$SSR_BUNDLE" ] || warn "SSR bundle missing ($SSR_BUNDLE) — run: npm run build:ssr"
 fi
 
 ## Run user prompt (skipped when forced via --user).
@@ -191,7 +233,7 @@ fi
 ## Log rotation is supervisor's own (stdout_logfile_maxbytes/backups) rather
 ## than logrotate: supervisor owns the file descriptor and reopens on rotate,
 ## so no copytruncate dance is needed. 20MB x 5 caps each program at ~100MB.
-## scripts/logrotate-setup deliberately skips these two files for that reason.
+## scripts/logrotate-setup deliberately skips these files for that reason.
 LOG_MAXBYTES="20MB"
 LOG_BACKUPS=5
 
@@ -235,6 +277,26 @@ stopwaitsecs=10
 EOF
 }
 
+## The SSR server is stateless; a short stop is enough.
+build_ssr_block() {
+    cat <<EOF
+[program:${SSR_PROGRAM}]
+process_name=%(program_name)s
+command=${PHP_BIN} ${PROJECT_ROOT}/artisan inertia:start-ssr --runtime=${NODE_BIN}
+directory=${PROJECT_ROOT}
+autostart=true
+autorestart=true
+user=${RUN_USER}
+redirect_stderr=true
+stdout_logfile=${SSR_LOG}
+stdout_logfile_maxbytes=${LOG_MAXBYTES}
+stdout_logfile_backups=${LOG_BACKUPS}
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=10
+EOF
+}
+
 CONFIG_CONTENT="; Managed by scripts/supervisor-setup — edits will be overwritten.
 ; App: ${APP_NAME_RAW}"
 [ "$ENABLE_HORIZON" -eq 1 ] && CONFIG_CONTENT="${CONFIG_CONTENT}
@@ -243,11 +305,15 @@ $(build_horizon_block)"
 [ "$ENABLE_REVERB" -eq 1 ] && CONFIG_CONTENT="${CONFIG_CONTENT}
 
 $(build_reverb_block)"
+[ "$ENABLE_SSR" -eq 1 ] && CONFIG_CONTENT="${CONFIG_CONTENT}
+
+$(build_ssr_block)"
 
 ## Programs to (re)start vs. ensure stopped after the update.
 ENABLED_PROGRAMS=()
 [ "$ENABLE_HORIZON" -eq 1 ] && ENABLED_PROGRAMS+=("$HORIZON_PROGRAM")
 [ "$ENABLE_REVERB" -eq 1 ] && ENABLED_PROGRAMS+=("$REVERB_PROGRAM")
+[ "$ENABLE_SSR" -eq 1 ] && ENABLED_PROGRAMS+=("$SSR_PROGRAM")
 
 ## ── Dry-run: print config and exit ───────────────
 
@@ -258,6 +324,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo -e "${BOLD}Run user:${RESET}     ${CYAN}${RUN_USER}${RESET}"
     echo -e "${BOLD}Horizon:${RESET}      $([ "$ENABLE_HORIZON" -eq 1 ] && echo -e "${GREEN}enabled${RESET}  → ${HORIZON_PROGRAM}" || echo -e "${YELLOW}disabled${RESET}")"
     echo -e "${BOLD}Reverb:${RESET}       $([ "$ENABLE_REVERB" -eq 1 ] && echo -e "${GREEN}enabled${RESET}  → ${REVERB_PROGRAM}" || echo -e "${YELLOW}disabled${RESET}")"
+    echo -e "${BOLD}SSR:${RESET}          $([ "$ENABLE_SSR" -eq 1 ] && echo -e "${GREEN}enabled${RESET}  → ${SSR_PROGRAM}" || echo -e "${YELLOW}disabled${RESET}")"
     echo ""
     echo -e "${BOLD}─── Config that would be written ───${RESET}"
     echo "$CONFIG_CONTENT"
@@ -268,7 +335,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo -e "  2. create/chown log files for enabled programs → ${RUN_USER}:${RUN_USER}"
     echo -e "  3. ${CYAN}supervisorctl reread && supervisorctl update${RESET}"
     echo -e "  4. start/restart: ${CYAN}${ENABLED_PROGRAMS[*]}${RESET}"
-    [ "$ENABLE_HORIZON" -eq 0 ] || [ "$ENABLE_REVERB" -eq 0 ] && \
+    [ "$ENABLE_HORIZON" -eq 0 ] || [ "$ENABLE_REVERB" -eq 0 ] || [ "$ENABLE_SSR" -eq 0 ] && \
         echo -e "  5. disabled programs are dropped by ${CYAN}update${RESET} (stopped + removed)"
     echo ""
     info "Re-run with sudo to apply."
@@ -299,6 +366,7 @@ success "Supervisor config written"
 
 [ "$ENABLE_HORIZON" -eq 1 ] && LOGS_TO_PREP=("$HORIZON_LOG") || LOGS_TO_PREP=()
 [ "$ENABLE_REVERB" -eq 1 ] && LOGS_TO_PREP+=("$REVERB_LOG")
+[ "$ENABLE_SSR" -eq 1 ] && LOGS_TO_PREP+=("$SSR_LOG")
 for log in "${LOGS_TO_PREP[@]}"; do
     mkdir -p "$(dirname "$log")"
     touch "$log"
@@ -338,5 +406,11 @@ if [ "$ENABLE_REVERB" -eq 1 ]; then
     echo -e "    Redeploy: ${CYAN}php artisan reverb:restart${RESET}"
     echo -e "    ${YELLOW}HTTPS:${RESET} add the nginx location block to the app's :443 server block:"
     echo -e "      ${CYAN}${PROJECT_ROOT}/scripts/nginx/reverb-location.conf${RESET}"
+fi
+if [ "$ENABLE_SSR" -eq 1 ]; then
+    echo ""
+    echo -e "  ${BOLD}SSR${RESET}"
+    echo -e "    Logs:     ${CYAN}tail -f ${SSR_LOG}${RESET}"
+    echo -e "    Redeploy: ${CYAN}npm run build:ssr && php artisan inertia:stop-ssr${RESET}  (supervisor restarts it)"
 fi
 echo ""
