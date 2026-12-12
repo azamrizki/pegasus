@@ -66,6 +66,28 @@ it('skips the catalog the client already holds and resends it after the locale c
         ->assertJsonPath('props.translations.common.save', trans('messages.common.save', [], 'id'));
 });
 
+it('leaves the scoped translation groups out of pages whose route does not need them', function () {
+    $response = $this->get(route('auth.login'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('translations.common')
+        ->missing('translations.showcase'));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('translations.en');
+});
+
+it('adds the scoped translation groups on the routes that need them, under their own once key', function () {
+    $operator = Operator::factory()->withPermissions(['showcase.read'])->create();
+
+    $response = $this->actingAs($operator)->get(route('showcase.index'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('translations.common')
+        ->where('translations.showcase.nav.sections', trans('messages.showcase.nav.sections')));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('translations.en.showcase');
+});
+
 it('shares whether the operator set a PIN, never the PIN itself', function () {
     $operator = Operator::factory()->create(['pin' => '123456']);
 

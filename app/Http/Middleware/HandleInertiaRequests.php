@@ -124,9 +124,11 @@ class HandleInertiaRequests extends Middleware
     /**
      * Define the props that are shared once and remembered across navigations.
      *
-     * `translations` is the `messages` catalog of the current locale. Its once
-     * key carries the locale, so the client keeps the catalog between visits
-     * and the server sends it again only after the locale changes. `ui` is the
+     * `translations` is the `messages` catalog of the current locale, without
+     * the scoped groups of `app.scoped_translations` the route does not need.
+     * Its once key carries the locale and those groups, so the client keeps
+     * the catalog between visits and the server sends it again only after the
+     * locale or the groups change. `ui` is the
      * layout configuration of `config/ui.php` (sidebar and auth screens).
      *
      * @return array<string, callable|OnceProp>
@@ -135,11 +137,15 @@ class HandleInertiaRequests extends Middleware
     {
         $locale = $this->application
             ->getLocale();
+        $routeName = $request->route()?->getName();
+        $scopes = $this->langCatalog
+            ->scopesFor($routeName);
+        $onceKey = implode('.', ['translations', $locale, ...$scopes]);
 
         return [
             ...parent::shareOnce($request),
             'translations' => Inertia::once(fn (): array => $this->langCatalog
-                ->all()[$locale] ?? [])->as("translations.{$locale}"),
+                ->forLocale($locale, $scopes))->as($onceKey),
             'ui' => Inertia::once(fn (): array => $this->uiConfig()),
         ];
     }
