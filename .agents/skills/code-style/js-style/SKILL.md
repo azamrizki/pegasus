@@ -18,11 +18,16 @@ in the `inertia-style` skill.
 - Shared state is a class with `$state` fields in `stores/<name>.svelte.ts`, handed out through
   `createContext` (`[getConfirmContext, setConfirmContext]`), never a module-level singleton.
 - `utils/` holds pure helpers without component state (`cn`, `toIconName`, `xsrfHeaders`).
-- Shared types go in `resources/frontend/types/<area>.ts`, re-exported from `types/index.ts`. Types used by
-  one module's pages go in `modules/<Module>/views/partials/types.ts`; types used by one file stay in it.
-  A component folder with a barrel exports its types from `types.ts` through `index.ts`
-  (`components/form/`); never `export type` from a `<script module>` block (the type-aware linter cannot
-  read it).
+- Shared app types go in `resources/frontend/types/app/<area>.ts`, re-exported from `types/index.ts`
+  (`import type { Operator } from '@/frontend/types'`). Component types go in
+  `resources/frontend/types/components/<path>.ts`, mirroring `components/` (`types/components/ui/button.ts`,
+  `types/components/form/index.ts`), and the component's barrel re-exports them. Types used by one module's
+  pages go in `modules/<Module>/views/partials/types.ts`; types used by one file stay in it. Never
+  `export type` from a `<script module>` block (the type-aware linter cannot read it).
+- `resources/frontend/components/` holds only `.svelte` files and `index.ts` barrels. A component's logic
+  (contexts, `$state` classes, composables, helpers, data such as the icon list) lives under the same path in
+  `resources/frontend/lib/` (`lib/ui/tooltip/provider.ts`, `lib/form/core/useField.svelte.ts`). Guarded by
+  `tests/Unit/Architecture/FrontendStructureTest.php`.
 - Identifiers: camelCase for variables and functions, PascalCase for types, interfaces, classes and
   components, UPPER_SNAKE_CASE for module constants (`MAX_FAILED_ATTEMPTS`). Private class members use
   `#name` (`#resolve`, `#settle()`); methods handed out as callbacks are arrow-function fields
@@ -59,7 +64,7 @@ import { useConfirm } from '@/frontend/composables/useConfirm';
 import { useI18n } from '@/frontend/composables/useI18n';
 import { useTable } from '@/frontend/composables/useTable.svelte';
 
-import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
+import OperatorController from '@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController';
 import DataTable from '@/frontend/components/table/DataTable.svelte';
 import { Badge } from '@/frontend/components/ui/badge';
 import { Button } from '@/frontend/components/ui/button';

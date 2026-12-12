@@ -109,7 +109,7 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   `log-viewer` is `index`/`content`; `notification` adds `stats` and `show`, and its bell API lives at `/api/notifications*`
   (`api.notifications.*`); `file-manager` has `index`, `list`, `download`, `store`, `folder`, `rename`, `destroy`; `web-config` is
   `index` + `update`.
-- Wayfinder generates `@/frontend/actions/Modules/<Name>/Http/Controllers/<Name>Controller` from these routes (Vite plugin);
+- Wayfinder generates `@/frontend/wayfinder/actions/Modules/<Name>/Http/Controllers/<Name>Controller` from these routes (Vite plugin);
   use it in pages, never hard-coded URLs.
 
 ## Table and export

@@ -14,9 +14,9 @@ the `svelte-style` skill, imports and sections in the `js-style` skill, CSS in t
 | Generic docs say | This project |
 |---|---|
 | `resources/js/Pages/...` | `resources/frontend/pages/...` (app pages), `modules/<Module>/views/...` (module pages) |
-| `@/actions/...` | `@/frontend/actions/...` |
-| `@/routes/...` | `@/frontend/routes/...` |
-| `@/wayfinder` | `@/frontend/wayfinder` |
+| `@/actions/...` | `@/frontend/wayfinder/actions/...` |
+| `@/routes/...` | `@/frontend/wayfinder/routes/...` |
+| `@/wayfinder` | `@/frontend/wayfinder/wayfinder` |
 
 ## Pages
 
@@ -78,7 +78,7 @@ Persistent layouts go in `<script module>` under `define layout`:
 - Shared props are read from `page` (`import { page } from '@inertiajs/svelte'`), wrapped in `$derived` when
   the template depends on them. Do not use `usePage()`.
 - Shared props come from `app/Http/Middleware/HandleInertiaRequests.php` and are typed in
-  `resources/frontend/types/global.d.ts` (`InertiaConfig.sharedPageProps`); a new shared prop is added in
+  `resources/frontend/types/app/global.d.ts` (`InertiaConfig.sharedPageProps`); a new shared prop is added in
   both places.
 
 | Prop | Content |
@@ -105,7 +105,7 @@ not a replacement for the datetime.
 - Use the generated controller actions; do not hard-code URLs that have a route:
 
 ```ts
-import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
+import OperatorController from '@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController';
 
 OperatorController.index.url();                // '/operator'
 OperatorController.edit.url(row.id);
@@ -113,12 +113,12 @@ OperatorController.store();                    // { url, method }: the useForm()
 FileManagerController.download.url({ query: { path: entry.path } });
 ```
 
-- App controllers are under `@/frontend/actions/App/Http/Controllers/...`, module controllers under
-  `@/frontend/actions/Modules/<Module>/Http/Controllers/...`. Named-route functions exist in
-  `@/frontend/routes/...`; the code uses the controller actions.
+- App controllers are under `@/frontend/wayfinder/actions/App/Http/Controllers/...`, module controllers under
+  `@/frontend/wayfinder/actions/Modules/<Module>/Http/Controllers/...`. Named-route functions exist in
+  `@/frontend/wayfinder/routes/...`; the code uses the controller actions.
 - `resources/frontend/{actions,routes,wayfinder}` are generated (git-ignored, never edited). The Vite plugin
   regenerates them on `pnpm run dev` / `pnpm run build`; after changing routes without Vite running, run
-  `php artisan wayfinder:generate --path=resources/frontend --with-form`.
+  `php artisan wayfinder:generate --path=resources/frontend/wayfinder --with-form`.
 
 ## Navigation and forms
 
@@ -142,7 +142,7 @@ FileManagerController.download.url({ query: { path: entry.path } });
 
 - Never submit a raw `<form>` or post with `fetch` for an Inertia page.
 - A form shared by Create and Edit is a partial taking `action: RouteDefinition<'post' | 'put'>` from
-  `@/frontend/wayfinder` and building `useForm(() => action, ...)` (`modules/Role/views/partials/RoleForm.svelte`).
+  `@/frontend/wayfinder/wayfinder` and building `useForm(() => action, ...)` (`modules/Role/views/partials/RoleForm.svelte`).
 - Row actions call `router.delete/patch/post(...)` with `preserveScroll: true` and reload the table in
   `onSuccess` (`void table.reload()`).
 - The server answers a mutation with a redirect carrying a flash message

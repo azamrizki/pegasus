@@ -20,7 +20,7 @@ validation messages and attribute names in `i18n`.
 ```svelte
 <script lang="ts">
     import { useForm } from '@inertiajs/svelte';
-    import BrandController from '@/frontend/actions/Modules/Brand/Http/Controllers/BrandController';
+    import BrandController from '@/frontend/wayfinder/actions/Modules/Brand/Http/Controllers/BrandController';
     import { AppForm, SelectElement, SwitchElement, TextElement } from '@/frontend/components/form';
 
     let { brand, types }: Props = $props();
@@ -129,7 +129,7 @@ an icon name → `IconElement`; a long searchable checklist (recipients, permiss
 in `options.onError` (`form.setError('name', errors.path)`).
 
 When the kit has nothing for a control, add a new element to the kit (`components/form/elements/<Name>Element.svelte`,
-exported from `index.ts`, registered in `schema/types.ts` + `FormSchema.svelte`, styled in `css/components/form/`, with
+exported from `index.ts`, registered in `types/components/form/schema.ts` + `schema/FormSchema.svelte`, styled in `css/components/form/`, with
 a Showcase example under `modules/Showcase/views/examples/<group>/`): take `ElementProps`, bind with
 `useField(() => name, () => disabled)` (`field.value` get/set, `field.error`, `field.blur()`), render inside
 `FormField` with `{columns}` (plus `auto` when compact), like `IconElement` or `MoneyElement`. Then use it from the
@@ -183,7 +183,7 @@ is sent.
 ## Columns (Vueform port) (PATENT RULE)
 
 **Leave `columns` out and the system columns lay the form out; set it only to override, exactly as Vueform's
-`columns`.** Logic in `components/form/core/columns.ts` (port of Vueform's Columns service), CSS in
+`columns`.** Logic in `lib/form/core/columns.ts` (port of Vueform's Columns service), CSS in
 `css/components/form/base.css`.
 
 - **`auto`** (Helios' `columnState`), the default of the compact elements (text, password, number, money, phone,

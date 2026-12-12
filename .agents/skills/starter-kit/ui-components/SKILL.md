@@ -23,14 +23,16 @@ Deliberate deviations from shadcn are written in the file header as a `Rexus:` l
 ```
 resources/frontend/components/ui/<name>/      one folder per shadcn component (kebab-case, same as shadcn)
 ├── <Part>.svelte                             one file per exported part: Card.svelte, CardHeader.svelte, ...
-└── index.ts                                  barrel: export { default as CardHeader } from './CardHeader.svelte';
+└── index.ts                                  barrel: every .svelte of the folder, under its file name
+resources/frontend/lib/ui/<name>/             the component's logic, same path: context.ts, state, helpers (no .svelte)
+resources/frontend/types/components/ui/<name>.ts   the component's types (variants, sizes), re-exported by the barrel
 resources/frontend/components/form/controls/<name>/   the shadcn input primitives (input, input-group, textarea, select,
                                               native-select, checkbox, radio-group, switch, slider, input-otp, calendar,
                                               combobox, field, label): same port rules, but INTERNAL to the form kit
 resources/assets/css/components/ui/<name>.css one CSS file per component, imported in resources/assets/css/app.css
 resources/assets/css/components/form/controls/<name>.css   the same for the input primitives
 resources/frontend/components/core/           shared internals (Portal, chart, menu, message-scroller)
-resources/frontend/components/core/composables/  behaviour (runes) shared by ui components (usePopper, usePresence, ...)
+resources/frontend/lib/core/composables/      behaviour (runes) shared by ui components (usePopper, usePresence, ...)
 resources/frontend/composables/               app composables used by pages (useTable, useI18n, useCan, ...)
 modules/Showcase/views/ui/<name>/<PascalExampleId>.svelte   button-demo → ui/button/ButtonDemo.svelte
 modules/Showcase/views/blocks/<group>/<Name>.svelte         larger compositions (charts, dashboard, auth, sidebar)
@@ -50,7 +52,7 @@ modules/Showcase/views/blocks/<group>/<Name>.svelte         larger compositions 
 - The page is `/showcase/ui` (route `showcase.ui`, permission `showcase.read`); each example has the anchor
   `/showcase/ui#<id>` (`#buttonDemo`). There is no single-example view.
 - Static files a source references by absolute path (`/avatars/shadcn.jpg`, `/placeholder.svg`) are served from `public/` with the same path.
-- Types shared by a component's parts or its consumers (variants, sizes, states) live in `<name>/types.ts` and are re-exported from `index.ts`. Never `export type` from a `<script module>` block: the type-aware linter (`vp lint`) cannot read `.svelte` module exports.
+- Types shared by a component's parts or its consumers (variants, sizes, states) live in `resources/frontend/types/components/ui/<name>.ts` and are re-exported from the barrel `index.ts`. Never `export type` from a `<script module>` block: the type-aware linter (`vp lint`) cannot read `.svelte` module exports.
 - Part names mirror the shadcn exports (`CardHeader`, `AccordionTrigger`, `ToggleGroupItem`). Import from the barrel: `import { Card, CardHeader } from '@/frontend/components/ui/card';`.
 
 ## Markup rules
@@ -60,7 +62,7 @@ modules/Showcase/views/blocks/<group>/<Name>.svelte         larger compositions 
 - Variants and sizes are data attributes, exactly like shadcn new-york-v4 sets them: `data-variant={variant}`, `data-size={size}`. CSS selects them with `&[data-variant='outline']`.
 - Behaviour state goes in Radix's attributes (`data-state="open|closed|checked|unchecked|active|inactive|on|off"`, `data-orientation`, `data-disabled=""` when disabled), because the class strings target them.
 - Tailwind group/peer markers (`group`, `group/switch`, `peer`, `@container/card-header` when it is a container *name* on the element) are **markup**, not CSS: put them in the class array next to `ui-*`, since `@apply group` is not allowed.
-- Icons: `import { Icon } from '@/frontend/components/ui/icon';` then `<Icon name="chevron-down" />` (lucide kebab-case names; Tabler ones as `tabler:<name>`, Tabler's filled set as `tabler:<name>-filled`). It renders the same `<svg class="lucide lucide-…">` as lucide-react, so `[&_svg:not([class*='size-'])]:size-4` still works. All icons used by the new-york-v4 sources, examples and blocks and by the chat-set examples are already in `resources/frontend/components/ui/icon/icons.ts`. If one is missing, add it with `node scripts/icons.mjs <Name>...` (it rewrites `icons.ts`; when agents work in parallel, report the missing icon instead of running it). Names follow the latest lucide release; the artwork is lucide 0.474.0, the version ui.shadcn.com pins. Menu entries in `ModuleSeeder` use the same names (`tabler:users`).
+- Icons: `import { Icon } from '@/frontend/components/ui/icon';` then `<Icon name="chevron-down" />` (lucide kebab-case names; Tabler ones as `tabler:<name>`, Tabler's filled set as `tabler:<name>-filled`). It renders the same `<svg class="lucide lucide-…">` as lucide-react, so `[&_svg:not([class*='size-'])]:size-4` still works. All icons used by the new-york-v4 sources, examples and blocks and by the chat-set examples are already in `resources/frontend/lib/ui/icon/icons.ts`. If one is missing, add it with `node scripts/icons.mjs <Name>...` (it rewrites `lib/ui/icon/icons.ts`; when agents work in parallel, report the missing icon instead of running it). Names follow the latest lucide release; the artwork is lucide 0.474.0, the version ui.shadcn.com pins. Menu entries in `ModuleSeeder` use the same names (`tabler:users`).
 
 ## Component API rules
 
@@ -68,7 +70,7 @@ modules/Showcase/views/blocks/<group>/<Name>.svelte         larger compositions 
 - Always accept and spread `...rest` (typed with `svelte/elements` attributes) onto the root element, accept `class`, and expose `ref = $bindable(null)`.
 - Content is the `children` snippet.
 - Controlled + uncontrolled state: a `$bindable` prop (`value`, `checked`, `open`, `pressed`) whose initial value comes from `defaultValue` / `defaultChecked` / `defaultOpen` / `defaultPressed` when the caller doesn't bind it, plus the `on…Change` callback fired on every user change.
-- Parts talk to their root through a typed context created with `createContext` from `svelte` (one `context.ts` per component folder when it has parts), never through module-level state.
+- Parts talk to their root through a typed context created with `createContext` from `svelte` (one `lib/ui/<name>/context.ts` per component when it has parts), never through module-level state.
 - **asChild**: Radix's `asChild` becomes an optional `child` snippet that receives the props the part would have put on its own element: `child?: Snippet<[{ props: Record<string, unknown> }]>`. When given, render `{@render child({ props })}` instead of the default element. For a plain link, `Button` takes `href` and renders `<a>`.
 - Ids: `$props.id()` for generated ids (aria-controls, aria-labelledby).
 
@@ -87,11 +89,11 @@ Overlays are built from shared, hand-written equivalents of Radix's internals. U
 | Need | Use | Radix equivalent |
 | --- | --- | --- |
 | Render at the end of `<body>` | `components/core/Portal.svelte` (`<Portal>…</Portal>`, keeps contexts) | Portal |
-| Exit animations | `usePresence(() => forceMount \|\| open)`, `{#if presence.isPresent}`, `{@attach presence.attach}` (`components/core/composables/usePresence.svelte.ts`) | Presence |
-| Escape / outside click / outside focus | `{@attach dismissableLayer(() => ({ onDismiss, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, disableOutsidePointerEvents, branches }))}` (`components/core/composables/useDismissableLayer.svelte.ts`) | DismissableLayer |
-| Focus trap, auto focus, focus return | `{@attach focusScope(() => ({ trapped, loop, onMountAutoFocus, onUnmountAutoFocus }))}` + `onMount(() => useFocusGuards())`; helpers `focus()`, `getTabbables()` (`components/core/composables/useFocusScope.svelte.ts`) | FocusScope, FocusGuards |
-| Modal side effects | `lockScroll()` and `hideOthers([node])` (`components/core/composables/useScrollLock.ts`), both return their undo | react-remove-scroll, aria-hidden |
-| Positioning next to an anchor | `usePopper()` → `Popper` (`components/core/composables/usePopper.svelte.ts`) | Popper (floating-ui) |
+| Exit animations | `usePresence(() => forceMount \|\| open)`, `{#if presence.isPresent}`, `{@attach presence.attach}` (`lib/core/composables/usePresence.svelte.ts`) | Presence |
+| Escape / outside click / outside focus | `{@attach dismissableLayer(() => ({ onDismiss, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, disableOutsidePointerEvents, branches }))}` (`lib/core/composables/useDismissableLayer.svelte.ts`) | DismissableLayer |
+| Focus trap, auto focus, focus return | `{@attach focusScope(() => ({ trapped, loop, onMountAutoFocus, onUnmountAutoFocus }))}` + `onMount(() => useFocusGuards())`; helpers `focus()`, `getTabbables()` (`lib/core/composables/useFocusScope.svelte.ts`) | FocusScope, FocusGuards |
+| Modal side effects | `lockScroll()` and `hideOthers([node])` (`lib/core/composables/useScrollLock.ts`), both return their undo | react-remove-scroll, aria-hidden |
+| Positioning next to an anchor | `usePopper()` → `Popper` (`lib/core/composables/usePopper.svelte.ts`) | Popper (floating-ui) |
 
 Positioned content (popover, tooltip, hover-card, menus, select popper mode) renders exactly like Radix:
 

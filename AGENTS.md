@@ -202,7 +202,7 @@ Before relying on a package's API, confirm its installed version:
 
 # Laravel Wayfinder
 
-Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives under `resources/frontend`: import controller actions from `@/frontend/actions/...` (e.g. `@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/routes/...`. Never `@/actions` or `@/routes`. Regenerate with `php artisan wayfinder:generate --path=resources/frontend --with-form` (the Vite plugin does it in dev).
+Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives in one git-ignored folder, `resources/frontend/wayfinder`: import controller actions from `@/frontend/wayfinder/actions/...` (e.g. `@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/wayfinder/routes/...`; shared types such as `RouteDefinition` come from `@/frontend/wayfinder/wayfinder`. Never `@/actions` or `@/routes`. Regenerate with `php artisan wayfinder:generate --path=resources/frontend/wayfinder --with-form` (the Vite plugin does it in dev).
 
 === pint/core rules ===
 
