@@ -13,7 +13,10 @@ page scrolls back up (lib/table/stickyFilters.svelte.ts). Rows are selectable by
 off): a checkbox column, a selection box dragged over them and Shift + click (lib/table/dragSelect.ts); the bulk bar
 (the page's `bulk` buttons, Copy selected, Clear) then shows in the info bar and the bottom bar. A row `canSelect`
 refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
-Mobile: search, a "Filter & sort" sheet, sort and more menus, chips, cards and a compact pager.
+Phones (below 768px) get one card too: the head, search with the filter-sheet and ⋯ buttons, chips, the range with a
+sort menu, the rows as two-column cards (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
+switches to the desktop table and its ⚙ menu back, remembered for every table (lib/table/layout.svelte.ts); tablets
+and up always get the desktop table.
 Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter
 panel applies it like a form (selects and pickers included), Esc closes the floating filter panel. State and requests
 live in `useTable()` (composables/useTable.svelte.ts).
@@ -112,6 +115,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     import { useToast } from '@/frontend/composables/useToast';
     import { cellText, cellValue } from '@/frontend/composables/useTable.svelte';
     import { dragSelect } from '@/frontend/lib/table/dragSelect';
+    import { tableLayout } from '@/frontend/lib/table/layout.svelte';
     import { StickyFilters } from '@/frontend/lib/table/stickyFilters.svelte';
     import { copyText } from '@/frontend/utils/clipboard';
 
@@ -230,6 +234,8 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
      * The search box is a TextElement in the toolbar's FieldScope (`scope`), so its input id is `<scope>-search`.
      */
     const id = $props.id();
+    /** phones show cards unless the user switched to the desktop table (remembered for every table) */
+    const cards = $derived(mobile.matches && !tableLayout.desktop);
     const scope = `${id}-query`;
     const filtersId = `${id}-filters`;
     let head = $state<HTMLDivElement | null>(null);
@@ -246,7 +252,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     let floatingPanel = $state<HTMLElement | null>(null);
 
     const sticky = new StickyFilters({
-        enabled: () => Boolean(filters) && !mobile.matches,
+        enabled: () => Boolean(filters) && !cards,
         open: () => table.filtersOpen,
         setOpen: (open) => table.setFiltersOpen(open),
         anchor: () => body,
@@ -369,7 +375,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
      * follow the page scroll: whether the toolbar and the bottom bar are stuck, and the filter panel's folding
      */
     function onScroll() {
-        if (mobile.matches) return;
+        if (cards) return;
         sticky.update();
         bottomStuck = Boolean(bottom && cardBox && bottom.getBoundingClientRect().bottom < cardBox.getBoundingClientRect().bottom - 1);
     }
@@ -507,117 +513,119 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     {/if}
 {/snippet}
 
-{#if mobile.matches}
+{#if cards}
     <div class={['data-table', 'data-table-mobile', className]}>
-        {#if searchable}
-            <FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
-                <TextElement name="search" type="search" class="data-table-search" prefix="icon:search" placeholder={searchPlaceholder ?? t('table.search')} ariaLabel={t('table.search')} autocomplete="off" />
-            </FieldScope>
-        {/if}
-        <div class="data-table-mobile-tools">
-            <DataTableSheet {table} {columns} fields={filters} {archivable} hint={filterHint} />
-            <DropdownMenu>
-                <DropdownMenuTrigger>
-                    {#snippet child({ props })}
-                        <Button {...props} variant="outline" size="sm" class="data-table-grow" aria-label={t('table.sortLabel')}>
-                            <Icon name={table.sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} />
-                            <span class="data-table-truncate">{sortColumn ? t(sortColumn.label) : t('table.sortLabel')}</span>
-                        </Button>
-                    {/snippet}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" class="data-table-menu">
-                    <DropdownMenuLabel>{t('table.sortLabel')}</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup value={table.sortColumn} onValueChange={(value: string) => table.setSort(value, table.sortDir)}>
-                        {#each columns.filter((column) => column.sortable !== false) as column (column.key)}
-                            <DropdownMenuRadioItem value={column.sortKey ?? column.key}>{t(column.label)}</DropdownMenuRadioItem>
-                        {/each}
-                    </DropdownMenuRadioGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuRadioGroup value={table.sortDir} onValueChange={(value: string) => table.setSort(table.sortColumn, value === 'asc' ? 'asc' : 'desc')}>
-                        <DropdownMenuRadioItem value="asc">{t('table.ascending')}</DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="desc">{t('table.descending')}</DropdownMenuRadioItem>
-                    </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-                <DropdownMenuTrigger>
-                    {#snippet child({ props })}
-                        <Button {...props} variant="outline" size="icon-sm" aria-label={t('table.more')}>
-                            <Icon name="ellipsis" />
-                        </Button>
-                    {/snippet}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" class="data-table-menu">
-                    <DropdownMenuItem onSelect={table.reload}>
-                        <Icon name="refresh-cw" />
-                        {t('table.reload')}
-                    </DropdownMenuItem>
-                    {#if exportable}
-                        <DropdownMenuItem onSelect={() => table.download('csv')}>
-                            <Icon name="tabler:file-type-csv" />
-                            {t('common.export')}
-                            {t('common.exportCsv')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => table.download('xlsx')}>
-                            <Icon name="tabler:file-spreadsheet" />
-                            {t('common.export')}
-                            {t('common.exportXlsx')}
-                        </DropdownMenuItem>
-                    {/if}
-                    <DropdownMenuItem onSelect={() => copyRows(table.rows)}>
-                        <Icon name="tabler:copy" />
-                        {t('table.copyRows')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={copyLink}>
-                        <Icon name="link" />
-                        {t('table.copyLink')}
-                    </DropdownMenuItem>
-                    {#if table.views.length}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel>{t('table.savedViews')}</DropdownMenuLabel>
-                        {#each table.views as view (view.id)}
-                            <DropdownMenuItem onSelect={() => table.applyView(view)}>
-                                <Icon name="bookmark" />
-                                {view.name}
-                            </DropdownMenuItem>
-                        {/each}
-                    {/if}
-                </DropdownMenuContent>
-            </DropdownMenu>
-            {@render toolbar?.(table)}
-        </div>
-        {#if table.chips.length}
-            <DataTableChips {table} scroll />
-        {/if}
-        {#if blank}
-            {@render emptyState()}
-        {:else}
-            <div class="data-table-mobile-summary">
-                <span>
-                    {#if table.meta.total}
-                        {t('table.range', { from: table.formatNumber(table.meta.from ?? 0), to: table.formatNumber(table.meta.to ?? 0), total: table.formatNumber(table.meta.total) })}
-                    {/if}
-                </span>
-                {#if firstTotal >= 0}
-                    <span>{t('table.pageTotal')} <b>{formatTotal(visible[firstTotal], pageTotals[visible[firstTotal].key] ?? 0)}</b></span>
+        <section class="data-table-card" data-loading={table.loading && table.loaded}>
+            <DataTableTitle {table} {title} {archivable} {toolbar} />
+            <div class="data-table-mobile-tools">
+                {#if searchable}
+                    <FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
+                        <TextElement name="search" type="search" class="data-table-search" prefix="icon:search" placeholder={searchPlaceholder ?? t('table.search')} ariaLabel={t('table.search')} autocomplete="off" />
+                    </FieldScope>
                 {/if}
+                <DataTableSheet {table} {columns} fields={filters} {archivable} hint={filterHint} />
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        {#snippet child({ props })}
+                            <Button {...props} variant="outline" size="icon" aria-label={t('table.more')} title={t('table.more')}>
+                                <Icon name="ellipsis" />
+                            </Button>
+                        {/snippet}
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="data-table-menu">
+                        <DropdownMenuItem onSelect={table.reload}>
+                            <Icon name="refresh-cw" />
+                            {t('table.reload')}
+                        </DropdownMenuItem>
+                        {#if exportable}
+                            <DropdownMenuItem onSelect={() => table.download('csv')}>
+                                <Icon name="tabler:file-type-csv" />
+                                {t('common.export')}
+                                {t('common.exportCsv')}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => table.download('xlsx')}>
+                                <Icon name="tabler:file-spreadsheet" />
+                                {t('common.export')}
+                                {t('common.exportXlsx')}
+                            </DropdownMenuItem>
+                        {/if}
+                        <DropdownMenuItem onSelect={() => copyRows(table.rows)}>
+                            <Icon name="tabler:copy" />
+                            {t('table.copyRows')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={copyLink}>
+                            <Icon name="share" />
+                            {t('table.share')}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => tableLayout.set(true)}>
+                            <Icon name="tabler:table" />
+                            {t('table.desktopView')}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
-            {#if selectable && table.selection.size}
-                <div class="data-table-mobile-bulk">
-                    <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
-                    {#if table.lockedCount}
-                        <span class="data-table-locked"><Icon name="tabler:lock" />{t('table.lockedCount', { count: table.lockedCount })}</span>
-                    {/if}
-                    {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
-                    <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
-                </div>
+            {#if table.chips.length}
+                <DataTableChips {table} scroll />
             {/if}
-            <DataTableCards {table} columns={visible} {selectable} {skeleton} {menu} {actions} {card} />
-            {#if table.loaded && table.meta.last_page > 1}
-                <div class="data-table-mobile-pager">
-                    <DataTablePager {table} compact />
+            {#if blank}
+                {@render emptyState()}
+            {:else}
+                <div class="data-table-mobile-summary">
+                    <span>
+                        {#if table.meta.total}
+                            {t('table.range', { from: table.formatNumber(table.meta.from ?? 0), to: table.formatNumber(table.meta.to ?? 0), total: table.formatNumber(table.meta.total) })}
+                        {/if}
+                        {#if firstTotal >= 0}
+                            · {t('table.pageTotal')} <b>{formatTotal(visible[firstTotal], pageTotals[visible[firstTotal].key] ?? 0)}</b>
+                        {/if}
+                    </span>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            {#snippet child({ props })}
+                                <button {...props} type="button" class="data-table-mobile-sort" aria-label={t('table.sortLabel')}>
+                                    <Icon name={table.sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} />
+                                    <span class="data-table-truncate">{sortColumn ? t(sortColumn.label) : t('table.sortLabel')}</span>
+                                    <Icon name="chevron-down" />
+                                </button>
+                            {/snippet}
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" class="data-table-menu">
+                            <DropdownMenuLabel>{t('table.sortLabel')}</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup value={table.sortColumn} onValueChange={(value: string) => table.setSort(value, table.sortDir)}>
+                                {#each columns.filter((column) => column.sortable !== false) as column (column.key)}
+                                    <DropdownMenuRadioItem value={column.sortKey ?? column.key}>{t(column.label)}</DropdownMenuRadioItem>
+                                {/each}
+                            </DropdownMenuRadioGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuRadioGroup value={table.sortDir} onValueChange={(value: string) => table.setSort(table.sortColumn, value === 'asc' ? 'asc' : 'desc')}>
+                                <DropdownMenuRadioItem value="asc">{t('table.ascending')}</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="desc">{t('table.descending')}</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
+                {#if selectable && table.selection.size}
+                    <div class="data-table-mobile-bulk">
+                        <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
+                        {#if table.lockedCount}
+                            <span class="data-table-locked"><Icon name="tabler:lock" />{t('table.lockedCount', { count: table.lockedCount })}</span>
+                        {/if}
+                        {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
+                        <button type="button" class="data-table-link" onclick={() => copyRows(table.selectedRows)}>{t('table.copySelected')}</button>
+                        <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
+                    </div>
+                {/if}
+                <DataTableCards {table} columns={visible} {selectable} {skeleton} {menu} {actions} {card} />
             {/if}
+        </section>
+        {#if !blank && table.loaded && table.meta.last_page > 1}
+            <div class="data-table-mobile-pager">
+                <span class="data-table-mobile-range">
+                    {t('table.range', { from: table.formatNumber(table.meta.from ?? 0), to: table.formatNumber(table.meta.to ?? 0), total: table.formatNumber(table.meta.total) })}
+                </span>
+                <DataTablePager {table} compact />
+            </div>
         {/if}
     </div>
 {:else}
@@ -649,6 +657,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
                         ontogglefilters={sticky.toggle}
                         oncopyrows={() => copyRows(table.rows)}
                         oncopylink={copyLink}
+                        oncardview={mobile.matches ? () => tableLayout.set(false) : undefined}
                     />
                 </div>
                 {#if filters && sticky.floating}

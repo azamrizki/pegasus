@@ -93,7 +93,7 @@
         { key: 'type', label: 'showcase.table.columns.type', sortable: false, cell: kind, text: (row) => t(`showcase.table.types.${row.type}`) },
         { key: 'bank', label: 'showcase.table.columns.bank', sortable: false, cell: bank, text: (row) => `${row.bank} ${row.account}` },
         { key: 'amount', label: 'showcase.table.columns.amount', align: 'right', total: true, format: (value) => money(value), class: 'showcase-table-amount' },
-        { key: 'status', label: 'showcase.table.columns.status', sortable: false, cell: status, text: (row) => t(`showcase.table.statuses.${row.status}`) },
+        { key: 'status', label: 'showcase.table.columns.status', sortable: false, cell: status, text: (row) => t(`showcase.table.statuses.${row.status}`), card: 'head' },
         { key: 'requested_at', label: 'showcase.table.columns.requested', cell: requested },
         { key: 'processed_at', label: 'showcase.table.columns.processed', cell: processed },
     ];

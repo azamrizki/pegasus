@@ -95,7 +95,7 @@
         { key: 'created_at', label: 'log.operator.columns.when', muted: true },
         { key: 'operator.username', label: 'log.operator.columns.operator', sortable: false, sub: 'operator.fullname', copy: true },
         { key: 'ip', label: 'log.operator.columns.ip', class: 'log-operator-mono', copy: true },
-        { key: 'event', label: 'log.operator.columns.event', cell: eventCell },
+        { key: 'event', label: 'log.operator.columns.event', cell: eventCell, card: 'head' },
         { key: 'subject', label: 'log.operator.columns.subject', sortKey: 'subject_type', cell: subjectCell },
         { key: 'browser', label: 'log.operator.drawer.device', sortable: false, sub: 'os', hidden: true },
     ];

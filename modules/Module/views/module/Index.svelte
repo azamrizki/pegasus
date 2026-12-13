@@ -69,6 +69,7 @@
             sortable: false,
             cell: statusCell,
             text: (row) => t(row.active ? 'common.active' : 'common.inactive'),
+            card: 'head',
         },
     ];
     const hasMenu = $derived(can('module.update') || can('module.delete'));

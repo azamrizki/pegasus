@@ -1,6 +1,6 @@
 <!--
 @component
-DataTableSheet — the mobile "Filter" button (with the active count) and its "Filter & sort" bottom sheet: the
+DataTableSheet — the mobile filter button (an icon with the active count) and its "Filter & sort" bottom sheet: the
 page's filter elements stacked in a FieldScope over the draft (`table.filters`), then sort column and direction, rows
 per page and the archive switch in a FieldScope over their own draft. Nothing reloads until "Show results"; "Reset"
 goes back to the default filters.
@@ -15,7 +15,6 @@ goes back to the default filters.
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import { ButtonElement, FieldScope, SelectElement, SwitchElement, ToggleGroupElement } from '@/frontend/components/form';
-    import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/frontend/components/ui/sheet';
@@ -95,11 +94,10 @@ goes back to the default filters.
 <Sheet bind:open {onOpenChange}>
     <SheetTrigger>
         {#snippet child({ props })}
-            <Button {...props} variant="outline" size="sm" class="data-table-grow">
+            <Button {...props} variant="outline" size="icon" class="data-table-sheet-trigger" aria-label={t('table.filterSort')} title={t('table.filterSort')}>
                 <Icon name="list-filter" />
-                {t('table.filter')}
                 {#if table.activeFilters}
-                    <Badge variant="secondary" class="data-table-count">{table.activeFilters}</Badge>
+                    <span class="data-table-sheet-count">{table.activeFilters}</span>
                 {/if}
             </Button>
         {/snippet}

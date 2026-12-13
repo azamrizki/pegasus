@@ -131,6 +131,8 @@ return [
         'showArchived' => 'Tampilkan arsip',
         'showLive' => 'Tampilkan data aktif',
         'share' => 'Bagikan',
+        'desktopView' => 'Tampilan desktop',
+        'cardView' => 'Tampilan kartu',
         'reloadShortcut' => 'Muat ulang ({keys})',
         'cannotSelect' => 'Baris ini tidak bisa dipilih',
         'lockedCount' => '{count} baris di halaman ini tidak bisa dipilih | {count} baris di halaman ini tidak bisa dipilih',

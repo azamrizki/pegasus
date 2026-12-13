@@ -131,6 +131,8 @@ return [
         'showArchived' => 'Show archived',
         'showLive' => 'Show live rows',
         'share' => 'Share',
+        'desktopView' => 'Desktop view',
+        'cardView' => 'Card view',
         'reloadShortcut' => 'Reload ({keys})',
         'cannotSelect' => 'This row can\'t be selected',
         'lockedCount' => '{count} row on this page can\'t be selected | {count} rows on this page can\'t be selected',

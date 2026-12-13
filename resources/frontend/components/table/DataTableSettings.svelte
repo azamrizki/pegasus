@@ -2,7 +2,8 @@
 @component
 DataTableSettings — the ⚙ menu at the left of the toolbar: a checkbox per hideable column and a way back to the
 default set (remembered in the browser), then two submenus that show their current value: the rows per page (back to
-the first page) and the auto refresh interval (remembered too).
+the first page) and the auto refresh interval (remembered too). On a phone that shows the desktop table, a last item
+switches back to the cards.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -36,12 +37,14 @@ the first page) and the auto refresh interval (remembered too).
     interface Props {
         table: Table<TRow>;
         columns: TableColumn<TRow>[];
+        /** on a phone: back to the cards, as the last item */
+        oncardview?: () => void;
     }
 
     /**
      * define props
      */
-    let { table, columns }: Props = $props();
+    let { table, columns, oncardview }: Props = $props();
 
     /**
      * define initialization
@@ -117,5 +120,12 @@ the first page) and the auto refresh interval (remembered too).
                 </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
         </DropdownMenuSub>
+        {#if oncardview}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={oncardview}>
+                <Icon name="tabler:layout-cards" />
+                {t('table.cardView')}
+            </DropdownMenuItem>
+        {/if}
     </DropdownMenuContent>
 </DropdownMenu>

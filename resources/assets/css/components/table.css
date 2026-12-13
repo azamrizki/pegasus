@@ -124,11 +124,11 @@
     }
 
     .data-table-filters-foot {
-        @apply flex items-center justify-between gap-4 border-t px-4 py-3;
+        @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-3;
     }
 
     .data-table-filters-status {
-        @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2;
+        @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 empty:hidden;
     }
 
     .data-table-filters-hint {
@@ -140,7 +140,14 @@
     }
 
     .data-table-filters-actions {
-        @apply flex items-center gap-2;
+        @apply ml-auto flex flex-wrap items-center justify-end gap-2;
+
+        /* a phone showing the desktop table: Reset and Apply share the row, without the keyboard hint */
+        @apply max-md:w-full max-md:flex-nowrap max-md:*:flex-1;
+
+        .data-table-kbd-inverse {
+            @apply max-md:hidden;
+        }
     }
 
     .data-table-kbd-inverse [data-slot='kbd'] {
@@ -297,7 +304,7 @@
     }
 
     .data-table-info {
-        @apply flex min-h-12 animate-in items-center justify-between gap-4 border-t px-4 py-2 text-sm duration-200 ease-out fade-in motion-reduce:animate-none;
+        @apply flex min-h-12 animate-in flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-2 text-sm duration-200 ease-out fade-in motion-reduce:animate-none;
 
         b {
             @apply font-semibold tabular-nums;
@@ -346,8 +353,9 @@
         @apply ml-auto flex shrink-0 items-center gap-1.5;
     }
 
+    /* hidden on phones, so the range and the pager keep one row */
     .data-table-pager-total {
-        @apply mr-1.5 text-sm whitespace-nowrap text-muted-foreground tabular-nums;
+        @apply mr-1.5 text-sm whitespace-nowrap text-muted-foreground tabular-nums max-md:hidden;
     }
 
     .data-table-page-input {
@@ -631,69 +639,118 @@
         }
     }
 
-    /* mobile */
+    /*
+     * mobile: one card like the desktop one (head, search with the filter and ⋯ buttons, chips, range and sort), the
+     * rows as cards with a two-column grid, and a floating pager at the bottom of the screen
+     */
     &.data-table-mobile {
         @apply gap-3;
 
+        .data-table-title {
+            @apply min-h-12 border-b px-3 py-2;
+        }
+
         .data-table-search {
-            @apply max-w-none;
+            @apply max-w-none flex-1;
+        }
+
+        .data-table-chips[data-scroll] {
+            @apply mx-0 px-3 pb-2.5;
+        }
+
+        .data-table-empty {
+            @apply border-t;
         }
     }
 
     .data-table-mobile-tools {
-        @apply flex items-center gap-2;
+        @apply flex items-center gap-2 p-3;
+
+        .app-form {
+            @apply min-w-0 flex-1;
+        }
+    }
+
+    .data-table-sheet-trigger {
+        @apply relative;
+    }
+
+    .data-table-sheet-count {
+        @apply absolute -top-1.5 -right-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-bold text-primary-foreground tabular-nums ring-2 ring-card;
     }
 
     .data-table-mobile-summary {
-        @apply flex items-center justify-between gap-2 text-[0.8125rem] text-muted-foreground;
+        @apply flex items-center justify-between gap-2 border-y bg-muted/35 px-3 py-2 text-[0.8125rem] text-muted-foreground;
 
         b {
             @apply font-medium text-foreground tabular-nums;
         }
     }
 
+    .data-table-mobile-sort {
+        @apply inline-flex min-w-0 shrink-0 items-center gap-1 rounded-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-3.5;
+    }
+
     .data-table-mobile-bulk {
-        @apply flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm;
+        @apply flex flex-wrap items-center gap-2 border-b bg-muted/50 px-3 py-2 text-sm;
     }
 
     .data-table-cards {
-        @apply flex flex-col gap-2.5 transition-opacity duration-200 ease-out motion-reduce:transition-none data-[loading=true]:opacity-55 data-[loading=true]:delay-300;
+        @apply flex flex-col p-3 transition-opacity duration-200 ease-out motion-reduce:transition-none data-[loading=true]:opacity-55 data-[loading=true]:delay-300;
     }
 
     /* the placeholder cards wait like the skeleton bars inside them */
     .data-table-cards-skeleton {
-        @apply flex animate-in flex-col gap-2.5 fill-mode-both delay-300 duration-300 ease-out fade-in motion-reduce:animate-none;
+        @apply flex animate-in flex-col gap-2 fill-mode-both delay-300 duration-300 ease-out fade-in motion-reduce:animate-none;
     }
 
     .data-table-cards-list {
-        @apply flex animate-in flex-col gap-2.5 duration-300 ease-out fade-in motion-reduce:animate-none;
+        @apply flex animate-in flex-col gap-2 duration-300 ease-out fade-in motion-reduce:animate-none;
     }
 
     .data-table-item {
-        @apply flex items-start gap-3 rounded-lg border bg-card p-3.5 text-sm data-[state=selected]:border-primary/50 data-[state=selected]:bg-muted/50;
+        @apply rounded-xl border bg-muted/30 text-sm data-[state=selected]:border-primary/50 data-[state=selected]:bg-primary/5;
+    }
+
+    /* checkbox, title (with its sub line), the head columns (status badges) and the ⋯ menu */
+    .data-table-item-head {
+        @apply flex min-h-13 items-center gap-2.5 py-2 pr-1.5 pl-3;
     }
 
     .data-table-item-select {
-        @apply mt-0.5;
+        @apply shrink-0;
+    }
+
+    .data-table-item-title {
+        @apply min-w-0 flex-1 font-medium;
+    }
+
+    .data-table-item-badge {
+        @apply shrink-0;
     }
 
     .data-table-item-body {
-        @apply flex min-w-0 flex-1 flex-col gap-2;
+        @apply border-t px-3 py-2.5;
     }
 
+    /* the other columns: two per row, the label small above the value */
     .data-table-item-fields {
-        @apply grid gap-1.5;
+        @apply grid grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-2 border-t px-3 py-2.5;
     }
 
     .data-table-item-field {
-        @apply grid grid-cols-[7rem_1fr] gap-2 text-[0.8125rem];
+        @apply min-w-0;
+
+        &[data-wide] {
+            @apply col-span-2;
+        }
 
         dt {
-            @apply text-muted-foreground;
+            @apply text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase;
         }
 
         dd {
-            @apply min-w-0 break-words;
+            @apply min-w-0 truncate text-[0.8125rem] tabular-nums;
 
             &[data-muted] {
                 @apply text-muted-foreground;
@@ -702,15 +759,19 @@
     }
 
     .data-table-item-menu {
-        @apply -my-1 -mr-1.5;
+        @apply shrink-0;
     }
 
     .data-table-item-actions {
-        @apply flex items-center gap-1;
+        @apply flex shrink-0 items-center gap-1;
     }
 
     .data-table-mobile-pager {
-        @apply sticky bottom-0 z-10 -mx-4 flex justify-center border-t bg-background p-2.5;
+        @apply sticky bottom-3 z-10 flex items-center gap-2 rounded-xl border bg-card/90 py-1.5 pr-1.5 pl-3.5 text-[0.8125rem] text-muted-foreground shadow-lg backdrop-blur-md;
+
+        .data-table-pager {
+            @apply ml-auto;
+        }
     }
 }
 

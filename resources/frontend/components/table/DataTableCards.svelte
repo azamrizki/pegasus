@@ -1,8 +1,8 @@
 <!--
 @component
-DataTableCards — the rows as cards on mobile. The first column is the card's title, the others follow as label /
-value lines; a `card` snippet replaces that body. The checkbox (selectable tables) and the ⋯ menu sit in the
-card's corners.
+DataTableCards — the rows as cards on mobile. The head holds the checkbox (selectable tables), the first column as the
+title, the `card: 'head'` columns (a status badge) and the ⋯ menu; the other columns follow in a two-column grid, each
+label small above its value (`card: 'wide'` takes both columns). A `card` snippet replaces that grid.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -47,7 +47,8 @@ card's corners.
      */
     const shown = $derived(columns.filter((column) => !column.hideOnMobile));
     const title = $derived(shown[0]);
-    const rest = $derived(shown.slice(1));
+    const heads = $derived(shown.slice(1).filter((column) => column.card === 'head'));
+    const rest = $derived(shown.slice(1).filter((column) => column.card !== 'head'));
 </script>
 
 <div class="data-table-cards" data-loading={table.loading && table.loaded}>
@@ -55,8 +56,8 @@ card's corners.
         <div class="data-table-cards-skeleton">
             {#each [0, 1, 2, 3] as row (row)}
                 <div class="data-table-item">
-                    <div class="data-table-item-body">
-                        <Skeleton class="data-table-skeleton" />
+                    <div class="data-table-item-head"><Skeleton class="data-table-skeleton" /></div>
+                    <div class="data-table-item-fields">
                         <Skeleton class="data-table-skeleton" />
                         <Skeleton class="data-table-skeleton" />
                     </div>
@@ -68,34 +69,37 @@ card's corners.
             {#each table.rows as row, index (table.keyOf(row))}
                 {@const context = { row, value: undefined, index }}
                 <div class="data-table-item" data-state={table.isSelected(row) ? 'selected' : undefined}>
-                    {#if selectable && table.canSelect(row)}
-                        <DataTableCheckbox class="data-table-item-select" checked={table.isSelected(row)} label={t('table.selectRow')} onchange={(checked) => table.toggle(row, checked)} />
-                    {:else if selectable}
-                        <DataTableLock class="data-table-item-select" label={table.selectHintOf(row)} />
-                    {/if}
-                    <div class="data-table-item-body">
-                        {#if card}
-                            {@render card(context)}
-                        {:else if title}
+                    <div class="data-table-item-head">
+                        {#if selectable && table.canSelect(row)}
+                            <DataTableCheckbox class="data-table-item-select" checked={table.isSelected(row)} label={t('table.selectRow')} onchange={(checked) => table.toggle(row, checked)} />
+                        {:else if selectable}
+                            <DataTableLock class="data-table-item-select" label={table.selectHintOf(row)} />
+                        {/if}
+                        {#if title}
                             <div class="data-table-item-title">
                                 <DataTableValue column={title} {row} {index} />
                             </div>
-                            {#if rest.length}
-                                <dl class="data-table-item-fields">
-                                    {#each rest as column (column.key)}
-                                        <div class="data-table-item-field">
-                                            <dt>{t(column.label)}</dt>
-                                            <dd class={column.class} data-muted={column.muted || undefined}><DataTableValue {column} {row} {index} /></dd>
-                                        </div>
-                                    {/each}
-                                </dl>
-                            {/if}
+                        {/if}
+                        {#each heads as column (column.key)}
+                            <div class={['data-table-item-badge', column.class]}><DataTableValue {column} {row} {index} /></div>
+                        {/each}
+                        {#if menu}
+                            <div class="data-table-item-menu"><DataTableRowMenu {context} {menu} /></div>
+                        {:else if actions}
+                            <div class="data-table-item-actions">{@render actions(context)}</div>
                         {/if}
                     </div>
-                    {#if menu}
-                        <div class="data-table-item-menu"><DataTableRowMenu {context} {menu} /></div>
-                    {:else if actions}
-                        <div class="data-table-item-actions">{@render actions(context)}</div>
+                    {#if card}
+                        <div class="data-table-item-body">{@render card(context)}</div>
+                    {:else if rest.length}
+                        <dl class="data-table-item-fields">
+                            {#each rest as column (column.key)}
+                                <div class="data-table-item-field" data-wide={column.card === 'wide' || undefined}>
+                                    <dt>{t(column.label)}</dt>
+                                    <dd class={column.class} data-muted={column.muted || undefined}><DataTableValue {column} {row} {index} /></dd>
+                                </div>
+                            {/each}
+                        </dl>
                     {/if}
                 </div>
             {/each}

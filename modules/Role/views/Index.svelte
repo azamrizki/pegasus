@@ -85,7 +85,7 @@
             }),
         ),
         { key: 'requires_2fa', label: 'role.columns.twofa', sortable: false, align: 'center', cell: twoFactor },
-        { key: 'active', label: 'common.status', sortable: false, align: 'center', cell: status },
+        { key: 'active', label: 'common.status', sortable: false, align: 'center', cell: status, card: 'head' },
         { key: 'created_at', label: 'common.created', muted: true },
     ];
 

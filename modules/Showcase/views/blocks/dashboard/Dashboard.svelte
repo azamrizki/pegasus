@@ -73,7 +73,7 @@
         { key: 'ref', label: 'showcase.table.columns.reference', copy: true },
         { key: 'username', label: 'showcase.table.columns.user', sub: 'fullname' },
         { key: 'amount', label: 'showcase.table.columns.amount', align: 'right', format: (value) => table.formatNumber(Number(value) || 0) },
-        { key: 'status', label: 'showcase.table.columns.status', sortable: false, cell: status },
+        { key: 'status', label: 'showcase.table.columns.status', sortable: false, cell: status, card: 'head' },
         { key: 'requested_at', label: 'showcase.table.columns.requested', muted: true },
     ];
 </script>

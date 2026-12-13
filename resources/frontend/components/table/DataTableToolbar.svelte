@@ -42,6 +42,8 @@ or closes the filter panel and shows how many filters are applied. The search is
         ontogglefilters?: () => void;
         oncopyrows: () => void;
         oncopylink: () => void;
+        /** on a phone: back to the cards (an item at the end of the ⚙ menu) */
+        oncardview?: () => void;
     }
 
     /**
@@ -60,6 +62,7 @@ or closes the filter panel and shows how many filters are applied. The search is
         ontogglefilters,
         oncopyrows,
         oncopylink,
+        oncardview,
     }: Props = $props();
 
     /**
@@ -71,7 +74,7 @@ or closes the filter panel and shows how many filters are applied. The search is
 <FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
     <div class="data-table-toolbar">
         <div class="data-table-tools">
-            <DataTableSettings {table} {columns} />
+            <DataTableSettings {table} {columns} {oncardview} />
             <DataTableRefresh {table} />
             <DataTableExport {exportable} ondownload={table.download} {oncopyrows} />
             <Button variant="outline" size="sm" class="data-table-share" aria-label={t('table.copyLink')} title={t('table.copyLink')} onclick={oncopylink}>
