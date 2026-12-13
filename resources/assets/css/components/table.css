@@ -375,8 +375,9 @@
     }
 
     /* the header copy in the sticky block follows the body's side scroll */
+    /* scrolls sideways itself (no scrollbar), synced both ways with the body, so a swipe or trackpad over it works too */
     .data-table-head {
-        @apply overflow-hidden;
+        @apply overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
     }
 
     .data-table-header {
@@ -392,7 +393,7 @@
     }
 
     .data-table-body {
-        @apply relative overflow-x-auto transition-opacity duration-200 ease-out [scrollbar-width:none] motion-reduce:transition-none [&::-webkit-scrollbar]:hidden;
+        @apply relative overflow-x-auto overscroll-x-contain transition-opacity duration-200 ease-out [scrollbar-width:none] motion-reduce:transition-none [&::-webkit-scrollbar]:hidden;
     }
 
     /*

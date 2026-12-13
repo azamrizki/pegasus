@@ -329,19 +329,28 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     }
 
     /**
-     * keep the header and the bottom scrollbar in line with the body's side scroll
+     * keep the header and the bottom scrollbar in line with the body's side scroll; each write is skipped when the
+     * other box is already there, so the echo of a synced scroll stops at once (and never cuts a touch fling short)
      */
     function onBodyScroll() {
         if (!body) return;
-        if (head) head.scrollLeft = body.scrollLeft;
-        if (bar && bar.scrollLeft !== body.scrollLeft) bar.scrollLeft = body.scrollLeft;
+        const x = body.scrollLeft;
+        if (head && Math.abs(head.scrollLeft - x) > 0.5) head.scrollLeft = x;
+        if (bar && Math.abs(bar.scrollLeft - x) > 0.5) bar.scrollLeft = x;
+    }
+
+    /**
+     * a swipe, trackpad or shift + wheel over the header scrolls the body the same way
+     */
+    function onHeadScroll() {
+        if (body && head && Math.abs(body.scrollLeft - head.scrollLeft) > 0.5) body.scrollLeft = head.scrollLeft;
     }
 
     /**
      * the bottom scrollbar moves the body
      */
     function onBarScroll() {
-        if (body && bar && body.scrollLeft !== bar.scrollLeft) body.scrollLeft = bar.scrollLeft;
+        if (body && bar && Math.abs(body.scrollLeft - bar.scrollLeft) > 0.5) body.scrollLeft = bar.scrollLeft;
     }
 
     /**
@@ -676,7 +685,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
             {/if}
             {#if !blank}
                 <div class="data-table-head-sticky" bind:this={headBox}>
-                    <div class="data-table-head" bind:this={head}>
+                    <div class="data-table-head" bind:this={head} onscroll={onHeadScroll}>
                         <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
                             {#if widths.length}
                                 <colgroup>
