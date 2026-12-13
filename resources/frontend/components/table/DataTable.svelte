@@ -1,8 +1,8 @@
 <!--
 @component
-DataTable — the list view of a module. Desktop: one card, top to bottom: the head (title and row count; saved views,
-the archive toggle and the page's buttons from the `toolbar` snippet), the toolbar (⚙ columns and auto refresh, rows
-per page, reload, Export; search and the Filter button), the filter panel, the info bar (row count, applied-filter
+DataTable — the list view of a module. Desktop: one card, top to bottom: the head (icon and title; saved views,
+the archive toggle and the page's buttons from the `toolbar` snippet), the toolbar (⚙ columns, rows per page and auto
+refresh, reload, Export, Share; search and the Filter button), the filter panel, the info bar (row count, applied-filter
 chips, pager), the column header, the rows with page / filtered totals, and the bottom bar (side scrollbar, row count
 or bulk actions, pager).
 
@@ -19,8 +19,8 @@ live in `useTable()` (composables/useTable.svelte.ts).
 
 Filters are plain form elements in the `filters` snippet: the panel (and the mobile sheet) puts them in a FieldScope
 over the draft `table.filters`, so each element's `name` is a filter key. They sit on the system columns of a
-12-column grid; give an element `columns` to size it (`columns={6}` for a wide one). The search, rows per page and
-archive switch are elements too, in a FieldScope over `table.query`.
+12-column grid; give an element `columns` to size it (`columns={6}` for a wide one). The search (and the mobile
+sheet's archive switch) are elements too, in a FieldScope over `table.query`.
 
 ```svelte
 <script module lang="ts">

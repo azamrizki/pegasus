@@ -73,10 +73,6 @@
         @apply size-4 shrink-0 text-muted-foreground;
     }
 
-    .data-table-title-count {
-        @apply rounded-full tabular-nums;
-    }
-
     .data-table-title-archive svg {
         @apply size-3;
     }
@@ -264,10 +260,6 @@
 
     .data-table-tools-end {
         @apply min-w-0 flex-1 justify-end;
-    }
-
-    .data-table-per-page {
-        @apply hidden w-20 lg:block;
     }
 
     /* the archive SwitchElement of the mobile sheet */

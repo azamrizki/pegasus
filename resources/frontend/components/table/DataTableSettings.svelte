@@ -1,7 +1,8 @@
 <!--
 @component
 DataTableSettings — the ⚙ menu at the left of the toolbar: a checkbox per hideable column and a way back to the
-default set, then the auto refresh interval. Both are remembered in the browser.
+default set (remembered in the browser), the rows per page (back to the first page), then the auto refresh interval
+(remembered too).
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -85,6 +86,13 @@ default set, then the auto refresh interval. Both are remembered in the browser.
             </DropdownMenuItem>
             <DropdownMenuSeparator />
         {/if}
+        <DropdownMenuLabel>{t('table.perPage')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={String(table.perPage)} onValueChange={(value: string) => table.setPerPage(Number(value))}>
+            {#each table.perPageOptions as size (size)}
+                <DropdownMenuRadioItem value={String(size)}>{table.formatNumber(size)}</DropdownMenuRadioItem>
+            {/each}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
         <DropdownMenuLabel>{t('table.autoRefresh')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={String(table.refresh)} onValueChange={(value: string) => table.setRefresh(Number(value))}>
             {#each REFRESH_OPTIONS as seconds (seconds)}

@@ -156,8 +156,8 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   `DropdownMenuItem` from `components/ui`.
 - **Index filters:** declare the filter keys and their chip labels in `useTable({ filters: { active: '' }, filterLabels: { ... } })`
   and put plain elements named after those keys in DataTable's `filters` snippet; the table wraps them in a FieldScope over
-  the draft `table.filters` (applied with the panel's Apply button or Ctrl + Enter). Search, rows per page and the archive
-  switch are built in (a FieldScope over `table.query`). Other snippets: `toolbar` (Add button), `bulk({ keys, clear })`
+  the draft `table.filters` (applied with the panel's Apply button, Enter or `mod+enter`). Search, rows per page (the ⚙
+  menu), the archive toggle and Share are built in. Other snippets: `toolbar` (Add button), `bulk({ keys, clear })`
   with `selectable`, `menu({ row })` (row ⋯ menu) or `actions({ row })` (inline buttons), `card`, `empty`. Real pages:
   `modules/Operator/views/Index.svelte`, `modules/Log/views/Operator.svelte`. The address bar follows the view (search,
   sort, page, filters, archive) so it can be shared; give a second table on the same page `useTable({ syncUrl: false })`.

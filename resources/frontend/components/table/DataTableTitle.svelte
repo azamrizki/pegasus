@@ -1,7 +1,8 @@
 <!--
 @component
-DataTableTitle — the head of the table card: a table icon, the title and the number of rows (before filters) on the left; saved
-views, the archive toggle (soft-deleting modules) and the page's buttons (the `toolbar` snippet: Add, ...) on the right.
+DataTableTitle — the head of the table card: a table icon and the title (with an "Archived" badge while archived rows
+show) on the left; saved views, the archive toggle (soft-deleting modules) and the page's buttons (the `toolbar`
+snippet: Add, ...) on the right.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -43,7 +44,6 @@ views, the archive toggle (soft-deleting modules) and the page's buttons (the `t
     /**
      * define variable
      */
-    const count = $derived(table.summary.unfiltered ?? table.meta.total);
     const archiveLabel = $derived(t(table.archive ? 'table.showLive' : 'table.showArchived'));
 </script>
 
@@ -51,9 +51,6 @@ views, the archive toggle (soft-deleting modules) and the page's buttons (the `t
     <div class="data-table-title-text">
         <Icon name="tabler:table" class="data-table-title-icon" />
         <h2>{title ?? t('table.records')}</h2>
-        {#if table.loaded}
-            <Badge variant="secondary" class="data-table-title-count">{table.formatNumber(count)}</Badge>
-        {/if}
         {#if table.archive}
             <Badge variant="outline" class="data-table-title-archive">
                 <Icon name="tabler:archive" />

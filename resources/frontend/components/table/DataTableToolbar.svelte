@@ -1,10 +1,10 @@
 <!--
 @component
 DataTableToolbar — the toolbar of the table card, the row that sticks below the app header while the page scrolls.
-Left: the ⚙ menu (columns, auto refresh), rows per page, reload, Export. Right: the search (`/` focuses it), the
-Filter button, which opens or closes the filter panel and shows how many filters are applied, and Share, which copies
-the link to this view (the address bar follows the view, see useTable). The search and rows per page are form elements
-in a FieldScope over `table.query`.
+Left: the ⚙ menu (columns, rows per page, auto refresh), reload, Export and Share, which copies the link to this view
+(the address bar follows the view, see useTable). Right: the search (`/` focuses it) and the Filter button, which opens
+or closes the filter panel and shows how many filters are applied. The search is a form element in a FieldScope over
+`table.query`.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -17,7 +17,7 @@ in a FieldScope over `table.query`.
     import DataTableExport from './DataTableExport.svelte';
     import DataTableRefresh from './DataTableRefresh.svelte';
     import DataTableSettings from './DataTableSettings.svelte';
-    import { FieldScope, SelectElement, TextElement } from '@/frontend/components/form';
+    import { FieldScope, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Kbd } from '@/frontend/components/ui/kbd';
@@ -66,20 +66,18 @@ in a FieldScope over `table.query`.
      * define initialization
      */
     const { t } = useI18n();
-
-    /**
-     * define variable
-     */
-    const sizes = $derived(table.perPageOptions.map((size) => ({ value: String(size), label: String(size) })));
 </script>
 
 <FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
     <div class="data-table-toolbar">
         <div class="data-table-tools">
             <DataTableSettings {table} {columns} />
-            <SelectElement name="perPage" size="sm" class="data-table-per-page" options={sizes} ariaLabel={t('table.perPage')} />
             <DataTableRefresh {table} />
             <DataTableExport {exportable} ondownload={table.download} {oncopyrows} />
+            <Button variant="outline" size="sm" class="data-table-share" aria-label={t('table.copyLink')} title={t('table.copyLink')} onclick={oncopylink}>
+                <Icon name="share" />
+                <span class="data-table-button-label">{t('table.share')}</span>
+            </Button>
         </div>
         <div class="data-table-tools data-table-tools-end">
             {#if searchable}
@@ -103,13 +101,8 @@ in a FieldScope over `table.query`.
                     {#if table.activeFilters}
                         <span class="data-table-filter-count">{table.activeFilters}</span>
                     {/if}
-                    <Icon name={filtersShown ? 'chevron-up' : 'chevron-down'} class="data-table-chevron" />
                 </Button>
             {/if}
-            <Button variant="outline" size="sm" class="data-table-share" aria-label={t('table.copyLink')} title={t('table.copyLink')} onclick={oncopylink}>
-                <Icon name="share" />
-                <span class="data-table-button-label">{t('table.share')}</span>
-            </Button>
         </div>
     </div>
 </FieldScope>
