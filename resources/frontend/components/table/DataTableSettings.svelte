@@ -1,8 +1,8 @@
 <!--
 @component
 DataTableSettings — the ⚙ menu at the left of the toolbar: a checkbox per hideable column and a way back to the
-default set (remembered in the browser), the rows per page (back to the first page), then the auto refresh interval
-(remembered too).
+default set (remembered in the browser), then two submenus that show their current value: the rows per page (back to
+the first page) and the auto refresh interval (remembered too).
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -23,6 +23,9 @@ default set (remembered in the browser), the rows per page (back to the first pa
         DropdownMenuRadioGroup,
         DropdownMenuRadioItem,
         DropdownMenuSeparator,
+        DropdownMenuSub,
+        DropdownMenuSubContent,
+        DropdownMenuSubTrigger,
         DropdownMenuTrigger,
     } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
@@ -86,18 +89,33 @@ default set (remembered in the browser), the rows per page (back to the first pa
             </DropdownMenuItem>
             <DropdownMenuSeparator />
         {/if}
-        <DropdownMenuLabel>{t('table.perPage')}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={String(table.perPage)} onValueChange={(value: string) => table.setPerPage(Number(value))}>
-            {#each table.perPageOptions as size (size)}
-                <DropdownMenuRadioItem value={String(size)}>{table.formatNumber(size)}</DropdownMenuRadioItem>
-            {/each}
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t('table.autoRefresh')}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={String(table.refresh)} onValueChange={(value: string) => table.setRefresh(Number(value))}>
-            {#each REFRESH_OPTIONS as seconds (seconds)}
-                <DropdownMenuRadioItem value={String(seconds)}>{intervalLabel(seconds)}</DropdownMenuRadioItem>
-            {/each}
-        </DropdownMenuRadioGroup>
+        <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+                <Icon name="tabler:list-numbers" />
+                {t('table.perPage')}
+                <span class="data-table-menu-value">{table.formatNumber(table.perPage)}</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent class="data-table-menu">
+                <DropdownMenuRadioGroup value={String(table.perPage)} onValueChange={(value: string) => table.setPerPage(Number(value))}>
+                    {#each table.perPageOptions as size (size)}
+                        <DropdownMenuRadioItem value={String(size)}>{table.formatNumber(size)}</DropdownMenuRadioItem>
+                    {/each}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+                <Icon name="tabler:clock" />
+                {t('table.autoRefresh')}
+                <span class="data-table-menu-value">{intervalLabel(table.refresh)}</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent class="data-table-menu">
+                <DropdownMenuRadioGroup value={String(table.refresh)} onValueChange={(value: string) => table.setRefresh(Number(value))}>
+                    {#each REFRESH_OPTIONS as seconds (seconds)}
+                        <DropdownMenuRadioItem value={String(seconds)}>{intervalLabel(seconds)}</DropdownMenuRadioItem>
+                    {/each}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+        </DropdownMenuSub>
     </DropdownMenuContent>
 </DropdownMenu>

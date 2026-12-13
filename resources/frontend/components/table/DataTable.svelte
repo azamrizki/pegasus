@@ -9,9 +9,10 @@ or bulk actions, pager).
 While the page scrolls, the toolbar and the column header stick a small gap below the app header, and the bottom bar a
 small gap above the bottom of the screen, both with rounded corners. The filter panel starts open; it folds once it has
 scrolled under the stuck toolbar, the Filter button then floats it over the rows, and it opens in place again when the
-page scrolls back up (lib/table/stickyFilters.svelte.ts). With `selectable`, rows are also selected with a selection
-box dragged over them and with Shift + click (lib/table/dragSelect.ts); the bulk actions then show in the info bar and
-the bottom bar. A row `canSelect` refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
+page scrolls back up (lib/table/stickyFilters.svelte.ts). Rows are selectable by default (`selectable={false}` turns it
+off): a checkbox column, a selection box dragged over them and Shift + click (lib/table/dragSelect.ts); the bulk bar
+(the page's `bulk` buttons, Copy selected, Clear) then shows in the info bar and the bottom bar. A row `canSelect`
+refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
 Mobile: search, a "Filter & sort" sheet, sort and more menus, chips, cards and a compact pager.
 Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter
 panel applies it like a form (selects and pickers included), Esc closes the floating filter panel. State and requests
@@ -78,7 +79,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
 {/snippet}
 
-<DataTable {table} {columns} exportable archivable selectable numbered>
+<DataTable {table} {columns} exportable archivable numbered>
     {#snippet toolbar()}
         {#if can('operator.create')}
             <Button size="sm" onclick={() => router.visit('/operator/create')}><Icon name="plus" />{t('common.add')}</Button>
@@ -164,7 +165,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
         exportable?: boolean;
         /** show the archive toggle (soft-deleting modules) in the card head */
         archivable?: boolean;
-        /** add a checkbox column, drag / Shift + click selection and the bulk bar */
+        /** a checkbox column, drag / Shift + click selection and the bulk bar (default true: Copy selected works on every table) */
         selectable?: boolean;
         /** add a row number column (#) */
         numbered?: boolean;
@@ -198,7 +199,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
         searchPlaceholder,
         exportable = false,
         archivable = false,
-        selectable = false,
+        selectable = true,
         numbered = false,
         toolbar,
         filters,

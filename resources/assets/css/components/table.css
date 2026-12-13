@@ -724,6 +724,15 @@
     @apply min-w-48;
 }
 
+/* the current value of a ⚙ submenu (rows per page, auto refresh), right before its chevron */
+.data-table-menu-value {
+    @apply ml-auto pl-4 text-xs text-muted-foreground tabular-nums;
+
+    + svg {
+        @apply ml-1!;
+    }
+}
+
 .data-table-views {
     @apply flex w-80 flex-col gap-3 p-3;
 }

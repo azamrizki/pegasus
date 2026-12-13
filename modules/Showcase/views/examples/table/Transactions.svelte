@@ -224,7 +224,7 @@
         />
     </StatGrid>
 
-    <DataTable {table} {columns} selectable numbered searchPlaceholder={t('showcase.table.search')} filterHint={t('showcase.table.filter.defaults')}>
+    <DataTable {table} {columns} numbered searchPlaceholder={t('showcase.table.search')} filterHint={t('showcase.table.filter.defaults')}>
         {#snippet toolbar()}
             <Button size="sm" onclick={() => sampleOnly(t('showcase.table.new'))}>
                 <Icon name="plus" />

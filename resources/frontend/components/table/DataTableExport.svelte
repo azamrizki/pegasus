@@ -50,7 +50,6 @@ exports) and copy the page's rows as tab-separated text. Sharing a link to the v
             <Button {...props} variant="outline" size="sm" class="data-table-export" aria-label={t('common.export')} title={t('common.export')}>
                 <Icon name="download" />
                 <span class="data-table-button-label">{t('common.export')}</span>
-                <Icon name="chevron-down" class="data-table-chevron" />
             </Button>
         {/snippet}
     </DropdownMenuTrigger>
