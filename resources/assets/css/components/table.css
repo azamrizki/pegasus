@@ -1,7 +1,8 @@
 /**
- * DataTable — the list view of modules (components/table): filter panel, applied-filter chips, and a table card
- * whose top block (toolbar, info bar, column header) sticks a little below the app header while the page scrolls,
- * with a bottom bar (side scrollbar, info bar) stuck to the bottom of the viewport. Cards and a bottom sheet on
+ * DataTable — the list view of modules (components/table): one card with a head (title, saved views, archive, page
+ * buttons), a toolbar and the column header that stick a small gap below the app header while the page scrolls, the
+ * filter panel (in place, or floating under the stuck toolbar), the info bar, the rows, and a bottom bar that sticks a
+ * small gap above the bottom of the viewport. Stuck parts keep the card's rounded corners. Cards and a bottom sheet on
  * mobile. The sticky offsets read --app-header-height (layouts/header.css).
  */
 .data-table {
@@ -55,34 +56,71 @@
         @apply border-0;
     }
 
-    /* filter panel */
-    .data-table-filters {
-        @apply flex flex-col rounded-xl border bg-card text-card-foreground;
+    /* card head: title and count; saved views, archive toggle, page buttons */
+    .data-table-title {
+        @apply flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5;
     }
 
-    .data-table-filters-head {
-        @apply flex items-center justify-between gap-4 px-4 py-2.5;
-    }
+    .data-table-title-text {
+        @apply flex min-w-0 items-center gap-2;
 
-    .data-table-filters-title {
-        @apply flex min-w-0 items-center gap-2 text-sm font-semibold;
-
-        > svg {
-            @apply size-4 text-muted-foreground;
+        h2 {
+            @apply truncate text-[0.9375rem] font-semibold;
         }
     }
 
-    .data-table-filters-hint {
-        @apply ml-1 truncate text-xs font-normal text-muted-foreground;
+    .data-table-title-icon {
+        @apply size-4 shrink-0 text-muted-foreground;
     }
 
-    .data-table-filters-tools {
-        @apply flex items-center gap-1;
+    .data-table-title-count {
+        @apply rounded-full tabular-nums;
+    }
+
+    .data-table-title-archive svg {
+        @apply size-3;
+    }
+
+    .data-table-title-tools {
+        @apply ml-auto flex items-center gap-2;
+    }
+
+    .data-table-archive-toggle[aria-pressed='true'] {
+        @apply border-input;
+    }
+
+    .data-table-views-name {
+        @apply max-w-40 truncate font-normal text-muted-foreground;
+    }
+
+    .data-table-chevron {
+        @apply size-3.5! text-muted-foreground;
+    }
+
+    /* filter panel: under the toolbar, or floating over the rows while the toolbar is stuck */
+    .data-table-panel {
+        @apply border-t;
+    }
+
+    .data-table-filters {
+        @apply flex flex-col bg-muted/30;
+
+        &[data-floating] {
+            @apply rounded-b-xl border border-t-0 bg-card shadow-lg;
+        }
+    }
+
+    .data-table-floating {
+        @apply absolute inset-x-0 top-full z-10 animate-in duration-150 ease-out fade-in slide-in-from-top-1 motion-reduce:animate-none;
+
+        .data-table-filters {
+            @apply max-h-[min(32rem,60vh)] overflow-y-auto;
+        }
     }
 
     /* the FieldScope grid of the page's filter elements; a field changed but not applied gets a dot after its label */
     .data-table-filters-grid {
-        @apply gap-4 border-t p-4;
+        @apply gap-4 px-4 pt-4 pb-3;
 
         .form-field[data-dirty] [data-slot='field-label']::after {
             @apply inline-block size-1.5 shrink-0 rounded-full bg-amber-500 content-[''];
@@ -90,11 +128,15 @@
     }
 
     .data-table-filters-foot {
-        @apply flex items-center justify-between gap-4 rounded-b-xl border-t bg-muted/40 px-4 py-3;
+        @apply flex items-center justify-between gap-4 border-t px-4 py-3;
     }
 
     .data-table-filters-status {
         @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2;
+    }
+
+    .data-table-filters-hint {
+        @apply truncate text-xs text-muted-foreground;
     }
 
     .data-table-pending {
@@ -118,10 +160,6 @@
         }
     }
 
-    .data-table-chips-lead {
-        @apply text-muted-foreground;
-    }
-
     .data-table-chip {
         @apply inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-dashed bg-background pr-1 pl-2.5 whitespace-nowrap;
 
@@ -138,28 +176,55 @@
         @apply font-medium text-muted-foreground;
     }
 
-    /* the table card */
+    /*
+     * The table card. The browser's scroll anchoring is off inside it: when the filter panel folds or opens under the
+     * stuck toolbar, StickyFilters scrolls by the panel's height itself (anchoring would add the same shift twice).
+     */
     .data-table-card {
-        @apply relative flex flex-col rounded-xl border bg-card text-card-foreground;
+        @apply relative flex flex-col rounded-xl border bg-card text-card-foreground [overflow-anchor:none];
     }
 
     /*
-     * The sticky head is square and painted with the page background, so the rows scrolling under it never show
-     * through its rounded corners; the rounded, bordered card face is the box inside it.
+     * The toolbar sticks a gap below the app header. Stuck, it is a square block painted with the page background (so
+     * rows scrolling under it never show through its rounded corners, and the ::before strip hides them in the gap)
+     * around the rounded, bordered face. It sits 1px wider than the card's content, so its own side borders lie right
+     * on the card's (its background would paint over them otherwise).
      */
     .data-table-sticky {
-        @apply sticky z-20 -m-px bg-background;
+        @apply sticky z-20 -mx-px;
         top: var(--data-table-top);
-
-        /* hides the rows that scroll up through the gap between the app header and the card */
-        &::before {
-            @apply pointer-events-none absolute -inset-x-px bottom-full bg-background content-[''];
-            height: var(--data-table-gap);
-        }
     }
 
     .data-table-sticky-box {
-        @apply relative rounded-t-xl border border-b-0 bg-card;
+        @apply relative border-x border-t bg-card;
+    }
+
+    .data-table-card[data-stuck] {
+        .data-table-sticky {
+            @apply bg-background;
+
+            &::before {
+                @apply pointer-events-none absolute -inset-x-px bottom-full bg-background content-[''];
+                height: var(--data-table-gap);
+            }
+        }
+
+        .data-table-sticky-box {
+            @apply rounded-t-xl;
+        }
+
+        .data-table-head-sticky {
+            @apply shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)];
+        }
+    }
+
+    /*
+     * the column header sticks right under the toolbar; its own background, as the table's collapsed top border lies
+     * half outside the table's and the (translucent) border would show the rows scrolling under it
+     */
+    .data-table-head-sticky {
+        @apply sticky z-10 bg-card;
+        top: calc(var(--data-table-top) + var(--data-table-toolbar-height, 0px));
     }
 
     /* loading cues (this bar, the dimmed rows, the spinning refresh icon) wait 300ms, so a fast load shows none */
@@ -173,12 +238,16 @@
     }
 
     .data-table-toolbar {
-        @apply flex min-h-15 items-center gap-2 px-4 py-3;
+        @apply flex min-h-14 items-center justify-between gap-2 px-4 py-2.5;
     }
 
-    /* the search TextElement; its "/" hint shows from lg up */
+    /* the search TextElement, as tall as the toolbar's small controls (h-8); its "/" hint shows from lg up */
     .data-table-search {
-        @apply w-full max-w-sm min-w-0;
+        @apply w-full max-w-xs min-w-0 xl:max-w-sm;
+
+        [data-slot='input-group'] {
+            @apply h-8;
+        }
 
         [type='search']::-webkit-search-cancel-button {
             @apply appearance-none;
@@ -190,28 +259,32 @@
     }
 
     .data-table-tools {
-        @apply ml-auto flex shrink-0 items-center gap-2;
+        @apply flex shrink-0 items-center gap-2;
+    }
+
+    .data-table-tools-end {
+        @apply min-w-0 flex-1 justify-end;
     }
 
     .data-table-per-page {
-        @apply hidden items-center gap-2 text-sm lg:flex;
-
-        [data-slot='label'] {
-            @apply font-normal text-muted-foreground;
-        }
+        @apply hidden w-20 lg:block;
     }
 
-    .data-table-per-page-select {
-        @apply w-20;
-    }
-
-    /* the archive SwitchElement, in the toolbar or the filter panel's footer */
+    /* the archive SwitchElement of the mobile sheet */
     .data-table-archive {
         @apply w-auto gap-2 px-1 whitespace-nowrap;
     }
 
-    .data-table-refresh-now {
+    .data-table-refresh {
         @apply relative overflow-hidden tabular-nums;
+    }
+
+    .data-table-filter-toggle[data-state='open'] {
+        @apply bg-accent;
+    }
+
+    .data-table-filter-count {
+        @apply inline-grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold text-primary-foreground tabular-nums;
     }
 
     .data-table-refresh-spin {
@@ -240,11 +313,15 @@
     }
 
     .data-table-info-main {
-        @apply flex min-w-0 items-center gap-3 whitespace-nowrap;
+        @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2;
+
+        .data-table-chips {
+            @apply min-w-0;
+        }
     }
 
-    .data-table-hint {
-        @apply hidden items-center gap-1.5 xl:inline-flex;
+    .data-table-range {
+        @apply whitespace-nowrap;
     }
 
     .data-table-bulk {
@@ -256,11 +333,15 @@
     }
 
     .data-table-pager {
-        @apply flex shrink-0 items-center gap-1.5;
+        @apply ml-auto flex shrink-0 items-center gap-1.5;
+    }
+
+    .data-table-pager-total {
+        @apply mr-1.5 text-sm whitespace-nowrap text-muted-foreground tabular-nums;
     }
 
     .data-table-page-input {
-        @apply mx-1.5 inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap tabular-nums;
+        @apply inline-flex items-center text-sm font-medium tabular-nums;
 
         .form-field {
             @apply w-14;
@@ -293,7 +374,49 @@
     }
 
     .data-table-body {
-        @apply overflow-x-auto transition-opacity duration-200 ease-out [scrollbar-width:none] motion-reduce:transition-none [&::-webkit-scrollbar]:hidden;
+        @apply relative overflow-x-auto transition-opacity duration-200 ease-out [scrollbar-width:none] motion-reduce:transition-none [&::-webkit-scrollbar]:hidden;
+    }
+
+    /*
+     * the selection box of a drag over the rows (lib/table/dragSelect.ts), placed by its transform, width and height:
+     * a dashed outline in the text colour, kept cheap to repaint (no shadow, no gradient, contained), and a badge with
+     * the number of rows it touches (+ selects, − unselects) at the pointer's corner
+     */
+    .data-table-marquee {
+        @apply pointer-events-none absolute top-0 left-0 z-1 rounded-sm border border-dashed border-foreground/60 bg-foreground/4 will-change-transform [contain:strict];
+
+        &::after {
+            @apply absolute grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1.5 text-[0.6875rem] font-semibold text-background tabular-nums;
+            content: attr(data-count);
+        }
+
+        &[data-mode='select']::after {
+            content: '+' attr(data-count);
+        }
+
+        &[data-mode='unselect']::after {
+            content: '−' attr(data-count);
+        }
+
+        &[data-count='0']::after {
+            @apply hidden;
+        }
+
+        &[data-x='end']::after {
+            @apply right-1;
+        }
+
+        &[data-x='start']::after {
+            @apply left-1;
+        }
+
+        &[data-y='end']::after {
+            @apply bottom-1;
+        }
+
+        &[data-y='start']::after {
+            @apply top-1;
+        }
     }
 
     .data-table-card[data-loading='true'] .data-table-body {
@@ -342,6 +465,11 @@
         /* the rows body mounts once, on the first page: it eases in; later pages swap the rows in place */
         .data-table-rows {
             @apply animate-in duration-300 ease-out fade-in motion-reduce:animate-none;
+
+            /* while a selection box is dragged, no text gets selected */
+            &[data-dragging] {
+                @apply cursor-default select-none;
+            }
         }
     }
 
@@ -456,13 +584,29 @@
         @apply animate-in border-t duration-200 ease-out fade-in motion-reduce:animate-none;
     }
 
-    /* the bottom bar: square on the page background like the sticky head, the rounded card face inside */
+    /*
+     * The bottom bar sticks a gap above the bottom of the viewport: square on the page background like the stuck
+     * toolbar, the rounded card face inside; stuck, it gets a top border, a shadow and a strip that hides the rows in
+     * the gap below it.
+     */
     .data-table-bottom {
-        @apply sticky bottom-0 z-20 -m-px bg-background;
+        @apply sticky z-20 -m-px bg-background;
+        bottom: var(--data-table-gap);
+
+        &[data-stuck] {
+            &::after {
+                @apply pointer-events-none absolute -inset-x-px top-full bg-background content-[''];
+                height: calc(var(--data-table-gap) + 1px);
+            }
+
+            .data-table-bottom-box {
+                @apply shadow-[0_-6px_12px_-8px_rgb(0_0_0/0.18)];
+            }
+        }
     }
 
     .data-table-bottom-box {
-        @apply rounded-b-xl border bg-card shadow-[0_-4px_12px_-6px_rgb(0_0_0/0.12)];
+        @apply rounded-b-xl border bg-card;
 
         .data-table-info {
             @apply border-t-0;

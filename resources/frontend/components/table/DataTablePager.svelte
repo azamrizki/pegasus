@@ -1,7 +1,8 @@
 <!--
 @component
-DataTablePager — first / previous / "Page [n] of N" / next / last. The page box (a TextElement in a FieldScope) takes a
-number and opens it on Enter or when it loses focus. `compact` drops the first and last buttons (mobile).
+DataTablePager — the pager, as in helios: "Total pages N", previous, the page box, next. The page box (a TextElement in
+a FieldScope) takes a number and opens it on Enter or when it loses focus. `compact` drops the "Total pages" text
+(mobile).
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -48,44 +49,36 @@ number and opens it on Enter or when it loses focus. `compact` drops the first a
             return typed ?? String(current);
         },
         set page(value: unknown) {
-            typed = typeof value === 'string' ? value : '';
+            typed = typeof value === 'string' ? value.replace(/\D+/g, '') : '';
         },
     };
 
     /**
-     * open the typed page (Enter or leaving the box), or show the current one again when the box holds no number
+     * open the typed page (Enter or leaving the box), clamped to the last page, or show the current one again when the
+     * box holds no number
      */
     function commit(event: Event) {
         event.preventDefault();
         if (typed === null) return;
         const page = Number(typed);
         typed = null;
-        if (Number.isFinite(page) && page >= 1) table.goTo(page);
+        if (Number.isFinite(page) && page >= 1) table.goTo(Math.min(page, pages));
     }
 </script>
 
 <div class="data-table-pager">
     {#if !compact}
-        <Button variant="outline" size="icon-sm" disabled={current <= 1} onclick={() => table.goTo(1)} aria-label={t('table.firstPage')}>
-            <Icon name="tabler:chevrons-left" />
-        </Button>
+        <span class="data-table-pager-total">{t('table.totalPages', { pages: table.formatNumber(pages) })}</span>
     {/if}
-    <Button variant="outline" size="icon-sm" disabled={current <= 1} onclick={() => table.goTo(current - 1)} aria-label={t('table.previousPage')}>
-        <Icon name="chevron-left" />
+    <Button variant="outline" size="icon-sm" disabled={current <= 1} onclick={() => table.goTo(current - 1)} aria-label={t('table.previousPage')} title={t('table.previousPage')}>
+        <Icon name="tabler:chevrons-left" />
     </Button>
     <form class="data-table-page-input" onsubmit={commit} onfocusout={commit}>
-        <span>{t('table.pageLabel')}</span>
         <FieldScope value={box} layout="stack" id="{id}-pager" class="data-table-scope">
             <TextElement name="page" inputmode="numeric" autocomplete="off" ariaLabel={t('table.pageInput')} />
         </FieldScope>
-        <span>{t('table.pageOf', { pages: table.formatNumber(pages) })}</span>
     </form>
-    <Button variant="outline" size="icon-sm" disabled={current >= pages} onclick={() => table.goTo(current + 1)} aria-label={t('table.nextPage')}>
-        <Icon name="chevron-right" />
+    <Button variant="outline" size="icon-sm" disabled={current >= pages} onclick={() => table.goTo(current + 1)} aria-label={t('table.nextPage')} title={t('table.nextPage')}>
+        <Icon name="tabler:chevrons-right" />
     </Button>
-    {#if !compact}
-        <Button variant="outline" size="icon-sm" disabled={current >= pages} onclick={() => table.goTo(pages)} aria-label={t('table.lastPage')}>
-            <Icon name="tabler:chevrons-right" />
-        </Button>
-    {/if}
 </div>

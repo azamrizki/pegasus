@@ -1,0 +1,95 @@
+<!--
+@component
+DataTableSettings — the ⚙ menu at the left of the toolbar: a checkbox per hideable column and a way back to the
+default set, then the auto refresh interval. Both are remembered in the browser.
+-->
+<script lang="ts" generics="TRow">
+    /**
+     * define import
+     */
+    import type { Table, TableColumn } from '@/frontend/composables/useTable.svelte';
+
+    import { useI18n } from '@/frontend/composables/useI18n';
+    import { REFRESH_OPTIONS } from '@/frontend/composables/useTable.svelte';
+
+    import { Button } from '@/frontend/components/ui/button';
+    import {
+        DropdownMenu,
+        DropdownMenuCheckboxItem,
+        DropdownMenuContent,
+        DropdownMenuItem,
+        DropdownMenuLabel,
+        DropdownMenuRadioGroup,
+        DropdownMenuRadioItem,
+        DropdownMenuSeparator,
+        DropdownMenuTrigger,
+    } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+
+    /**
+     * define types
+     */
+    interface Props {
+        table: Table<TRow>;
+        columns: TableColumn<TRow>[];
+    }
+
+    /**
+     * define props
+     */
+    let { table, columns }: Props = $props();
+
+    /**
+     * define initialization
+     */
+    const { t } = useI18n();
+
+    /**
+     * define variable
+     */
+    const hideable = $derived(columns.filter((column) => column.hideable !== false));
+
+    /**
+     * the menu label of an interval
+     */
+    function intervalLabel(seconds: number): string {
+        if (!seconds) return t('table.refreshOff');
+        if (seconds % 60 === 0) return t('table.refreshMinutes', { count: seconds / 60 });
+        return t('table.refreshSeconds', { count: seconds });
+    }
+</script>
+
+<DropdownMenu>
+    <DropdownMenuTrigger>
+        {#snippet child({ props })}
+            <Button {...props} variant="outline" size="icon-sm" class="data-table-settings" aria-label={t('table.settings')} title={t('table.settings')}>
+                <Icon name="settings" />
+            </Button>
+        {/snippet}
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="start" class="data-table-menu">
+        {#if hideable.length}
+            <DropdownMenuLabel>{t('table.columns')}</DropdownMenuLabel>
+            {#each hideable as column (column.key)}
+                <DropdownMenuCheckboxItem
+                    checked={table.isVisible(column)}
+                    onCheckedChange={(checked: boolean) => table.setVisible(column.key, checked)}
+                    onSelect={(event: Event) => event.preventDefault()}
+                >
+                    {t(column.label)}
+                </DropdownMenuCheckboxItem>
+            {/each}
+            <DropdownMenuItem onSelect={table.resetColumns}>
+                <Icon name="rotate-ccw" />
+                {t('table.columnsReset')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+        {/if}
+        <DropdownMenuLabel>{t('table.autoRefresh')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={String(table.refresh)} onValueChange={(value: string) => table.setRefresh(Number(value))}>
+            {#each REFRESH_OPTIONS as seconds (seconds)}
+                <DropdownMenuRadioItem value={String(seconds)}>{intervalLabel(seconds)}</DropdownMenuRadioItem>
+            {/each}
+        </DropdownMenuRadioGroup>
+    </DropdownMenuContent>
+</DropdownMenu>

@@ -51,6 +51,7 @@
         url: ShowcaseTableController.index.url(),
         tableUrl: ShowcaseTableController.rows.url(),
         storageKey: 'showcase.blocks.dashboard',
+        syncUrl: false,
         sortColumn: 'requested_at',
         sortDir: 'desc',
         perPage: 10,

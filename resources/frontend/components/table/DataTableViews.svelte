@@ -1,8 +1,8 @@
 <!--
 @component
-DataTableViews — "Saved views": named combinations of search, sort and applied filters, kept in this browser.
-Click a view to open it, the trash button forgets it, and the form at the bottom (a TextElement and a ButtonElement
-in a FieldScope) saves the current one.
+DataTableViews — "Saved views", in the table card's head: named combinations of search, sort and applied filters, kept
+in this browser. The button names the view on screen when it matches one. Click a view to open it, the trash button
+forgets it, and the form at the bottom (a TextElement and a ButtonElement in a FieldScope) saves the current one.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -67,12 +67,18 @@ in a FieldScope) saves the current one.
 <Popover bind:open>
     <PopoverTrigger>
         {#snippet child({ props })}
-            <Button {...props} variant="ghost" size="sm">
+            <Button {...props} variant="outline" size="sm" class="data-table-views-trigger" aria-label={t('table.savedViews')} title={t('table.savedViews')}>
                 <Icon name="bookmark" />
-                <span class="data-table-button-label">{t('table.savedViews')}</span>
-                {#if table.views.length}
-                    <span class="data-table-count">{table.views.length}</span>
+                {#if table.activeView}
+                    <span class="data-table-button-label">{t('table.view')}</span>
+                    <span class="data-table-views-name">{table.activeView.name}</span>
+                {:else}
+                    <span class="data-table-button-label">{t('table.savedViews')}</span>
+                    {#if table.views.length}
+                        <span class="data-table-count">{table.views.length}</span>
+                    {/if}
                 {/if}
+                <Icon name="chevron-down" class="data-table-chevron" />
             </Button>
         {/snippet}
     </PopoverTrigger>
@@ -82,7 +88,7 @@ in a FieldScope) saves the current one.
             <ul class="data-table-views-list">
                 {#each table.views as view (view.id)}
                     <li>
-                        <button type="button" class="data-table-views-item" onclick={() => apply(view)}>
+                        <button type="button" class="data-table-views-item" data-active={table.activeView?.id === view.id || undefined} onclick={() => apply(view)}>
                             <Icon name="bookmark" />
                             <span>{view.name}</span>
                         </button>

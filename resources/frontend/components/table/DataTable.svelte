@@ -1,11 +1,21 @@
 <!--
 @component
-DataTable — the list view of a module. Desktop: an optional filter panel and the applied-filter chips above a table
-card whose top block (toolbar, "Showing … / pager" bar, column header) sticks below the app header while the page
-scrolls, a footer with page / filtered totals, and a bottom bar (side scrollbar, pager) that sticks to the bottom.
+DataTable — the list view of a module. Desktop: one card, top to bottom: the head (title and row count; saved views,
+the archive toggle and the page's buttons from the `toolbar` snippet), the toolbar (⚙ columns and auto refresh, rows
+per page, reload, Export; search and the Filter button), the filter panel, the info bar (row count, applied-filter
+chips, pager), the column header, the rows with page / filtered totals, and the bottom bar (side scrollbar, row count
+or bulk actions, pager).
+
+While the page scrolls, the toolbar and the column header stick a small gap below the app header, and the bottom bar a
+small gap above the bottom of the screen, both with rounded corners. The filter panel starts open; it folds once it has
+scrolled under the stuck toolbar, the Filter button then floats it over the rows, and it opens in place again when the
+page scrolls back up (lib/table/stickyFilters.svelte.ts). With `selectable`, rows are also selected with a selection
+box dragged over them and with Shift + click (lib/table/dragSelect.ts); the bulk actions then show in the info bar and
+the bottom bar.
 Mobile: search, a "Filter & sort" sheet, sort and more menus, chips, cards and a compact pager.
-Keys: `/` focuses the search, Ctrl + Enter applies changed filters or reloads.
-State and requests live in `useTable()` (composables/useTable.svelte.ts).
+Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter
+panel applies it like a form (selects and pickers included), Esc closes the floating filter panel. State and requests
+live in `useTable()` (composables/useTable.svelte.ts).
 
 Filters are plain form elements in the `filters` snippet: the panel (and the mobile sheet) puts them in a FieldScope
 over the draft `table.filters`, so each element's `name` is a filter key. They sit on the system columns of a
@@ -97,8 +107,11 @@ archive switch are elements too, in a FieldScope over `table.query`.
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useIsMobile } from '@/frontend/composables/useIsMobile.svelte';
+    import { useShortcut } from '@/frontend/composables/useShortcut';
     import { useToast } from '@/frontend/composables/useToast';
     import { cellText, cellValue } from '@/frontend/composables/useTable.svelte';
+    import { dragSelect } from '@/frontend/lib/table/dragSelect';
+    import { StickyFilters } from '@/frontend/lib/table/stickyFilters.svelte';
     import { copyText } from '@/frontend/utils/clipboard';
 
     import DataTableCards from './DataTableCards.svelte';
@@ -109,6 +122,7 @@ archive switch are elements too, in a FieldScope over `table.query`.
     import DataTablePager from './DataTablePager.svelte';
     import DataTableRowMenu from './DataTableRowMenu.svelte';
     import DataTableSheet from './DataTableSheet.svelte';
+    import DataTableTitle from './DataTableTitle.svelte';
     import DataTableToolbar from './DataTableToolbar.svelte';
     import DataTableValue from './DataTableValue.svelte';
     import { FieldScope, TextElement } from '@/frontend/components/form';
@@ -140,22 +154,24 @@ archive switch are elements too, in a FieldScope over `table.query`.
     interface Props {
         table: Table<TRow>;
         columns: TableColumn<TRow>[];
+        /** the card title (default "All records") */
+        title?: string;
         /** show the search box (default true) */
         searchable?: boolean;
         searchPlaceholder?: string;
-        /** offer CSV / Excel downloads from `<url>/export` in the share menu */
+        /** offer CSV / Excel downloads from `<url>/export` in the Export menu */
         exportable?: boolean;
-        /** show the "Archived" switch (soft-deleting modules): in the filter panel's footer, in the toolbar without one */
+        /** show the archive toggle (soft-deleting modules) in the card head */
         archivable?: boolean;
-        /** add a checkbox column and the bulk bar */
+        /** add a checkbox column, drag / Shift + click selection and the bulk bar */
         selectable?: boolean;
         /** add a row number column (#) */
         numbered?: boolean;
-        /** extra toolbar buttons, right-aligned (Add, ...) */
+        /** the page's buttons (Add, ...), at the right of the card head */
         toolbar?: Snippet<[Table<TRow>]>;
         /** the filter elements (SelectElement, DateRangeElement, ...) named after the filter keys; the panel and the mobile sheet put them in a FieldScope over `table.filters` */
         filters?: Snippet<[Table<TRow>]>;
-        /** a note after the filter panel title, such as the defaults */
+        /** a note in the filter panel's footer, such as the defaults */
         filterHint?: string;
         /** the bulk bar's buttons, shown while rows are selected */
         bulk?: Snippet<[BulkContext]>;
@@ -176,6 +192,7 @@ archive switch are elements too, in a FieldScope over `table.query`.
     let {
         table,
         columns,
+        title,
         searchable = true,
         searchPlaceholder,
         exportable = false,
@@ -198,6 +215,7 @@ archive switch are elements too, in a FieldScope over `table.query`.
      */
     const { t } = useI18n();
     const toast = useToast();
+    const shortcut = useShortcut();
     const mobile = useIsMobile();
 
     /**
@@ -211,12 +229,42 @@ archive switch are elements too, in a FieldScope over `table.query`.
      */
     const id = $props.id();
     const scope = `${id}-query`;
+    const filtersId = `${id}-filters`;
     let head = $state<HTMLDivElement | null>(null);
     let body = $state<HTMLDivElement | null>(null);
     let bar = $state<HTMLDivElement | null>(null);
     let widths = $state.raw<number[]>([]);
     let gridWidth = $state(0);
     let overflow = $state(false);
+    let toolbarHeight = $state(0);
+    let bottomStuck = $state(false);
+    let cardBox = $state<HTMLElement | null>(null);
+    let headBox = $state<HTMLElement | null>(null);
+    let bottom = $state<HTMLElement | null>(null);
+    let floatingPanel = $state<HTMLElement | null>(null);
+
+    const sticky = new StickyFilters({
+        enabled: () => Boolean(filters) && !mobile.matches,
+        open: () => table.filtersOpen,
+        setOpen: (open) => table.setFiltersOpen(open),
+        anchor: () => body,
+    });
+
+    /**
+     * selection box and Shift + click selection over the rows body; the box is drawn in the body (under the sticky header
+     * and bottom bar) and a drag scrolls near them
+     */
+    const selectRows = dragSelect<Map<RowKey, TRow>>({
+        count: () => table.rows.length,
+        isSelected: (index) => {
+            const row = table.rows[index];
+            return row !== undefined && table.isSelected(row);
+        },
+        snapshot: () => table.selection,
+        apply: (indexes, selected, base) => table.select(indexes.flatMap((index) => (table.rows[index] === undefined ? [] : [table.rows[index]])), selected, base),
+        layer: () => body,
+        edges: () => ({ top: headBox?.getBoundingClientRect().bottom ?? 0, bottom: bottom?.getBoundingClientRect().top ?? window.innerHeight }),
+    });
 
     const visible = $derived(columns.filter((column) => table.isVisible(column)));
     const skeleton = $derived(!table.loaded && !table.failed);
@@ -316,12 +364,52 @@ archive switch are elements too, in a FieldScope over `table.query`.
     }
 
     /**
-     * `/` focuses the search; Ctrl (⌘) + Enter applies changed filters, or reloads when nothing changed
+     * follow the page scroll: whether the toolbar and the bottom bar are stuck, and the filter panel's folding
+     */
+    function onScroll() {
+        if (mobile.matches) return;
+        sticky.update();
+        bottomStuck = Boolean(bottom && cardBox && bottom.getBoundingClientRect().bottom < cardBox.getBoundingClientRect().bottom - 1);
+    }
+
+    /**
+     * measure the sticky toolbar (the column header sticks right under it, so the exact, fractional height) and read the
+     * scroll position again whenever the toolbar or the card resizes (rows loading in move the bottom bar)
+     */
+    function trackSticky(node: HTMLElement) {
+        const observer = new ResizeObserver(() => {
+            toolbarHeight = node.getBoundingClientRect().height;
+            onScroll();
+        });
+        observer.observe(node);
+        if (node.parentElement) observer.observe(node.parentElement);
+        return () => observer.disconnect();
+    }
+
+    /**
+     * a press outside the floating filter panel closes it; presses in menus and popovers (portals next to the app, such
+     * as an open select of the panel) and on the Filter button do not
+     */
+    function onPointerdown(event: PointerEvent) {
+        if (!sticky.floating || !cardBox || !(event.target instanceof Element)) return;
+        if (floatingPanel?.contains(event.target) || event.target.closest('.data-table-filter-toggle')) return;
+        let top: Element = event.target;
+        while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
+        if (top.contains(cardBox)) sticky.close();
+    }
+
+    /**
+     * `/` focuses the search; `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters, or reloads when nothing changed;
+     * Esc closes the floating filter panel
      */
     function onKeydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.isComposing) return;
         const target = event.target instanceof HTMLElement ? event.target : null;
         if (target?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+        if (event.key === 'Escape' && sticky.floating) {
+            sticky.close();
+            return;
+        }
 
         const search = searchable ? document.getElementById(`${scope}-search`) : null;
         if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && search instanceof HTMLInputElement) {
@@ -329,7 +417,7 @@ archive switch are elements too, in a FieldScope over `table.query`.
             event.preventDefault();
             search.focus();
             search.select();
-        } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        } else if (shortcut.match(event, 'mod+enter')) {
             event.preventDefault();
             if (table.dirty) table.applyFilters();
             else void table.reload();
@@ -337,7 +425,8 @@ archive switch are elements too, in a FieldScope over `table.query`.
     }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKeydown} onscroll={onScroll} onresize={onScroll} />
+<svelte:document onpointerdown={onPointerdown} />
 
 {#snippet headLabel(column: TableColumn<TRow>, interactive: boolean)}
     {#if column.sortable === false}
@@ -528,15 +617,16 @@ archive switch are elements too, in a FieldScope over `table.query`.
     </div>
 {:else}
     <div class={['data-table', className]}>
-        {#if filters}
-            <DataTableFilters {table} fields={filters} hint={filterHint} {archivable} />
-        {/if}
-        {#if table.chips.length}
-            <DataTableChips {table} />
-        {/if}
-
-        <section class="data-table-card" data-loading={table.loading && table.loaded}>
-            <div class="data-table-sticky">
+        <section
+            class="data-table-card"
+            data-loading={table.loading && table.loaded}
+            data-stuck={sticky.stuck || undefined}
+            style:--data-table-toolbar-height="{toolbarHeight}px"
+            bind:this={cardBox}
+        >
+            <DataTableTitle {table} {title} {archivable} {toolbar} />
+            <div class="data-table-sentinel" bind:this={sticky.sentinel}></div>
+            <div class="data-table-sticky" bind:this={sticky.sticky} {@attach trackSticky}>
                 <div class="data-table-sticky-box">
                     {#if table.loading}
                         <div class="data-table-progress" role="progressbar" aria-label={t('table.reload')}><i></i></div>
@@ -548,32 +638,46 @@ archive switch are elements too, in a FieldScope over `table.query`.
                         {searchable}
                         {searchPlaceholder}
                         {exportable}
-                        archivable={archivable && (!filters || !table.filtersOpen)}
-                        {toolbar}
+                        filterable={Boolean(filters)}
+                        filtersShown={table.filtersOpen || sticky.floating}
+                        {filtersId}
+                        ontogglefilters={sticky.toggle}
                         oncopyrows={() => copyRows(table.rows)}
                         oncopylink={copyLink}
                     />
-                    {#if table.loaded && !blank}
-                        <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
-                    {/if}
-                    {#if !blank}
-                        <div class="data-table-head" bind:this={head}>
-                            <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
-                                {#if widths.length}
-                                    <colgroup>
-                                        {#each widths as width, index (index)}
-                                            <col style:width="{width}px" />
-                                        {/each}
-                                    </colgroup>
-                                {/if}
-                                <TableHeader class="data-table-header">
-                                    {@render headRow(true)}
-                                </TableHeader>
-                            </table>
-                        </div>
-                    {/if}
                 </div>
+                {#if filters && sticky.floating}
+                    <div class="data-table-floating" bind:this={floatingPanel}>
+                        <DataTableFilters {table} fields={filters} id={filtersId} hint={filterHint} floating onapplied={sticky.close} />
+                    </div>
+                {/if}
             </div>
+            {#if filters && table.filtersOpen}
+                <div class="data-table-panel" bind:this={sticky.panel}>
+                    <DataTableFilters {table} fields={filters} id={filtersId} hint={filterHint} />
+                </div>
+            {/if}
+            {#if table.loaded && !blank}
+                <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
+            {/if}
+            {#if !blank}
+                <div class="data-table-head-sticky" bind:this={headBox}>
+                    <div class="data-table-head" bind:this={head}>
+                        <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
+                            {#if widths.length}
+                                <colgroup>
+                                    {#each widths as width, index (index)}
+                                        <col style:width="{width}px" />
+                                    {/each}
+                                </colgroup>
+                            {/if}
+                            <TableHeader class="data-table-header">
+                                {@render headRow(true)}
+                            </TableHeader>
+                        </table>
+                    </div>
+                </div>
+            {/if}
 
             {#if blank}
                 <div class="data-table-blank-state">{@render emptyState()}</div>
@@ -600,9 +704,9 @@ archive switch are elements too, in a FieldScope over `table.query`.
                                 {/each}
                             </TableBody>
                         {:else}
-                            <TableBody class="data-table-rows">
+                            <TableBody class="data-table-rows" {@attach selectable && selectRows}>
                                 {#each table.rows as row, index (table.keyOf(row))}
-                                    <TableRow data-state={table.isSelected(row) ? 'selected' : undefined}>
+                                    <TableRow data-index={index} data-state={table.isSelected(row) ? 'selected' : undefined}>
                                         {#if selectable}
                                             <TableCell class="data-table-select">
                                                 <DataTableCheckbox
@@ -672,7 +776,7 @@ archive switch are elements too, in a FieldScope over `table.query`.
             {/if}
 
             {#if table.loaded && !blank}
-                <div class="data-table-bottom">
+                <div class="data-table-bottom" data-stuck={bottomStuck || undefined} bind:this={bottom}>
                     <div class="data-table-bottom-box">
                         {#if overflow}
                             <div class="data-table-scrollbar" bind:this={bar} onscroll={onBarScroll}>

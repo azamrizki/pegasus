@@ -159,7 +159,8 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   the draft `table.filters` (applied with the panel's Apply button or Ctrl + Enter). Search, rows per page and the archive
   switch are built in (a FieldScope over `table.query`). Other snippets: `toolbar` (Add button), `bulk({ keys, clear })`
   with `selectable`, `menu({ row })` (row ⋯ menu) or `actions({ row })` (inline buttons), `card`, `empty`. Real pages:
-  `modules/Operator/views/Index.svelte`, `modules/Log/views/Operator.svelte`.
+  `modules/Operator/views/Index.svelte`, `modules/Log/views/Operator.svelte`. The address bar follows the view (search,
+  sort, page, filters, archive) so it can be shared; give a second table on the same page `useTable({ syncUrl: false })`.
 - A list outside DataTable selects rows with `DataTableCheckbox` (`@/frontend/components/table`; the file manager).
 - Empty panels and lists use `EmptyState` (`@/frontend/components/page`: `icon`, `title`, `description`,
   `actions` snippet); summary cards above a table `StatGrid` + `StatCard` (same barrel); charts the wrappers of

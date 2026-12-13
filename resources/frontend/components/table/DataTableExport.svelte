@@ -1,7 +1,7 @@
 <!--
 @component
-DataTableExport — the share menu of the toolbar: download the view as CSV / Excel (when the module exports), copy
-the page's rows as tab-separated text, and copy a link that opens the same view.
+DataTableExport — the "Export" menu at the left of the toolbar: download the view as CSV / Excel (when the module
+exports) and copy the page's rows as tab-separated text. Sharing a link to the view is the toolbar's Share button.
 -->
 <script lang="ts">
     /**
@@ -23,13 +23,12 @@ the page's rows as tab-separated text, and copy a link that opens the same view.
         exportable?: boolean;
         ondownload: (format: ExportFormat) => void;
         oncopyrows: () => void;
-        oncopylink: () => void;
     }
 
     /**
      * define props
      */
-    let { exportable = false, ondownload, oncopyrows, oncopylink }: Props = $props();
+    let { exportable = false, ondownload, oncopyrows }: Props = $props();
 
     /**
      * define initialization
@@ -48,12 +47,14 @@ the page's rows as tab-separated text, and copy a link that opens the same view.
 <DropdownMenu>
     <DropdownMenuTrigger>
         {#snippet child({ props })}
-            <Button {...props} variant="outline" size="icon-sm" aria-label={t('common.export')} title={t('common.export')}>
-                <Icon name="share" />
+            <Button {...props} variant="outline" size="sm" class="data-table-export" aria-label={t('common.export')} title={t('common.export')}>
+                <Icon name="download" />
+                <span class="data-table-button-label">{t('common.export')}</span>
+                <Icon name="chevron-down" class="data-table-chevron" />
             </Button>
         {/snippet}
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="data-table-menu">
+    <DropdownMenuContent align="start" class="data-table-menu">
         {#if exportable}
             {#each formats as format (format.value)}
                 <DropdownMenuItem onSelect={() => ondownload(format.value)}>
@@ -67,10 +68,6 @@ the page's rows as tab-separated text, and copy a link that opens the same view.
         <DropdownMenuItem onSelect={oncopyrows}>
             <Icon name="tabler:copy" />
             {t('table.copyRows')}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={oncopylink}>
-            <Icon name="link" />
-            {t('table.copyLink')}
         </DropdownMenuItem>
     </DropdownMenuContent>
 </DropdownMenu>

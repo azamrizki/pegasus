@@ -114,7 +114,7 @@ export interface UseTableOptions<TRow> {
     filterLabels?: Record<string, FilterLabel>;
     /** reload every N seconds (0 = off, the default); the user can change it, and it pauses while rows are selected */
     autoRefresh?: number;
-    /** where the browser keeps the column choice, saved views and the panel state (default: the url) */
+    /** where the browser keeps the column choice, saved views and auto refresh (default: the url) */
     storageKey?: string;
     /** the row identity used for selection (default `row.id`) */
     rowKey?: (row: TRow) => RowKey;
@@ -122,6 +122,8 @@ export interface UseTableOptions<TRow> {
     canSelect?: (row: TRow) => boolean;
     /** load on mount (default true) */
     autoload?: boolean;
+    /** read the view from the address bar on mount and keep the address bar on the current view (default true) */
+    syncUrl?: boolean;
 }
 
 interface TableResponse<TRow> {
@@ -134,7 +136,6 @@ interface TableResponse<TRow> {
 interface StoredState {
     columns?: Record<string, boolean>;
     views?: SavedView[];
-    filtersOpen?: boolean;
     refresh?: number;
 }
 
@@ -209,7 +210,11 @@ export class Table<TRow> {
             .filter(([, value]) => !isEmpty(value))
             .map(([key, value]): FilterChip => this.chipOf(key, value)),
     );
+    /** the saved view the table shows right now (same search, sort and applied filters), if any */
+    readonly activeView = $derived(this.views.find((view) => this.#isCurrent(view)));
 
+    readonly #defaultPerPage: number;
+    readonly #defaultSort: { column: string; dir: SortDir };
     #controller: AbortController | null = null;
     #timer: ReturnType<typeof setTimeout> | null = null;
     #ticker: ReturnType<typeof setInterval> | null = null;
@@ -223,6 +228,8 @@ export class Table<TRow> {
         this.sortColumn = options.sortColumn ?? 'created_at';
         this.sortDir = options.sortDir ?? 'desc';
         this.perPage = options.perPage ?? this.perPageOptions[0];
+        this.#defaultPerPage = this.perPage;
+        this.#defaultSort = { column: this.sortColumn, dir: this.sortDir };
         this.defaults = { ...options.filters };
         this.filters = { ...options.filters };
         this.applied = { ...options.filters };
@@ -264,11 +271,34 @@ export class Table<TRow> {
     }
 
     /**
+     * the current view for the address bar and shared links: only what differs from the defaults (page 1, the default
+     * rows per page and sort, live rows, the default filters; a default filter that was cleared is kept as `key=`)
+     */
+    viewParams(): URLSearchParams {
+        const params = new URLSearchParams();
+        if (this.page > 1) params.set('page', String(this.page));
+        if (this.perPage !== this.#defaultPerPage) params.set('perPage', String(this.perPage));
+        if (this.search) params.set('search', this.search);
+        if (this.sortColumn !== this.#defaultSort.column || this.sortDir !== this.#defaultSort.dir) {
+            params.set('sortColumn', this.sortColumn);
+            params.set('sortDir', this.sortDir);
+        }
+        if (this.archive) params.set('archive', '1');
+        for (const key of new Set([...Object.keys(this.defaults), ...Object.keys(this.applied)])) {
+            const value = this.applied[key];
+            if (normalize(value) === normalize(this.defaults[key])) continue;
+            params.set(key, isEmpty(value) ? '' : typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+        }
+        return params;
+    }
+
+    /**
      * a link to this page that opens the same view (the table reads it back on mount)
      */
     shareUrl(): string {
         if (typeof window === 'undefined') return '';
-        return `${window.location.origin}${window.location.pathname}?${this.params().toString()}`;
+        const query = this.viewParams().toString();
+        return `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ''}`;
     }
 
     /**
@@ -323,6 +353,7 @@ export class Table<TRow> {
             this.selection = new Map();
             this.failed = false;
             this.loaded = true;
+            this.#syncUrl();
 
             /** a filter or a deletion can leave the page past the end: go to the last one */
             if (meta.last_page > 0 && this.page > meta.last_page) {
@@ -529,6 +560,20 @@ export class Table<TRow> {
     };
 
     /**
+     * select or unselect several rows at once, starting from `base` (default: the current selection); rows that cannot
+     * be selected are skipped. Drag selection passes the selection it started from, so rows it leaves go back.
+     */
+    select = (rows: TRow[], selected: boolean, base: Map<RowKey, TRow> = this.selection) => {
+        const next = new Map(base);
+        for (const row of rows) {
+            if (!this.canSelect(row)) continue;
+            if (selected) next.set(this.keyOf(row), row);
+            else next.delete(this.keyOf(row));
+        }
+        this.selection = next;
+    };
+
+    /**
      * drop the selection
      */
     clearSelection = () => {
@@ -557,11 +602,10 @@ export class Table<TRow> {
     };
 
     /**
-     * open or close the filter panel and remember it
+     * open or close the filter panel (it starts open on every visit; DataTable folds it while its toolbar is stuck)
      */
     setFiltersOpen = (open: boolean) => {
         this.filtersOpen = open;
-        this.#store();
     };
 
     /**
@@ -617,7 +661,6 @@ export class Table<TRow> {
             const stored = JSON.parse(localStorage.getItem(this.#storageKey) ?? '{}') as StoredState;
             if (stored.columns) this.columnVisibility = stored.columns;
             if (Array.isArray(stored.views)) this.views = stored.views;
-            if (typeof stored.filtersOpen === 'boolean') this.filtersOpen = stored.filtersOpen;
             if (typeof stored.refresh === 'number' && REFRESH_OPTIONS.includes(stored.refresh)) {
                 this.refresh = stored.refresh;
                 this.refreshLeft = stored.refresh;
@@ -657,6 +700,29 @@ export class Table<TRow> {
         return { key, label: this.#t(name), value: format ? format(value) : String(value) };
     }
 
+    /**
+     * whether a saved view matches the current search, sort and applied filters
+     */
+    #isCurrent(view: SavedView): boolean {
+        if (view.search !== this.search || view.sortColumn !== this.sortColumn || view.sortDir !== this.sortDir)
+            return false;
+        const keys = new Set([...Object.keys(this.applied), ...Object.keys(view.filters)]);
+        return [...keys].every((key) => normalize(this.applied[key]) === normalize(view.filters[key]));
+    }
+
+    /**
+     * put the current view in the address bar (replacing the history entry, through Inertia so its page URL follows),
+     * so the URL can be copied, shared or reloaded
+     */
+    #syncUrl() {
+        if (this.options.syncUrl === false || typeof window === 'undefined') return;
+        const { pathname, search, hash } = window.location;
+        const query = this.viewParams().toString();
+        const url = `${pathname}${query ? `?${query}` : ''}${hash}`;
+        if (url === `${pathname}${search}${hash}`) return;
+        router.replace({ url, preserveScroll: true, preserveState: true, preserveFlash: true });
+    }
+
     get #storageKey(): string {
         return STORAGE_PREFIX + (this.options.storageKey ?? this.options.url);
     }
@@ -669,7 +735,6 @@ export class Table<TRow> {
         const state: StoredState = {
             columns: this.columnVisibility,
             views: this.views,
-            filtersOpen: this.filtersOpen,
             refresh: this.refresh,
         };
         try {
@@ -749,7 +814,8 @@ export function cellText<TRow>(column: TableColumn<TRow>, row: TRow): string {
  * `GET <url>/table?page=&perPage=&search=&sortColumn=&sortDir=&archive=0|1&<filters>` answering
  * `{ success: true, data: <LengthAwarePaginator>, summary: { unfiltered, totals } }`, and
  * `GET <url>/export?format=csv|xlsx&<same view>`.
- * Call it during component init: it reads the initial view from the address bar and loads once mounted.
+ * Call it during component init: it reads the initial view from the address bar, loads once mounted, and keeps the
+ * address bar on the current view after every load (`syncUrl: false` turns both off, e.g. for a second table on a page).
  * See components/table/DataTable.svelte for a full page example.
  *
  * ```ts
@@ -761,7 +827,7 @@ export function useTable<TRow>(options: UseTableOptions<TRow>): Table<TRow> {
 
     onMount(() => {
         table.restore();
-        table.readUrl(window.location.search);
+        if (options.syncUrl !== false) table.readUrl(window.location.search);
         if (options.autoload !== false) void table.load();
         return table.dispose;
     });
