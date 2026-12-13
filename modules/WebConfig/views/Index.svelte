@@ -18,9 +18,8 @@
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import WebConfigController from '@/frontend/wayfinder/actions/Modules/WebConfig/Http/Controllers/WebConfigController';
-    import { PageTitle } from '@/frontend/components/page';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
     import { AppForm, ComboboxElement, SelectElement, SwitchElement, TagsElement } from '@/frontend/components/form';
-    import { Badge } from '@/frontend/components/ui/badge';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
 
@@ -89,15 +88,13 @@
         <CardHeader>
             <CardTitle class="web-config-title">
                 {t('webConfig.maintenance.title')}
-                <Badge variant="outline" class="web-config-status" data-active={config.maintenance}>
-                    {t(config.maintenance ? 'common.active' : 'common.inactive')}
-                </Badge>
+                <StatusBadge tone={config.maintenance ? 'warning' : 'neutral'} label={t(config.maintenance ? 'common.active' : 'common.inactive')} />
             </CardTitle>
             <CardDescription>{t('webConfig.maintenance.description')}</CardDescription>
         </CardHeader>
         <CardContent>
             <AppForm form={maintenanceForm} options={{ preserveScroll: true }} disabled={!canUpdate} submitLabel={t('webConfig.save')} {actions}>
-                <SwitchElement name="maintenance" label={t('webConfig.maintenance.toggle')} />
+                <SwitchElement name="maintenance" label={t('webConfig.maintenance.title')} text={t('webConfig.maintenance.toggle')} />
                 <TagsElement name="maintenance_whitelist" label={t('webConfig.maintenance.whitelist')} description={t('webConfig.maintenance.whitelistHint')} placeholder={t('webConfig.ipPlaceholder')} separators={IP_SEPARATORS} />
             </AppForm>
         </CardContent>

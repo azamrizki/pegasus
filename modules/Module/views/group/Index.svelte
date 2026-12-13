@@ -22,11 +22,10 @@
     import ModuleGroupController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleGroupController';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable } from '@/frontend/components/table';
-    import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { PageTitle } from '@/frontend/components/page';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
 
     /**
      * define types
@@ -108,8 +107,8 @@
     }
 </script>
 
-{#snippet statusCell({ row }: { row: Row })}
-    <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
+{#snippet statusCell({ row }: { row: { active: boolean } })}
+    <StatusBadge status={row.active ? 'active' : 'inactive'} />
 {/snippet}
 
 {#snippet rowMenu({ row }: { row: Row })}

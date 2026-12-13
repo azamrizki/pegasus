@@ -158,10 +158,15 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   and put plain elements named after those keys in DataTable's `filters` snippet; the table wraps them in a FieldScope over
   the draft `table.filters` (applied with the panel's Apply button, Enter or `mod+enter`). Search, rows per page (the ⚙
   menu), the archive toggle and Share are built in. Other snippets: `toolbar` (Add button), `bulk({ keys, clear })`
-  with `selectable`, `menu({ row })` (row ⋯ menu) or `actions({ row })` (inline buttons), `card`, `empty`. Real pages:
+  (rows are selectable by default, so Copy selected works everywhere; `selectable={false}` turns it off),
+  `menu({ row })` (row ⋯ menu) or `actions({ row })` (inline buttons), `card`, `empty`. Real pages:
   `modules/Operator/views/Index.svelte`, `modules/Log/views/Operator.svelte`. The address bar follows the view (search,
   sort, page, filters, archive) so it can be shared; give a second table on the same page `useTable({ syncUrl: false })`.
 - A list outside DataTable selects rows with `DataTableCheckbox` (`@/frontend/components/table`; the file manager).
+- The state or kind of a record (status columns, a setting's state, event names) is a `StatusBadge`
+  (`@/frontend/components/page`: `status="active|inactive|blocked|archived"` brings tone and label, else `tone` =
+  success / warning / destructive / info / accent / neutral + `label`), never a plain `Badge` with module colours.
+- A field description stays one line; a longer one is cut and opens whole in a tooltip (FieldHint, automatic).
 - Empty panels and lists use `EmptyState` (`@/frontend/components/page`: `icon`, `title`, `description`,
   `actions` snippet); summary cards above a table `StatGrid` + `StatCard` (same barrel); charts the wrappers of
   `@/frontend/components/chart` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, `RadialChart`,

@@ -86,3 +86,32 @@
         }
     }
 }
+
+/**
+ * StatusBadge (components/page): the one badge for a record's state or kind, an outline badge tinted by `data-tone`.
+ */
+.status-badge {
+    &[data-tone='success'] {
+        @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+    }
+
+    &[data-tone='warning'] {
+        @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
+    }
+
+    &[data-tone='destructive'] {
+        @apply border-destructive/30 bg-destructive/10 text-destructive;
+    }
+
+    &[data-tone='info'] {
+        @apply border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400;
+    }
+
+    &[data-tone='accent'] {
+        @apply border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400;
+    }
+
+    &[data-tone='neutral'] {
+        @apply bg-muted text-muted-foreground;
+    }
+}

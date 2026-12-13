@@ -22,7 +22,7 @@
     import { copyText } from '@/frontend/utils/clipboard';
 
     import RoleController from '@/frontend/wayfinder/actions/Modules/Role/Http/Controllers/RoleController';
-    import { PageTitle } from '@/frontend/components/page';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
@@ -129,14 +129,14 @@
 
 {#snippet twoFactor({ row }: { row: Row })}
     {#if row.requires_2fa}
-        <Badge variant="outline">{t('common.required')}</Badge>
+        <StatusBadge tone="info" label={t('common.required')} />
     {:else}
         <span class="role-blank">—</span>
     {/if}
 {/snippet}
 
-{#snippet status({ row }: { row: Row })}
-    <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
+{#snippet status({ row }: { row: { active: boolean } })}
+    <StatusBadge status={row.active ? 'active' : 'inactive'} />
 {/snippet}
 
 <PageTitle title={t('role.title')} />

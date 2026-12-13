@@ -13,6 +13,7 @@
      */
     import type { RowKey, TableColumn } from '@/frontend/composables/useTable.svelte';
     import type { OperatorRow as Row } from './partials/types';
+    import type { RecordStatus } from '@/frontend/components/page';
 
     import { page, router } from '@inertiajs/svelte';
     import { useCan } from '@/frontend/composables/useCan';
@@ -29,12 +30,11 @@
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { PageTitle } from '@/frontend/components/page';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
 
     /**
      * define types
      */
-    type Status = 'archived' | 'blocked' | 'inactive' | 'active';
 
     /**
      * define initialization
@@ -74,7 +74,7 @@
     /**
      * the status the table shows: archived wins over blocked, blocked over inactive
      */
-    function statusOf(row: Row): Status {
+    function statusOf(row: Row): RecordStatus {
         if (row.deleted_at) return 'archived';
         if (row.blocked) return 'blocked';
         return row.active ? 'active' : 'inactive';
@@ -178,11 +178,11 @@
 
 {#snippet status({ row }: { row: Row })}
     {@const value = statusOf(row)}
-    <Badge variant="outline" class="operator-status" data-status={value}>{t(`common.${value}`)}</Badge>
+    <StatusBadge status={value} />
 {/snippet}
 
 <div class="operator-page">
-    <DataTable {table} {columns} exportable archivable numbered selectable={can('operator.update')}>
+    <DataTable {table} {columns} exportable archivable numbered>
         {#snippet toolbar()}
             {#if can('operator.create')}
                 <Button size="sm" onclick={() => router.visit(OperatorController.create.url())}>
@@ -195,14 +195,16 @@
             <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
         {/snippet}
         {#snippet bulk({ keys, clear })}
-            <Button size="sm" variant="outline" onclick={() => setActive(keys, true, clear)}>
-                <Icon name="tabler:user-check" />
-                {t('operator.actions.activate')}
-            </Button>
-            <Button size="sm" variant="outline" onclick={() => setActive(keys, false, clear)}>
-                <Icon name="tabler:user-off" />
-                {t('operator.actions.deactivate')}
-            </Button>
+            {#if can('operator.update')}
+                <Button size="sm" variant="outline" onclick={() => setActive(keys, true, clear)}>
+                    <Icon name="tabler:user-check" />
+                    {t('operator.actions.activate')}
+                </Button>
+                <Button size="sm" variant="outline" onclick={() => setActive(keys, false, clear)}>
+                    <Icon name="tabler:user-off" />
+                    {t('operator.actions.deactivate')}
+                </Button>
+            {/if}
             {#if can('operator.delete')}
                 <Button size="sm" variant="destructive" onclick={() => destroyMany(keys, clear)}>
                     <Icon name="trash-2" />

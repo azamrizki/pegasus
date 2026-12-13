@@ -12,15 +12,15 @@
      * define import
      */
     import type { FilterValue, TableColumn } from '@/frontend/composables/useTable.svelte';
+    import type { StatusTone } from '@/frontend/components/page';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
     import OperatorLogController from '@/frontend/wayfinder/actions/Modules/Log/Http/Controllers/OperatorLogController';
-    import { PageTitle } from '@/frontend/components/page';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
     import { DateRangeElement, SelectElement } from '@/frontend/components/form';
     import { DataTable, DataTableCell } from '@/frontend/components/table';
-    import { Badge } from '@/frontend/components/ui/badge';
     import { DropdownMenuItem } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
@@ -101,6 +101,18 @@
     ];
 
     /**
+     * the badge tone of an event: sign-ins green, failures amber, creations blue, changes indigo, deletions red
+     */
+    function eventTone(event: string): StatusTone {
+        if (event === 'login') return 'success';
+        if (event === 'login_failed') return 'warning';
+        if (event === 'created' || event === 'restored') return 'info';
+        if (event === 'updated' || event === 'reordered') return 'accent';
+        if (event === 'deleted' || event === 'force_deleted') return 'destructive';
+        return 'neutral';
+    }
+
+    /**
      * the translated name of an event, or the raw name when the catalog has none
      */
     function eventLabel(event: string): string {
@@ -135,7 +147,7 @@
 </script>
 
 {#snippet eventCell({ row }: { row: Row })}
-    <Badge variant="outline" class="log-event-badge" data-event={row.event}>{eventLabel(row.event)}</Badge>
+    <StatusBadge tone={eventTone(row.event)} label={eventLabel(row.event)} />
 {/snippet}
 
 {#snippet subjectCell({ row }: { row: Row })}
@@ -173,7 +185,7 @@
                     <div>
                         <dt>{t('log.operator.columns.event')}</dt>
                         <dd>
-                            <Badge variant="outline" class="log-event-badge" data-event={selected.event}>{eventLabel(selected.event)}</Badge>
+                            <StatusBadge tone={eventTone(selected.event)} label={eventLabel(selected.event)} />
                         </dd>
                     </div>
                     <div>
