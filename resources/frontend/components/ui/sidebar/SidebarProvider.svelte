@@ -6,6 +6,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
 
     import { useIsMobile } from '@/frontend/composables/useIsMobile.svelte';
+    import { useShortcut } from '@/frontend/composables/useShortcut';
 
     import { TooltipProvider } from '@/frontend/components/ui/tooltip';
 
@@ -22,7 +23,7 @@
      * define types
      *
      * shadcn's SidebarProvider: holds the open state (desktop) and the open state of the mobile sheet, writes
-     * the `sidebar_state` cookie on every change, and toggles with Ctrl/Cmd+B. The consumer's `style` comes
+     * the `sidebar_state` cookie on every change, and toggles with `mod+b` (⌘B / Ctrl+B). The consumer's `style` comes
      * after the width variables, so it can override them.
      */
     interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -51,6 +52,7 @@
      * define initialization
      */
     const mobile = useIsMobile();
+    const shortcut = useShortcut();
 
     /**
      * define variable
@@ -106,10 +108,10 @@
     }
 
     /**
-     * Ctrl/Cmd+B toggles the sidebar
+     * `mod+b` (⌘B / Ctrl+B) toggles the sidebar
      */
     function handleKeyDown(event: KeyboardEvent) {
-        if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
+        if (shortcut.match(event, SIDEBAR_KEYBOARD_SHORTCUT)) {
             event.preventDefault();
             toggleSidebar();
         }

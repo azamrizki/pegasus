@@ -2,6 +2,8 @@
     /**
      * define import
      */
+    import { useShortcut } from '@/frontend/composables/useShortcut';
+
     import {
         ContextMenu,
         ContextMenuCheckboxItem,
@@ -17,6 +19,11 @@
         ContextMenuSubTrigger,
         ContextMenuTrigger,
     } from '@/frontend/components/ui/context-menu';
+
+    /**
+     * define initialization
+     */
+    const shortcut = useShortcut();
 </script>
 
 <ContextMenu>
@@ -24,15 +31,15 @@
     <ContextMenuContent class="w-52">
         <ContextMenuItem inset>
             Back
-            <ContextMenuShortcut>⌘[</ContextMenuShortcut>
+            <ContextMenuShortcut>{shortcut.label('mod+[')}</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem inset disabled>
             Forward
-            <ContextMenuShortcut>⌘]</ContextMenuShortcut>
+            <ContextMenuShortcut>{shortcut.label('mod+]')}</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem inset>
             Reload
-            <ContextMenuShortcut>⌘R</ContextMenuShortcut>
+            <ContextMenuShortcut>{shortcut.label('mod+r')}</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuSub>
             <ContextMenuSubTrigger inset>More Tools</ContextMenuSubTrigger>

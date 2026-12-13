@@ -77,6 +77,9 @@ class HandleInertiaRequests extends Middleware
      * receives the whole catalogue, so the UI never hides a page the backend
      * would serve. `auth.pin` says whether the operator set a PIN (the confirm
      * dialog asks for it, the screen can be locked); the hash never leaves.
+     * `platform` tells keyboard shortcuts apart: `apple` (macOS, iOS: ⌘) or
+     * `other` (Windows, Linux: Ctrl), so even the server render shows the
+     * right keys (useShortcut, KbdShortcut).
      *
      * @see https://inertiajs.com/shared-data
      *
@@ -118,7 +121,23 @@ class HandleInertiaRequests extends Middleware
                 'released_at' => $config['app.released_at'],
             ],
             'sidebarOpen' => $request->cookie('sidebar_state') !== 'false',
+            'platform' => $this->platform($request),
         ];
+    }
+
+    /**
+     * `apple` when the browser runs on macOS or iOS (the ⌘ key), else
+     * `other`. Chromium names the platform in Sec-CH-UA-Platform; every
+     * browser names it in the User-Agent.
+     */
+    private function platform(Request $request): string
+    {
+        $hint = trim((string) $request->header('Sec-CH-UA-Platform'), '"');
+        $agent = (string) $request->userAgent();
+        $isApple = in_array($hint, ['macOS', 'iOS'], true)
+            || preg_match('/Macintosh|Mac OS X|iPhone|iPad|iPod/', $agent) === 1;
+
+        return $isApple ? 'apple' : 'other';
     }
 
     /**

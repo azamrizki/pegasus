@@ -20,6 +20,7 @@
     import { useCan } from '@/frontend/composables/useCan';
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
+    import { useShortcut } from '@/frontend/composables/useShortcut';
     import { useToast } from '@/frontend/composables/useToast';
     import { pickFiles } from '@/frontend/utils/files';
     import { entryKey, entryType, humanSize, isImage } from './partials/types';
@@ -66,6 +67,7 @@
     const can = useCan();
     const confirm = useConfirm();
     const toast = useToast();
+    const shortcut = useShortcut();
     const nameForm = useForm({ path: '', type: 'file', name: '' });
 
     /**
@@ -203,10 +205,10 @@
     }
 
     /**
-     * a click opens the entry; with Ctrl/⌘ it toggles the selection instead
+     * a click opens the entry; with the command key (⌘ / Ctrl) it toggles the selection instead
      */
     function activate(entry: Entry, event: MouseEvent): void {
-        if (event.ctrlKey || event.metaKey) toggle(entry);
+        if (shortcut.command(event)) toggle(entry);
         else open(entry);
     }
 

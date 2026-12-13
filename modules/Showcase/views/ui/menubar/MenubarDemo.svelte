@@ -2,6 +2,8 @@
     /**
      * define import
      */
+    import { useShortcut } from '@/frontend/composables/useShortcut';
+
     import {
         Menubar,
         MenubarCheckboxItem,
@@ -17,14 +19,19 @@
         MenubarSubTrigger,
         MenubarTrigger,
     } from '@/frontend/components/ui/menubar';
+
+    /**
+     * define initialization
+     */
+    const shortcut = useShortcut();
 </script>
 
 <Menubar>
     <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
-            <MenubarItem>New Tab <MenubarShortcut>⌘T</MenubarShortcut></MenubarItem>
-            <MenubarItem>New Window <MenubarShortcut>⌘N</MenubarShortcut></MenubarItem>
+            <MenubarItem>New Tab <MenubarShortcut>{shortcut.label('mod+t')}</MenubarShortcut></MenubarItem>
+            <MenubarItem>New Window <MenubarShortcut>{shortcut.label('mod+n')}</MenubarShortcut></MenubarItem>
             <MenubarItem disabled>New Incognito Window</MenubarItem>
             <MenubarSeparator />
             <MenubarSub>
@@ -36,14 +43,14 @@
                 </MenubarSubContent>
             </MenubarSub>
             <MenubarSeparator />
-            <MenubarItem>Print... <MenubarShortcut>⌘P</MenubarShortcut></MenubarItem>
+            <MenubarItem>Print... <MenubarShortcut>{shortcut.label('mod+p')}</MenubarShortcut></MenubarItem>
         </MenubarContent>
     </MenubarMenu>
     <MenubarMenu>
         <MenubarTrigger>Edit</MenubarTrigger>
         <MenubarContent>
-            <MenubarItem>Undo <MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
-            <MenubarItem>Redo <MenubarShortcut>⇧⌘Z</MenubarShortcut></MenubarItem>
+            <MenubarItem>Undo <MenubarShortcut>{shortcut.label('mod+z')}</MenubarShortcut></MenubarItem>
+            <MenubarItem>Redo <MenubarShortcut>{shortcut.label('mod+shift+z')}</MenubarShortcut></MenubarItem>
             <MenubarSeparator />
             <MenubarSub>
                 <MenubarSubTrigger>Find</MenubarSubTrigger>
@@ -67,8 +74,8 @@
             <MenubarCheckboxItem>Always Show Bookmarks Bar</MenubarCheckboxItem>
             <MenubarCheckboxItem checked>Always Show Full URLs</MenubarCheckboxItem>
             <MenubarSeparator />
-            <MenubarItem inset>Reload <MenubarShortcut>⌘R</MenubarShortcut></MenubarItem>
-            <MenubarItem disabled inset>Force Reload <MenubarShortcut>⇧⌘R</MenubarShortcut></MenubarItem>
+            <MenubarItem inset>Reload <MenubarShortcut>{shortcut.label('mod+r')}</MenubarShortcut></MenubarItem>
+            <MenubarItem disabled inset>Force Reload <MenubarShortcut>{shortcut.label('mod+shift+r')}</MenubarShortcut></MenubarItem>
             <MenubarSeparator />
             <MenubarItem inset>Toggle Fullscreen</MenubarItem>
             <MenubarSeparator />

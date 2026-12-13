@@ -1,6 +1,6 @@
 ---
 name: ui-components
-description: "Rules for the hand-written Svelte 5 port of shadcn/ui (new-york-v4 style) under resources/frontend/components/ui/ (input primitives under resources/frontend/components/form/controls/), its CSS under resources/assets/css/components/ui/ and components/form/controls/, and its live examples in the Showcase module (modules/Showcase/views/ui/, views/blocks/). Use when adding, changing, or reviewing any ui component, example, block, icon, or the /showcase/ui page. Triggers: shadcn, ui component, button, dialog, popover, sheet, select, table, chart, icon, example, demo, block, showcase."
+description: "Rules for the hand-written Svelte 5 port of shadcn/ui (new-york-v4 style) under resources/frontend/components/ui/ (input primitives under resources/frontend/components/form/controls/), its CSS under resources/assets/css/components/ui/ and components/form/controls/, and its live examples in the Showcase module (modules/Showcase/views/ui/, views/blocks/). Use when adding, changing, or reviewing any ui component, example, block, icon, or the /showcase/ui page. Triggers: shadcn, ui component, button, dialog, popover, sheet, select, table, chart, icon, example, demo, block, showcase, keyboard shortcut, kbd, hotkey."
 ---
 
 # UI components (shadcn/ui new-york-v4 → Svelte 5, no UI library)
@@ -135,6 +135,37 @@ Positioned content (popover, tooltip, hover-card, menus, select popper mode) ren
 - When shadcn computes classes in JS (conditional `cn(...)` branches), express the branch as a data attribute or a modifier in CSS. Do not put long utility strings in the template.
 - Do not write `<style>` blocks.
 - Do not add `cursor-pointer` to a component: `resources/assets/css/base.css` gives every clickable element (buttons, ARIA widgets, selects, labels of checkbox/radio/switch) the pointer cursor in `@layer base`. Keep shadcn's own `cursor-*` classes (`cursor-not-allowed`, `cursor-default`) as they are; they win over the base rule.
+
+## Keyboard shortcuts (PATENT RULE)
+
+**Write a shortcut once, platform-free (`mod+enter`), and show and match it only through `useShortcut()` / `<KbdShortcut>`: never hard-code `Ctrl`, `⌘` or `event.ctrlKey || event.metaKey`.** macOS and iOS use ⌘ where Windows and Linux use Ctrl, and write the keys differently (`⇧⌘P` / `Ctrl+Shift+P`).
+
+- **Notation** (`resources/frontend/utils/shortcut.ts`): `+`-joined, modifiers then one key: `mod+s`, `mod+enter`, `mod+shift+p`, `alt+k`. `mod` is the platform's command key (⌘ / Ctrl); `ctrl` means Ctrl on every platform and is rarely right. Keys: a letter, digit or symbol (`/`, `[`), or `enter`, `escape`, `backspace`, `delete`, `tab`, `space`, `up`, `down`, `left`, `right`.
+- **Platform**: the shared `platform` prop (`apple` | `other`), from the request's `Sec-CH-UA-Platform` / User-Agent in `HandleInertiaRequests`, so the SSR render already shows the right keys. Do not sniff `navigator` in components (`detectPlatform()` exists for code outside an Inertia page only).
+- **Show** a shortcut with `<KbdShortcut keys="mod+enter" />` (a `KbdGroup` of `Kbd`, ⌘ ↵ / Ctrl Enter); where only text fits (menu `*Shortcut` slots, tooltips, `t()` params) use `shortcut.label('mod+shift+p')`.
+- **Match** a keydown with `shortcut.match(event, 'mod+s')`: exact modifiers, so ⌘S does not fire on Windows and Ctrl+S does not fire on a Mac. A ⌘/Ctrl-click (add to a selection) is `shortcut.command(event)`.
+- **Translations** never hold key names: put a `{key}` placeholder in the message and render the keys there (`common.saveTip` + `KbdShortcut` in `FormActions`).
+- Primitive behaviour that is Ctrl on every platform stays raw (`ctrlKey` as right click on macOS in dialogs and menus, Radix typeahead guards).
+
+```svelte
+<script lang="ts">
+    import { useShortcut } from '@/frontend/composables/useShortcut';
+    import { KbdShortcut } from '@/frontend/components/ui/kbd';
+
+    const shortcut = useShortcut();
+
+    function onKeydown(event: KeyboardEvent) {
+        if (shortcut.match(event, 'mod+k')) {
+            event.preventDefault();
+            open = true;
+        }
+    }
+</script>
+
+<svelte:window onkeydown={onKeydown} />
+<span>Search <KbdShortcut keys="mod+k" /></span>
+<DropdownMenuShortcut>{shortcut.label('mod+shift+p')}</DropdownMenuShortcut>
+```
 
 ## Examples
 

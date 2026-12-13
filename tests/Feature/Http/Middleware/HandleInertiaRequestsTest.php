@@ -88,6 +88,18 @@ it('adds the scoped translation groups on the routes that need them, under their
     expect($response->viewData('page')['onceProps'])->toHaveKey('translations.en.showcase');
 });
 
+it('shares the platform the keyboard shortcuts are shown for', function (array $headers, string $platform) {
+    $this->withHeaders($headers)
+        ->get(route('auth.login'))
+        ->assertInertia(fn (Assert $page) => $page->where('platform', $platform));
+})->with([
+    'macOS user agent' => [['User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'], 'apple'],
+    'iPad user agent' => [['User-Agent' => 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)'], 'apple'],
+    'macOS client hint' => [['Sec-CH-UA-Platform' => '"macOS"', 'User-Agent' => 'Mozilla/5.0'], 'apple'],
+    'Windows' => [['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'], 'other'],
+    'Linux' => [['User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64)'], 'other'],
+]);
+
 it('shares whether the operator set a PIN, never the PIN itself', function () {
     $operator = Operator::factory()->create(['pin' => '123456']);
 

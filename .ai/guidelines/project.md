@@ -15,6 +15,7 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 - Grants go through `App\Services\RbacService`; the frontend checks permissions only with `useCan()`. Activate `rbac`.
 - Every code change follows the `code-style` group skill for its language (`php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style`); project skills win over the generic ones on paths and conventions.
 - Dates from the backend are shown verbatim; all UI text goes through `t()`. Activate `data-conventions` and `i18n`.
+- Keyboard shortcuts are written once as `mod+<key>` and shown or matched only through `useShortcut()` / `<KbdShortcut>` (⌘ on macOS and iOS, Ctrl elsewhere); never hard-code `Ctrl`, `⌘` or `ctrlKey || metaKey`. Activate `ui-components`.
 - Every input in pages, layouts and modules is a form kit element (in `AppForm` or `FieldScope`) and every form button a `ButtonElement`; no raw `<input>` / `<select>` / `<textarea>` (`tests/Unit/Architecture/FrontendElementsTest.php`). Activate `forms`.
 
 ## Skills

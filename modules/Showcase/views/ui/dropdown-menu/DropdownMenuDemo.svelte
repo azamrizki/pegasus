@@ -2,6 +2,8 @@
     /**
      * define import
      */
+    import { useShortcut } from '@/frontend/composables/useShortcut';
+
     import { Button } from '@/frontend/components/ui/button';
     import {
         DropdownMenu,
@@ -17,6 +19,11 @@
         DropdownMenuSubTrigger,
         DropdownMenuTrigger,
     } from '@/frontend/components/ui/dropdown-menu';
+
+    /**
+     * define initialization
+     */
+    const shortcut = useShortcut();
 </script>
 
 <DropdownMenu>
@@ -30,19 +37,19 @@
         <DropdownMenuGroup>
             <DropdownMenuItem>
                 Profile
-                <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{shortcut.label('mod+shift+p')}</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem>
                 Billing
-                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{shortcut.label('mod+b')}</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem>
                 Settings
-                <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{shortcut.label('mod+s')}</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem>
                 Keyboard shortcuts
-                <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{shortcut.label('mod+k')}</DropdownMenuShortcut>
             </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -61,7 +68,7 @@
             </DropdownMenuSub>
             <DropdownMenuItem>
                 New Team
-                <DropdownMenuShortcut>⌘+T</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{shortcut.label('mod+t')}</DropdownMenuShortcut>
             </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -71,7 +78,7 @@
         <DropdownMenuSeparator />
         <DropdownMenuItem>
             Log out
-            <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+            <DropdownMenuShortcut>{shortcut.label('mod+shift+q')}</DropdownMenuShortcut>
         </DropdownMenuItem>
     </DropdownMenuContent>
 </DropdownMenu>

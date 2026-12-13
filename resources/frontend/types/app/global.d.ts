@@ -26,6 +26,8 @@ declare module '@inertiajs/core' {
             locales: string[];
             app: AppRelease;
             sidebarOpen: boolean;
+            /** keyboard shortcut keys: `apple` (⌘) or `other` (Ctrl); see useShortcut */
+            platform: 'apple' | 'other';
             translations: Messages;
             ui: UiConfig;
             [key: string]: unknown;

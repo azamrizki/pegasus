@@ -2,8 +2,16 @@
     /**
      * define import
      */
+    import { useShortcut } from '@/frontend/composables/useShortcut';
+
     import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/frontend/components/ui/command';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { KbdShortcut } from '@/frontend/components/ui/kbd';
+
+    /**
+     * define initialization
+     */
+    const shortcut = useShortcut();
 
     /**
      * define variable
@@ -11,10 +19,10 @@
     let open = $state(false);
 
     /**
-     * ⌘J / Ctrl+J toggles the palette
+     * `mod+j` (⌘J / Ctrl+J) toggles the palette
      */
     function handleKeydown(event: KeyboardEvent) {
-        if (event.key === 'j' && (event.metaKey || event.ctrlKey)) {
+        if (shortcut.match(event, 'mod+j')) {
             event.preventDefault();
             open = !open;
         }
@@ -24,12 +32,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <p class="text-sm text-muted-foreground">
-    Press
-    <kbd
-        class="pointer-events-none inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100 select-none"
-    >
-        <span class="text-xs">⌘</span>J
-    </kbd>
+    Press <KbdShortcut keys="mod+j" />
 </p>
 <CommandDialog bind:open>
     <CommandInput placeholder="Type a command or search..." />
@@ -53,15 +56,15 @@
         <CommandGroup heading="Settings">
             <CommandItem>
                 <Icon name="user" />
-                <span>Profile</span><CommandShortcut>⌘P</CommandShortcut>
+                <span>Profile</span><CommandShortcut>{shortcut.label('mod+p')}</CommandShortcut>
             </CommandItem>
             <CommandItem>
                 <Icon name="credit-card" />
-                <span>Billing</span><CommandShortcut>⌘B</CommandShortcut>
+                <span>Billing</span><CommandShortcut>{shortcut.label('mod+b')}</CommandShortcut>
             </CommandItem>
             <CommandItem>
                 <Icon name="settings" />
-                <span>Settings</span><CommandShortcut>⌘S</CommandShortcut>
+                <span>Settings</span><CommandShortcut>{shortcut.label('mod+s')}</CommandShortcut>
             </CommandItem>
         </CommandGroup>
     </CommandList>

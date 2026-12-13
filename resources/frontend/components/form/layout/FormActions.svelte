@@ -23,7 +23,7 @@ button, without the field frame.
     import { setButtonRowContext } from '@/frontend/lib/form/core/context.svelte';
     import ButtonElement from '../elements/ButtonElement.svelte';
 
-    import { Kbd } from '@/frontend/components/ui/kbd';
+    import { KbdShortcut } from '@/frontend/components/ui/kbd';
 
     /**
      * define types
@@ -72,7 +72,7 @@ button, without the field frame.
             <ButtonElement variant="outline" label={t('common.cancel')} href={cancelHref} onclick={oncancel} />
         {/if}
         {#if saveShortcut}
-            <span class="form-actions-tip">{saveTip[0]}<Kbd>Ctrl+S</Kbd>{saveTip[1] ?? ''}</span>
+            <span class="form-actions-tip">{saveTip[0]}<KbdShortcut keys="mod+s" />{saveTip[1] ?? ''}</span>
         {/if}
     {/if}
 </div>

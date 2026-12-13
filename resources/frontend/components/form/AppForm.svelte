@@ -34,6 +34,7 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
+    import { useShortcut } from '@/frontend/composables/useShortcut';
 
     import { FormContextState, setFormContext } from '@/frontend/lib/form/core/context.svelte';
     import FormActions from './layout/FormActions.svelte';
@@ -54,7 +55,7 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
         /** default `columns` of every element (Vueform's form-level option); an element's own `columns` wins */
         columns?: ElementColumns;
         disabled?: boolean;
-        /** submit with Ctrl+S / Cmd+S and show the tip next to the buttons */
+        /** submit with `mod+s` (⌘S / Ctrl+S) and show the tip next to the buttons */
         saveShortcut?: boolean;
         /** ask before leaving the page with unsaved changes */
         confirmLeave?: boolean;
@@ -104,6 +105,7 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
      * define initialization
      */
     const { t } = useI18n();
+    const shortcut = useShortcut();
 
     /**
      * define injection
@@ -167,10 +169,10 @@ A store made without a route (`useForm({ ... })`) needs `action` (a Wayfinder ro
     }
 
     /**
-     * Ctrl+S / Cmd+S saves
+     * `mod+s` (⌘S / Ctrl+S) saves
      */
     function handleKeydown(event: KeyboardEvent) {
-        if (!saveShortcut || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+        if (!saveShortcut || !shortcut.match(event, 'mod+s')) return;
         event.preventDefault();
         if (element?.reportValidity() !== false) submit();
     }
