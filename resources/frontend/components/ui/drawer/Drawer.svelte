@@ -3,11 +3,11 @@
      * define import
      */
     import type { Snippet } from 'svelte';
-    import type { DrawerDirection } from './types';
+    import type { DrawerDirection } from '@/frontend/types/components/ui/drawer';
 
     import { onMount, untrack } from 'svelte';
 
-    import { setDrawerContext } from './context';
+    import { setDrawerContext } from '@/frontend/lib/ui/drawer/context';
 
     /**
      * define types

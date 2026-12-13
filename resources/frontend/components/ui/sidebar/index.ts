@@ -9,10 +9,10 @@ export type {
     SidebarSide,
     SidebarState,
     SidebarVariant,
-} from './types';
-export type { SidebarContext } from './context';
+} from '@/frontend/types/components/ui/sidebar';
+export type { SidebarContext } from '@/frontend/lib/ui/sidebar/context';
 
-export { useSidebar } from './context';
+export { useSidebar } from '@/frontend/lib/ui/sidebar/context';
 
 export { default as Sidebar } from './Sidebar.svelte';
 export { default as SidebarContent } from './SidebarContent.svelte';

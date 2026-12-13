@@ -3,17 +3,16 @@
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DemoTableController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
-    Route::inertia('/demo', 'Demo')->name('demo');
-    Route::get('/demo/table', [DemoTableController::class, 'index'])->name('demo.table');
-    Route::get('/demo/table/table', [DemoTableController::class, 'table'])->name('demo.table.rows');
-    Route::inertia('/components', 'components/Index')->name('components');
     Route::get('/changelog', [ChangelogController::class, 'index'])->name('changelog');
+
+    /** Direct uploads: sign a PUT URL to the bucket for one file of a form (App\Services\UploadService). */
+    Route::post('/uploads/presign', [UploadController::class, 'presign'])->middleware('throttle:60,1,uploads')->name('uploads.presign');
 
     /**
      * The operator's own settings. Two-factor management (`settings.two-factor*`) is registered by

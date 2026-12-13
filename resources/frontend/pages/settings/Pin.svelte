@@ -12,19 +12,18 @@
     /**
      * define import
      */
-    import { Form, page, router } from '@inertiajs/svelte';
+    import type { AnyForm } from '@/frontend/components/form';
+
+    import { page, router, useForm } from '@inertiajs/svelte';
+    import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import PinSettingsController from '@/frontend/actions/Modules/Auth/Http/Controllers/PinSettingsController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
-    import { PinInput } from '@/frontend/components/form';
-    import { Button } from '@/frontend/components/ui/button';
+    import PinSettingsController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinSettingsController';
+    import { PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, CardRadioElement, FieldScope, PasswordElement, PinElement } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
+    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
@@ -44,27 +43,59 @@
      * define initialization
      */
     const { t } = useI18n();
+    const form = useForm(PinSettingsController.update(), {
+        current_password: '',
+        pin: '',
+        pin_confirmation: '',
+    });
+    const removeForm = useForm(PinSettingsController.destroy(), { password: '' });
 
     /**
      * define variable
      *
-     * The PIN boxes are bound so they can be emptied after a save; the password field resets with the form.
+     * Precognition stays off: `pin` is `confirmed`, so validating it once typed would flag a mismatch before the
+     * confirmation is entered. Every field is emptied after each answer, as before.
      */
-    let pin = $state('');
-    let pinConfirmation = $state('');
     let removing = $state(false);
     const totpEnabled = $derived(!!page.props.auth.user?.totp_confirmed_at);
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => form.reset(),
+        onError: () => form.reset(),
+    };
+    const removeOptions = {
+        preserveScroll: true,
+        onSuccess: () => (removing = false),
+        onError: () => removeForm.reset(),
+    };
 
     /**
-     * empty both PIN fields
+     * open the remove dialog with an empty password field
      */
-    function clearPins() {
-        pin = '';
-        pinConfirmation = '';
+    function askRemove() {
+        removeForm.reset();
+        removeForm.clearErrors();
+        removing = true;
     }
 
     /**
-     * store the idle minutes before the screen locks itself
+     * the lock-after choice of the FieldScope, following the stored one
+     */
+    let lock = $state({ lock_after: untrack(() => String(lockAfter)) });
+    const lockOptions = $derived(
+        lockAfterOptions.map((minutes) => ({
+            value: String(minutes),
+            label: minutes === 0 ? t('settings.pin.lockNever') : t('settings.pin.lockMinutes', { count: minutes }),
+            icon: 'tabler:lock',
+        })),
+    );
+
+    $effect(() => {
+        lock.lock_after = String(lockAfter);
+    });
+
+    /**
+     * store how long the app may stay idle before the lock screen
      */
     function setLockAfter(minutes: number) {
         if (minutes === lockAfter) return;
@@ -72,7 +103,19 @@
     }
 </script>
 
-<AppHead title={t('settings.nav.pin')} />
+<PageTitle title={t('settings.nav.pin')} />
+
+{#snippet pinActions(current: AnyForm)}
+    {#if hasPin}
+        <ButtonElement variant="destructive" label={t('settings.pin.remove')} onclick={askRemove} />
+    {/if}
+    <ButtonElement submit label={current.processing ? t('settings.pin.saving') : hasPin ? t('settings.pin.change') : t('settings.pin.set')} />
+{/snippet}
+
+{#snippet removeActions()}
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (removing = false)} />
+    <ButtonElement submit variant="destructive" label={t('settings.pin.confirmRemove')} />
+{/snippet}
 
 <Card class="settings-card">
     <CardHeader>
@@ -92,37 +135,11 @@
             <p class="settings-note">{t('settings.pin.totpNote')}</p>
         {/if}
 
-        <Form {...PinSettingsController.update.form()} class="crud-form" options={{ preserveScroll: true }} resetOnSuccess resetOnError onSuccess={clearPins} onError={clearPins}>
-            {#snippet children({ errors, processing })}
-                <Field data-invalid={!!errors.current_password}>
-                    <FieldLabel for="settings-pin-password">{t('settings.pin.currentPassword')}</FieldLabel>
-                    <Input id="settings-pin-password" name="current_password" type="password" autocomplete="current-password" aria-invalid={!!errors.current_password} disabled={processing} required />
-                    <FieldError errors={[{ message: errors.current_password }]} />
-                </Field>
-                <Field class="crud-field-half" data-invalid={!!errors.pin}>
-                    <FieldLabel for="settings-pin">{t('settings.pin.new')}</FieldLabel>
-                    <PinInput id="settings-pin" name="pin" bind:value={pin} invalid={!!errors.pin} disabled={processing} />
-                    <FieldError errors={[{ message: errors.pin }]} />
-                </Field>
-                <Field class="crud-field-half">
-                    <FieldLabel for="settings-pin-confirmation">{t('settings.pin.confirm')}</FieldLabel>
-                    <PinInput id="settings-pin-confirmation" name="pin_confirmation" bind:value={pinConfirmation} disabled={processing} />
-                </Field>
-                <div class="crud-form-actions">
-                    {#if hasPin}
-                        <Button type="button" variant="destructive" disabled={processing} onclick={() => (removing = true)}>
-                            {t('settings.pin.remove')}
-                        </Button>
-                    {/if}
-                    <Button type="submit" disabled={processing}>
-                        {#if processing}
-                            <Spinner />
-                        {/if}
-                        {processing ? t('settings.pin.saving') : hasPin ? t('settings.pin.change') : t('settings.pin.set')}
-                    </Button>
-                </div>
-            {/snippet}
-        </Form>
+        <AppForm {form} {options} precognitive={false} actions={pinActions}>
+            <PasswordElement name="current_password" label={t('settings.pin.currentPassword')} required />
+            <PinElement name="pin" label={t('settings.pin.new')} />
+            <PinElement name="pin_confirmation" label={t('settings.pin.confirm')} />
+        </AppForm>
     </CardContent>
 </Card>
 
@@ -135,14 +152,9 @@
         {#if !hasPin}
             <p class="settings-note">{t('settings.pin.lockNeedsPin')}</p>
         {/if}
-        <div class="settings-options" role="radiogroup" aria-label={t('settings.pin.lockTitle')}>
-            {#each lockAfterOptions as minutes (minutes)}
-                <button type="button" role="radio" class="settings-option" aria-checked={lockAfter === minutes} disabled={!hasPin} onclick={() => setLockAfter(minutes)}>
-                    <Icon name="tabler:lock" class="settings-option-icon" />
-                    <span class="settings-option-label">{minutes === 0 ? t('settings.pin.lockNever') : t('settings.pin.lockMinutes', { count: minutes })}</span>
-                </button>
-            {/each}
-        </div>
+        <FieldScope bind:value={lock} disabled={!hasPin} onchange={(_name, value) => setLockAfter(Number(value))}>
+            <CardRadioElement name="lock_after" options={lockOptions} itemColumns={3} />
+        </FieldScope>
     </CardContent>
 </Card>
 
@@ -153,24 +165,9 @@
                 <DialogTitle>{t('settings.pin.removeTitle')}</DialogTitle>
                 <DialogDescription>{t('settings.pin.removeDesc')}</DialogDescription>
             </DialogHeader>
-            <Form {...PinSettingsController.destroy.form()} class="settings-dialog-form" options={{ preserveScroll: true }} resetOnError onSuccess={() => (removing = false)}>
-                {#snippet children({ errors, processing })}
-                    <Field data-invalid={!!errors.password}>
-                        <FieldLabel for="settings-pin-remove-password">{t('settings.pin.currentPassword')}</FieldLabel>
-                        <Input id="settings-pin-remove-password" name="password" type="password" autocomplete="current-password" aria-invalid={!!errors.password} disabled={processing} required />
-                        <FieldError errors={[{ message: errors.password }]} />
-                    </Field>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" disabled={processing} onclick={() => (removing = false)}>{t('common.cancel')}</Button>
-                        <Button type="submit" variant="destructive" disabled={processing}>
-                            {#if processing}
-                                <Spinner />
-                            {/if}
-                            {t('settings.pin.confirmRemove')}
-                        </Button>
-                    </DialogFooter>
-                {/snippet}
-            </Form>
+            <AppForm form={removeForm} options={removeOptions} precognitive={false} layout="stack" actions={removeActions} class="settings-dialog-form">
+                <PasswordElement name="password" label={t('settings.pin.currentPassword')} required />
+            </AppForm>
         </DialogContent>
     </Dialog>
 {/if}

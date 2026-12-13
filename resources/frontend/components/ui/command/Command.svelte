@@ -4,13 +4,13 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { CommandFilter } from './types';
+    import type { CommandFilter } from '@/frontend/types/components/ui/command';
 
     import { onMount, tick } from 'svelte';
     import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
-    import { commandScore } from './commandScore';
-    import { setCommandContext, setCommandGroupContext } from './context';
+    import { commandScore } from '@/frontend/lib/ui/command/commandScore';
+    import { setCommandContext, setCommandGroupContext } from '@/frontend/lib/ui/command/context';
 
     /**
      * define types

@@ -1,11 +1,30 @@
 <!--
 @component
-DataTable — the list view of a module. Desktop: an optional filter panel and the applied-filter chips above a table
-card whose top block (toolbar, "Showing … / pager" bar, column header) sticks below the app header while the page
-scrolls, a footer with page / filtered totals, and a bottom bar (side scrollbar, pager) that sticks to the bottom.
-Mobile: search, a "Filter & sort" sheet, sort and more menus, chips, cards and a compact pager.
-Keys: `/` focuses the search, Ctrl + Enter applies changed filters or reloads.
-State and requests live in `useTable()` (composables/useTable.svelte.ts).
+DataTable — the list view of a module. Desktop: one card, top to bottom: the head (icon and title; saved views,
+the archive toggle and the page's buttons from the `toolbar` snippet), the toolbar (⚙ columns, rows per page and auto
+refresh, reload, Export, Share; search and the Filter button), the filter panel, the info bar (row count, applied-filter
+chips, pager), the column header, the rows with page / filtered totals, and the bottom bar (side scrollbar, row count
+or bulk actions, pager).
+
+While the page scrolls, the toolbar and the column header stick a small gap below the app header, and the bottom bar a
+small gap above the bottom of the screen, both with rounded corners. The filter panel starts open; it folds once it has
+scrolled under the stuck toolbar, the Filter button then floats it over the rows, and it opens in place again when the
+page scrolls back up (lib/table/stickyFilters.svelte.ts). Rows are selectable by default (`selectable={false}` turns it
+off): a checkbox column, a selection box dragged over them and Shift + click (lib/table/dragSelect.ts); the bulk bar
+(the page's `bulk` buttons, Copy selected, Clear) then shows in the info bar and the bottom bar. A row `canSelect`
+refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
+Phones (below 768px) get one card too: the head, search with the filter-sheet and ⋯ buttons, chips, the range with a
+sort menu, the rows as two-column cards (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
+switches to the desktop table and its ⚙ menu back, remembered for every table (lib/table/layout.svelte.ts); tablets
+and up always get the desktop table.
+Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter
+panel applies it like a form (selects and pickers included), Esc closes the floating filter panel. State and requests
+live in `useTable()` (composables/useTable.svelte.ts).
+
+Filters are plain form elements in the `filters` snippet: the panel (and the mobile sheet) puts them in a FieldScope
+over the draft `table.filters`, so each element's `name` is a filter key. They sit on the system columns of a
+12-column grid; give an element `columns` to size it (`columns={6}` for a wide one). The search (and the mobile
+sheet's archive switch) are elements too, in a FieldScope over `table.query`.
 
 ```svelte
 <script module lang="ts">
@@ -23,12 +42,12 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import { DateRangeElement, SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     interface Row {
         id: number;
@@ -43,7 +62,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     const confirm = useConfirm();
     const table = useTable<Row>({
         url: '/operator',
-        filters: { active: '' },
+        filters: { active: '', from: '', to: '' },
         filterLabels: { active: { label: 'common.status', format: (value) => t(value === '1' ? 'common.active' : 'common.inactive') } },
     });
 
@@ -63,19 +82,15 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
 {/snippet}
 
-<DataTable {table} {columns} exportable archivable selectable numbered>
+<DataTable {table} {columns} exportable archivable numbered>
     {#snippet toolbar()}
         {#if can('operator.create')}
             <Button size="sm" onclick={() => router.visit('/operator/create')}><Icon name="plus" />{t('common.add')}</Button>
         {/if}
     {/snippet}
-    {#snippet filters(table)}
-        <DataTableFilter label="common.status" name="active" for="filter-active">
-            <NativeSelect id="filter-active" bind:value={table.filters.active}>
-                <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                <NativeSelectOption value="1">{t('common.active')}</NativeSelectOption>
-            </NativeSelect>
-        </DataTableFilter>
+    {#snippet filters()}
+        <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }]} />
+        <DateRangeElement name="from" endName="to" label={t('common.created')} />
     {/snippet}
     {#snippet bulk({ keys, clear })}
         <Button size="sm" variant="outline" onclick={() => router.patch('/operator/bulk', { id: keys }, { onSuccess: () => { clear(); table.reload(); } })}>…</Button>
@@ -94,25 +109,30 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     import type { Snippet } from 'svelte';
     import type { RowKey, Table, TableCellContext, TableColumn } from '@/frontend/composables/useTable.svelte';
 
-    import { untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useIsMobile } from '@/frontend/composables/useIsMobile.svelte';
+    import { useShortcut } from '@/frontend/composables/useShortcut';
     import { useToast } from '@/frontend/composables/useToast';
     import { cellText, cellValue } from '@/frontend/composables/useTable.svelte';
+    import { dragSelect } from '@/frontend/lib/table/dragSelect';
+    import { tableLayout } from '@/frontend/lib/table/layout.svelte';
+    import { StickyFilters } from '@/frontend/lib/table/stickyFilters.svelte';
     import { copyText } from '@/frontend/utils/clipboard';
-    import { setTableContext } from './context';
 
     import DataTableCards from './DataTableCards.svelte';
+    import DataTableCheckbox from './DataTableCheckbox.svelte';
+    import DataTableLock from './DataTableLock.svelte';
     import DataTableChips from './DataTableChips.svelte';
     import DataTableFilters from './DataTableFilters.svelte';
     import DataTableInfo from './DataTableInfo.svelte';
     import DataTablePager from './DataTablePager.svelte';
     import DataTableRowMenu from './DataTableRowMenu.svelte';
     import DataTableSheet from './DataTableSheet.svelte';
+    import DataTableTitle from './DataTableTitle.svelte';
     import DataTableToolbar from './DataTableToolbar.svelte';
     import DataTableValue from './DataTableValue.svelte';
+    import { FieldScope, TextElement } from '@/frontend/components/form';
     import { Button } from '@/frontend/components/ui/button';
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import {
         DropdownMenu,
         DropdownMenuContent,
@@ -125,7 +145,6 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     } from '@/frontend/components/ui/dropdown-menu';
     import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
     import { TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
@@ -141,22 +160,24 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     interface Props {
         table: Table<TRow>;
         columns: TableColumn<TRow>[];
+        /** the card title (default "All records") */
+        title?: string;
         /** show the search box (default true) */
         searchable?: boolean;
         searchPlaceholder?: string;
-        /** offer CSV / Excel downloads from `<url>/export` in the share menu */
+        /** offer CSV / Excel downloads from `<url>/export` in the Export menu */
         exportable?: boolean;
-        /** show the "Archived" switch (soft-deleting modules): in the filter panel's footer, in the toolbar without one */
+        /** show the archive toggle (soft-deleting modules) in the card head */
         archivable?: boolean;
-        /** add a checkbox column and the bulk bar */
+        /** a checkbox column, drag / Shift + click selection and the bulk bar (default true: Copy selected works on every table) */
         selectable?: boolean;
         /** add a row number column (#) */
         numbered?: boolean;
-        /** extra toolbar buttons, right-aligned (Add, ...) */
+        /** the page's buttons (Add, ...), at the right of the card head */
         toolbar?: Snippet<[Table<TRow>]>;
-        /** the filter fields (DataTableFilter); bind them to `table.filters.<name>` — the panel and the mobile sheet render them */
+        /** the filter elements (SelectElement, DateRangeElement, ...) named after the filter keys; the panel and the mobile sheet put them in a FieldScope over `table.filters` */
         filters?: Snippet<[Table<TRow>]>;
-        /** a note after the filter panel title, such as the defaults */
+        /** a note in the filter panel's footer, such as the defaults */
         filterHint?: string;
         /** the bulk bar's buttons, shown while rows are selected */
         bulk?: Snippet<[BulkContext]>;
@@ -177,11 +198,12 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     let {
         table,
         columns,
+        title,
         searchable = true,
         searchPlaceholder,
         exportable = false,
         archivable = false,
-        selectable = false,
+        selectable = true,
         numbered = false,
         toolbar,
         filters,
@@ -199,29 +221,58 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
      */
     const { t } = useI18n();
     const toast = useToast();
+    const shortcut = useShortcut();
     const mobile = useIsMobile();
-
-    /**
-     * define injection
-     *
-     * The table object lives as long as the page that created it, so the context holds it once.
-     */
-    setTableContext(untrack(() => table) as Table<unknown>);
 
     /**
      * define variable
      *
      * The column header is drawn twice: a zero-height copy inside the body table sizes the columns, and the
      * visible header (in the sticky block, outside the side-scrolling body) takes those widths and follows the
-     * body's horizontal scroll. The skeleton only shows before the first page arrives; later loads dim the rows.
+     * body's horizontal scroll. The skeleton only shows before the first page arrives (after a short wait), and the
+     * rows body then fades in once; later loads swap the rows in place and dim them only when slow.
+     * The search box is a TextElement in the toolbar's FieldScope (`scope`), so its input id is `<scope>-search`.
      */
-    let search = $state<HTMLInputElement | null>(null);
+    const id = $props.id();
+    /** phones show cards unless the user switched to the desktop table (remembered for every table) */
+    const cards = $derived(mobile.matches && !tableLayout.desktop);
+    const scope = `${id}-query`;
+    const filtersId = `${id}-filters`;
     let head = $state<HTMLDivElement | null>(null);
     let body = $state<HTMLDivElement | null>(null);
     let bar = $state<HTMLDivElement | null>(null);
     let widths = $state.raw<number[]>([]);
     let gridWidth = $state(0);
     let overflow = $state(false);
+    let toolbarHeight = $state(0);
+    let bottomStuck = $state(false);
+    let cardBox = $state<HTMLElement | null>(null);
+    let headBox = $state<HTMLElement | null>(null);
+    let bottom = $state<HTMLElement | null>(null);
+    let floatingPanel = $state<HTMLElement | null>(null);
+
+    const sticky = new StickyFilters({
+        enabled: () => Boolean(filters) && !cards,
+        open: () => table.filtersOpen,
+        setOpen: (open) => table.setFiltersOpen(open),
+        anchor: () => body,
+    });
+
+    /**
+     * selection box and Shift + click selection over the rows body; the box is drawn in the body (under the sticky header
+     * and bottom bar) and a drag scrolls near them
+     */
+    const selectRows = dragSelect<Map<RowKey, TRow>>({
+        count: () => table.rows.length,
+        isSelected: (index) => {
+            const row = table.rows[index];
+            return row !== undefined && table.isSelected(row);
+        },
+        snapshot: () => table.selection,
+        apply: (indexes, selected, base) => table.select(indexes.flatMap((index) => (table.rows[index] === undefined ? [] : [table.rows[index]])), selected, base),
+        layer: () => body,
+        edges: () => ({ top: headBox?.getBoundingClientRect().bottom ?? 0, bottom: bottom?.getBoundingClientRect().top ?? window.innerHeight }),
+    });
 
     const visible = $derived(columns.filter((column) => table.isVisible(column)));
     const skeleton = $derived(!table.loaded && !table.failed);
@@ -321,19 +372,60 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     }
 
     /**
-     * `/` focuses the search; Ctrl (⌘) + Enter applies changed filters, or reloads when nothing changed
+     * follow the page scroll: whether the toolbar and the bottom bar are stuck, and the filter panel's folding
+     */
+    function onScroll() {
+        if (cards) return;
+        sticky.update();
+        bottomStuck = Boolean(bottom && cardBox && bottom.getBoundingClientRect().bottom < cardBox.getBoundingClientRect().bottom - 1);
+    }
+
+    /**
+     * measure the sticky toolbar (the column header sticks right under it, so the exact, fractional height) and read the
+     * scroll position again whenever the toolbar or the card resizes (rows loading in move the bottom bar)
+     */
+    function trackSticky(node: HTMLElement) {
+        const observer = new ResizeObserver(() => {
+            toolbarHeight = node.getBoundingClientRect().height;
+            onScroll();
+        });
+        observer.observe(node);
+        if (node.parentElement) observer.observe(node.parentElement);
+        return () => observer.disconnect();
+    }
+
+    /**
+     * a press outside the floating filter panel closes it; presses in menus and popovers (portals next to the app, such
+     * as an open select of the panel) and on the Filter button do not
+     */
+    function onPointerdown(event: PointerEvent) {
+        if (!sticky.floating || !cardBox || !(event.target instanceof Element)) return;
+        if (floatingPanel?.contains(event.target) || event.target.closest('.data-table-filter-toggle')) return;
+        let top: Element = event.target;
+        while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
+        if (top.contains(cardBox)) sticky.close();
+    }
+
+    /**
+     * `/` focuses the search; `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters, or reloads when nothing changed;
+     * Esc closes the floating filter panel
      */
     function onKeydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.isComposing) return;
         const target = event.target instanceof HTMLElement ? event.target : null;
         if (target?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+        if (event.key === 'Escape' && sticky.floating) {
+            sticky.close();
+            return;
+        }
 
-        if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && search) {
+        const search = searchable ? document.getElementById(`${scope}-search`) : null;
+        if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && search instanceof HTMLInputElement) {
             if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
             event.preventDefault();
             search.focus();
             search.select();
-        } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        } else if (shortcut.match(event, 'mod+enter')) {
             event.preventDefault();
             if (table.dirty) table.applyFilters();
             else void table.reload();
@@ -341,7 +433,8 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKeydown} onscroll={onScroll} onresize={onScroll} />
+<svelte:document onpointerdown={onPointerdown} />
 
 {#snippet headLabel(column: TableColumn<TRow>, interactive: boolean)}
     {#if column.sortable === false}
@@ -370,11 +463,11 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
         {#if selectable}
             <TableHead class="data-table-select">
                 {#if interactive}
-                    <Checkbox
+                    <DataTableCheckbox
                         checked={table.allSelected || (table.someSelected && 'indeterminate')}
                         disabled={!table.selectableRows.length}
-                        onCheckedChange={(checked) => table.toggleAll(checked === true)}
-                        aria-label={t('table.selectAll')}
+                        label={t('table.selectAll')}
+                        onchange={(checked) => table.toggleAll(checked)}
                     />
                 {/if}
             </TableHead>
@@ -420,137 +513,133 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
     {/if}
 {/snippet}
 
-{#if mobile.matches}
+{#if cards}
     <div class={['data-table', 'data-table-mobile', className]}>
-        {#if searchable}
-            <InputGroup class="data-table-search">
-                <InputGroupInput
-                    bind:ref={search}
-                    type="search"
-                    value={table.search}
-                    oninput={(event) => table.setSearch(event.currentTarget.value)}
-                    placeholder={searchPlaceholder ?? t('table.search')}
-                    aria-label={t('table.search')}
-                />
-                <InputGroupAddon>
-                    <Icon name="search" />
-                </InputGroupAddon>
-            </InputGroup>
-        {/if}
-        <div class="data-table-mobile-tools">
-            <DataTableSheet {table} {columns} fields={filters} {archivable} hint={filterHint} />
-            <DropdownMenu>
-                <DropdownMenuTrigger>
-                    {#snippet child({ props })}
-                        <Button {...props} variant="outline" size="sm" class="data-table-grow" aria-label={t('table.sortLabel')}>
-                            <Icon name={table.sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} />
-                            <span class="data-table-truncate">{sortColumn ? t(sortColumn.label) : t('table.sortLabel')}</span>
-                        </Button>
-                    {/snippet}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" class="data-table-menu">
-                    <DropdownMenuLabel>{t('table.sortLabel')}</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup value={table.sortColumn} onValueChange={(value: string) => table.setSort(value, table.sortDir)}>
-                        {#each columns.filter((column) => column.sortable !== false) as column (column.key)}
-                            <DropdownMenuRadioItem value={column.sortKey ?? column.key}>{t(column.label)}</DropdownMenuRadioItem>
-                        {/each}
-                    </DropdownMenuRadioGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuRadioGroup value={table.sortDir} onValueChange={(value: string) => table.setSort(table.sortColumn, value === 'asc' ? 'asc' : 'desc')}>
-                        <DropdownMenuRadioItem value="asc">{t('table.ascending')}</DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="desc">{t('table.descending')}</DropdownMenuRadioItem>
-                    </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-                <DropdownMenuTrigger>
-                    {#snippet child({ props })}
-                        <Button {...props} variant="outline" size="icon-sm" aria-label={t('table.more')}>
-                            <Icon name="ellipsis" />
-                        </Button>
-                    {/snippet}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" class="data-table-menu">
-                    <DropdownMenuItem onSelect={table.reload}>
-                        <Icon name="refresh-cw" />
-                        {t('table.reload')}
-                    </DropdownMenuItem>
-                    {#if exportable}
-                        <DropdownMenuItem onSelect={() => table.download('csv')}>
-                            <Icon name="tabler:file-type-csv" />
-                            {t('common.export')}
-                            {t('common.exportCsv')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => table.download('xlsx')}>
-                            <Icon name="tabler:file-spreadsheet" />
-                            {t('common.export')}
-                            {t('common.exportXlsx')}
-                        </DropdownMenuItem>
-                    {/if}
-                    <DropdownMenuItem onSelect={() => copyRows(table.rows)}>
-                        <Icon name="tabler:copy" />
-                        {t('table.copyRows')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={copyLink}>
-                        <Icon name="link" />
-                        {t('table.copyLink')}
-                    </DropdownMenuItem>
-                    {#if table.views.length}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel>{t('table.savedViews')}</DropdownMenuLabel>
-                        {#each table.views as view (view.id)}
-                            <DropdownMenuItem onSelect={() => table.applyView(view)}>
-                                <Icon name="bookmark" />
-                                {view.name}
-                            </DropdownMenuItem>
-                        {/each}
-                    {/if}
-                </DropdownMenuContent>
-            </DropdownMenu>
-            {@render toolbar?.(table)}
-        </div>
-        {#if table.chips.length}
-            <DataTableChips {table} scroll />
-        {/if}
-        {#if blank}
-            {@render emptyState()}
-        {:else}
-            <div class="data-table-mobile-summary">
-                <span>
-                    {#if table.meta.total}
-                        {t('table.range', { from: table.formatNumber(table.meta.from ?? 0), to: table.formatNumber(table.meta.to ?? 0), total: table.formatNumber(table.meta.total) })}
-                    {/if}
-                </span>
-                {#if firstTotal >= 0}
-                    <span>{t('table.pageTotal')} <b>{formatTotal(visible[firstTotal], pageTotals[visible[firstTotal].key] ?? 0)}</b></span>
+        <section class="data-table-card" data-loading={table.loading && table.loaded}>
+            <DataTableTitle {table} {title} {archivable} {toolbar} />
+            <div class="data-table-mobile-tools">
+                {#if searchable}
+                    <FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
+                        <TextElement name="search" type="search" class="data-table-search" prefix="icon:search" placeholder={searchPlaceholder ?? t('table.search')} ariaLabel={t('table.search')} autocomplete="off" />
+                    </FieldScope>
                 {/if}
+                <DataTableSheet {table} {columns} fields={filters} {archivable} hint={filterHint} />
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        {#snippet child({ props })}
+                            <Button {...props} variant="outline" size="icon" aria-label={t('table.more')} title={t('table.more')}>
+                                <Icon name="ellipsis" />
+                            </Button>
+                        {/snippet}
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="data-table-menu">
+                        <DropdownMenuItem onSelect={table.reload}>
+                            <Icon name="refresh-cw" />
+                            {t('table.reload')}
+                        </DropdownMenuItem>
+                        {#if exportable}
+                            <DropdownMenuItem onSelect={() => table.download('csv')}>
+                                <Icon name="tabler:file-type-csv" />
+                                {t('common.export')}
+                                {t('common.exportCsv')}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => table.download('xlsx')}>
+                                <Icon name="tabler:file-spreadsheet" />
+                                {t('common.export')}
+                                {t('common.exportXlsx')}
+                            </DropdownMenuItem>
+                        {/if}
+                        <DropdownMenuItem onSelect={() => copyRows(table.rows)}>
+                            <Icon name="tabler:copy" />
+                            {t('table.copyRows')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={copyLink}>
+                            <Icon name="share" />
+                            {t('table.share')}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => tableLayout.set(true)}>
+                            <Icon name="tabler:table" />
+                            {t('table.desktopView')}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
-            {#if selectable && table.selection.size}
-                <div class="data-table-mobile-bulk">
-                    <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
-                    {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
-                    <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
-                </div>
+            {#if table.chips.length}
+                <DataTableChips {table} scroll />
             {/if}
-            <DataTableCards {table} columns={visible} {selectable} {skeleton} {menu} {actions} {card} />
-            {#if table.loaded && table.meta.last_page > 1}
-                <div class="data-table-mobile-pager">
-                    <DataTablePager {table} compact />
+            {#if blank}
+                {@render emptyState()}
+            {:else}
+                <div class="data-table-mobile-summary">
+                    <span>
+                        {#if table.meta.total}
+                            {t('table.range', { from: table.formatNumber(table.meta.from ?? 0), to: table.formatNumber(table.meta.to ?? 0), total: table.formatNumber(table.meta.total) })}
+                        {/if}
+                        {#if firstTotal >= 0}
+                            · {t('table.pageTotal')} <b>{formatTotal(visible[firstTotal], pageTotals[visible[firstTotal].key] ?? 0)}</b>
+                        {/if}
+                    </span>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            {#snippet child({ props })}
+                                <button {...props} type="button" class="data-table-mobile-sort" aria-label={t('table.sortLabel')}>
+                                    <Icon name={table.sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} />
+                                    <span class="data-table-truncate">{sortColumn ? t(sortColumn.label) : t('table.sortLabel')}</span>
+                                    <Icon name="chevron-down" />
+                                </button>
+                            {/snippet}
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" class="data-table-menu">
+                            <DropdownMenuLabel>{t('table.sortLabel')}</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup value={table.sortColumn} onValueChange={(value: string) => table.setSort(value, table.sortDir)}>
+                                {#each columns.filter((column) => column.sortable !== false) as column (column.key)}
+                                    <DropdownMenuRadioItem value={column.sortKey ?? column.key}>{t(column.label)}</DropdownMenuRadioItem>
+                                {/each}
+                            </DropdownMenuRadioGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuRadioGroup value={table.sortDir} onValueChange={(value: string) => table.setSort(table.sortColumn, value === 'asc' ? 'asc' : 'desc')}>
+                                <DropdownMenuRadioItem value="asc">{t('table.ascending')}</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem value="desc">{t('table.descending')}</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
+                {#if selectable && table.selection.size}
+                    <div class="data-table-mobile-bulk">
+                        <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
+                        {#if table.lockedCount}
+                            <span class="data-table-locked"><Icon name="tabler:lock" />{t('table.lockedCount', { count: table.lockedCount })}</span>
+                        {/if}
+                        {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
+                        <button type="button" class="data-table-link" onclick={() => copyRows(table.selectedRows)}>{t('table.copySelected')}</button>
+                        <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
+                    </div>
+                {/if}
+                <DataTableCards {table} columns={visible} {selectable} {skeleton} {menu} {actions} {card} />
             {/if}
+        </section>
+        {#if !blank && table.loaded && table.meta.last_page > 1}
+            <div class="data-table-mobile-pager">
+                <span class="data-table-mobile-range">
+                    {t('table.range', { from: table.formatNumber(table.meta.from ?? 0), to: table.formatNumber(table.meta.to ?? 0), total: table.formatNumber(table.meta.total) })}
+                </span>
+                <DataTablePager {table} compact />
+            </div>
         {/if}
     </div>
 {:else}
     <div class={['data-table', className]}>
-        {#if filters}
-            <DataTableFilters {table} fields={filters} hint={filterHint} {archivable} />
-        {/if}
-        {#if table.chips.length}
-            <DataTableChips {table} />
-        {/if}
-
-        <section class="data-table-card" data-loading={table.loading && table.loaded}>
-            <div class="data-table-sticky">
+        <section
+            class="data-table-card"
+            data-loading={table.loading && table.loaded}
+            data-stuck={sticky.stuck || undefined}
+            style:--data-table-toolbar-height="{toolbarHeight}px"
+            bind:this={cardBox}
+        >
+            <DataTableTitle {table} {title} {archivable} {toolbar} />
+            <div class="data-table-sentinel" bind:this={sticky.sentinel}></div>
+            <div class="data-table-sticky" bind:this={sticky.sticky} {@attach trackSticky}>
                 <div class="data-table-sticky-box">
                     {#if table.loading}
                         <div class="data-table-progress" role="progressbar" aria-label={t('table.reload')}><i></i></div>
@@ -558,36 +647,51 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                     <DataTableToolbar
                         {table}
                         {columns}
+                        {scope}
                         {searchable}
                         {searchPlaceholder}
                         {exportable}
-                        archivable={archivable && (!filters || !table.filtersOpen)}
-                        {toolbar}
-                        bind:search
+                        filterable={Boolean(filters)}
+                        filtersShown={table.filtersOpen || sticky.floating}
+                        {filtersId}
+                        ontogglefilters={sticky.toggle}
                         oncopyrows={() => copyRows(table.rows)}
                         oncopylink={copyLink}
+                        oncardview={mobile.matches ? () => tableLayout.set(false) : undefined}
                     />
-                    {#if table.loaded && !blank}
-                        <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
-                    {/if}
-                    {#if !blank}
-                        <div class="data-table-head" bind:this={head}>
-                            <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
-                                {#if widths.length}
-                                    <colgroup>
-                                        {#each widths as width, index (index)}
-                                            <col style:width="{width}px" />
-                                        {/each}
-                                    </colgroup>
-                                {/if}
-                                <TableHeader class="data-table-header">
-                                    {@render headRow(true)}
-                                </TableHeader>
-                            </table>
-                        </div>
-                    {/if}
                 </div>
+                {#if filters && sticky.floating}
+                    <div class="data-table-floating" bind:this={floatingPanel}>
+                        <DataTableFilters {table} fields={filters} id={filtersId} hint={filterHint} floating onapplied={sticky.close} />
+                    </div>
+                {/if}
             </div>
+            {#if filters && table.filtersOpen}
+                <div class="data-table-panel" bind:this={sticky.panel}>
+                    <DataTableFilters {table} fields={filters} id={filtersId} hint={filterHint} />
+                </div>
+            {/if}
+            {#if table.loaded && !blank}
+                <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
+            {/if}
+            {#if !blank}
+                <div class="data-table-head-sticky" bind:this={headBox}>
+                    <div class="data-table-head" bind:this={head}>
+                        <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
+                            {#if widths.length}
+                                <colgroup>
+                                    {#each widths as width, index (index)}
+                                        <col style:width="{width}px" />
+                                    {/each}
+                                </colgroup>
+                            {/if}
+                            <TableHeader class="data-table-header">
+                                {@render headRow(true)}
+                            </TableHeader>
+                        </table>
+                    </div>
+                </div>
+            {/if}
 
             {#if blank}
                 <div class="data-table-blank-state">{@render emptyState()}</div>
@@ -597,8 +701,8 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                         <TableHeader class="data-table-sizer" aria-hidden="true">
                             {@render headRow(false)}
                         </TableHeader>
-                        <TableBody>
-                            {#if skeleton}
+                        {#if skeleton}
+                            <TableBody class="data-table-skeleton-rows">
                                 {#each skeletonRows as row (row)}
                                     <TableRow>
                                         {#if lead}
@@ -612,17 +716,18 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                                         {/if}
                                     </TableRow>
                                 {/each}
-                            {:else}
+                            </TableBody>
+                        {:else}
+                            <TableBody class="data-table-rows" {@attach selectable && selectRows}>
                                 {#each table.rows as row, index (table.keyOf(row))}
-                                    <TableRow data-state={table.isSelected(row) ? 'selected' : undefined}>
+                                    <TableRow data-index={index} data-state={table.isSelected(row) ? 'selected' : undefined}>
                                         {#if selectable}
                                             <TableCell class="data-table-select">
-                                                <Checkbox
-                                                    checked={table.isSelected(row)}
-                                                    disabled={!table.canSelect(row)}
-                                                    onCheckedChange={(checked) => table.toggle(row, checked === true)}
-                                                    aria-label={t('table.selectRow')}
-                                                />
+                                                {#if table.canSelect(row)}
+                                                    <DataTableCheckbox checked={table.isSelected(row)} label={t('table.selectRow')} onchange={(checked) => table.toggle(row, checked)} />
+                                                {:else}
+                                                    <DataTableLock label={table.selectHintOf(row)} />
+                                                {/if}
                                             </TableCell>
                                         {/if}
                                         {#if numbered}
@@ -640,8 +745,8 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
                                         {/if}
                                     </TableRow>
                                 {/each}
-                            {/if}
-                        </TableBody>
+                            </TableBody>
+                        {/if}
                         {#if firstTotal >= 0 && !skeleton}
                             <TableFooter class="data-table-totals">
                                 <TableRow>
@@ -684,7 +789,7 @@ State and requests live in `useTable()` (composables/useTable.svelte.ts).
             {/if}
 
             {#if table.loaded && !blank}
-                <div class="data-table-bottom">
+                <div class="data-table-bottom" data-stuck={bottomStuck || undefined} bind:this={bottom}>
                     <div class="data-table-bottom-box">
                         {#if overflow}
                             <div class="data-table-scrollbar" bind:this={bar} onscroll={onBarScroll}>

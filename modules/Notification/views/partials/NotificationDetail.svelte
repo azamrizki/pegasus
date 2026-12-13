@@ -18,7 +18,7 @@ and who has and has not read it. The page opens it with `show(id)` (bind:this), 
     import { useToast } from '@/frontend/composables/useToast';
     import { toIconName } from '@/frontend/utils/icon';
 
-    import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
+    import NotificationController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationController';
 
     /**
      * define initialization

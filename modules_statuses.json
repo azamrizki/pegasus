@@ -8,5 +8,6 @@
     "Notification": true,
     "Monitoring": true,
     "WebConfig": true,
-    "FileManager": true
+    "FileManager": true,
+    "Showcase": true
 }

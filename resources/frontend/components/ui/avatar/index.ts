@@ -1,8 +1,8 @@
 /**
  * define export
  */
-export type { AvatarSize } from './types';
-export type { ImageLoadingStatus } from './context';
+export type { AvatarSize } from '@/frontend/types/components/ui/avatar';
+export type { ImageLoadingStatus } from '@/frontend/lib/ui/avatar/context';
 
 export { default as Avatar } from './Avatar.svelte';
 export { default as AvatarBadge } from './AvatarBadge.svelte';

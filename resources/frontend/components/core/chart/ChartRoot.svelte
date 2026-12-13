@@ -2,12 +2,12 @@
     /**
      * define import
      */
-    import type { ChartName, ChartProps } from './types';
+    import type { ChartName, ChartProps } from '@/frontend/types/components/core/chart';
 
     import { on } from 'svelte/events';
 
-    import { getResponsiveSize, hasResponsiveSize, setChartContext } from './context';
-    import { ChartState } from './state.svelte';
+    import { getResponsiveSize, hasResponsiveSize, setChartContext } from '@/frontend/lib/core/chart/context';
+    import { ChartState } from '@/frontend/lib/core/chart/state.svelte';
 
     /**
      * define types

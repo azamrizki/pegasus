@@ -36,7 +36,8 @@ export interface TableCellContext<TRow> {
  * - `total`: the footer sums the column for the page, and shows the server's total for every filtered row
  *   (`summary.totals[key]`, sent by the module's `tableSummary()`).
  * - `text`: the plain text used by "Copy rows" (default: the formatted value).
- * - `hideOnMobile` drops the field from the cards.
+ * - `hideOnMobile` drops the field from the cards; `card: 'head'` puts it in the card's head next to the title (a status
+ *   badge), `card: 'wide'` gives it both columns of the card's grid (an email, a long text).
  */
 export interface TableColumn<TRow> {
     key: string;
@@ -56,6 +57,7 @@ export interface TableColumn<TRow> {
     total?: boolean;
     text?: (row: TRow) => string;
     hideOnMobile?: boolean;
+    card?: 'head' | 'wide';
 }
 
 /** the paging part of Laravel's LengthAwarePaginator JSON */
@@ -114,14 +116,18 @@ export interface UseTableOptions<TRow> {
     filterLabels?: Record<string, FilterLabel>;
     /** reload every N seconds (0 = off, the default); the user can change it, and it pauses while rows are selected */
     autoRefresh?: number;
-    /** where the browser keeps the column choice, saved views and the panel state (default: the url) */
+    /** where the browser keeps the column choice, saved views and auto refresh (default: the url) */
     storageKey?: string;
     /** the row identity used for selection (default `row.id`) */
     rowKey?: (row: TRow) => RowKey;
     /** whether a row can be selected for bulk actions (default: every row) */
     canSelect?: (row: TRow) => boolean;
+    /** why a row cannot be selected: an i18n key shown on its lock (default "This row can't be selected") */
+    selectHint?: (row: TRow) => string | undefined;
     /** load on mount (default true) */
     autoload?: boolean;
+    /** read the view from the address bar on mount and keep the address bar on the current view (default true) */
+    syncUrl?: boolean;
 }
 
 interface TableResponse<TRow> {
@@ -134,7 +140,6 @@ interface TableResponse<TRow> {
 interface StoredState {
     columns?: Record<string, boolean>;
     views?: SavedView[];
-    filtersOpen?: boolean;
     refresh?: number;
 }
 
@@ -151,8 +156,9 @@ export const REFRESH_OPTIONS = [0, 15, 30, 60, 300];
  * rows, the row selection, and the per-browser choices (visible columns, saved views, auto refresh). Created by
  * useTable(); handed to `<DataTable {table}>`.
  *
- * Filters have two copies: `filters` is the draft the filter fields bind to, `applied` is what the rows were
- * loaded with. `dirtyKeys` lists the fields changed but not applied yet.
+ * Filters have two copies: `filters` is the draft the filter elements write (DataTable binds its filter panel's
+ * FieldScope to it), `applied` is what the rows were loaded with. `dirtyKeys` lists the fields changed but not applied
+ * yet. `query` is the search / rows per page / archive trio as a FieldScope value, for the toolbar's elements.
  */
 export class Table<TRow> {
     readonly options: UseTableOptions<TRow>;
@@ -186,6 +192,8 @@ export class Table<TRow> {
     readonly selectedRows = $derived([...this.selection.values()]);
     readonly selectedKeys = $derived([...this.selection.keys()]);
     readonly selectableRows = $derived(this.rows.filter((row) => this.canSelect(row)));
+    /** rows of this page that cannot be selected (they show a lock instead of a checkbox) */
+    readonly lockedCount = $derived(this.rows.length - this.selectableRows.length);
     readonly allSelected = $derived(
         this.selectableRows.length > 0 && this.selectableRows.every((row) => this.isSelected(row)),
     );
@@ -197,12 +205,22 @@ export class Table<TRow> {
         ),
     );
     readonly dirty = $derived(this.dirtyKeys.length > 0);
+    /**
+     * The live query fields as a FieldScope value: reading follows the table, writing runs setSearch (debounced),
+     * setPerPage or setArchive, so a TextElement `search`, a SelectElement `perPage` (string) and a SwitchElement
+     * `archive` drive the table. Accessors, not data: never use it with a ButtonElement `reset`.
+     */
+    readonly query: Record<string, unknown> = queryOf(this);
     readonly chips = $derived(
         Object.entries(this.applied)
             .filter(([, value]) => !isEmpty(value))
             .map(([key, value]): FilterChip => this.chipOf(key, value)),
     );
+    /** the saved view the table shows right now (same search, sort and applied filters), if any */
+    readonly activeView = $derived(this.views.find((view) => this.#isCurrent(view)));
 
+    readonly #defaultPerPage: number;
+    readonly #defaultSort: { column: string; dir: SortDir };
     #controller: AbortController | null = null;
     #timer: ReturnType<typeof setTimeout> | null = null;
     #ticker: ReturnType<typeof setInterval> | null = null;
@@ -216,6 +234,8 @@ export class Table<TRow> {
         this.sortColumn = options.sortColumn ?? 'created_at';
         this.sortDir = options.sortDir ?? 'desc';
         this.perPage = options.perPage ?? this.perPageOptions[0];
+        this.#defaultPerPage = this.perPage;
+        this.#defaultSort = { column: this.sortColumn, dir: this.sortDir };
         this.defaults = { ...options.filters };
         this.filters = { ...options.filters };
         this.applied = { ...options.filters };
@@ -257,11 +277,34 @@ export class Table<TRow> {
     }
 
     /**
+     * the current view for the address bar and shared links: only what differs from the defaults (page 1, the default
+     * rows per page and sort, live rows, the default filters; a default filter that was cleared is kept as `key=`)
+     */
+    viewParams(): URLSearchParams {
+        const params = new URLSearchParams();
+        if (this.page > 1) params.set('page', String(this.page));
+        if (this.perPage !== this.#defaultPerPage) params.set('perPage', String(this.perPage));
+        if (this.search) params.set('search', this.search);
+        if (this.sortColumn !== this.#defaultSort.column || this.sortDir !== this.#defaultSort.dir) {
+            params.set('sortColumn', this.sortColumn);
+            params.set('sortDir', this.sortDir);
+        }
+        if (this.archive) params.set('archive', '1');
+        for (const key of new Set([...Object.keys(this.defaults), ...Object.keys(this.applied)])) {
+            const value = this.applied[key];
+            if (normalize(value) === normalize(this.defaults[key])) continue;
+            params.set(key, isEmpty(value) ? '' : typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+        }
+        return params;
+    }
+
+    /**
      * a link to this page that opens the same view (the table reads it back on mount)
      */
     shareUrl(): string {
         if (typeof window === 'undefined') return '';
-        return `${window.location.origin}${window.location.pathname}?${this.params().toString()}`;
+        const query = this.viewParams().toString();
+        return `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ''}`;
     }
 
     /**
@@ -316,6 +359,7 @@ export class Table<TRow> {
             this.selection = new Map();
             this.failed = false;
             this.loaded = true;
+            this.#syncUrl();
 
             /** a filter or a deletion can leave the page past the end: go to the last one */
             if (meta.last_page > 0 && this.page > meta.last_page) {
@@ -499,6 +543,11 @@ export class Table<TRow> {
     canSelect = (row: TRow): boolean => this.options.canSelect?.(row) ?? true;
 
     /**
+     * the translated reason a row cannot be selected
+     */
+    selectHintOf = (row: TRow): string => this.#t(this.options.selectHint?.(row) ?? 'table.cannotSelect');
+
+    /**
      * whether a row is selected
      */
     isSelected = (row: TRow): boolean => this.selection.has(this.keyOf(row));
@@ -519,6 +568,20 @@ export class Table<TRow> {
      */
     toggleAll = (selected = !this.allSelected) => {
         this.selection = selected ? new Map(this.selectableRows.map((row) => [this.keyOf(row), row])) : new Map();
+    };
+
+    /**
+     * select or unselect several rows at once, starting from `base` (default: the current selection); rows that cannot
+     * be selected are skipped. Drag selection passes the selection it started from, so rows it leaves go back.
+     */
+    select = (rows: TRow[], selected: boolean, base: Map<RowKey, TRow> = this.selection) => {
+        const next = new Map(base);
+        for (const row of rows) {
+            if (!this.canSelect(row)) continue;
+            if (selected) next.set(this.keyOf(row), row);
+            else next.delete(this.keyOf(row));
+        }
+        this.selection = next;
     };
 
     /**
@@ -550,11 +613,10 @@ export class Table<TRow> {
     };
 
     /**
-     * open or close the filter panel and remember it
+     * open or close the filter panel (it starts open on every visit; DataTable folds it while its toolbar is stuck)
      */
     setFiltersOpen = (open: boolean) => {
         this.filtersOpen = open;
-        this.#store();
     };
 
     /**
@@ -610,7 +672,6 @@ export class Table<TRow> {
             const stored = JSON.parse(localStorage.getItem(this.#storageKey) ?? '{}') as StoredState;
             if (stored.columns) this.columnVisibility = stored.columns;
             if (Array.isArray(stored.views)) this.views = stored.views;
-            if (typeof stored.filtersOpen === 'boolean') this.filtersOpen = stored.filtersOpen;
             if (typeof stored.refresh === 'number' && REFRESH_OPTIONS.includes(stored.refresh)) {
                 this.refresh = stored.refresh;
                 this.refreshLeft = stored.refresh;
@@ -650,6 +711,29 @@ export class Table<TRow> {
         return { key, label: this.#t(name), value: format ? format(value) : String(value) };
     }
 
+    /**
+     * whether a saved view matches the current search, sort and applied filters
+     */
+    #isCurrent(view: SavedView): boolean {
+        if (view.search !== this.search || view.sortColumn !== this.sortColumn || view.sortDir !== this.sortDir)
+            return false;
+        const keys = new Set([...Object.keys(this.applied), ...Object.keys(view.filters)]);
+        return [...keys].every((key) => normalize(this.applied[key]) === normalize(view.filters[key]));
+    }
+
+    /**
+     * put the current view in the address bar (replacing the history entry, through Inertia so its page URL follows),
+     * so the URL can be copied, shared or reloaded
+     */
+    #syncUrl() {
+        if (this.options.syncUrl === false || typeof window === 'undefined') return;
+        const { pathname, search, hash } = window.location;
+        const query = this.viewParams().toString();
+        const url = `${pathname}${query ? `?${query}` : ''}${hash}`;
+        if (url === `${pathname}${search}${hash}`) return;
+        router.replace({ url, preserveScroll: true, preserveState: true, preserveFlash: true });
+    }
+
     get #storageKey(): string {
         return STORAGE_PREFIX + (this.options.storageKey ?? this.options.url);
     }
@@ -662,7 +746,6 @@ export class Table<TRow> {
         const state: StoredState = {
             columns: this.columnVisibility,
             views: this.views,
-            filtersOpen: this.filtersOpen,
             refresh: this.refresh,
         };
         try {
@@ -671,6 +754,32 @@ export class Table<TRow> {
             /** storage full or blocked: the choice lasts for this page only */
         }
     }
+}
+
+/**
+ * the accessor object behind `Table.query`
+ */
+function queryOf<TRow>(table: Table<TRow>): Record<string, unknown> {
+    return {
+        get search(): string {
+            return table.search;
+        },
+        set search(value: unknown) {
+            table.setSearch(typeof value === 'string' ? value : '');
+        },
+        get perPage(): string {
+            return String(table.perPage);
+        },
+        set perPage(value: unknown) {
+            table.setPerPage(Number(value) || table.perPageOptions[0]);
+        },
+        get archive(): boolean {
+            return table.archive;
+        },
+        set archive(value: unknown) {
+            table.setArchive(value === true);
+        },
+    };
 }
 
 /**
@@ -716,7 +825,8 @@ export function cellText<TRow>(column: TableColumn<TRow>, row: TRow): string {
  * `GET <url>/table?page=&perPage=&search=&sortColumn=&sortDir=&archive=0|1&<filters>` answering
  * `{ success: true, data: <LengthAwarePaginator>, summary: { unfiltered, totals } }`, and
  * `GET <url>/export?format=csv|xlsx&<same view>`.
- * Call it during component init: it reads the initial view from the address bar and loads once mounted.
+ * Call it during component init: it reads the initial view from the address bar, loads once mounted, and keeps the
+ * address bar on the current view after every load (`syncUrl: false` turns both off, e.g. for a second table on a page).
  * See components/table/DataTable.svelte for a full page example.
  *
  * ```ts
@@ -728,7 +838,7 @@ export function useTable<TRow>(options: UseTableOptions<TRow>): Table<TRow> {
 
     onMount(() => {
         table.restore();
-        table.readUrl(window.location.search);
+        if (options.syncUrl !== false) table.readUrl(window.location.search);
         if (options.autoload !== false) void table.load();
         return table.dispose;
     });

@@ -7,7 +7,7 @@
     import { tick } from 'svelte';
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getCommandContext } from './context';
+    import { getCommandContext } from '@/frontend/lib/ui/command/context';
 
     /**
      * define types

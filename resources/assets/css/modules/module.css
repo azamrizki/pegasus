@@ -3,7 +3,6 @@
  *
  * <div class="crud-page module-page">        every page of the module
  *   table cells: module-table-*                the Modules / Module Groups DataTables
- *   form: module-permission-*                  the permission picker of the module form
  *   sort: module-sort-*                        the nested drag-and-drop list of the sort page
  */
 .module-page {
@@ -33,50 +32,6 @@
 
     .module-table-muted {
         @apply text-muted-foreground;
-    }
-
-    .module-permission-picker {
-        @apply flex flex-col gap-3 rounded-md border p-3;
-
-        &[data-invalid] {
-            @apply border-destructive;
-        }
-    }
-
-    .module-permission-search {
-        @apply relative;
-
-        input {
-            @apply pl-8;
-        }
-    }
-
-    .module-permission-search-icon {
-        @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
-    }
-
-    .module-permission-list {
-        @apply grid max-h-80 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3;
-    }
-
-    .module-permission-group {
-        @apply flex flex-col gap-2 rounded-md bg-muted/40 p-2.5;
-    }
-
-    .module-permission-slug {
-        @apply font-mono text-xs font-medium text-muted-foreground;
-    }
-
-    .module-permission-items {
-        @apply flex flex-wrap gap-x-4 gap-y-2;
-    }
-
-    .module-permission-item {
-        @apply flex items-center gap-2;
-    }
-
-    .module-permission-empty {
-        @apply col-span-full py-4 text-center text-sm text-muted-foreground;
     }
 
     .module-sort-empty {

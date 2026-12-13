@@ -4,7 +4,7 @@
  *
  * Usage: node icons.mjs <ReactNameOrKebab>...   e.g. ChevronDownIcon AlertCircle circle-check tabler:git-branch
  * Resolves lucide-react export names (including aliases such as AlertCircleIcon) to the canonical
- * kebab-case icon, then rewrites resources/frontend/components/ui/icon/icons.ts with every icon
+ * kebab-case icon, then rewrites resources/frontend/lib/ui/icon/icons.ts with every icon
  * already there plus the requested ones, sorted.
  *
  * Names follow the latest lucide release, but each icon's artwork comes from lucide 0.474.0 when that
@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const target = join(root, 'resources/frontend/components/ui/icon/icons.ts');
+const target = join(root, 'resources/frontend/lib/ui/icon/icons.ts');
 const scratchRoot = join(root, '.cache/icons');
 mkdirSync(scratchRoot, { recursive: true });
 const work = mkdtempSync(join(scratchRoot, 'lucide-'));

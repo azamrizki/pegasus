@@ -1,0 +1,44 @@
+/**
+ * ColorElement (components/form/elements/ColorElement.svelte): the swatch button in front of the hex code, and the
+ * popover with the browser's colour picker, the preset swatches and the clear button (portaled, so top-level).
+ */
+.form-color {
+    @apply w-full;
+
+    .form-color-input {
+        @apply font-mono;
+    }
+}
+
+/** the current colour, or a dashed empty square without one; the colour comes from --swatch */
+.form-color-swatch {
+    @apply size-4 rounded-sm border border-black/10 bg-(--swatch) dark:border-white/15;
+
+    &[data-empty] {
+        @apply border-dashed border-muted-foreground/50 bg-transparent;
+    }
+}
+
+.form-color-popover {
+    @apply flex w-60 flex-col gap-3 p-3;
+
+    .form-color-native {
+        @apply h-10 w-full rounded-md border bg-transparent p-1;
+    }
+
+    .form-color-presets {
+        @apply grid grid-cols-8 gap-1.5;
+    }
+
+    .form-color-preset {
+        @apply aspect-square rounded-sm border border-black/10 bg-(--swatch) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:border-white/15;
+
+        &[aria-pressed='true'] {
+            @apply ring-2 ring-ring ring-offset-2 ring-offset-background;
+        }
+    }
+
+    .form-color-clear {
+        @apply self-end;
+    }
+}

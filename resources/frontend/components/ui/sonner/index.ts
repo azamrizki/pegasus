@@ -13,8 +13,10 @@ export type {
     ToastOptions,
     ToastT,
     ToastToDismiss,
-} from './types';
+} from '@/frontend/types/components/ui/sonner';
 
-export { toast, useSonner } from './state.svelte';
+export { toast, useSonner } from '@/frontend/lib/ui/sonner/state.svelte';
 
+export { default as Sonner } from './Sonner.svelte';
+export { default as SonnerToast } from './SonnerToast.svelte';
 export { default as Toaster } from './Toaster.svelte';

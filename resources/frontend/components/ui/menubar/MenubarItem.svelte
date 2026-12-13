@@ -3,7 +3,7 @@
      * define import
      */
     import type { ComponentProps } from 'svelte';
-    import type { MenuItemVariant } from './types';
+    import type { MenuItemVariant } from '@/frontend/types/components/ui/menubar';
 
     import { MenuItem } from '@/frontend/components/core/menu';
 

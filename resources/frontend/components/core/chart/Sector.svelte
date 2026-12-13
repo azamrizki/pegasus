@@ -6,7 +6,7 @@
      */
     import type { SVGAttributes } from 'svelte/elements';
 
-    import { getSectorPath, svgAttributesOf } from './polar';
+    import { getSectorPath, svgAttributesOf } from '@/frontend/lib/core/chart/polar';
 
     /**
      * define types

@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { AlertVariant } from './types';
+    import type { AlertVariant } from '@/frontend/types/components/ui/alert';
 
     /**
      * define types

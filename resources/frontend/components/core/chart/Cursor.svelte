@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { Coordinate, CursorProps, SvgAttributes, TooltipPayloadEntry } from './types';
+    import type { Coordinate, CursorProps, SvgAttributes, TooltipPayloadEntry } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
-    import { getChartContext } from './context';
-    import { getBandSizeOfAxis, getCurvePath, toSvgAttributes } from './util';
+    import { getChartContext } from '@/frontend/lib/core/chart/context';
+    import { getBandSizeOfAxis, getCurvePath, toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import Rectangle from './Rectangle.svelte';
     import ZIndexLayer from './ZIndexLayer.svelte';

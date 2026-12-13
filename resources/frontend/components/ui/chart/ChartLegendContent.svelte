@@ -6,7 +6,7 @@
 
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getChartConfig, getPayloadConfigFromPayload } from './context';
+    import { getChartConfig, getPayloadConfigFromPayload } from '@/frontend/lib/ui/chart/context';
 
     /**
      * define types

@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import type { NotificationTarget } from '@/frontend/types/notification';
+import type { NotificationTarget } from '@/frontend/types/app/notification';
 
 /**
  * define types

@@ -13,8 +13,8 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import PermissionController from '@/frontend/actions/Modules/Permission/Http/Controllers/PermissionController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import PermissionController from '@/frontend/wayfinder/actions/Modules/Permission/Http/Controllers/PermissionController';
+    import { PageTitle } from '@/frontend/components/page';
     import PermissionForm from './partials/PermissionForm.svelte';
 
     /**
@@ -23,6 +23,6 @@
     const { t } = useI18n();
 </script>
 
-<AppHead title={t('permission.create')} />
+<PageTitle title={t('permission.create')} />
 
-<PermissionForm action={PermissionController.store.form()} title={t('permission.create')} />
+<PermissionForm action={PermissionController.store()} title={t('permission.create')} />

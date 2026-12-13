@@ -8,7 +8,7 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
 
-    import { getDrawerContext } from './context';
+    import { getDrawerContext } from '@/frontend/lib/ui/drawer/context';
 
     /**
      * define types

@@ -4,15 +4,15 @@
     /**
      * define import
      */
-    import type { PolarAxisSettings, PolarTickProps } from './polar';
-    import type { AxisDomain, AxisId, DataKey, ScaleType, SvgAttributes, TextAnchor, TickItem, VerticalAnchor } from './types';
+    import type { PolarAxisSettings, PolarTickProps } from '@/frontend/lib/core/chart/polar';
+    import type { AxisDomain, AxisId, DataKey, ScaleType, SvgAttributes, TextAnchor, TickItem, VerticalAnchor } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
     import { onDestroy } from 'svelte';
 
-    import { svgAttributesOf } from './polar';
-    import { getPolarContext } from './polarState.svelte';
-    import { live, polarToCartesian } from './util';
+    import { svgAttributesOf } from '@/frontend/lib/core/chart/polar';
+    import { getPolarContext } from '@/frontend/lib/core/chart/polarState.svelte';
+    import { live, polarToCartesian } from '@/frontend/lib/core/chart/util';
 
     import Dot from './Dot.svelte';
     import Polygon from './Polygon.svelte';

@@ -4,18 +4,25 @@ use Illuminate\Support\Facades\Route;
 use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Auth\Http\Controllers\PinController;
 use Modules\Auth\Http\Controllers\PinSettingsController;
+use Modules\Auth\Http\Controllers\RegisterController;
 use Modules\Auth\Http\Controllers\TwoFactorController;
 use Modules\Auth\Http\Controllers\TwoFactorSettingsController;
+use Modules\Auth\Http\Middleware\EnsureRegistrationIsEnabled;
 
 /**
- * Sign-in screens. There is no registration and no password reset: operators are created by an
- * administrator. A form POST gets its own `.store` name: Laravel's route cache refuses two routes
- * sharing one name.
+ * Sign-in screens. Operators are created by an administrator; self sign-up exists only while
+ * `auth.registration.enabled` is on (404 otherwise). There is no password reset. A form POST gets its
+ * own `.store` name: Laravel's route cache refuses two routes sharing one name.
  */
 Route::name('auth.')->prefix('auth')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
         Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+
+        Route::middleware(EnsureRegistrationIsEnabled::class)->group(function () {
+            Route::get('/register', [RegisterController::class, 'create'])->name('register');
+            Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+        });
 
         /** The challenge sits between a correct password and a completed sign-in, gated by the session. */
         Route::get('/2fa', [TwoFactorController::class, 'challenge'])->name('two-factor');

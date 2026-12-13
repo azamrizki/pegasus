@@ -6,7 +6,7 @@
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getCommandContext, getCommandGroupContext } from './context';
+    import { getCommandContext, getCommandGroupContext } from '@/frontend/lib/ui/command/context';
 
     /**
      * define types

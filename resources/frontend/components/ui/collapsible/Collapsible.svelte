@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { setCollapsibleContext } from './context';
+    import { setCollapsibleContext } from '@/frontend/lib/ui/collapsible/context';
 
     /**
      * define types

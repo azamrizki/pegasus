@@ -3,12 +3,12 @@
      * define import
      */
     import type { ComponentProps } from 'svelte';
-    import type { CheckedState } from '@/frontend/composables/useMenu.svelte';
+    import type { CheckedState } from '@/frontend/lib/core/composables/useMenu.svelte';
 
-    import { getCheckedState } from '@/frontend/composables/useMenu.svelte';
+    import { getCheckedState } from '@/frontend/lib/core/composables/useMenu.svelte';
 
     import MenuItem from './MenuItem.svelte';
-    import { setMenuItemIndicatorContext } from './context';
+    import { setMenuItemIndicatorContext } from '@/frontend/lib/core/menu/context';
 
     /**
      * define types

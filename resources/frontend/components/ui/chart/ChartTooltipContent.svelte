@@ -3,12 +3,12 @@
      * define import
      */
     import type { TooltipContentProps, TooltipPayloadEntry } from '@/frontend/components/core/chart';
-    import type { ChartTooltipFormatterProps } from './types';
+    import type { ChartTooltipFormatterProps } from '@/frontend/types/components/ui/chart';
     import type { Snippet } from 'svelte';
 
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { getChartConfig, getPayloadConfigFromPayload } from './context';
+    import { getChartConfig, getPayloadConfigFromPayload } from '@/frontend/lib/ui/chart/context';
 
     /**
      * define types

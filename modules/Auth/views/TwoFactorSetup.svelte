@@ -2,17 +2,15 @@
     /**
      * define import
      */
-    import { Form } from '@inertiajs/svelte';
-    import { Button } from '@/frontend/components/ui/button';
-    import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/frontend/components/ui/field';
-    import { Icon } from '@/frontend/components/ui/icon';
-    import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS } from '@/frontend/components/ui/input-otp';
-    import { Spinner } from '@/frontend/components/ui/spinner';
+
+    import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import AuthController from '@/frontend/actions/Modules/Auth/Http/Controllers/AuthController';
-    import TwoFactorController from '@/frontend/actions/Modules/Auth/Http/Controllers/TwoFactorController';
-    import AuthCard from './partials/AuthCard.svelte';
+    import AuthController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/AuthController';
+    import TwoFactorController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/TwoFactorController';
+    import { AppForm, ButtonElement, FormActions, OtpElement, StaticElement } from '@/frontend/components/form';
+    import { Separator } from '@/frontend/components/ui/separator';
+    import AuthLayout from '@/frontend/layouts/AuthLayout.svelte';
 
     /**
      * define types
@@ -35,67 +33,49 @@
      * define initialization
      */
     const { t } = useI18n();
+    const form = useForm(TwoFactorController.confirm(), { code: '' });
+    const logoutForm = useForm(AuthController.logout(), {});
+
+    /**
+     * define variable
+     */
+    const options = { onError: () => form.reset() };
+
+    /**
+     */
+
+    /**
+     * send the code as soon as all 6 digits are typed
+     */
+    function submit() {
+        if (!form.processing) form.submit(options);
+    }
 </script>
 
-<AuthCard title={t('auth.2fa.setup.title')} subtitle={t('auth.2fa.setup.description')}>
-    <FieldGroup>
-        <Field>
-            <FieldDescription>{t('auth.2fa.setup.keyHint')}</FieldDescription>
-            <FieldLabel>{t('auth.2fa.setup.manualKey')}</FieldLabel>
+{#snippet actions()}
+    <ButtonElement submit label={form.processing ? t('auth.2fa.setup.confirming') : t('auth.2fa.setup.confirm')} />
+{/snippet}
+
+<AuthLayout title={t('auth.2fa.setup.title')} subtitle={t('auth.2fa.setup.description')}>
+    <AppForm {form} {options} precognitive={false} layout="stack" {actions} class="login-fields">
+        <StaticElement label={t('auth.2fa.setup.manualKey')} description={t('auth.2fa.setup.keyHint')}>
             <code class="login-setup-key">{secret}</code>
-            <Button variant="outline" href={otpauthUri}>
-                <Icon name="external-link" />
-                {t('auth.2fa.setup.openApp')}
-            </Button>
-        </Field>
-        <Field>
-            <FieldLabel>{t('auth.2fa.setup.recoveryTitle')}</FieldLabel>
-            <FieldDescription>{t('auth.2fa.setup.recoveryDesc')}</FieldDescription>
+        </StaticElement>
+        <ButtonElement variant="outline" icon="external-link" label={t('auth.2fa.setup.openApp')} href={otpauthUri} external full />
+        <StaticElement label={t('auth.2fa.setup.recoveryTitle')} description={t('auth.2fa.setup.recoveryDesc')}>
             <ul class="login-recovery">
                 {#each recoveryCodes as code (code)}
                     <li>{code}</li>
                 {/each}
             </ul>
-        </Field>
-        <FieldSeparator />
-    </FieldGroup>
+        </StaticElement>
+        <Separator />
+        <OtpElement name="code" label={t('auth.2fa.setup.codeLabel')} separator class="login-otp" onComplete={submit} />
+    </AppForm>
 
-    <Form {...TwoFactorController.confirm.form()} resetOnError>
-        {#snippet children({ errors, processing, submit })}
-            <FieldGroup>
-                <Field data-invalid={!!errors.code}>
-                    <FieldLabel for="code">{t('auth.2fa.setup.codeLabel')}</FieldLabel>
-                    <InputOTP id="code" name="code" maxLength={6} pattern={REGEXP_ONLY_DIGITS} containerClass="login-otp" aria-invalid={!!errors.code} disabled={processing} onComplete={() => submit()}>
-                        <InputOTPGroup>
-                            <InputOTPSlot index={0} />
-                            <InputOTPSlot index={1} />
-                            <InputOTPSlot index={2} />
-                        </InputOTPGroup>
-                        <InputOTPSeparator />
-                        <InputOTPGroup>
-                            <InputOTPSlot index={3} />
-                            <InputOTPSlot index={4} />
-                            <InputOTPSlot index={5} />
-                        </InputOTPGroup>
-                    </InputOTP>
-                    <FieldError errors={[{ message: errors.code }]} />
-                </Field>
-                <Field>
-                    <Button type="submit" disabled={processing}>
-                        {#if processing}
-                            <Spinner />
-                        {/if}
-                        {processing ? t('auth.2fa.setup.confirming') : t('auth.2fa.setup.confirm')}
-                    </Button>
-                </Field>
-            </FieldGroup>
-        {/snippet}
-    </Form>
-
-    <Form {...AuthController.logout.form()}>
-        <Button type="submit" variant="outline" class="w-full">
-            <Icon name="log-out" />
-            {t('auth.2fa.setup.logout')}
-        </Button>
-    </Form>
-</AuthCard>
+    <AppForm form={logoutForm} precognitive={false} actions={null}>
+        <FormActions>
+            <ButtonElement submit variant="outline" icon="log-out" full label={t('auth.2fa.setup.logout')} />
+        </FormActions>
+    </AppForm>
+</AuthLayout>

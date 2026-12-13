@@ -77,6 +77,9 @@ class HandleInertiaRequests extends Middleware
      * receives the whole catalogue, so the UI never hides a page the backend
      * would serve. `auth.pin` says whether the operator set a PIN (the confirm
      * dialog asks for it, the screen can be locked); the hash never leaves.
+     * `platform` tells keyboard shortcuts apart: `apple` (macOS, iOS: ⌘) or
+     * `other` (Windows, Linux: Ctrl), so even the server render shows the
+     * right keys (useShortcut, KbdShortcut).
      *
      * @see https://inertiajs.com/shared-data
      *
@@ -118,15 +121,34 @@ class HandleInertiaRequests extends Middleware
                 'released_at' => $config['app.released_at'],
             ],
             'sidebarOpen' => $request->cookie('sidebar_state') !== 'false',
+            'platform' => $this->platform($request),
         ];
+    }
+
+    /**
+     * `apple` when the browser runs on macOS or iOS (the ⌘ key), else
+     * `other`. Chromium names the platform in Sec-CH-UA-Platform; every
+     * browser names it in the User-Agent.
+     */
+    private function platform(Request $request): string
+    {
+        $hint = trim((string) $request->header('Sec-CH-UA-Platform'), '"');
+        $agent = (string) $request->userAgent();
+        $isApple = in_array($hint, ['macOS', 'iOS'], true)
+            || preg_match('/Macintosh|Mac OS X|iPhone|iPad|iPod/', $agent) === 1;
+
+        return $isApple ? 'apple' : 'other';
     }
 
     /**
      * Define the props that are shared once and remembered across navigations.
      *
-     * `translations` is the `messages` catalog of the current locale. Its once
-     * key carries the locale, so the client keeps the catalog between visits
-     * and the server sends it again only after the locale changes.
+     * `translations` is the `messages` catalog of the current locale, without
+     * the scoped groups of `app.scoped_translations` the route does not need.
+     * Its once key carries the locale and those groups, so the client keeps
+     * the catalog between visits and the server sends it again only after the
+     * locale or the groups change. `ui` is the
+     * layout configuration of `config/ui.php` (sidebar and auth screens).
      *
      * @return array<string, callable|OnceProp>
      */
@@ -134,12 +156,51 @@ class HandleInertiaRequests extends Middleware
     {
         $locale = $this->application
             ->getLocale();
+        $routeName = $request->route()?->getName();
+        $scopes = $this->langCatalog
+            ->scopesFor($routeName);
+        $onceKey = implode('.', ['translations', $locale, ...$scopes]);
 
         return [
             ...parent::shareOnce($request),
             'translations' => Inertia::once(fn (): array => $this->langCatalog
-                ->all()[$locale] ?? [])->as("translations.{$locale}"),
+                ->forLocale($locale, $scopes))->as($onceKey),
+            'ui' => Inertia::once(fn (): array => $this->uiConfig()),
         ];
+    }
+
+    /**
+     * The layout options of `config/ui.php`, each one falling back to its
+     * default when the configured value is not one the frontend knows.
+     *
+     * @return array{sidebar: array{variant: string, collapsible: string, side: string}, auth: array{layout: string, image_side: string}}
+     */
+    private function uiConfig(): array
+    {
+        $config = $this->configRepository
+            ->get(['ui.sidebar.variant', 'ui.sidebar.collapsible', 'ui.sidebar.side', 'ui.auth.layout', 'ui.auth.image_side']);
+
+        return [
+            'sidebar' => [
+                'variant' => $this->option($config['ui.sidebar.variant'], ['sidebar', 'floating', 'inset']),
+                'collapsible' => $this->option($config['ui.sidebar.collapsible'], ['icon', 'offcanvas', 'none']),
+                'side' => $this->option($config['ui.sidebar.side'], ['left', 'right']),
+            ],
+            'auth' => [
+                'layout' => $this->option($config['ui.auth.layout'], ['image', 'split', 'card', 'muted', 'simple']),
+                'image_side' => $this->option($config['ui.auth.image_side'], ['left', 'right']),
+            ],
+        ];
+    }
+
+    /**
+     * The configured value when it is one of the allowed ones, else the first.
+     *
+     * @param  list<string>  $allowed
+     */
+    private function option(mixed $value, array $allowed): string
+    {
+        return is_string($value) && in_array($value, $allowed, true) ? $value : $allowed[0];
     }
 
     /**

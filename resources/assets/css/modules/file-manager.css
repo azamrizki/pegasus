@@ -21,10 +21,6 @@
         @apply flex flex-wrap items-center gap-2;
     }
 
-    .fm-search {
-        @apply h-8 w-full sm:w-56;
-    }
-
     .fm-button-label {
         @apply hidden sm:inline;
     }
@@ -197,10 +193,6 @@
     }
 }
 
-.fm-file-input {
-    @apply hidden;
-}
-
 .fm-drop-area {
     @apply flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors outline-none hover:border-primary/60 hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50;
 
@@ -229,8 +221,11 @@
     }
 }
 
+/** the name dialog's AppForm: the dialog footer in its actions row spans the whole width */
 .fm-name-form {
-    @apply flex flex-col gap-4;
+    .form-actions {
+        @apply block;
+    }
 }
 
 .fm-preview {

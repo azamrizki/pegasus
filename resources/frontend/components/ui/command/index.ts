@@ -10,5 +10,5 @@ export { default as CommandItem } from './CommandItem.svelte';
 export { default as CommandList } from './CommandList.svelte';
 export { default as CommandSeparator } from './CommandSeparator.svelte';
 export { default as CommandShortcut } from './CommandShortcut.svelte';
-export { commandScore } from './commandScore';
-export type { CommandFilter } from './types';
+export { commandScore } from '@/frontend/lib/ui/command/commandScore';
+export type { CommandFilter } from '@/frontend/types/components/ui/command';

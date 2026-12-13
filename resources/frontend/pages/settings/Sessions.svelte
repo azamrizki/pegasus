@@ -14,19 +14,16 @@
      */
     import type { IconName } from '@/frontend/components/ui/icon';
 
-    import { Form } from '@inertiajs/svelte';
+    import { useForm } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import SettingsController from '@/frontend/actions/App/Http/Controllers/SettingsController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import SettingsController from '@/frontend/wayfinder/actions/App/Http/Controllers/SettingsController';
+    import { PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, FormActions, PasswordElement } from '@/frontend/components/form';
     import { Badge } from '@/frontend/components/ui/badge';
-    import { Button } from '@/frontend/components/ui/button';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
+    import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { Spinner } from '@/frontend/components/ui/spinner';
 
     /**
      * define types
@@ -64,16 +61,24 @@
      * define initialization
      */
     const { t } = useI18n();
+    const form = useForm({ current_password: '' });
 
     /**
      * define variable
      *
-     * `target` is the device being signed out; null while the dialog is open means "every other device".
+     * `target` is the device being signed out; null while the dialog is open means "every other device". The store
+     * has no route of its own because the target picks it, so AppForm gets it as `action` (and Precognition is off,
+     * which also spares the routes' rate limit).
      */
     let open = $state(false);
     let target = $state.raw<DeviceSession | null>(null);
     const hasOthers = $derived(sessions.some((session) => !session.is_current));
-    const action = $derived(target ? SettingsController.destroySession.form(target.key) : SettingsController.destroyOtherSessions.form());
+    const action = $derived(target ? SettingsController.destroySession(target.key) : SettingsController.destroyOtherSessions());
+    const options = {
+        preserveScroll: true,
+        onSuccess: () => (open = false),
+        onError: () => form.reset(),
+    };
 
     /**
      * "Chrome · Windows", degrading to whichever half is known
@@ -105,11 +110,18 @@
      */
     function ask(session: DeviceSession | null = null) {
         target = session;
+        form.reset();
+        form.clearErrors();
         open = true;
     }
 </script>
 
-<AppHead title={t('settings.nav.sessions')} />
+<PageTitle title={t('settings.nav.sessions')} />
+
+{#snippet actions()}
+    <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (open = false)} />
+    <ButtonElement submit variant="destructive" label={target ? t('settings.sessions.revoke') : t('settings.sessions.revokeAll')} />
+{/snippet}
 
 <Card class="settings-card">
     <CardHeader>
@@ -132,7 +144,7 @@
                             <p class="settings-list-detail">IP {session.ip_address ?? '—'} · {t('settings.sessions.lastActivity')}: {session.last_activity ?? '—'}</p>
                         </div>
                         {#if !session.is_current}
-                            <Button variant="outline" size="sm" onclick={() => ask(session)}>{t('settings.sessions.revoke')}</Button>
+                            <ButtonElement variant="outline" size="sm" label={t('settings.sessions.revoke')} onclick={() => ask(session)} />
                         {/if}
                     </li>
                 {/each}
@@ -142,9 +154,9 @@
         {/if}
 
         {#if hasOthers}
-            <div class="settings-actions">
-                <Button variant="destructive" onclick={() => ask()}>{t('settings.sessions.revokeAll')}</Button>
-            </div>
+            <FormActions>
+                <ButtonElement variant="destructive" label={t('settings.sessions.revokeAll')} onclick={() => ask()} />
+            </FormActions>
         {/if}
     </CardContent>
 </Card>
@@ -191,23 +203,8 @@
                 {target ? t('settings.sessions.revokeDesc', { device: deviceLabel(target) }) : t('settings.sessions.revokeAllDesc')}
             </DialogDescription>
         </DialogHeader>
-        <Form {...action} class="settings-dialog-form" options={{ preserveScroll: true }} resetOnError onSuccess={() => (open = false)}>
-            {#snippet children({ errors, processing })}
-                <Field data-invalid={!!errors.current_password}>
-                    <FieldLabel for="settings-session-password">{t('settings.sessions.passwordLabel')}</FieldLabel>
-                    <Input id="settings-session-password" name="current_password" type="password" autocomplete="current-password" aria-invalid={!!errors.current_password} disabled={processing} required />
-                    <FieldError errors={[{ message: errors.current_password }]} />
-                </Field>
-                <DialogFooter>
-                    <Button type="button" variant="outline" disabled={processing} onclick={() => (open = false)}>{t('common.cancel')}</Button>
-                    <Button type="submit" variant="destructive" disabled={processing}>
-                        {#if processing}
-                            <Spinner />
-                        {/if}
-                        {target ? t('settings.sessions.revoke') : t('settings.sessions.revokeAll')}
-                    </Button>
-                </DialogFooter>
-            {/snippet}
-        </Form>
+        <AppForm {form} {action} {options} precognitive={false} layout="stack" {actions} class="settings-dialog-form">
+            <PasswordElement name="current_password" label={t('settings.sessions.passwordLabel')} required />
+        </AppForm>
     </DialogContent>
 </Dialog>

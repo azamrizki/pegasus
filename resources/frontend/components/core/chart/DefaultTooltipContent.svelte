@@ -2,9 +2,9 @@
     /**
      * define import
      */
-    import type { DefaultTooltipContentProps, TooltipPayloadEntry } from './types';
+    import type { DefaultTooltipContentProps, TooltipPayloadEntry } from '@/frontend/types/components/core/chart';
 
-    import { sortBy } from './util';
+    import { sortBy } from '@/frontend/lib/core/chart/util';
 
     /**
      * define props

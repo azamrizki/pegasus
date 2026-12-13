@@ -39,6 +39,13 @@ describe('showLogin', function () {
             ->assertInertia(fn (Assert $page) => $page->component('Auth::Login'));
     });
 
+    it('offers the sign-up link only while registration is open', function (bool $enabled) {
+        config(['auth.registration.enabled' => $enabled]);
+
+        $this->get(route('auth.login'))
+            ->assertInertia(fn (Assert $page) => $page->where('canRegister', $enabled));
+    })->with([true, false]);
+
     it('sends signed-in operators away from the login page', function () {
         $this->actingAs(Operator::factory()->create())
             ->get(route('auth.login'))
@@ -64,9 +71,9 @@ describe('login', function () {
     it('returns to the page the guest wanted', function () {
         $operator = Operator::factory()->create();
 
-        $this->get(route('demo'))->assertRedirect(route('auth.login'));
+        $this->get(route('changelog'))->assertRedirect(route('auth.login'));
 
-        attemptLogin($operator->username)->assertRedirect(route('demo'));
+        attemptLogin($operator->username)->assertRedirect(route('changelog'));
     });
 
     it('records the remember choice on the login row', function () {

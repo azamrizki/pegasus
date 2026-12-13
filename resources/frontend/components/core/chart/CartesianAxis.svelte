@@ -4,11 +4,11 @@
     /**
      * define import
      */
-    import type { AxisModel, AxisTickProps, CartesianViewBox, Interval, SvgAttributes, TickItem } from './types';
+    import type { AxisModel, AxisTickProps, CartesianViewBox, Interval, SvgAttributes, TickItem } from '@/frontend/types/components/core/chart';
     import type { Snippet } from 'svelte';
 
-    import { fontsVersion } from './fonts.svelte';
-    import { getTicks, toSvgAttributes } from './util';
+    import { fontsVersion } from '@/frontend/lib/core/chart/fonts.svelte';
+    import { getTicks, toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import Text from './Text.svelte';
     import ZIndexLayer from './ZIndexLayer.svelte';

@@ -14,7 +14,7 @@ Versioning (`version.json`, `version:bump`), `CHANGELOG.md` and the checks befor
 - `App\Support\Version` reads it (`number()`, falling back to the `APP_VERSION` env, then `1.0.0`; `releasedAt()`), reads the short
   commit straight from `.git` (`commit()`, null without `.git`), and bumps strict `MAJOR.MINOR.PATCH` (`bump()`; no pre-release tags).
 - `config/app.php` exposes them as `app.version`, `app.commit`, `app.released_at`; `HandleInertiaRequests` shares them as the `app`
-  prop (shown by `resources/frontend/layouts/included/Footer.svelte`). Run `php artisan config:clear` / re-cache after a bump on a
+  prop (shown by `resources/frontend/layouts/parts/Footer.svelte`). Run `php artisan config:clear` / re-cache after a bump on a
   server with cached config.
 
 ## Commits

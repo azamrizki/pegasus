@@ -9,9 +9,9 @@
     import { createAttachmentKey } from 'svelte/attachments';
     import { Icon } from '@/frontend/components/ui/icon';
 
-    import { VISUALLY_HIDDEN_STYLE, navigationMenuTriggerStyle, whenMouse } from './utils';
+    import { VISUALLY_HIDDEN_STYLE, navigationMenuTriggerStyle, whenMouse } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { getFocusGroupContext, getNavigationMenuContext, getNavigationMenuItemContext } from './context';
+    import { getFocusGroupContext, getNavigationMenuContext, getNavigationMenuItemContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

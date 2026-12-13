@@ -11,6 +11,7 @@
     /**
      * define import
      */
+    import type { UseFormSubmitOptions } from '@inertiajs/core';
     import type { Entry, FileItem, Listing, ListResponse, UploadItem } from './partials/types';
 
     import { http, router, useForm } from '@inertiajs/svelte';
@@ -19,10 +20,15 @@
     import { useCan } from '@/frontend/composables/useCan';
     import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
+    import { useShortcut } from '@/frontend/composables/useShortcut';
     import { useToast } from '@/frontend/composables/useToast';
+    import { pickFiles } from '@/frontend/utils/files';
     import { entryKey, entryType, humanSize, isImage } from './partials/types';
 
-    import FileManagerController from '@/frontend/actions/Modules/FileManager/Http/Controllers/FileManagerController';
+    import FileManagerController from '@/frontend/wayfinder/actions/Modules/FileManager/Http/Controllers/FileManagerController';
+    import { EmptyState, PageTitle } from '@/frontend/components/page';
+    import { AppForm, ButtonElement, FieldScope, TextElement } from '@/frontend/components/form';
+    import { DataTableCheckbox } from '@/frontend/components/table';
     import {
         Breadcrumb,
         BreadcrumbItem,
@@ -33,23 +39,16 @@
     } from '@/frontend/components/ui/breadcrumb';
     import { Button } from '@/frontend/components/ui/button';
     import { Card } from '@/frontend/components/ui/card';
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import {
         Dialog,
-        DialogClose,
         DialogContent,
         DialogDescription,
         DialogFooter,
         DialogHeader,
         DialogTitle,
     } from '@/frontend/components/ui/dialog';
-    import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
-    import { Field, FieldError, FieldLabel } from '@/frontend/components/ui/field';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
-    import { Spinner } from '@/frontend/components/ui/spinner';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
     import EntryMenu from './partials/EntryMenu.svelte';
@@ -68,6 +67,7 @@
     const can = useCan();
     const confirm = useConfirm();
     const toast = useToast();
+    const shortcut = useShortcut();
     const nameForm = useForm({ path: '', type: 'file', name: '' });
 
     /**
@@ -81,7 +81,7 @@
 
     let listing = $state.raw<Listing>({ path: '', breadcrumb: [], folders: [], files: [] });
     let loading = $state(true);
-    let search = $state('');
+    const filter = $state({ search: '' });
     let view = $state<View>('grid');
     let dragging = $state(false);
     let uploadOpen = $state(false);
@@ -92,7 +92,6 @@
     let renaming = $state.raw<Entry | null>(null);
     let previewing = $state.raw<FileItem | null>(null);
     let previewOpen = $state(false);
-    let fileInput = $state<HTMLInputElement | null>(null);
 
     const selection = new SvelteSet<string>();
     let listSeq = 0;
@@ -103,7 +102,7 @@
     const canDelete = $derived(can('file-manager.delete'));
 
     const entries = $derived.by<Entry[]>(() => {
-        const query = search.trim().toLowerCase();
+        const query = filter.search.trim().toLowerCase();
         const all: Entry[] = [
             ...listing.folders.map((folder) => ({ kind: 'folder' as const, ...folder })),
             ...listing.files.map((file) => ({ kind: 'file' as const, ...file })),
@@ -119,6 +118,23 @@
             t('fileManager.summary.files', { count: entries.length - folderCount }),
         ].join(' · '),
     );
+
+    /**
+     * The name dialog's store has no route: AppForm sends it to the folder or rename route of the open mode. A success
+     * closes the dialog and reloads the folder, errors stay in the dialog; a bad `path` shows under the name too.
+     */
+    const nameOptions: UseFormSubmitOptions = {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+            nameOpen = false;
+            selection.clear();
+            refresh();
+        },
+        onError: (errors) => {
+            if (errors.path && !errors.name) nameForm.setError('name', errors.path);
+        },
+    };
 
     onMount(() => {
         void load('');
@@ -151,7 +167,7 @@
      * enter a folder or a breadcrumb crumb (the empty path is the root)
      */
     function navigate(path: string): void {
-        search = '';
+        filter.search = '';
         selection.clear();
         void load(path);
     }
@@ -189,10 +205,10 @@
     }
 
     /**
-     * a click opens the entry; with Ctrl/⌘ it toggles the selection instead
+     * a click opens the entry; with the command key (⌘ / Ctrl) it toggles the selection instead
      */
     function activate(entry: Entry, event: MouseEvent): void {
-        if (event.ctrlKey || event.metaKey) toggle(entry);
+        if (shortcut.command(event)) toggle(entry);
         else open(entry);
     }
 
@@ -240,24 +256,6 @@
         nameForm.type = entry.kind;
         nameForm.name = entry.name;
         nameOpen = true;
-    }
-
-    /**
-     * submit the name dialog; a success closes it and reloads the folder, errors stay in the dialog
-     */
-    function submitName(event: SubmitEvent): void {
-        event.preventDefault();
-        const options = {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                nameOpen = false;
-                selection.clear();
-                refresh();
-            },
-        };
-        if (nameMode === 'folder') nameForm.post(FileManagerController.folder.url(), options);
-        else nameForm.patch(FileManagerController.rename.url(), options);
     }
 
     /**
@@ -352,12 +350,11 @@
     }
 
     /**
-     * upload what the native file picker returned, then reset it so the same file can be picked again
+     * open the browser's file picker and upload what it returns
      */
-    function onFilesPicked(event: Event): void {
-        const input = event.currentTarget as HTMLInputElement;
-        void startUploads(Array.from(input.files ?? []));
-        input.value = '';
+    async function browseFiles(): Promise<void> {
+        const files = await pickFiles({ multiple: true });
+        if (files.length) void startUploads(files);
     }
 
     /**
@@ -380,9 +377,7 @@
     }
 </script>
 
-<svelte:head>
-    <title>{t('fileManager.title')}</title>
-</svelte:head>
+<PageTitle title={t('fileManager.title')} />
 
 {#snippet typeIcon(entry: Entry)}
     {@const type = entryType(entry)}
@@ -393,7 +388,12 @@
     <EntryMenu {entry} canRename={canUpdate} {canDelete} onopen={open} ondownload={download} onrename={rename} ondelete={(target) => remove([target])} />
 {/snippet}
 
-<input bind:this={fileInput} type="file" multiple class="fm-file-input" onchange={onFilesPicked} />
+{#snippet nameActions()}
+    <DialogFooter>
+        <ButtonElement variant="outline" label={t('common.cancel')} onclick={() => (nameOpen = false)} />
+        <ButtonElement submit label={nameMode === 'folder' ? t('fileManager.folderDialog.submit') : t('fileManager.renameDialog.submit')} />
+    </DialogFooter>
+{/snippet}
 
 <Card class="file-manager-page">
     <div class="fm-toolbar">
@@ -426,12 +426,9 @@
         </Breadcrumb>
 
         <div class="fm-actions">
-            <InputGroup class="fm-search">
-                <InputGroupInput bind:value={search} placeholder={t('fileManager.search')} aria-label={t('fileManager.search')} />
-                <InputGroupAddon>
-                    <Icon name="search" />
-                </InputGroupAddon>
-            </InputGroup>
+            <FieldScope value={filter} layout="inline">
+                <TextElement name="search" type="search" prefix="icon:search" placeholder={t('fileManager.search')} ariaLabel={t('fileManager.search')} autocomplete="off" />
+            </FieldScope>
             <ToggleGroup type="single" variant="outline" size="sm" value={view} onValueChange={(value) => value && (view = value as View)}>
                 <ToggleGroupItem value="grid" aria-label={t('fileManager.actions.gridView')} title={t('fileManager.actions.gridView')}>
                     <Icon name="tabler:layout-grid" />
@@ -515,26 +512,17 @@
                 {/each}
             </div>
         {:else if !entries.length}
-            <Empty>
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <Icon name="tabler:folder-open" />
-                    </EmptyMedia>
-                    <EmptyTitle>{search ? t('fileManager.empty.noMatchesTitle') : t('fileManager.empty.title')}</EmptyTitle>
-                    <EmptyDescription>{search ? t('fileManager.empty.noMatchesText') : t('fileManager.empty.text')}</EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <EmptyState
+                icon="tabler:folder-open"
+                title={filter.search ? t('fileManager.empty.noMatchesTitle') : t('fileManager.empty.title')}
+                description={filter.search ? t('fileManager.empty.noMatchesText') : t('fileManager.empty.text')}
+            />
         {:else if view === 'grid'}
             <div class="fm-grid">
                 {#each entries as entry (entryKey(entry))}
                     {@const checked = selection.has(entryKey(entry))}
                     <div class="fm-card" data-selected={checked}>
-                        <Checkbox
-                            class="fm-card-check"
-                            {checked}
-                            onCheckedChange={() => toggle(entry)}
-                            aria-label={t('fileManager.actions.select', { name: entry.name })}
-                        />
+                        <DataTableCheckbox class="fm-card-check" {checked} label={t('fileManager.actions.select', { name: entry.name })} onchange={() => toggle(entry)} />
                         <div class="fm-card-menu">{@render entryMenu(entry)}</div>
                         <button type="button" class="fm-card-open" title={entry.name} onclick={(event) => activate(entry, event)}>
                             <span class="fm-thumb">
@@ -557,10 +545,10 @@
                 <TableHeader>
                     <TableRow>
                         <TableHead class="fm-col-check">
-                            <Checkbox
+                            <DataTableCheckbox
                                 checked={allSelected ? true : selected.length ? 'indeterminate' : false}
-                                onCheckedChange={toggleAll}
-                                aria-label={t('fileManager.actions.selectAll')}
+                                label={t('fileManager.actions.selectAll')}
+                                onchange={toggleAll}
                             />
                         </TableHead>
                         <TableHead>{t('fileManager.columns.name')}</TableHead>
@@ -574,7 +562,7 @@
                         {@const checked = selection.has(entryKey(entry))}
                         <TableRow data-state={checked ? 'selected' : undefined}>
                             <TableCell class="fm-col-check">
-                                <Checkbox {checked} onCheckedChange={() => toggle(entry)} aria-label={t('fileManager.actions.select', { name: entry.name })} />
+                                <DataTableCheckbox {checked} label={t('fileManager.actions.select', { name: entry.name })} onchange={() => toggle(entry)} />
                             </TableCell>
                             <TableCell>
                                 <button type="button" class="fm-row-open" title={entry.name} onclick={(event) => activate(entry, event)}>
@@ -607,7 +595,7 @@
             type="button"
             class="fm-drop-area"
             data-dragging={modalDragging}
-            onclick={() => fileInput?.click()}
+            onclick={browseFiles}
             ondragover={(event) => onDragOver(event, (value) => (modalDragging = value))}
             ondragleave={() => (modalDragging = false)}
             ondrop={(event) => onDrop(event, (value) => (modalDragging = value))}
@@ -625,32 +613,21 @@
 
 <Dialog bind:open={nameOpen}>
     <DialogContent>
-        <form class="fm-name-form" onsubmit={submitName}>
-            <DialogHeader>
-                <DialogTitle>{nameMode === 'folder' ? t('fileManager.folderDialog.title') : t('fileManager.renameDialog.title')}</DialogTitle>
-                <DialogDescription>
-                    {nameMode === 'folder' ? t('fileManager.folderDialog.description') : t('fileManager.renameDialog.description', { name: renaming?.name ?? '' })}
-                </DialogDescription>
-            </DialogHeader>
-            <Field data-invalid={!!(nameForm.errors.name || nameForm.errors.path)}>
-                <FieldLabel for="fm-name-input">{nameMode === 'folder' ? t('fileManager.folderDialog.label') : t('fileManager.renameDialog.label')}</FieldLabel>
-                <Input id="fm-name-input" bind:value={nameForm.name} autocomplete="off" maxlength={255} aria-invalid={!!(nameForm.errors.name || nameForm.errors.path)} required />
-                <FieldError errors={[{ message: nameForm.errors.name ?? nameForm.errors.path }]} />
-            </Field>
-            <DialogFooter>
-                <DialogClose>
-                    {#snippet child({ props })}
-                        <Button {...props} variant="outline">{t('common.cancel')}</Button>
-                    {/snippet}
-                </DialogClose>
-                <Button type="submit" disabled={nameForm.processing}>
-                    {#if nameForm.processing}
-                        <Spinner />
-                    {/if}
-                    {nameMode === 'folder' ? t('fileManager.folderDialog.submit') : t('fileManager.renameDialog.submit')}
-                </Button>
-            </DialogFooter>
-        </form>
+        <DialogHeader>
+            <DialogTitle>{nameMode === 'folder' ? t('fileManager.folderDialog.title') : t('fileManager.renameDialog.title')}</DialogTitle>
+            <DialogDescription>
+                {nameMode === 'folder' ? t('fileManager.folderDialog.description') : t('fileManager.renameDialog.description', { name: renaming?.name ?? '' })}
+            </DialogDescription>
+        </DialogHeader>
+        <AppForm form={nameForm} action={nameMode === 'folder' ? FileManagerController.folder() : FileManagerController.rename()} options={nameOptions} layout="stack" actions={nameActions} autocomplete="off" class="fm-name-form">
+            <TextElement
+                name="name"
+                label={nameMode === 'folder' ? t('fileManager.folderDialog.label') : t('fileManager.renameDialog.label')}
+                maxlength={255}
+                autocomplete="off"
+                required
+            />
+        </AppForm>
     </DialogContent>
 </Dialog>
 

@@ -66,6 +66,40 @@ it('skips the catalog the client already holds and resends it after the locale c
         ->assertJsonPath('props.translations.common.save', trans('messages.common.save', [], 'id'));
 });
 
+it('leaves the scoped translation groups out of pages whose route does not need them', function () {
+    $response = $this->get(route('auth.login'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('translations.common')
+        ->missing('translations.showcase'));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('translations.en');
+});
+
+it('adds the scoped translation groups on the routes that need them, under their own once key', function () {
+    $operator = Operator::factory()->withPermissions(['showcase.read'])->create();
+
+    $response = $this->actingAs($operator)->get(route('showcase.index'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('translations.common')
+        ->where('translations.showcase.nav.sections', trans('messages.showcase.nav.sections')));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('translations.en.showcase');
+});
+
+it('shares the platform the keyboard shortcuts are shown for', function (array $headers, string $platform) {
+    $this->withHeaders($headers)
+        ->get(route('auth.login'))
+        ->assertInertia(fn (Assert $page) => $page->where('platform', $platform));
+})->with([
+    'macOS user agent' => [['User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'], 'apple'],
+    'iPad user agent' => [['User-Agent' => 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)'], 'apple'],
+    'macOS client hint' => [['Sec-CH-UA-Platform' => '"macOS"', 'User-Agent' => 'Mozilla/5.0'], 'apple'],
+    'Windows' => [['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'], 'other'],
+    'Linux' => [['User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64)'], 'other'],
+]);
+
 it('shares whether the operator set a PIN, never the PIN itself', function () {
     $operator = Operator::factory()->create(['pin' => '123456']);
 
@@ -74,4 +108,19 @@ it('shares whether the operator set a PIN, never the PIN itself', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('auth.pin', true)
             ->missing('auth.user.pin'));
+});
+
+it('shares the layout options of config/ui.php once, replacing unknown values with the defaults', function () {
+    config([
+        'ui.sidebar' => ['variant' => 'inset', 'collapsible' => 'offcanvas', 'side' => 'sideways'],
+        'ui.auth' => ['layout' => 'split', 'image_side' => 'right'],
+    ]);
+
+    $response = $this->get(route('auth.login'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('ui.sidebar', ['variant' => 'inset', 'collapsible' => 'offcanvas', 'side' => 'left'])
+        ->where('ui.auth', ['layout' => 'split', 'image_side' => 'right']));
+
+    expect($response->viewData('page')['onceProps'])->toHaveKey('ui');
 });

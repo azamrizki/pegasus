@@ -4,10 +4,10 @@
     /**
      * define import
      */
-    import type { CurvePoint, DataKey, ItemDot } from './types';
+    import type { CurvePoint, DataKey, ItemDot } from '@/frontend/types/components/core/chart';
 
-    import { getChartContext } from './context';
-    import { toSvgAttributes } from './util';
+    import { getChartContext } from '@/frontend/lib/core/chart/context';
+    import { toSvgAttributes } from '@/frontend/lib/core/chart/util';
 
     import Dot from './Dot.svelte';
     import ZIndexLayer from './ZIndexLayer.svelte';

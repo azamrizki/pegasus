@@ -2,7 +2,7 @@
  * Sidebar — the app's glass sidebar: a photo fills the sidebar column and the sidebar's own surface
  * sits on it as frosted glass. Light mode uses "Holo", dark mode "Ocean" (Unsplash License, photos
  * gOfXb8eW4g8 and rMRT4hF-Fsg). Scoped through the `app-sidebar-header` marker in
- * layouts/included/Sidebar.svelte, so the blocks and demos keep shadcn's solid sidebar.
+ * layouts/parts/Sidebar.svelte, so the blocks and demos keep shadcn's solid sidebar.
  */
 :is(.ui-sidebar-container, .ui-sidebar-mobile):has(.app-sidebar-header) {
     /** padding-box: the photo stops inside the border, so no sharp sliver shows through the border line */
@@ -22,7 +22,20 @@
 }
 
 /**
- * App sidebar content — brand, menu details and the operator menu (layouts/included/Sidebar.svelte, NavUser.svelte).
+ * The floating and inset variants (config/ui.php `sidebar.variant`) keep shadcn's solid rounded panel on desktop: the
+ * photo would show around it. The mobile sheet keeps the glass.
+ */
+.ui-sidebar:is([data-variant='floating'], [data-variant='inset']) > .ui-sidebar-container:has(.app-sidebar-header) {
+    background: none;
+    --sidebar-accent: inherit;
+
+    .ui-sidebar-inner {
+        @apply bg-sidebar backdrop-blur-none backdrop-saturate-100;
+    }
+}
+
+/**
+ * App sidebar content — brand, menu details and the operator menu (layouts/parts/Sidebar.svelte, NavUser.svelte).
  */
 .app-sidebar-logo {
     @apply flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground;
@@ -49,11 +62,24 @@
 }
 
 .app-sidebar-flyout {
-    @apply min-w-48;
+    @apply min-w-52;
 
     [data-active='true'] {
         @apply bg-accent font-medium text-accent-foreground;
+
+        svg {
+            @apply text-foreground;
+        }
     }
+
+    [role='menuitem'] svg {
+        @apply text-muted-foreground;
+    }
+}
+
+/* the flyout title: the parent module's icon and name */
+.app-sidebar-flyout-label {
+    @apply flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground;
 }
 
 .nav-user-trigger {

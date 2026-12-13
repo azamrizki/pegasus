@@ -5,10 +5,10 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import type { Direction } from '@/frontend/components/ui/direction';
-    import type { AccordionOrientation } from './context';
+    import type { AccordionOrientation } from '@/frontend/lib/ui/accordion/context';
 
     import { useDirection } from '@/frontend/components/ui/direction';
-    import { setAccordionContext } from './context';
+    import { setAccordionContext } from '@/frontend/lib/ui/accordion/context';
 
     /**
      * define types

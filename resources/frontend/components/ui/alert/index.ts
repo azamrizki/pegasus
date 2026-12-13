@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { AlertVariant } from './types';
+export type { AlertVariant } from '@/frontend/types/components/ui/alert';
 
 export { default as Alert } from './Alert.svelte';
 export { default as AlertDescription } from './AlertDescription.svelte';

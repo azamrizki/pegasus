@@ -8,9 +8,9 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
 
-    import { LINK_SELECT, ROOT_CONTENT_DISMISS } from './utils';
+    import { LINK_SELECT, ROOT_CONTENT_DISMISS } from '@/frontend/lib/ui/navigation-menu/utils';
 
-    import { getFocusGroupContext, hasFocusGroupContext } from './context';
+    import { getFocusGroupContext, hasFocusGroupContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

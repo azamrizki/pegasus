@@ -1,0 +1,6 @@
+/**
+ * PinInput (components/form/controls/PinInput.svelte): the InputOTP boxes of a 6-digit PIN, each typed digit shown as a dot.
+ */
+.pin-input-dot {
+    @apply size-2 rounded-full bg-foreground;
+}

@@ -2,7 +2,7 @@
     /**
      * define import
      */
-    import type { ChartProps } from './types';
+    import type { ChartProps } from '@/frontend/types/components/core/chart';
 
     import ChartRoot from './ChartRoot.svelte';
 

@@ -4,7 +4,7 @@
  *   status bar:  horizon-statusbar, horizon-status[data-status]
  *   dashboard:   horizon-cards, horizon-card-*, horizon-meta-*
  *   panels:      horizon-panel (workload, job lists, tags) and its table cells
- *   metrics:     horizon-metrics-lists, horizon-metric-item[data-active|data-static], horizon-chart
+ *   metrics:     horizon-metrics-lists, horizon-metric-item[data-active|data-static], horizon-chart-state
  */
 .horizon {
     @apply flex flex-col gap-4;
@@ -147,10 +147,6 @@
         &[data-static] {
             @apply cursor-default hover:bg-transparent;
         }
-    }
-
-    .horizon-chart {
-        @apply aspect-auto h-75 w-full;
     }
 
     .horizon-chart-state {

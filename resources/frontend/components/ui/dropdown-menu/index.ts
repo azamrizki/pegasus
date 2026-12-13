@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { MenuItemVariant } from './types';
+export type { MenuItemVariant } from '@/frontend/types/components/ui/dropdown-menu';
 
 export { default as DropdownMenu } from './DropdownMenu.svelte';
 export { default as DropdownMenuCheckboxItem } from './DropdownMenuCheckboxItem.svelte';

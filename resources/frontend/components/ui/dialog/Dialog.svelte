@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
 
-    import { setDialogContext } from './context';
+    import { setDialogContext } from '@/frontend/lib/ui/dialog/context';
 
     /**
      * define types

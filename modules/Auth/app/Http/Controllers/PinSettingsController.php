@@ -36,7 +36,7 @@ class PinSettingsController extends Controller
             'hasPin' => $hasPin,
             'lockAfter' => $lockAfter,
             'lockAfterOptions' => PinService::LOCK_AFTER_OPTIONS,
-        ], ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings']);
+        ], ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings'], __('messages.settings.description'));
     }
 
     /**

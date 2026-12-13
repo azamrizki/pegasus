@@ -21,14 +21,14 @@
     import { useToast } from '@/frontend/composables/useToast';
     import { copyText } from '@/frontend/utils/clipboard';
 
-    import RoleController from '@/frontend/actions/Modules/Role/Http/Controllers/RoleController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import RoleController from '@/frontend/wayfinder/actions/Modules/Role/Http/Controllers/RoleController';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
 
     /**
      * define types
@@ -71,7 +71,6 @@
     /**
      * define variable
      */
-    const id = $props.id();
     const permissionActions: PermissionAction[] = ['read', 'create', 'update', 'delete'];
     const columns: TableColumn<Row>[] = [
         { key: 'name', label: 'common.name', copy: true, class: 'role-name-cell' },
@@ -86,7 +85,7 @@
             }),
         ),
         { key: 'requires_2fa', label: 'role.columns.twofa', sortable: false, align: 'center', cell: twoFactor },
-        { key: 'active', label: 'common.status', sortable: false, align: 'center', cell: status },
+        { key: 'active', label: 'common.status', sortable: false, align: 'center', cell: status, card: 'head' },
         { key: 'created_at', label: 'common.created', muted: true },
     ];
 
@@ -130,17 +129,17 @@
 
 {#snippet twoFactor({ row }: { row: Row })}
     {#if row.requires_2fa}
-        <Badge variant="outline">{t('common.required')}</Badge>
+        <StatusBadge tone="info" label={t('common.required')} />
     {:else}
         <span class="role-blank">—</span>
     {/if}
 {/snippet}
 
-{#snippet status({ row }: { row: Row })}
-    <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
+{#snippet status({ row }: { row: { active: boolean } })}
+    <StatusBadge status={row.active ? 'active' : 'inactive'} />
 {/snippet}
 
-<AppHead title={t('role.title')} />
+<PageTitle title={t('role.title')} />
 
 <div class="role-page">
     <DataTable {table} {columns} exportable numbered>
@@ -152,14 +151,8 @@
                 </Button>
             {/if}
         {/snippet}
-        {#snippet filters(table)}
-            <DataTableFilter label="role.fields.twoFactor" name="requires_2fa" for="{id}-requires-2fa">
-                <NativeSelect id="{id}-requires-2fa" bind:value={table.filters.requires_2fa}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="1">{t('role.filter.required')}</NativeSelectOption>
-                    <NativeSelectOption value="0">{t('role.filter.notRequired')}</NativeSelectOption>
-                </NativeSelect>
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="requires_2fa" label={t('role.fields.twoFactor')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('role.filter.required') }, { value: '0', label: t('role.filter.notRequired') }]} />
         {/snippet}
         {#snippet menu({ row })}
             {@const editable = row.manageable && can('role.update')}

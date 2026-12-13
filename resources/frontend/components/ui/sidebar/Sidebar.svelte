@@ -4,11 +4,11 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { SidebarCollapsible, SidebarSide, SidebarVariant } from './types';
+    import type { SidebarCollapsible, SidebarSide, SidebarVariant } from '@/frontend/types/components/ui/sidebar';
 
     import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
 
-    import { SIDEBAR_WIDTH_MOBILE, getSidebarContext } from './context';
+    import { SIDEBAR_WIDTH_MOBILE, getSidebarContext } from '@/frontend/lib/ui/sidebar/context';
 
     /**
      * define types

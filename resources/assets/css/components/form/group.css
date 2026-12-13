@@ -1,0 +1,22 @@
+/**
+ * GroupElement (components/form/layout/GroupElement.svelte): one labelled cell holding several elements whose names
+ * stay flat. Its body keeps the 12-column grid of `.app-form[data-layout='grid']` and is a size container of its own
+ * (see base.css), so the children's `columns` and `auto` follow the group's width; the wrapper selector is in :where()
+ * so the `data-col` rules of base.css still win.
+ */
+:where(.app-form[data-layout='grid']) .form-group-body {
+    @apply @container grid grid-cols-12 gap-5;
+
+    > * {
+        @apply col-span-12;
+    }
+}
+
+:where(.app-form[data-layout='stack']) .form-group-body {
+    @apply grid grid-cols-1 gap-5;
+}
+
+/** more room between the group's label and its fields than a single field has between label and control */
+.form-group {
+    @apply gap-3;
+}

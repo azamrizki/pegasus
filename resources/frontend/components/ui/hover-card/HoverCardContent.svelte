@@ -5,15 +5,15 @@
     import type { Snippet } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
-    import type { Align, Side } from '@/frontend/composables/usePopper.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import type { Align, Side } from '@/frontend/lib/core/composables/usePopper.svelte';
 
-    import { dismissableLayer } from '@/frontend/composables/useDismissableLayer.svelte';
-    import { usePresence } from '@/frontend/composables/usePresence.svelte';
+    import { dismissableLayer } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
+    import { usePresence } from '@/frontend/lib/core/composables/usePresence.svelte';
 
-    import Portal from '@/frontend/components/core/Portal.svelte';
+    import { Portal } from '@/frontend/components/core';
 
-    import { getHoverCardContext } from './context';
+    import { getHoverCardContext } from '@/frontend/lib/ui/hover-card/context';
 
     /**
      * define types

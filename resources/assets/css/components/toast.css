@@ -1,0 +1,57 @@
+/**
+ * The app's toasts (layouts/AppLayout's Toaster), styled like helios: the Toaster is `unstyled`, so sonner's stylesheet
+ * (components/ui/sonner.css) only places and animates them and every visual comes from these classes. A frosted card,
+ * top centre, with muted type colours on the icon only. The blur uses Tailwind's backdrop utilities, never a
+ * hand-written `backdrop-filter` (Lightning CSS collapses that pair to the webkit prefix only).
+ */
+.sonner-toast {
+    @apply flex w-89 items-center gap-3 rounded-xl border border-white/40 bg-white/55 px-4 py-3 shadow-lg backdrop-blur-2xl backdrop-saturate-200 dark:border-white/10 dark:bg-zinc-900/45 dark:shadow-xl;
+
+    [data-content] {
+        @apply flex flex-1 flex-col gap-0.5;
+    }
+
+    [data-icon] {
+        @apply flex size-5 shrink-0 items-center justify-center text-zinc-400 dark:text-zinc-500;
+
+        svg {
+            @apply size-5;
+        }
+    }
+
+    &[data-type='success'] [data-icon] {
+        @apply text-emerald-600/80 dark:text-emerald-400/80;
+    }
+
+    &[data-type='error'] [data-icon] {
+        @apply text-red-600/70 dark:text-red-400/70;
+    }
+
+    &[data-type='warning'] [data-icon] {
+        @apply text-amber-600/80 dark:text-amber-400/70;
+    }
+
+    &[data-type='info'] [data-icon] {
+        @apply text-blue-600/70 dark:text-blue-400/70;
+    }
+}
+
+.sonner-title {
+    @apply text-sm font-semibold text-zinc-900 dark:text-zinc-50;
+}
+
+.sonner-description {
+    @apply text-sm text-zinc-500 dark:text-zinc-400;
+}
+
+.sonner-action {
+    @apply ml-auto shrink-0 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200;
+}
+
+.sonner-cancel {
+    @apply ml-auto shrink-0 rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800;
+}
+
+.sonner-close {
+    @apply absolute top-2 right-2 rounded-md p-0.5 text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-50;
+}

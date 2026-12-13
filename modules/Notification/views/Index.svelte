@@ -20,15 +20,15 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import NotificationController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
-    import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
+    import NotificationController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationController';
+    import { PageTitle } from '@/frontend/components/page';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable, DataTableCell } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { Progress } from '@/frontend/components/ui/progress';
     import NotificationDetail from './partials/NotificationDetail.svelte';
 
@@ -68,7 +68,6 @@
     /**
      * define variable
      */
-    const id = $props.id();
     let detail = $state<ReturnType<typeof NotificationDetail> | null>(null);
     let refreshing = $state(false);
     const columns: TableColumn<NotificationRow>[] = [
@@ -126,7 +125,7 @@
     </span>
 {/snippet}
 
-<AppHead title={t('notifications.title')} />
+<PageTitle title={t('notifications.title')} />
 
 <div class="notification-page">
     <div class="notification-stat-grid">
@@ -214,27 +213,10 @@
                 </Button>
             {/if}
         {/snippet}
-        {#snippet filters(table)}
-            <DataTableFilter label="notifications.monitor.columns.type" name="type" for="{id}-type">
-                <NativeSelect id="{id}-type" bind:value={table.filters.type}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="alert">{t('notifications.type.alert')}</NativeSelectOption>
-                    <NativeSelectOption value="info">{t('notifications.type.info')}</NativeSelectOption>
-                </NativeSelect>
-            </DataTableFilter>
-            <DataTableFilter label="notifications.monitor.columns.target" name="target" for="{id}-target">
-                <NativeSelect id="{id}-target" bind:value={table.filters.target}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="global">{t('notifications.target.global')}</NativeSelectOption>
-                    <NativeSelectOption value="operator">{t('notifications.target.operator')}</NativeSelectOption>
-                </NativeSelect>
-            </DataTableFilter>
-            <DataTableFilter label="notifications.monitor.filter.state" name="state" for="{id}-state">
-                <NativeSelect id="{id}-state" bind:value={table.filters.state}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="unread">{t('notifications.monitor.filter.unreadOnly')}</NativeSelectOption>
-                </NativeSelect>
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="type" label={t('notifications.monitor.columns.type')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'alert', label: t('notifications.type.alert') }, { value: 'info', label: t('notifications.type.info') }]} />
+            <SelectElement name="target" label={t('notifications.monitor.columns.target')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'global', label: t('notifications.target.global') }, { value: 'operator', label: t('notifications.target.operator') }]} />
+            <SelectElement name="state" label={t('notifications.monitor.filter.state')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'unread', label: t('notifications.monitor.filter.unreadOnly') }]} />
         {/snippet}
         {#snippet menu({ row })}
             <DropdownMenuLabel class="notification-menu-label">{row.title}</DropdownMenuLabel>

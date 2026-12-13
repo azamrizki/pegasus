@@ -2,50 +2,10 @@
  * Log module pages (modules/Log/views): operator log and log viewer. Nested under one page class, @apply only.
  */
 
-/**
- * Colour of an audit event badge, by event name (operator log table and drawer).
- */
-.log-event-badge {
-    &[data-event='login'] {
-        @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
-    }
-
-    &[data-event='logout'] {
-        @apply border-zinc-500/30 bg-zinc-500/10 text-zinc-600 dark:text-zinc-400;
-    }
-
-    &[data-event='login_failed'] {
-        @apply border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400;
-    }
-
-    &[data-event='created'],
-    &[data-event='restored'] {
-        @apply border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400;
-    }
-
-    &[data-event='updated'],
-    &[data-event='reordered'] {
-        @apply border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400;
-    }
-
-    &[data-event='deleted'],
-    &[data-event='force_deleted'] {
-        @apply border-destructive/30 bg-destructive/10 text-destructive;
-    }
-}
-
 .log-operator-page {
     .log-operator-mono {
         @apply font-mono text-xs;
     }
-}
-
-/**
- * The operator log period filter (date from / date to side by side): also drawn in the mobile filter sheet, which is
- * portalled to <body>, so it is not nested under the page class.
- */
-.log-operator-period {
-    @apply grid grid-cols-2 gap-2;
 }
 
 /**
@@ -189,18 +149,6 @@
 
     .log-viewer-filters {
         @apply flex flex-wrap items-center gap-2;
-    }
-
-    .log-viewer-search {
-        @apply relative;
-
-        svg {
-            @apply pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground;
-        }
-
-        input {
-            @apply h-8 w-56 pl-8;
-        }
     }
 
     .log-viewer-content {

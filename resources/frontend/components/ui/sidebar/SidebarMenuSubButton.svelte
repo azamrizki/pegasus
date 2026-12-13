@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAnchorAttributes } from 'svelte/elements';
-    import type { SidebarMenuSubButtonSize } from './types';
+    import type { SidebarMenuSubButtonSize } from '@/frontend/types/components/ui/sidebar';
 
     /**
      * define types

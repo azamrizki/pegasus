@@ -4,7 +4,7 @@
      */
     import type { ComponentProps } from 'svelte';
 
-    import { Input } from '@/frontend/components/ui/input';
+    import { Input } from '@/frontend/components/form/controls/input';
 
     /**
      * define types

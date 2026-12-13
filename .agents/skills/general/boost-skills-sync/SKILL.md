@@ -7,7 +7,7 @@ description: "Update and reconcile the Laravel Boost skills this project took ov
 
 Boost used to write its skills flat into `.agents/skills/<name>` and overwrite them on every `boost:update`.
 This project took them over: they live in category folders with project edits (paths such as
-`@/frontend/actions`), and `boost.json` tracks no skills (`"skills": []`), so `boost:update` (also run by
+`@/frontend/wayfinder/actions`), and `boost.json` tracks no skills (`"skills": []`), so `boost:update` (also run by
 `composer update`) leaves `.agents/skills` alone. Upstream changes come in only through this skill.
 
 `boost.json` is git-ignored, so each checkout has its own. In a fresh checkout, run `boost:install` without the
@@ -62,7 +62,7 @@ stay clean.
 
 - Pages: `resources/frontend/pages` (app pages) and `modules/<Module>/views` (module pages), never
   `resources/js/Pages`.
-- Wayfinder imports: `@/frontend/actions/...`, `@/frontend/routes/...`, `@/frontend/wayfinder`.
+- Wayfinder imports: `@/frontend/wayfinder/actions/...`, `@/frontend/wayfinder/routes/...`, `@/frontend/wayfinder/wayfinder`.
 - Where a Boost skill disagrees with a project skill on conventions, the project skill wins (`code-style`
   and `starter-kit` groups); fix the Boost skill only when it states a wrong path or command.
 

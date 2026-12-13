@@ -6,9 +6,9 @@
     import type { Attachment } from 'svelte/attachments';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { FocusGroup } from './focusGroup';
+    import { FocusGroup } from '@/frontend/lib/ui/navigation-menu/focusGroup';
 
-    import { getNavigationMenuContext, setFocusGroupContext } from './context';
+    import { getNavigationMenuContext, setFocusGroupContext } from '@/frontend/lib/ui/navigation-menu/context';
 
     /**
      * define types

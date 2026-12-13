@@ -1,0 +1,297 @@
+/**
+ * AppForm and FieldScope (components/form): the 12-column grid of the elements, their spans, the sections and the Save / Cancel row.
+ * Element-specific rules live in the other files of this folder.
+ *
+ * Elements size themselves with Vueform's `columns` (lib/form/core/columns.ts): `data-col` lists what is set, the sizes are
+ * CSS variables. Every grid body (the form, a section, an object, a list row, a tab, a step) is also a size
+ * container for the system columns (`auto`), which follow the grid a field sits in, not the viewport.
+ */
+.app-form {
+    @apply grid grid-cols-1 gap-5;
+
+    &[data-layout='grid'] {
+        @apply @container grid-cols-12;
+
+        > *,
+        .form-section-body > * {
+            @apply col-span-12;
+        }
+
+        .form-section-body {
+            @apply @container grid grid-cols-12 gap-5;
+        }
+
+        /**
+         * System columns (`columns="auto"`, Helios' columnState): one field per row in a narrow grid, then 2, 3, 4, 6
+         * and 12 per row as the grid widens, so a field stays around 16-20rem wide instead of stretching across an
+         * ultra-wide screen. Container queries: they follow the grid the field sits in, not the viewport.
+         */
+        [data-col~='auto'] {
+            @apply @xl:col-span-6 @4xl:col-span-4 @6xl:col-span-3 @min-[96rem]:col-span-2 @min-[192rem]:col-span-1;
+        }
+
+        /** Vueform `columns` (lib/form/core/columns.ts): the container size per viewport breakpoint, read from --col-c* */
+        [data-col~='c'] {
+            @apply col-span-(--col-c);
+        }
+
+        [data-col~='c-sm'] {
+            @apply sm:col-span-(--col-c-sm);
+        }
+
+        [data-col~='c-md'] {
+            @apply md:col-span-(--col-c-md);
+        }
+
+        [data-col~='c-lg'] {
+            @apply lg:col-span-(--col-c-lg);
+        }
+
+        [data-col~='c-xl'] {
+            @apply xl:col-span-(--col-c-xl);
+        }
+
+        [data-col~='c-2xl'] {
+            @apply 2xl:col-span-(--col-c-2xl);
+        }
+    }
+
+    &[data-layout='stack'] .form-section-body {
+        @apply grid grid-cols-1 gap-5;
+    }
+
+    /** FieldScope `layout="inline"`: toolbars and filter bars, one wrapping row, each element as wide as it needs */
+    &[data-layout='inline'] {
+        @apply flex flex-wrap items-end gap-2;
+
+        > .form-field {
+            @apply w-auto min-w-40 gap-1;
+        }
+
+        > .form-field[data-orientation='horizontal'] {
+            @apply min-w-0 self-center;
+        }
+    }
+}
+
+.form-field {
+    @apply min-w-0;
+
+    /* compact: a stacked label is a little smaller than the control text and sits close to it */
+    &[data-orientation='vertical'] {
+        @apply gap-1;
+
+        > .ui-label,
+        > .ui-field-title {
+            @apply text-[0.8125rem];
+        }
+    }
+
+    > .form-field-label > .ui-label,
+    > .form-field-label > .ui-field-title {
+        @apply text-[0.8125rem];
+    }
+
+    /**
+     * Vueform `columns` with `label` / `wrapper` below 12: the field is a 12-column grid, the label takes --col-l*
+     * (beside the control when below 12, aligned with it through --col-lh*) and the rest (--col-i*) holds the
+     * control, --col-w* wide, with the description and error under it.
+     */
+    &[data-col~='grid'] {
+        @apply grid grid-cols-12 gap-x-3 gap-y-1;
+
+        > .form-field-label,
+        > .form-field-inner {
+            @apply col-span-12;
+        }
+
+        > .form-field-label {
+            @apply flex items-center;
+        }
+
+        > .form-field-inner {
+            @apply grid grid-cols-12 content-start gap-y-1;
+
+            > * {
+                @apply col-span-12;
+            }
+        }
+    }
+
+    &[data-col~='l'] {
+        > .form-field-label {
+            @apply col-span-(--col-l) min-h-(--col-lh);
+        }
+
+        > .form-field-inner {
+            @apply col-span-(--col-i);
+        }
+    }
+
+    &[data-col~='l-sm'] {
+        > .form-field-label {
+            @apply sm:col-span-(--col-l-sm) sm:min-h-(--col-lh-sm);
+        }
+
+        > .form-field-inner {
+            @apply sm:col-span-(--col-i-sm);
+        }
+    }
+
+    &[data-col~='l-md'] {
+        > .form-field-label {
+            @apply md:col-span-(--col-l-md) md:min-h-(--col-lh-md);
+        }
+
+        > .form-field-inner {
+            @apply md:col-span-(--col-i-md);
+        }
+    }
+
+    &[data-col~='l-lg'] {
+        > .form-field-label {
+            @apply lg:col-span-(--col-l-lg) lg:min-h-(--col-lh-lg);
+        }
+
+        > .form-field-inner {
+            @apply lg:col-span-(--col-i-lg);
+        }
+    }
+
+    &[data-col~='l-xl'] {
+        > .form-field-label {
+            @apply xl:col-span-(--col-l-xl) xl:min-h-(--col-lh-xl);
+        }
+
+        > .form-field-inner {
+            @apply xl:col-span-(--col-i-xl);
+        }
+    }
+
+    &[data-col~='l-2xl'] {
+        > .form-field-label {
+            @apply 2xl:col-span-(--col-l-2xl) 2xl:min-h-(--col-lh-2xl);
+        }
+
+        > .form-field-inner {
+            @apply 2xl:col-span-(--col-i-2xl);
+        }
+    }
+
+    &[data-col~='w'] > .form-field-inner > .form-field-control {
+        @apply col-span-(--col-w);
+    }
+
+    &[data-col~='w-sm'] > .form-field-inner > .form-field-control {
+        @apply sm:col-span-(--col-w-sm);
+    }
+
+    &[data-col~='w-md'] > .form-field-inner > .form-field-control {
+        @apply md:col-span-(--col-w-md);
+    }
+
+    &[data-col~='w-lg'] > .form-field-inner > .form-field-control {
+        @apply lg:col-span-(--col-w-lg);
+    }
+
+    &[data-col~='w-xl'] > .form-field-inner > .form-field-control {
+        @apply xl:col-span-(--col-w-xl);
+    }
+
+    &[data-col~='w-2xl'] > .form-field-inner > .form-field-control {
+        @apply 2xl:col-span-(--col-w-2xl);
+    }
+
+    .form-field-required {
+        @apply ml-0.5 text-destructive;
+    }
+
+    .form-field-info {
+        @apply inline-flex text-muted-foreground hover:text-foreground [&_svg]:size-3.5;
+    }
+
+    /* the description keeps to one line; a cut-off one (data-clamped) opens its whole text in a tooltip */
+    .form-field-hint {
+        @apply max-w-full min-w-0 truncate;
+
+        &[data-clamped] {
+            @apply cursor-help rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50;
+        }
+    }
+
+    /* the label beside a switch or checkbox that also has a field label above (`text`) */
+    .form-field-toggle {
+        @apply flex min-h-9 items-center gap-2.5;
+
+        label {
+            @apply text-sm leading-snug font-normal select-none;
+        }
+    }
+}
+
+/* the whole description of a cut-off FieldHint */
+.form-field-hint-tip {
+    @apply max-w-80 text-balance;
+}
+
+.form-section {
+    @apply flex flex-col gap-4;
+
+    &[data-separated] {
+        @apply border-t pt-5;
+    }
+
+    .form-section-header {
+        @apply flex flex-col gap-1;
+    }
+
+    .form-section-title {
+        @apply text-base font-semibold;
+    }
+
+    .form-section-description {
+        @apply text-sm text-muted-foreground;
+    }
+}
+
+.form-actions {
+    @apply flex flex-wrap items-center gap-3 pt-1;
+
+    &[data-align='center'] {
+        @apply justify-center;
+    }
+
+    &[data-align='end'] {
+        @apply justify-end;
+    }
+
+    &[data-align='between'] {
+        @apply justify-between;
+    }
+
+    .form-actions-tip {
+        @apply text-xs text-muted-foreground;
+    }
+}
+
+/** ButtonElement in a form grid or a FieldScope: the button keeps its own width inside its cell */
+.form-button-cell {
+    @apply flex;
+
+    &[data-align='center'] {
+        @apply justify-center;
+    }
+
+    &[data-align='end'] {
+        @apply justify-end;
+    }
+}
+
+.app-form[data-layout='inline'] > .form-field-button {
+    @apply min-w-0;
+}
+
+/** a text control fills its field */
+.form-text {
+    @apply w-full;
+}

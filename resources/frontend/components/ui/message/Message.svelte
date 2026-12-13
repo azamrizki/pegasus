@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { MessageAlign } from './types';
+    import type { MessageAlign } from '@/frontend/types/components/ui/message';
 
     /**
      * define types

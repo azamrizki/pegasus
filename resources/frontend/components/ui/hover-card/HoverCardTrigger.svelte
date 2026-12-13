@@ -8,7 +8,7 @@
 
     import { createAttachmentKey } from 'svelte/attachments';
 
-    import { getHoverCardContext } from './context';
+    import { getHoverCardContext } from '@/frontend/lib/ui/hover-card/context';
 
     /**
      * define types

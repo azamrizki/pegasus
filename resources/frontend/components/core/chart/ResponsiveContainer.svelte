@@ -5,8 +5,8 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { hasResponsiveSize, setResponsiveSize } from './context';
-    import { isPercent } from './util';
+    import { hasResponsiveSize, setResponsiveSize } from '@/frontend/lib/core/chart/context';
+    import { isPercent } from '@/frontend/lib/core/chart/util';
 
     /**
      * define types

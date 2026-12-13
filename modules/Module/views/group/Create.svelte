@@ -13,9 +13,10 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
+    import ModuleGroupController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleGroupController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
     import GroupForm from './partials/GroupForm.svelte';
 
     /**
@@ -24,9 +25,7 @@
     const { t } = useI18n();
 </script>
 
-<svelte:head>
-    <title>{t('moduleGroup.create.title')}</title>
-</svelte:head>
+<PageTitle title={t('moduleGroup.create.title')} />
 
 <div class="crud-page module-page">
     <Card class="crud-card">
@@ -34,7 +33,7 @@
             <CardTitle class="module-card-title"><Icon name="tabler:category-plus" />{t('moduleGroup.create.heading')}</CardTitle>
         </CardHeader>
         <CardContent>
-            <GroupForm action={ModuleGroupController.store.form()} values={{ label: '', active: true }} />
+            <GroupForm action={ModuleGroupController.store()} values={{ label: '', active: true }} />
         </CardContent>
     </Card>
 </div>

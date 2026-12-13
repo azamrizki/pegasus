@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { TooltipState } from './context';
+export type { TooltipState } from '@/frontend/lib/ui/tooltip/context';
 
 export { default as Tooltip } from './Tooltip.svelte';
 export { default as TooltipContent } from './TooltipContent.svelte';

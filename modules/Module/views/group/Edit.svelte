@@ -13,9 +13,10 @@
      */
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
+    import ModuleGroupController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleGroupController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
     import GroupForm from './partials/GroupForm.svelte';
 
     /**
@@ -36,9 +37,7 @@
     const { t } = useI18n();
 </script>
 
-<svelte:head>
-    <title>{t('moduleGroup.edit.title', { name: group.label })}</title>
-</svelte:head>
+<PageTitle title={t('moduleGroup.edit.title', { name: group.label })} />
 
 <div class="crud-page module-page">
     <Card class="crud-card">
@@ -50,7 +49,7 @@
         </CardHeader>
         <CardContent>
             {#key group.id}
-                <GroupForm action={ModuleGroupController.update.form(group.id)} values={group} />
+                <GroupForm action={ModuleGroupController.update(group.id)} values={group} />
             {/key}
         </CardContent>
     </Card>

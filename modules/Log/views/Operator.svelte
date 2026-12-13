@@ -12,18 +12,17 @@
      * define import
      */
     import type { FilterValue, TableColumn } from '@/frontend/composables/useTable.svelte';
+    import type { StatusTone } from '@/frontend/components/page';
 
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import OperatorLogController from '@/frontend/actions/Modules/Log/Http/Controllers/OperatorLogController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
-    import { DataTable, DataTableCell, DataTableFilter } from '@/frontend/components/table';
-    import { Badge } from '@/frontend/components/ui/badge';
+    import OperatorLogController from '@/frontend/wayfinder/actions/Modules/Log/Http/Controllers/OperatorLogController';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
+    import { DateRangeElement, SelectElement } from '@/frontend/components/form';
+    import { DataTable, DataTableCell } from '@/frontend/components/table';
     import { DropdownMenuItem } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Input } from '@/frontend/components/ui/input';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
     import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/frontend/components/ui/sheet';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 
@@ -88,7 +87,6 @@
     /**
      * define variable
      */
-    const id = $props.id();
     let selected = $state.raw<Row | null>(null);
     let detailOpen = $state(false);
     const device = $derived([selected?.browser, selected?.os].filter(Boolean).join(' · '));
@@ -97,10 +95,22 @@
         { key: 'created_at', label: 'log.operator.columns.when', muted: true },
         { key: 'operator.username', label: 'log.operator.columns.operator', sortable: false, sub: 'operator.fullname', copy: true },
         { key: 'ip', label: 'log.operator.columns.ip', class: 'log-operator-mono', copy: true },
-        { key: 'event', label: 'log.operator.columns.event', cell: eventCell },
+        { key: 'event', label: 'log.operator.columns.event', cell: eventCell, card: 'head' },
         { key: 'subject', label: 'log.operator.columns.subject', sortKey: 'subject_type', cell: subjectCell },
         { key: 'browser', label: 'log.operator.drawer.device', sortable: false, sub: 'os', hidden: true },
     ];
+
+    /**
+     * the badge tone of an event: sign-ins green, failures amber, creations blue, changes indigo, deletions red
+     */
+    function eventTone(event: string): StatusTone {
+        if (event === 'login') return 'success';
+        if (event === 'login_failed') return 'warning';
+        if (event === 'created' || event === 'restored') return 'info';
+        if (event === 'updated' || event === 'reordered') return 'accent';
+        if (event === 'deleted' || event === 'force_deleted') return 'destructive';
+        return 'neutral';
+    }
 
     /**
      * the translated name of an event, or the raw name when the catalog has none
@@ -137,40 +147,21 @@
 </script>
 
 {#snippet eventCell({ row }: { row: Row })}
-    <Badge variant="outline" class="log-event-badge" data-event={row.event}>{eventLabel(row.event)}</Badge>
+    <StatusBadge tone={eventTone(row.event)} label={eventLabel(row.event)} />
 {/snippet}
 
 {#snippet subjectCell({ row }: { row: Row })}
     <DataTableCell value={row.subject?.name} sub={row.subject?.id ? `#${row.subject.id}` : null} />
 {/snippet}
 
-<AppHead title={t('log.operator.title')} />
+<PageTitle title={t('log.operator.title')} />
 
 <div class="log-operator-page">
     <DataTable {table} {columns} exportable>
-        {#snippet filters(table)}
-            <DataTableFilter label="log.operator.columns.event" name="event" for="{id}-event">
-                <NativeSelect id="{id}-event" bind:value={table.filters.event}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    {#each events as event (event)}
-                        <NativeSelectOption value={event}>{eventLabel(event)}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
-            </DataTableFilter>
-            <DataTableFilter label="log.operator.columns.operator" name="operator_id" for="{id}-operator">
-                <NativeSelect id="{id}-operator" bind:value={table.filters.operator_id}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    {#each operators as operator (operator.id)}
-                        <NativeSelectOption value={String(operator.id)}>{operator.label}</NativeSelectOption>
-                    {/each}
-                </NativeSelect>
-            </DataTableFilter>
-            <DataTableFilter label="log.operator.filter.period" name={['date_from', 'date_to']} span={2} for="{id}-date-from">
-                <div class="log-operator-period">
-                    <Input id="{id}-date-from" type="date" aria-label={t('log.operator.filter.dateFrom')} title={t('log.operator.filter.dateFrom')} max={String(table.filters.date_to ?? '') || undefined} bind:value={table.filters.date_from} />
-                    <Input id="{id}-date-to" type="date" aria-label={t('log.operator.filter.dateTo')} title={t('log.operator.filter.dateTo')} min={String(table.filters.date_from ?? '') || undefined} bind:value={table.filters.date_to} />
-                </div>
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="event" label={t('log.operator.columns.event')} emptyLabel={t('common.placeholderAll')} options={events.map((event) => ({ value: event, label: eventLabel(event) }))} />
+            <SelectElement name="operator_id" label={t('log.operator.columns.operator')} emptyLabel={t('common.placeholderAll')} options={operators.map((operator) => ({ value: String(operator.id), label: operator.label }))} />
+            <DateRangeElement name="date_from" endName="date_to" label={t('log.operator.filter.period')} />
         {/snippet}
         {#snippet menu({ row })}
             <DropdownMenuItem onSelect={() => openDetail(row)}>
@@ -194,7 +185,7 @@
                     <div>
                         <dt>{t('log.operator.columns.event')}</dt>
                         <dd>
-                            <Badge variant="outline" class="log-event-badge" data-event={selected.event}>{eventLabel(selected.event)}</Badge>
+                            <StatusBadge tone={eventTone(selected.event)} label={eventLabel(selected.event)} />
                         </dd>
                     </div>
                     <div>

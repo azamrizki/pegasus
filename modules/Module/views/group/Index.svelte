@@ -19,13 +19,13 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useTable } from '@/frontend/composables/useTable.svelte';
 
-    import ModuleGroupController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleGroupController';
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
-    import { Badge } from '@/frontend/components/ui/badge';
+    import ModuleGroupController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleGroupController';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
 
     /**
      * define types
@@ -61,7 +61,6 @@
      *
      * The row menu is left out for operators who can neither edit nor delete, so no empty ⋯ menu shows.
      */
-    const id = $props.id();
     const columns: TableColumn<Row>[] = [
         { key: 'label', label: 'moduleGroup.columns.label', sub: 'alias' },
         { key: 'alias', label: 'moduleGroup.columns.alias', copy: true, hidden: true },
@@ -73,6 +72,7 @@
             sortable: false,
             cell: statusCell,
             text: (row) => t(row.active ? 'common.active' : 'common.inactive'),
+            card: 'head',
         },
     ];
     const hasMenu = $derived(can('module-group.update') || can('module-group.delete'));
@@ -108,8 +108,8 @@
     }
 </script>
 
-{#snippet statusCell({ row }: { row: Row })}
-    <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
+{#snippet statusCell({ row }: { row: { active: boolean } })}
+    <StatusBadge status={row.active ? 'active' : 'inactive'} />
 {/snippet}
 
 {#snippet rowMenu({ row }: { row: Row })}
@@ -146,9 +146,7 @@
     {/if}
 {/snippet}
 
-<svelte:head>
-    <title>{t('moduleGroup.title')}</title>
-</svelte:head>
+<PageTitle title={t('moduleGroup.title')} />
 
 <div class="crud-page module-page">
     <DataTable {table} {columns} exportable archivable numbered menu={hasMenu ? rowMenu : undefined}>
@@ -158,14 +156,8 @@
             {/if}
         {/snippet}
 
-        {#snippet filters(table)}
-            <DataTableFilter label="common.status" name="active" for="{id}-active">
-                <NativeSelect id="{id}-active" bind:value={table.filters.active}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="1">{t('common.active')}</NativeSelectOption>
-                    <NativeSelectOption value="0">{t('common.inactive')}</NativeSelectOption>
-                </NativeSelect>
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
         {/snippet}
     </DataTable>
 </div>

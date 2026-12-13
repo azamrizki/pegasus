@@ -1,0 +1,76 @@
+/**
+ * Chart components (components/chart): the frame around shadcn's chart container, its optional toolbar (range
+ * switch), the height set through `--chart-height`, and the label, center-text and grid tints the shadcn chart blocks
+ * set with inline utilities.
+ */
+.app-chart {
+    @apply flex min-w-0 flex-col gap-4;
+
+    .app-chart-toolbar {
+        @apply flex justify-end;
+    }
+
+    .app-chart-canvas {
+        &[data-shape='cartesian'][data-sized] {
+            @apply aspect-auto h-(--chart-height) w-full;
+        }
+
+        &[data-shape='polar'] {
+            @apply mx-auto aspect-square max-h-62.5;
+
+            &[data-sized] {
+                @apply max-h-(--chart-height);
+            }
+        }
+    }
+
+    .app-chart-label {
+        @apply fill-foreground;
+    }
+
+    .app-chart-label-inside {
+        @apply fill-background;
+    }
+
+    .app-chart-radial-label {
+        @apply fill-white capitalize mix-blend-luminosity;
+    }
+
+    .app-chart-radial-stacked {
+        @apply stroke-transparent stroke-2;
+    }
+
+    .app-chart-ring {
+        @apply first:fill-muted last:fill-background;
+    }
+
+    .app-chart-radar-fill {
+        @apply fill-(--chart-grid-fill) opacity-20;
+    }
+
+    .app-chart-radar-legend {
+        @apply mt-8;
+    }
+
+    .app-chart-pie-legend {
+        @apply -translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center;
+    }
+
+    .app-chart-center {
+        .app-chart-center-value {
+            @apply fill-foreground text-3xl font-bold;
+        }
+
+        .app-chart-center-caption {
+            @apply fill-muted-foreground;
+        }
+
+        &[data-size='sm'] .app-chart-center-value {
+            @apply text-2xl;
+        }
+
+        &[data-size='lg'] .app-chart-center-value {
+            @apply text-4xl;
+        }
+    }
+}

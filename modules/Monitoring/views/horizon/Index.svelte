@@ -20,8 +20,8 @@
     import { useI18n } from '@/frontend/composables/useI18n';
     import { requestJson } from './partials/http';
 
-    import HorizonController from '@/frontend/actions/Modules/Monitoring/Http/Controllers/HorizonController';
-    import AppHead from '@/frontend/components/AppHead.svelte';
+    import HorizonController from '@/frontend/wayfinder/actions/Modules/Monitoring/Http/Controllers/HorizonController';
+    import { PageTitle } from '@/frontend/components/page';
     import Dashboard from './partials/Dashboard.svelte';
     import JobList from './partials/JobList.svelte';
     import Metrics from './partials/Metrics.svelte';
@@ -78,7 +78,7 @@
     });
 </script>
 
-<AppHead title={t('horizon.title')} />
+<PageTitle title={t('horizon.title')} />
 
 <div class="horizon">
     <div class="horizon-statusbar">

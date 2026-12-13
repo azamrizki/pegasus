@@ -1,7 +1,7 @@
 <!--
 @component
-DataTableChips — "Showing results for" followed by one chip per applied filter (× drops it) and "Clear all".
-On mobile the chips stay on one line and scroll sideways.
+DataTableChips — one chip per applied filter (× drops it) and "Clear all". On desktop they follow the row count in the
+info bar; on mobile they stay on one line and scroll sideways.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -33,9 +33,6 @@ On mobile the chips stay on one line and scroll sideways.
 </script>
 
 <div class="data-table-chips" data-scroll={scroll || undefined}>
-    {#if !scroll}
-        <span class="data-table-chips-lead">{t('table.resultsFor')}</span>
-    {/if}
     {#each table.chips as chip (chip.key)}
         <span class="data-table-chip">
             <span class="data-table-chip-label">{chip.label}</span>

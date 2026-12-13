@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { BadgeVariant } from './types';
+    import type { BadgeVariant } from '@/frontend/types/components/ui/badge';
 
     /**
      * define types

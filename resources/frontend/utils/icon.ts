@@ -3,7 +3,7 @@
  */
 import type { IconName } from '@/frontend/components/ui/icon';
 
-import { icons } from '@/frontend/components/ui/icon/icons';
+import { icons } from '@/frontend/lib/ui/icon/icons';
 
 /**
  * a name that comes from data (menu rows, page headers) as an Icon name, or the fallback when icons.ts lacks it

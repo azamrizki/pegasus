@@ -1,7 +1,7 @@
 /**
  * define export
  */
-export type { ItemMediaVariant, ItemSize, ItemVariant } from './types';
+export type { ItemMediaVariant, ItemSize, ItemVariant } from '@/frontend/types/components/ui/item';
 
 export { default as Item } from './Item.svelte';
 export { default as ItemActions } from './ItemActions.svelte';

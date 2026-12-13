@@ -117,6 +117,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Scoped Translations
+    |--------------------------------------------------------------------------
+    |
+    | Top-level groups of lang/<locale>/messages.php that only some pages
+    | read, keyed by group with the route name patterns that need them. The
+    | `translations` prop leaves these groups out everywhere else, keeping
+    | the first page load small.
+    |
+    */
+
+    'scoped_translations' => [
+        'showcase' => ['showcase.*'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

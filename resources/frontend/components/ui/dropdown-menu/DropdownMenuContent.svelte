@@ -3,13 +3,13 @@
      * define import
      */
     import type { ComponentProps } from 'svelte';
-    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/composables/useDismissableLayer.svelte';
+    import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
 
     import { MenuContent } from '@/frontend/components/core/menu';
-    import { focus } from '@/frontend/composables/useFocusScope.svelte';
-    import { menuCssVars } from '@/frontend/composables/useMenu.svelte';
+    import { focus } from '@/frontend/lib/core/composables/useFocusScope.svelte';
+    import { menuCssVars } from '@/frontend/lib/core/composables/useMenu.svelte';
 
-    import { getDropdownMenuContext } from './context';
+    import { getDropdownMenuContext } from '@/frontend/lib/ui/dropdown-menu/context';
 
     /**
      * define types

@@ -7,7 +7,7 @@
 
     import { Menu } from '@/frontend/components/core/menu';
 
-    import { setContextMenuContext } from './context';
+    import { setContextMenuContext } from '@/frontend/lib/ui/context-menu/context';
 
     /**
      * define types

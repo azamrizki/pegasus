@@ -1,8 +1,9 @@
 <!--
 @component
-DataTableInfo — the bar above and below the rows: "Showing 51–75 of 12,480 · filtered from 48,210 · Ctrl ↵ reload"
-and the pager. While rows are selected it turns into the bulk bar: the selection checkbox, the count, the page's
-bulk buttons, "Copy selected" and "Clear".
+DataTableInfo — the bar above and below the rows, with the pager on the right. Above: "Showing 51–75 of 12,480 ·
+filtered from 48,210" and the chips of the applied filters; below (the bar that sticks to the bottom of the screen):
+the same count. With `selectable`, both turn into the bulk bar while rows are selected: the selection checkbox, the
+count (and how many rows of the page cannot be selected), the page's bulk buttons, "Copy selected" and "Clear".
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -13,11 +14,11 @@ bulk buttons, "Copy selected" and "Clear".
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import DataTableCheckbox from './DataTableCheckbox.svelte';
+    import DataTableChips from './DataTableChips.svelte';
     import DataTablePager from './DataTablePager.svelte';
     import { Button } from '@/frontend/components/ui/button';
-    import { Checkbox } from '@/frontend/components/ui/checkbox';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Kbd, KbdGroup } from '@/frontend/components/ui/kbd';
 
     /**
      * define types
@@ -68,23 +69,27 @@ bulk buttons, "Copy selected" and "Clear".
 <div class="data-table-info" data-where={where}>
     {#if bulkMode}
         <div class="data-table-info-main data-table-bulk">
-            <Checkbox
+            <DataTableCheckbox
                 checked={table.allSelected || 'indeterminate'}
-                onCheckedChange={(checked) => (checked === true ? table.toggleAll(true) : table.clearSelection())}
-                aria-label={t('table.selectAll')}
+                label={t('table.selectAll')}
+                onchange={(checked) => (checked ? table.toggleAll(true) : table.clearSelection())}
             />
             <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
+            {#if table.lockedCount}
+                <span class="data-table-locked"><Icon name="tabler:lock" />{t('table.lockedCount', { count: table.lockedCount })}</span>
+            {/if}
             {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
             <Button variant="outline" size="sm" onclick={oncopyselected}>
                 <Icon name="tabler:copy" />
                 <span class="data-table-button-label">{t('table.copySelected')}</span>
             </Button>
+            <span class="data-table-sep"></span>
             <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
         </div>
     {:else}
         <div class="data-table-info-main">
             {#if meta.total}
-                <span>
+                <span class="data-table-range">
                     {#each parts as part, index (index)}
                         {#if part.bold}<b>{part.text}</b>{:else}{part.text}{/if}
                     {/each}
@@ -93,17 +98,12 @@ bulk buttons, "Copy selected" and "Clear".
                 <span>{t('table.noRows')}</span>
             {/if}
             {#if table.summary.unfiltered !== null && table.summary.unfiltered !== meta.total}
-                <span class="data-table-sep"></span>
-                <span class="data-table-muted">{t('table.filteredFrom', { count: table.formatNumber(table.summary.unfiltered) })}</span>
+                <span class="data-table-muted">· {t('table.filteredFrom', { count: table.formatNumber(table.summary.unfiltered) })}</span>
             {/if}
-            <span class="data-table-sep data-table-hint"></span>
-            <span class="data-table-muted data-table-hint">
-                <KbdGroup>
-                    <Kbd>Ctrl</Kbd>
-                    <Kbd>↵</Kbd>
-                </KbdGroup>
-                {t('table.reloadHint')}
-            </span>
+            {#if where === 'top' && table.chips.length}
+                <span class="data-table-sep"></span>
+                <DataTableChips {table} />
+            {/if}
         </div>
     {/if}
     <DataTablePager {table} />

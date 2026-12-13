@@ -144,6 +144,6 @@ class SettingsController extends Controller
      */
     private function page(string $component, array $props = []): Response
     {
-        return $this->render($component, $props, ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings']);
+        return $this->render($component, $props, ['label' => __('messages.settings.title'), 'icon' => 'tabler:settings'], __('messages.settings.description'));
     }
 }

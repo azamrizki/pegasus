@@ -7,7 +7,7 @@
 
     import { Menu } from '@/frontend/components/core/menu';
 
-    import { setDropdownMenuContext } from './context';
+    import { setDropdownMenuContext } from '@/frontend/lib/ui/dropdown-menu/context';
 
     /**
      * define types

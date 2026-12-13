@@ -6,14 +6,14 @@ import type {
     NotificationFeedResponse,
     NotificationFilter,
     NotificationLatestResponse,
-} from '@/frontend/types/notification';
+} from '@/frontend/types/app/notification';
 
 import { page, router } from '@inertiajs/svelte';
 import { onMount } from 'svelte';
 import { useToast } from '@/frontend/composables/useToast';
 import { listenPrivate, xsrfHeaders } from '@/frontend/utils/echo';
 
-import NotificationFeedController from '@/frontend/actions/Modules/Notification/Http/Controllers/NotificationFeedController';
+import NotificationFeedController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationFeedController';
 
 /**
  * define variable

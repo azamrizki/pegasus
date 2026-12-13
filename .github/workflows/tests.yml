@@ -3,7 +3,7 @@ name: tests
 on:
   push:
     branches:
-      - main
+      - master
   pull_request:
 
 permissions:
@@ -12,6 +12,15 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+
+    # the runner has no PostgreSQL, Redis or Reverb: SQLite and in-process drivers
+    env:
+      DB_CONNECTION: sqlite
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      BROADCAST_CONNECTION: 'null'
+      TELESCOPE_ENABLED: 'false'
 
     steps:
       - name: Checkout code
@@ -29,10 +38,15 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '24'
+
+      - name: Setup pnpm
+        run: npm install --global corepack@latest && corepack enable
 
       - name: Setup Application
-        run: composer setup
+        run: |
+          touch database/database.sqlite
+          composer setup
 
       - name: Run CI Checks
         run: composer ci:check

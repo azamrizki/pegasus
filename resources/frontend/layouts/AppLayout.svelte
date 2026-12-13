@@ -12,11 +12,12 @@
 
     import { SidebarInset, SidebarProvider } from '@/frontend/components/ui/sidebar';
     import { Toaster } from '@/frontend/components/ui/sonner';
-    import ConfirmDialog from '@/frontend/layouts/included/ConfirmDialog.svelte';
-    import Footer from '@/frontend/layouts/included/Footer.svelte';
-    import IdleLock from '@/frontend/layouts/included/IdleLock.svelte';
-    import Sidebar from '@/frontend/layouts/included/Sidebar.svelte';
-    import Topbar from '@/frontend/layouts/included/Topbar.svelte';
+    import ConfirmDialog from '@/frontend/layouts/parts/ConfirmDialog.svelte';
+    import Footer from '@/frontend/layouts/parts/Footer.svelte';
+    import IdleLock from '@/frontend/layouts/parts/IdleLock.svelte';
+    import PageHeader from '@/frontend/layouts/parts/PageHeader.svelte';
+    import Sidebar from '@/frontend/layouts/parts/Sidebar.svelte';
+    import Topbar from '@/frontend/layouts/parts/Topbar.svelte';
 
     /**
      * define types
@@ -54,6 +55,11 @@
     const sidebarOpen = page.props.sidebarOpen !== false;
 
     /**
+     * The sidebar's spacer takes its place in the flex row, so a right sidebar comes after the content (config/ui.php).
+     */
+    const sidebarSide = $derived(page.props.ui.sidebar.side);
+
+    /**
      * A partial reload keeps the previous `flash` prop (it is not in the response) and a history visit restores
      * an old page: both would replay a message already shown, so they are flagged before the page changes.
      */
@@ -84,16 +90,37 @@
 <svelte:window onpopstate={() => (replay = true)} />
 
 <SidebarProvider defaultOpen={sidebarOpen}>
-    <Sidebar {appName} />
+    {#if sidebarSide === 'left'}
+        <Sidebar {appName} />
+    {/if}
     <SidebarInset>
         <Topbar {appName} {title} />
         <div class="app-content">
+            <PageHeader />
             {@render children?.()}
         </div>
         <Footer {appName} />
     </SidebarInset>
+    {#if sidebarSide === 'right'}
+        <Sidebar {appName} />
+    {/if}
 </SidebarProvider>
 
 <ConfirmDialog state={confirm} />
 <IdleLock />
-<Toaster position="top-right" richColors closeButton />
+<Toaster
+    position="top-center"
+    expand={false}
+    visibleToasts={5}
+    toastOptions={{
+        unstyled: true,
+        classNames: {
+            toast: 'sonner-toast',
+            title: 'sonner-title',
+            description: 'sonner-description',
+            actionButton: 'sonner-action',
+            cancelButton: 'sonner-cancel',
+            closeButton: 'sonner-close',
+        },
+    }}
+/>

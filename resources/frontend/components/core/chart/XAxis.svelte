@@ -4,12 +4,12 @@
     /**
      * define import
      */
-    import type { AxisId, CartesianAxisProps, CartesianAxisSettings } from './types';
+    import type { AxisId, CartesianAxisProps, CartesianAxisSettings } from '@/frontend/types/components/core/chart';
 
     import { onDestroy } from 'svelte';
 
-    import { getChartContext, setLabelViewBoxContext } from './context';
-    import { live } from './util';
+    import { getChartContext, setLabelViewBoxContext } from '@/frontend/lib/core/chart/context';
+    import { live } from '@/frontend/lib/core/chart/util';
 
     import CartesianAxis from './CartesianAxis.svelte';
     import Label from './Label.svelte';

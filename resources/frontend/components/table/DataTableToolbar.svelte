@@ -1,26 +1,26 @@
 <!--
 @component
-DataTableToolbar — the top row of the table card: search (`/` focuses it), rows per page, the Columns menu, the
-archive switch, the share menu (export, copy rows, copy link), reload with auto refresh, then the page's buttons.
+DataTableToolbar — the toolbar of the table card, the row that sticks below the app header while the page scrolls.
+Left: the ⚙ menu (columns, rows per page, auto refresh), reload, Export and Share, which copies the link to this view
+(the address bar follows the view, see useTable). Right: the search (`/` focuses it) and the Filter button, which opens
+or closes the filter panel and shows how many filters are applied. The search is a form element in a FieldScope over
+`table.query`.
 -->
 <script lang="ts" generics="TRow">
     /**
      * define import
      */
-    import type { Snippet } from 'svelte';
     import type { Table, TableColumn } from '@/frontend/composables/useTable.svelte';
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import DataTableColumns from './DataTableColumns.svelte';
     import DataTableExport from './DataTableExport.svelte';
     import DataTableRefresh from './DataTableRefresh.svelte';
-    import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
+    import DataTableSettings from './DataTableSettings.svelte';
+    import { FieldScope, TextElement } from '@/frontend/components/form';
+    import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Kbd } from '@/frontend/components/ui/kbd';
-    import { Label } from '@/frontend/components/ui/label';
-    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select';
-    import { Switch } from '@/frontend/components/ui/switch';
 
     /**
      * define types
@@ -28,74 +28,84 @@ archive switch, the share menu (export, copy rows, copy link), reload with auto 
     interface Props {
         table: Table<TRow>;
         columns: TableColumn<TRow>[];
+        /** the FieldScope id: the search input's id is `<scope>-search` */
+        scope: string;
         searchable?: boolean;
         searchPlaceholder?: string;
         exportable?: boolean;
-        archivable?: boolean;
-        toolbar?: Snippet<[Table<TRow>]>;
+        /** show the Filter button (the page has filters) */
+        filterable?: boolean;
+        /** whether the filter panel shows (in place or floating) */
+        filtersShown?: boolean;
+        /** the id of the filter panel, for aria-controls */
+        filtersId?: string;
+        ontogglefilters?: () => void;
         oncopyrows: () => void;
         oncopylink: () => void;
-        search?: HTMLInputElement | null;
+        /** on a phone: back to the cards (an item at the end of the ⚙ menu) */
+        oncardview?: () => void;
     }
 
     /**
      * define props
      */
-    let { table, columns, searchable = true, searchPlaceholder, exportable = false, archivable = false, toolbar, oncopyrows, oncopylink, search = $bindable(null) }: Props = $props();
+    let {
+        table,
+        columns,
+        scope,
+        searchable = true,
+        searchPlaceholder,
+        exportable = false,
+        filterable = false,
+        filtersShown = false,
+        filtersId,
+        ontogglefilters,
+        oncopyrows,
+        oncopylink,
+        oncardview,
+    }: Props = $props();
 
     /**
      * define initialization
      */
     const { t } = useI18n();
-
-    /**
-     * define variable
-     */
-    const id = $props.id();
 </script>
 
-<div class="data-table-toolbar">
-    {#if searchable}
-        <InputGroup class="data-table-search">
-            <InputGroupInput
-                bind:ref={search}
-                type="search"
-                value={table.search}
-                oninput={(event) => table.setSearch(event.currentTarget.value)}
-                placeholder={searchPlaceholder ?? t('table.search')}
-                aria-label={t('table.search')}
-            />
-            <InputGroupAddon>
-                <Icon name="search" />
-            </InputGroupAddon>
-            <InputGroupAddon align="inline-end" class="data-table-search-key">
-                <Kbd>/</Kbd>
-            </InputGroupAddon>
-        </InputGroup>
-    {/if}
-    <div class="data-table-tools">
-        <div class="data-table-per-page">
-            <Label for="{id}-rows">{t('table.rows')}</Label>
-            <Select value={String(table.perPage)} onValueChange={(value) => table.setPerPage(Number(value))}>
-                <SelectTrigger size="sm" class="data-table-per-page-trigger" id="{id}-rows">
-                    <SelectValue placeholder={String(table.perPage)} />
-                </SelectTrigger>
-                <SelectContent>
-                    {#each table.perPageOptions as size (size)}
-                        <SelectItem value={String(size)}>{size}</SelectItem>
-                    {/each}
-                </SelectContent>
-            </Select>
+<FieldScope value={table.query} layout="stack" id={scope} class="data-table-scope">
+    <div class="data-table-toolbar">
+        <div class="data-table-tools">
+            <DataTableSettings {table} {columns} {oncardview} />
+            <DataTableRefresh {table} />
+            <DataTableExport {exportable} ondownload={table.download} {oncopyrows} />
+            <Button variant="outline" size="sm" class="data-table-share" aria-label={t('table.copyLink')} title={t('table.copyLink')} onclick={oncopylink}>
+                <Icon name="share" />
+                <span class="data-table-button-label">{t('table.share')}</span>
+            </Button>
         </div>
-        <DataTableColumns {table} {columns} />
-        {#if archivable}
-            <div class="data-table-archive">
-                <Switch id="{id}-archive" checked={table.archive} onCheckedChange={(checked) => table.setArchive(checked)} />
-                <Label for="{id}-archive">{t('table.archived')}</Label>
-            </div>
-        {/if}
-        <DataTableExport {exportable} ondownload={table.download} {oncopyrows} {oncopylink} />
-        <DataTableRefresh {table} />
-        {@render toolbar?.(table)}
+        <div class="data-table-tools data-table-tools-end">
+            {#if searchable}
+                <TextElement name="search" type="search" class="data-table-search" prefix="icon:search" placeholder={searchPlaceholder ?? t('table.search')} ariaLabel={t('table.search')} autocomplete="off">
+                    <Kbd class="data-table-search-key">/</Kbd>
+                </TextElement>
+            {/if}
+            {#if filterable}
+                <Button
+                    variant="outline"
+                    size="sm"
+                    class="data-table-filter-toggle"
+                    data-state={filtersShown ? 'open' : 'closed'}
+                    aria-expanded={filtersShown}
+                    aria-controls={filtersId}
+                    title={t(filtersShown ? 'table.collapse' : 'table.expand')}
+                    onclick={ontogglefilters}
+                >
+                    <Icon name="list-filter" />
+                    <span class="data-table-button-label">{t('table.filters')}</span>
+                    {#if table.activeFilters}
+                        <span class="data-table-filter-count">{table.activeFilters}</span>
+                    {/if}
+                </Button>
+            {/if}
+        </div>
     </div>
-</div>
+</FieldScope>

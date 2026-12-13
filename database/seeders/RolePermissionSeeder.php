@@ -33,6 +33,7 @@ class RolePermissionSeeder extends Seeder
         'file-manager',
         'web-config',
         'notification',
+        'showcase',
     ];
 
     /**

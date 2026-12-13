@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
 
-    import { getAccordionContext, setAccordionItemContext } from './context';
+    import { getAccordionContext, setAccordionItemContext } from '@/frontend/lib/ui/accordion/context';
 
     /**
      * define types

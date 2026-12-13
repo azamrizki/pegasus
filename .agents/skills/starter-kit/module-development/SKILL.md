@@ -54,7 +54,8 @@ module in `modules_statuses.json`. After scaffolding:
 
 - Set `$moduleAlias` to the **kebab-case slug**: the stub writes the lowercased name (`filemanager`), which is wrong for
   multi-word modules (`file-manager`).
-- Replace the stub page's `<svelte:head>` with `<AppHead title={t('brand.title')} />` like every real page.
+- Replace the stub page's literal `<PageTitle title="Brand" />` with `<PageTitle title={t('brand.title')} />` like every
+  real page, and its `EmptyState` placeholder with the real UI.
 - Never hand-create a module directory.
 
 ## Slug (PATENT RULE)
@@ -108,7 +109,7 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   `log-viewer` is `index`/`content`; `notification` adds `stats` and `show`, and its bell API lives at `/api/notifications*`
   (`api.notifications.*`); `file-manager` has `index`, `list`, `download`, `store`, `folder`, `rename`, `destroy`; `web-config` is
   `index` + `update`.
-- Wayfinder generates `@/frontend/actions/Modules/<Name>/Http/Controllers/<Name>Controller` from these routes (Vite plugin);
+- Wayfinder generates `@/frontend/wayfinder/actions/Modules/<Name>/Http/Controllers/<Name>Controller` from these routes (Vite plugin);
   use it in pages, never hard-coded URLs.
 
 ## Table and export
@@ -145,8 +146,35 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
 - Pages: `modules/<Name>/views/<Page>.svelte`, rendered as `$this->render('<Name>::<Page>', $props, $title)`. Shared form parts go
   in `views/partials/` and are imported relatively. `render()` adds the `pageHeader` prop from the menu row of `$moduleAlias`
   (`$title` null = module label, string = `Label > Title`, array = replaces the header).
-- Pages use `AppLayout` (module script), `AppHead`, `useI18n`, `useCan`, `useConfirm`, `useTable`; create/edit pages use the Inertia
-  `<Form {...XController.store.form()}>` and the shared `crud-*` classes in `resources/assets/css/layouts/crud.css`.
+- Pages use `AppLayout` (module script), `PageTitle`, `useI18n`, `useCan`, `useConfirm`, `useTable`; create/edit pages use a
+  `useForm(XController.store(), {...})` store rendered with `AppForm` and the form kit's elements (the `forms` skill) inside the
+  shared `crud-*` classes of `resources/assets/css/layouts/crud.css`.
+- **Elements only:** every input of a module view is a form kit element (`TextElement`, `SelectElement`, `DateRangeElement`,
+  ...) in an `AppForm` or a `FieldScope`, and every form or dialog button a `ButtonElement` (AppForm `actions`, a
+  `FormActions` footer). No raw `<input>` / `<select>` / `<textarea>` and no import from `components/form/controls`
+  (`tests/Unit/Architecture/FrontendElementsTest.php`). Toolbar, bulk and menu buttons of a DataTable stay `Button` /
+  `DropdownMenuItem` from `components/ui`.
+- **Index filters:** declare the filter keys and their chip labels in `useTable({ filters: { active: '' }, filterLabels: { ... } })`
+  and put plain elements named after those keys in DataTable's `filters` snippet; the table wraps them in a FieldScope over
+  the draft `table.filters` (applied with the panel's Apply button, Enter or `mod+enter`). Search, rows per page (the ⚙
+  menu), the archive toggle and Share are built in. Other snippets: `toolbar` (Add button), `bulk({ keys, clear })`
+  (rows are selectable by default, so Copy selected works everywhere; `selectable={false}` turns it off),
+  `menu({ row })` (row ⋯ menu) or `actions({ row })` (inline buttons), `card`, `empty`. Real pages:
+  `modules/Operator/views/Index.svelte`, `modules/Log/views/Operator.svelte`. The address bar follows the view (search,
+  sort, page, filters, archive) so it can be shared; give a second table on the same page `useTable({ syncUrl: false })`.
+- **Phone cards:** below 768px rows show as cards (title = first column, the rest in a two-column grid). Give the status
+  column `card: 'head'` (badge next to the title) and long values such as an email `card: 'wide'`; `hideOnMobile`
+  drops a column from the cards. Users can switch phones to the desktop table (⋯ menu) and back (⚙ menu).
+- A list outside DataTable selects rows with `DataTableCheckbox` (`@/frontend/components/table`; the file manager).
+- The state or kind of a record (status columns, a setting's state, event names) is a `StatusBadge`
+  (`@/frontend/components/page`: `status="active|inactive|blocked|archived"` brings tone and label, else `tone` =
+  success / warning / destructive / info / accent / neutral + `label`), never a plain `Badge` with module colours.
+- A field description stays one line; a longer one is cut and opens whole in a tooltip (FieldHint, automatic).
+- Empty panels and lists use `EmptyState` (`@/frontend/components/page`: `icon`, `title`, `description`,
+  `actions` snippet); summary cards above a table `StatGrid` + `StatCard` (same barrel); charts the wrappers of
+  `@/frontend/components/chart` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, `RadialChart`,
+  `ChartRangeSelect`), not the primitives of `components/core/chart` / `components/ui/chart` they wrap (those stay for the
+  wrappers and the ported shadcn examples). Live examples: `/showcase/blocks` (`modules/Showcase/views/blocks/`).
 - Sensitive actions (delete, bulk changes) carry the `pin.confirm` route middleware next to `can:`, and the page asks with
   `confirm({ ..., pin: true })`: the dialog checks the PIN of an operator who set one before the request goes out (see the
   `rbac` skill, "PIN confirmation").
@@ -168,6 +196,7 @@ page header matters. Cover per action: renders/redirects, `assertForbidden()` wi
 - [ ] controller → one service call; service → actions; actions alone touch storage
 - [ ] FormRequests with typed getters; RBAC option lists validated with `Rule::in()` (see the `rbac` skill)
 - [ ] `ModuleSeeder` entry, seeders run; strings in both `lang/en` and `lang/id`
+- [ ] views use form kit elements only (`php artisan test --compact --filter=FrontendElements`)
 - [ ] module CSS imported in `app.css`; tests at the class path
 - [ ] `php artisan test --compact --filter=<Name>` for the module's tests, `pnpm run check`, `pnpm run types:check` (`composer test`
       runs before a release only)

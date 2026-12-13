@@ -12,7 +12,7 @@
         ToastContent,
         ToastIcons,
         ToastT,
-    } from './types';
+    } from '@/frontend/types/components/ui/sonner';
 
     import { onMount, untrack } from 'svelte';
 

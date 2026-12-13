@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { AttachmentOrientation, AttachmentSize, AttachmentState } from './types';
+    import type { AttachmentOrientation, AttachmentSize, AttachmentState } from '@/frontend/types/components/ui/attachment';
 
     /**
      * define types

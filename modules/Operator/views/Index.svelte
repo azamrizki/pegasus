@@ -13,6 +13,7 @@
      */
     import type { RowKey, TableColumn } from '@/frontend/composables/useTable.svelte';
     import type { OperatorRow as Row } from './partials/types';
+    import type { RecordStatus } from '@/frontend/components/page';
 
     import { page, router } from '@inertiajs/svelte';
     import { useCan } from '@/frontend/composables/useCan';
@@ -22,18 +23,18 @@
     import { useToast } from '@/frontend/composables/useToast';
     import { copyText } from '@/frontend/utils/clipboard';
 
-    import OperatorController from '@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController';
-    import { DataTable, DataTableFilter } from '@/frontend/components/table';
+    import OperatorController from '@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController';
+    import { SelectElement } from '@/frontend/components/form';
+    import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { NativeSelect, NativeSelectOption } from '@/frontend/components/ui/native-select';
+    import { PageTitle, StatusBadge } from '@/frontend/components/page';
 
     /**
      * define types
      */
-    type Status = 'archived' | 'blocked' | 'inactive' | 'active';
 
     /**
      * define initialization
@@ -51,6 +52,7 @@
             active: { label: 'common.status', format: (value) => t(value === '1' ? 'common.active' : 'common.inactive') },
         },
         canSelect: (row) => row.id !== page.props.auth?.user?.id && (row.can_update || row.can_delete),
+        selectHint: (row) => (row.id === page.props.auth?.user?.id ? 'operator.selectSelf' : 'operator.selectNoAccess'),
     });
 
     /**
@@ -64,15 +66,15 @@
         { key: 'username', label: 'operator.columns.username', sub: 'fullname', copy: true, class: 'operator-username' },
         { key: 'fullname', label: 'operator.columns.fullname', hidden: true },
         { key: 'roles', label: 'operator.columns.role', sortable: false, cell: roles, text: (row) => row.roles.map((role) => role.name).join(', ') },
-        { key: 'email', label: 'operator.columns.email', copy: true },
-        { key: 'active', label: 'operator.columns.status', sortable: false, cell: status },
+        { key: 'email', label: 'operator.columns.email', copy: true, card: 'wide' },
+        { key: 'active', label: 'operator.columns.status', sortable: false, cell: status, card: 'head' },
         { key: 'created_at', label: 'operator.columns.created', muted: true },
     ];
 
     /**
      * the status the table shows: archived wins over blocked, blocked over inactive
      */
-    function statusOf(row: Row): Status {
+    function statusOf(row: Row): RecordStatus {
         if (row.deleted_at) return 'archived';
         if (row.blocked) return 'blocked';
         return row.active ? 'active' : 'inactive';
@@ -160,9 +162,7 @@
     }
 </script>
 
-<svelte:head>
-    <title>{t('operator.title')}</title>
-</svelte:head>
+<PageTitle title={t('operator.title')} />
 
 {#snippet roles({ row }: { row: Row })}
     {#if row.roles.length}
@@ -178,11 +178,11 @@
 
 {#snippet status({ row }: { row: Row })}
     {@const value = statusOf(row)}
-    <Badge variant="outline" class="operator-status" data-status={value}>{t(`common.${value}`)}</Badge>
+    <StatusBadge status={value} />
 {/snippet}
 
 <div class="operator-page">
-    <DataTable {table} {columns} exportable archivable numbered selectable={can('operator.update')}>
+    <DataTable {table} {columns} exportable archivable numbered>
         {#snippet toolbar()}
             {#if can('operator.create')}
                 <Button size="sm" onclick={() => router.visit(OperatorController.create.url())}>
@@ -191,24 +191,20 @@
                 </Button>
             {/if}
         {/snippet}
-        {#snippet filters(table)}
-            <DataTableFilter label="common.status" name="active" for="operator-filter-active">
-                <NativeSelect id="operator-filter-active" bind:value={table.filters.active}>
-                    <NativeSelectOption value="">{t('common.placeholderAll')}</NativeSelectOption>
-                    <NativeSelectOption value="1">{t('common.active')}</NativeSelectOption>
-                    <NativeSelectOption value="0">{t('common.inactive')}</NativeSelectOption>
-                </NativeSelect>
-            </DataTableFilter>
+        {#snippet filters()}
+            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
         {/snippet}
         {#snippet bulk({ keys, clear })}
-            <Button size="sm" variant="outline" onclick={() => setActive(keys, true, clear)}>
-                <Icon name="tabler:user-check" />
-                {t('operator.actions.activate')}
-            </Button>
-            <Button size="sm" variant="outline" onclick={() => setActive(keys, false, clear)}>
-                <Icon name="tabler:user-off" />
-                {t('operator.actions.deactivate')}
-            </Button>
+            {#if can('operator.update')}
+                <Button size="sm" variant="outline" onclick={() => setActive(keys, true, clear)}>
+                    <Icon name="tabler:user-check" />
+                    {t('operator.actions.activate')}
+                </Button>
+                <Button size="sm" variant="outline" onclick={() => setActive(keys, false, clear)}>
+                    <Icon name="tabler:user-off" />
+                    {t('operator.actions.deactivate')}
+                </Button>
+            {/if}
             {#if can('operator.delete')}
                 <Button size="sm" variant="destructive" onclick={() => destroyMany(keys, clear)}>
                     <Icon name="trash-2" />

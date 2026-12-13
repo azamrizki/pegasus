@@ -3,10 +3,10 @@
      * define import
      */
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ScrollAreaOrientation } from './context';
+    import type { ScrollAreaOrientation } from '@/frontend/lib/ui/scroll-area/context';
 
     import { onDestroy, untrack } from 'svelte';
-    import { getScrollAreaContext } from './context';
+    import { getScrollAreaContext } from '@/frontend/lib/ui/scroll-area/context';
 
     /**
      * define types

@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
-    import type { ItemVariant, ItemSize } from './types';
+    import type { ItemVariant, ItemSize } from '@/frontend/types/components/ui/item';
 
     /**
      * define types

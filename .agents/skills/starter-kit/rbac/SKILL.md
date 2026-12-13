@@ -71,8 +71,8 @@ Filtering only the UI is not a control.
   `const can = useCan();` then `{#if can('operator.update')}`. Never read `page.props.auth.can` by hand or declare a local `can()`.
 - `auth.can` is shared lazily by `HandleInertiaRequests` from `RbacService::abilities()`. The menu tree at `/api/modules.json`
   carries no roles or permissions.
-- `<PermissionMatrix>` (`resources/frontend/components/form/PermissionMatrix.svelte`, export from `@/frontend/components/form`)
-  renders `resource.action` checkboxes and submits one hidden `name[]` input per ticked value. Pass `modules` (from
+- `<PermissionMatrixElement name="permissions" items=… modules=… />` (form kit element over
+  `components/form/controls/PermissionMatrix.svelte`) renders `resource.action` checkboxes bound to the form field. Pass `modules` (from
   `RbacService::menuRows()`) to unlock the "by module" view; its trailing "other" group (`permission.matrix.other`) lists
   permissions no menu entry claims and must stay, because a permission hidden from the matrix is stripped on the next save.
   Without `modules` it shows the plain resource view. Feed `items` from `grantablePermissions()` only.

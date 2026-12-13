@@ -9,6 +9,8 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 
 - Backend: global code in `app/` (Services, Actions, Support, Http, Models); features in `modules/<Name>/` (`app/{Http,Services,Actions}`, `routes/web.php`, `views/` Svelte pages rendered as `<Name>::Page`).
 - Frontend: Svelte code in `resources/frontend/` (`@/frontend/...`), CSS and images in `resources/assets/` (`@/assets/...`). Translations only in `lang/<locale>/messages.php` (`id`, `en`).
+- Components: `components/ui` (shadcn port), `components/form` (form kit: AppForm, FieldScope, elements; its input primitives in `form/controls` are internal), `components/table` (DataTable), `components/chart`, `components/page` (PageTitle, EmptyState, StatCard, StatGrid), `components/core` (internals). Layouts: `AppLayout` (signed-in, chrome in `layouts/parts`) and `AuthLayout` (guest screens); their look comes from `config/ui.php`.
+- Live reference of the frontend library: the Showcase module (`/showcase`, permission `showcase.read`; examples under `modules/Showcase/views/{examples,ui,blocks}`).
 
 ## Rules that always apply
 
@@ -16,6 +18,8 @@ Laravel 13 dashboard starter kit: nwidart modules, Spatie RBAC, Operator account
 - Grants go through `App\Services\RbacService`; the frontend checks permissions only with `useCan()`. Activate `rbac`.
 - Every code change follows the `code-style` group skill for its language (`php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style`); project skills win over the generic ones on paths and conventions.
 - Dates from the backend are shown verbatim; all UI text goes through `t()`. Activate `data-conventions` and `i18n`.
+- Keyboard shortcuts are written once as `mod+<key>` and shown or matched only through `useShortcut()` / `<KbdShortcut>` (⌘ on macOS and iOS, Ctrl elsewhere); never hard-code `Ctrl`, `⌘` or `ctrlKey || metaKey`. Activate `ui-components`.
+- Every input in pages, layouts and modules is a form kit element (in `AppForm` or `FieldScope`) and every form button a `ButtonElement`; no raw `<input>` / `<select>` / `<textarea>` (`tests/Unit/Architecture/FrontendElementsTest.php`). Activate `forms`.
 
 ## Skills
 
@@ -24,7 +28,7 @@ Skills live in `.agents/skills/<group>/<skill>/SKILL.md`. You MUST activate the 
 | Group | Skills | Origin |
 |---|---|---|
 | `code-style` | `php-style`, `svelte-style`, `js-style`, `inertia-style`, `tailwind-style` | project |
-| `starter-kit` | `module-development`, `rbac`, `i18n`, `data-conventions`, `ui-components`, `release` | project |
+| `starter-kit` | `module-development`, `forms`, `rbac`, `i18n`, `data-conventions`, `ui-components`, `release` | project |
 | `frontend` | `inertia-svelte-development`, `wayfinder-development`, `tailwindcss-development`, `echo-development` | Boost, taken over |
 | `general` | `laravel-best-practices`, `testing-best-practices`, `infer-conventions`, `boost-skills-sync`, `conventional-commits` | Boost, taken over (`boost-skills-sync`, `conventional-commits`: project) |
 | `debugging` | `telescope-debugging` | Boost, taken over |
@@ -199,7 +203,7 @@ Before relying on a package's API, confirm its installed version:
 
 # Laravel Wayfinder
 
-Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives under `resources/frontend`: import controller actions from `@/frontend/actions/...` (e.g. `@/frontend/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/routes/...`. Never `@/actions` or `@/routes`. Regenerate with `php artisan wayfinder:generate --path=resources/frontend --with-form` (the Vite plugin does it in dev).
+Use Wayfinder to generate TypeScript functions for Laravel routes. In this project the output lives in one git-ignored folder, `resources/frontend/wayfinder`: import controller actions from `@/frontend/wayfinder/actions/...` (e.g. `@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController`) and named routes from `@/frontend/wayfinder/routes/...`; shared types such as `RouteDefinition` come from `@/frontend/wayfinder/wayfinder`. Never `@/actions` or `@/routes`. Regenerate with `php artisan wayfinder:generate --path=resources/frontend/wayfinder --with-form` (the Vite plugin does it in dev).
 
 === pint/core rules ===
 

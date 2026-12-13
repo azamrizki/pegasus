@@ -4,7 +4,7 @@
      */
     import type { Snippet } from 'svelte';
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
-    import type { ButtonVariant, ButtonSize } from './types';
+    import type { ButtonVariant, ButtonSize } from '@/frontend/types/components/ui/button';
 
     /**
      * define types

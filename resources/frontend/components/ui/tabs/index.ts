@@ -1,8 +1,8 @@
 /**
  * define export
  */
-export type { TabsActivationMode } from './context';
-export type { TabsListVariant } from './types';
+export type { TabsActivationMode } from '@/frontend/lib/ui/tabs/context';
+export type { TabsListVariant } from '@/frontend/types/components/ui/tabs';
 
 export { default as Tabs } from './Tabs.svelte';
 export { default as TabsContent } from './TabsContent.svelte';

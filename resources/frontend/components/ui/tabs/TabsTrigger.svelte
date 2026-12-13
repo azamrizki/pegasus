@@ -5,7 +5,7 @@
     import type { Snippet } from 'svelte';
     import type { HTMLButtonAttributes } from 'svelte/elements';
 
-    import { getTabsContext, getTabsListContext } from './context';
+    import { getTabsContext, getTabsListContext } from '@/frontend/lib/ui/tabs/context';
 
     /**
      * define types

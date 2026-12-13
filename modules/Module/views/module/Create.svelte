@@ -15,9 +15,10 @@
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
-    import ModuleController from '@/frontend/actions/Modules/Module/Http/Controllers/ModuleController';
+    import ModuleController from '@/frontend/wayfinder/actions/Modules/Module/Http/Controllers/ModuleController';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { PageTitle } from '@/frontend/components/page';
     import ModuleForm from './partials/ModuleForm.svelte';
 
     /**
@@ -47,9 +48,7 @@
     };
 </script>
 
-<svelte:head>
-    <title>{t('module.create.title')}</title>
-</svelte:head>
+<PageTitle title={t('module.create.title')} />
 
 <div class="crud-page module-page">
     <Card class="crud-card">
@@ -57,7 +56,7 @@
             <CardTitle class="module-card-title"><Icon name="tabler:apps" />{t('module.create.heading')}</CardTitle>
         </CardHeader>
         <CardContent>
-            <ModuleForm action={ModuleController.store.form()} {values} {groupOptions} {parentOptions} {permissionOptions} provisionHint />
+            <ModuleForm action={ModuleController.store()} {values} {groupOptions} {parentOptions} {permissionOptions} provisionHint />
         </CardContent>
     </Card>
 </div>

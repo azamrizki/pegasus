@@ -1,0 +1,59 @@
+/**
+ * MatrixElement (components/form/elements/MatrixElement.svelte): rows × columns of radios or checkboxes. A grid with
+ * the column labels on top once the field is 32rem wide (container query), else one card per row with the column
+ * labels beside the controls.
+ */
+.form-matrix {
+    @apply @container min-w-0;
+
+    .form-matrix-grid {
+        @apply flex flex-col gap-3;
+        @apply @lg:grid @lg:grid-cols-[minmax(8rem,1.5fr)_repeat(var(--matrix-cols),minmax(3.5rem,1fr))] @lg:gap-0;
+    }
+
+    .form-matrix-head {
+        @apply hidden;
+        @apply @lg:col-span-full @lg:grid @lg:grid-cols-subgrid @lg:items-end @lg:border-b @lg:pb-2;
+    }
+
+    .form-matrix-col-label {
+        @apply px-1 text-center text-xs font-medium text-muted-foreground;
+    }
+
+    .form-matrix-row {
+        @apply flex flex-col gap-2.5 rounded-md border p-3;
+        @apply @lg:col-span-full @lg:grid @lg:grid-cols-subgrid @lg:items-center @lg:gap-0 @lg:rounded-none @lg:border-0 @lg:border-b @lg:p-0 @lg:py-2.5 @lg:last:border-b-0;
+
+        &[data-invalid] {
+            @apply border-destructive @lg:border-border;
+        }
+    }
+
+    .form-matrix-row-head {
+        @apply flex min-w-0 flex-col gap-0.5 @lg:pr-3;
+    }
+
+    .form-matrix-row-label {
+        @apply text-sm leading-snug font-medium;
+    }
+
+    .form-matrix-row-description {
+        @apply text-xs text-muted-foreground;
+    }
+
+    .form-matrix-row-error {
+        @apply text-xs text-destructive;
+    }
+
+    .form-matrix-cell {
+        @apply flex items-center gap-2 text-sm @lg:justify-center;
+
+        &[data-disabled] {
+            @apply opacity-50;
+        }
+    }
+
+    .form-matrix-cell-label {
+        @apply @lg:sr-only;
+    }
+}

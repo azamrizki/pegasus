@@ -106,7 +106,8 @@ describe('profile', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('settings/Profile')
                 ->where('canDeleteAccount', true)
-                ->where('pageHeader.icon', 'tabler:settings'));
+                ->where('pageHeader.icon', 'tabler:settings')
+                ->where('pageHeader.description', __('messages.settings.description')));
     });
 });
 
