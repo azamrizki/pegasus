@@ -162,9 +162,8 @@ Standard CRUD endpoints (Operator, Module, ModuleGroup follow it in full):
   `menu({ row })` (row ⋯ menu) or `actions({ row })` (inline buttons), `card`, `empty`. Real pages:
   `modules/Operator/views/Index.svelte`, `modules/Log/views/Operator.svelte`. The address bar follows the view (search,
   sort, page, filters, archive) so it can be shared; give a second table on the same page `useTable({ syncUrl: false })`.
-- **Phone cards:** below 768px rows show as cards (title = first column, the rest in a two-column grid). Give the status
-  column `card: 'head'` (badge next to the title) and long values such as an email `card: 'wide'`; `hideOnMobile`
-  drops a column from the cards. Users can switch phones to the desktop table (⋯ menu) and back (⚙ menu).
+- **Phone cards:** below 768px rows show as cards (title = first column, the rest one per row with a line between).
+  Give the status column `card: 'head'` (badge next to the title); `hideOnMobile` drops a column from the cards. Users can switch phones to the desktop table (⋯ menu) and back (⚙ menu).
 - A list outside DataTable selects rows with `DataTableCheckbox` (`@/frontend/components/table`; the file manager).
 - The state or kind of a record (status columns, a setting's state, event names) is a `StatusBadge`
   (`@/frontend/components/page`: `status="active|inactive|blocked|archived"` brings tone and label, else `tone` =

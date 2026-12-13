@@ -1,8 +1,8 @@
 <!--
 @component
 DataTableCards — the rows as cards on mobile. The head holds the checkbox (selectable tables), the first column as the
-title, the `card: 'head'` columns (a status badge) and the ⋯ menu; the other columns follow in a two-column grid, each
-label small above its value (`card: 'wide'` takes both columns). A `card` snippet replaces that grid.
+title, the `card: 'head'` columns (a status badge) and the ⋯ menu; the other columns follow one per row, label on the
+left and value on the right, with a line between rows. A `card` snippet replaces that list.
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -58,8 +58,12 @@ label small above its value (`card: 'wide'` takes both columns). A `card` snippe
                 <div class="data-table-item">
                     <div class="data-table-item-head"><Skeleton class="data-table-skeleton" /></div>
                     <div class="data-table-item-fields">
-                        <Skeleton class="data-table-skeleton" />
-                        <Skeleton class="data-table-skeleton" />
+                        {#each [0, 1] as line (line)}
+                            <div class="data-table-item-field">
+                                <Skeleton class="data-table-skeleton" />
+                                <Skeleton class="data-table-skeleton" />
+                            </div>
+                        {/each}
                     </div>
                 </div>
             {/each}
@@ -94,7 +98,7 @@ label small above its value (`card: 'wide'` takes both columns). A `card` snippe
                     {:else if rest.length}
                         <dl class="data-table-item-fields">
                             {#each rest as column (column.key)}
-                                <div class="data-table-item-field" data-wide={column.card === 'wide' || undefined}>
+                                <div class="data-table-item-field">
                                     <dt>{t(column.label)}</dt>
                                     <dd class={column.class} data-muted={column.muted || undefined}><DataTableValue {column} {row} {index} /></dd>
                                 </div>

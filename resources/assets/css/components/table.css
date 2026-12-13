@@ -642,7 +642,7 @@
 
     /*
      * mobile: one card like the desktop one (head, search with the filter and ⋯ buttons, chips, range and sort), the
-     * rows as cards with a two-column grid, and a floating pager at the bottom of the screen
+     * rows as cards with one field per row, and a floating pager at the bottom of the screen
      */
     &.data-table-mobile {
         @apply gap-3;
@@ -651,8 +651,13 @@
             @apply min-h-12 border-b px-3 py-2;
         }
 
+        /* as tall as the filter and ⋯ buttons beside it (size="icon", h-9) */
         .data-table-search {
             @apply max-w-none flex-1;
+
+            [data-slot='input-group'] {
+                @apply h-9;
+            }
         }
 
         .data-table-chips[data-scroll] {
@@ -734,24 +739,20 @@
         @apply border-t px-3 py-2.5;
     }
 
-    /* the other columns: two per row, the label small above the value */
+    /* the other columns: one per row, the label on the left and the value on the right, a line between rows */
     .data-table-item-fields {
-        @apply grid grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-2 border-t px-3 py-2.5;
+        @apply flex flex-col divide-y border-t px-3;
     }
 
     .data-table-item-field {
-        @apply min-w-0;
-
-        &[data-wide] {
-            @apply col-span-2;
-        }
+        @apply grid min-h-10 grid-cols-[minmax(6rem,38%)_1fr] items-center gap-3 py-2 text-[0.8125rem];
 
         dt {
-            @apply text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase;
+            @apply text-muted-foreground;
         }
 
         dd {
-            @apply min-w-0 truncate text-[0.8125rem] tabular-nums;
+            @apply min-w-0 text-right break-words tabular-nums;
 
             &[data-muted] {
                 @apply text-muted-foreground;

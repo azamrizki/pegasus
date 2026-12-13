@@ -14,7 +14,7 @@ off): a checkbox column, a selection box dragged over them and Shift + click (li
 (the page's `bulk` buttons, Copy selected, Clear) then shows in the info bar and the bottom bar. A row `canSelect`
 refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
 Phones (below 768px) get one card too: the head, search with the filter-sheet and ⋯ buttons, chips, the range with a
-sort menu, the rows as two-column cards (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
+sort menu, the rows as cards with one field per row (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
 switches to the desktop table and its ⚙ menu back, remembered for every table (lib/table/layout.svelte.ts); tablets
 and up always get the desktop table.
 Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter

@@ -66,7 +66,7 @@
         { key: 'username', label: 'operator.columns.username', sub: 'fullname', copy: true, class: 'operator-username' },
         { key: 'fullname', label: 'operator.columns.fullname', hidden: true },
         { key: 'roles', label: 'operator.columns.role', sortable: false, cell: roles, text: (row) => row.roles.map((role) => role.name).join(', ') },
-        { key: 'email', label: 'operator.columns.email', copy: true, card: 'wide' },
+        { key: 'email', label: 'operator.columns.email', copy: true },
         { key: 'active', label: 'operator.columns.status', sortable: false, cell: status, card: 'head' },
         { key: 'created_at', label: 'operator.columns.created', muted: true },
     ];
