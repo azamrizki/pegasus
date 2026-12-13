@@ -132,6 +132,8 @@ return [
         'showLive' => 'Tampilkan data aktif',
         'share' => 'Bagikan',
         'reloadShortcut' => 'Muat ulang ({keys})',
+        'cannotSelect' => 'Baris ini tidak bisa dipilih',
+        'lockedCount' => '{count} baris di halaman ini tidak bisa dipilih | {count} baris di halaman ini tidak bisa dipilih',
     ],
     'showcase' => [
         'nav' => [
@@ -1456,6 +1458,8 @@ return [
         'addTitle' => 'Tambah Operator',
         'editTitle' => 'Ubah {name}',
         'editLabel' => 'Ubah operator:',
+        'selectSelf' => 'Akun Anda sendiri tidak bisa dipilih',
+        'selectNoAccess' => 'Anda tidak punya izin mengubah atau menghapus operator ini',
         'columns' => [
             'username' => 'Username',
             'fullname' => 'Nama lengkap',

@@ -132,6 +132,8 @@ return [
         'showLive' => 'Show live rows',
         'share' => 'Share',
         'reloadShortcut' => 'Reload ({keys})',
+        'cannotSelect' => 'This row can\'t be selected',
+        'lockedCount' => '{count} row on this page can\'t be selected | {count} rows on this page can\'t be selected',
     ],
     'showcase' => [
         'nav' => [
@@ -1456,6 +1458,8 @@ return [
         'addTitle' => 'Add Operator',
         'editTitle' => 'Edit {name}',
         'editLabel' => 'Edit operator:',
+        'selectSelf' => 'Your own account can\'t be selected',
+        'selectNoAccess' => 'You may not change or delete this operator',
         'columns' => [
             'username' => 'Username',
             'fullname' => 'Full name',

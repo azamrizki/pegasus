@@ -3,7 +3,7 @@
 DataTableInfo — the bar above and below the rows, with the pager on the right. Above: "Showing 51–75 of 12,480 ·
 filtered from 48,210" and the chips of the applied filters; below (the bar that sticks to the bottom of the screen):
 the same count. With `selectable`, both turn into the bulk bar while rows are selected: the selection checkbox, the
-count, the page's bulk buttons, "Copy selected" and "Clear".
+count (and how many rows of the page cannot be selected), the page's bulk buttons, "Copy selected" and "Clear".
 -->
 <script lang="ts" generics="TRow">
     /**
@@ -75,6 +75,9 @@ count, the page's bulk buttons, "Copy selected" and "Clear".
                 onchange={(checked) => (checked ? table.toggleAll(true) : table.clearSelection())}
             />
             <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
+            {#if table.lockedCount}
+                <span class="data-table-locked"><Icon name="tabler:lock" />{t('table.lockedCount', { count: table.lockedCount })}</span>
+            {/if}
             {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
             <Button variant="outline" size="sm" onclick={oncopyselected}>
                 <Icon name="tabler:copy" />

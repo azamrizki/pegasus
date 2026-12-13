@@ -120,6 +120,8 @@ export interface UseTableOptions<TRow> {
     rowKey?: (row: TRow) => RowKey;
     /** whether a row can be selected for bulk actions (default: every row) */
     canSelect?: (row: TRow) => boolean;
+    /** why a row cannot be selected: an i18n key shown on its lock (default "This row can't be selected") */
+    selectHint?: (row: TRow) => string | undefined;
     /** load on mount (default true) */
     autoload?: boolean;
     /** read the view from the address bar on mount and keep the address bar on the current view (default true) */
@@ -188,6 +190,8 @@ export class Table<TRow> {
     readonly selectedRows = $derived([...this.selection.values()]);
     readonly selectedKeys = $derived([...this.selection.keys()]);
     readonly selectableRows = $derived(this.rows.filter((row) => this.canSelect(row)));
+    /** rows of this page that cannot be selected (they show a lock instead of a checkbox) */
+    readonly lockedCount = $derived(this.rows.length - this.selectableRows.length);
     readonly allSelected = $derived(
         this.selectableRows.length > 0 && this.selectableRows.every((row) => this.isSelected(row)),
     );
@@ -535,6 +539,11 @@ export class Table<TRow> {
      * whether a row may be selected
      */
     canSelect = (row: TRow): boolean => this.options.canSelect?.(row) ?? true;
+
+    /**
+     * the translated reason a row cannot be selected
+     */
+    selectHintOf = (row: TRow): string => this.#t(this.options.selectHint?.(row) ?? 'table.cannotSelect');
 
     /**
      * whether a row is selected

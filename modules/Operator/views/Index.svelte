@@ -52,6 +52,7 @@
             active: { label: 'common.status', format: (value) => t(value === '1' ? 'common.active' : 'common.inactive') },
         },
         canSelect: (row) => row.id !== page.props.auth?.user?.id && (row.can_update || row.can_delete),
+        selectHint: (row) => (row.id === page.props.auth?.user?.id ? 'operator.selectSelf' : 'operator.selectNoAccess'),
     });
 
     /**

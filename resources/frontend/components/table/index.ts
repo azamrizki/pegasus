@@ -9,6 +9,7 @@ export { default as DataTableChips } from './DataTableChips.svelte';
 export { default as DataTableExport } from './DataTableExport.svelte';
 export { default as DataTableFilters } from './DataTableFilters.svelte';
 export { default as DataTableInfo } from './DataTableInfo.svelte';
+export { default as DataTableLock } from './DataTableLock.svelte';
 export { default as DataTablePager } from './DataTablePager.svelte';
 export { default as DataTableRefresh } from './DataTableRefresh.svelte';
 export { default as DataTableRowMenu } from './DataTableRowMenu.svelte';

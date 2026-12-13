@@ -11,7 +11,7 @@ small gap above the bottom of the screen, both with rounded corners. The filter 
 scrolled under the stuck toolbar, the Filter button then floats it over the rows, and it opens in place again when the
 page scrolls back up (lib/table/stickyFilters.svelte.ts). With `selectable`, rows are also selected with a selection
 box dragged over them and with Shift + click (lib/table/dragSelect.ts); the bulk actions then show in the info bar and
-the bottom bar.
+the bottom bar. A row `canSelect` refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
 Mobile: search, a "Filter & sort" sheet, sort and more menus, chips, cards and a compact pager.
 Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter
 panel applies it like a form (selects and pickers included), Esc closes the floating filter panel. State and requests
@@ -116,6 +116,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
 
     import DataTableCards from './DataTableCards.svelte';
     import DataTableCheckbox from './DataTableCheckbox.svelte';
+    import DataTableLock from './DataTableLock.svelte';
     import DataTableChips from './DataTableChips.svelte';
     import DataTableFilters from './DataTableFilters.svelte';
     import DataTableInfo from './DataTableInfo.svelte';
@@ -603,6 +604,9 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
             {#if selectable && table.selection.size}
                 <div class="data-table-mobile-bulk">
                     <span class="data-table-bulk-count">{t('table.selectedCount', { count: table.selection.size })}</span>
+                    {#if table.lockedCount}
+                        <span class="data-table-locked"><Icon name="tabler:lock" />{t('table.lockedCount', { count: table.lockedCount })}</span>
+                    {/if}
                     {@render bulk?.({ rows: table.selectedRows, keys: table.selectedKeys, clear: table.clearSelection })}
                     <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
                 </div>
@@ -709,12 +713,11 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
                                     <TableRow data-index={index} data-state={table.isSelected(row) ? 'selected' : undefined}>
                                         {#if selectable}
                                             <TableCell class="data-table-select">
-                                                <DataTableCheckbox
-                                                    checked={table.isSelected(row)}
-                                                    disabled={!table.canSelect(row)}
-                                                    label={t('table.selectRow')}
-                                                    onchange={(checked) => table.toggle(row, checked)}
-                                                />
+                                                {#if table.canSelect(row)}
+                                                    <DataTableCheckbox checked={table.isSelected(row)} label={t('table.selectRow')} onchange={(checked) => table.toggle(row, checked)} />
+                                                {:else}
+                                                    <DataTableLock label={table.selectHintOf(row)} />
+                                                {/if}
                                             </TableCell>
                                         {/if}
                                         {#if numbered}
