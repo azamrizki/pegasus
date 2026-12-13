@@ -33,11 +33,6 @@
     .header-title-icon {
         @apply size-4 text-muted-foreground;
     }
-
-    /** The width switch only matters on screens wider than the container */
-    .header-layout {
-        @apply mr-1 hidden xl:flex;
-    }
 }
 
 /** The header's height, for content that sticks below it (DataTable): h-16, h-12 while the sidebar is collapsed to icons. */

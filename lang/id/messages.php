@@ -824,6 +824,12 @@ return [
         'id' => 'Indonesia',
         'en' => 'Inggris',
     ],
+    'contentWidth' => [
+        'title' => 'Lebar konten',
+        'description' => 'Penuhi layar atau tampilkan halaman di kolom tengah pada layar lebar',
+        'full' => 'Lebar penuh',
+        'contained' => 'Terpusat',
+    ],
     'auth' => [
         'brandName' => 'Laravel Kit',
         'tagline' => 'Bangun dasbor secepat kilat.',

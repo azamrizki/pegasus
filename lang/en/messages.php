@@ -824,6 +824,12 @@ return [
         'id' => 'Indonesian',
         'en' => 'English',
     ],
+    'contentWidth' => [
+        'title' => 'Content width',
+        'description' => 'Fill the screen or keep pages in a centred column on wide screens',
+        'full' => 'Full width',
+        'contained' => 'Contained',
+    ],
     'auth' => [
         'brandName' => 'Laravel Kit',
         'tagline' => 'Build dashboards at lightning speed.',
