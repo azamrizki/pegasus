@@ -13,6 +13,15 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    # the runner has no PostgreSQL, Redis or Reverb: SQLite and in-process drivers
+    env:
+      DB_CONNECTION: sqlite
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      BROADCAST_CONNECTION: 'null'
+      TELESCOPE_ENABLED: 'false'
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,8 +44,6 @@ jobs:
         run: npm install --global corepack@latest && corepack enable
 
       - name: Setup Application
-        env:
-          DB_CONNECTION: sqlite
         run: |
           touch database/database.sqlite
           composer setup
