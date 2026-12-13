@@ -108,4 +108,19 @@
 
 <ConfirmDialog state={confirm} />
 <IdleLock />
-<Toaster position="top-right" richColors closeButton />
+<Toaster
+    position="top-center"
+    expand={false}
+    visibleToasts={5}
+    toastOptions={{
+        unstyled: true,
+        classNames: {
+            toast: 'sonner-toast',
+            title: 'sonner-title',
+            description: 'sonner-description',
+            actionButton: 'sonner-action',
+            cancelButton: 'sonner-cancel',
+            closeButton: 'sonner-close',
+        },
+    }}
+/>

@@ -56,6 +56,7 @@
 /** App components */
 @import './components/table.css';
 @import './components/page.css';
+@import './components/toast.css';
 @import './components/chart.css';
 @import './components/form/controls/calendar.css';
 @import './components/form/controls/checkbox.css';
