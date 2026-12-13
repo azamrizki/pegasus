@@ -23,6 +23,8 @@
         <env name="APP_ROUTES_CACHE" value="bootstrap/cache/routes.testing.php"/>
         <env name="APP_EVENTS_CACHE" value="bootstrap/cache/events.testing.php"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_LOCALE" value="en"/>
+        <env name="APP_FALLBACK_LOCALE" value="en"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
