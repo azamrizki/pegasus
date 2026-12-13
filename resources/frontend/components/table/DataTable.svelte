@@ -334,7 +334,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
      */
     function onBodyScroll() {
         if (!body) return;
-        const x = body.scrollLeft;
+        const x = scrollX(body);
         if (head && Math.abs(head.scrollLeft - x) > 0.5) head.scrollLeft = x;
         if (bar && Math.abs(bar.scrollLeft - x) > 0.5) bar.scrollLeft = x;
     }
@@ -343,14 +343,25 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
      * a swipe, trackpad or shift + wheel over the header scrolls the body the same way
      */
     function onHeadScroll() {
-        if (body && head && Math.abs(body.scrollLeft - head.scrollLeft) > 0.5) body.scrollLeft = head.scrollLeft;
+        if (!body || !head) return;
+        const x = scrollX(head);
+        if (Math.abs(body.scrollLeft - x) > 0.5) body.scrollLeft = x;
+    }
+
+    /**
+     * a box's side scroll within its range: Safari reports a position past the edge while an overscroll bounces
+     */
+    function scrollX(node: HTMLElement): number {
+        return Math.min(Math.max(node.scrollLeft, 0), Math.max(node.scrollWidth - node.clientWidth, 0));
     }
 
     /**
      * the bottom scrollbar moves the body
      */
     function onBarScroll() {
-        if (body && bar && Math.abs(body.scrollLeft - bar.scrollLeft) > 0.5) body.scrollLeft = bar.scrollLeft;
+        if (!body || !bar) return;
+        const x = scrollX(bar);
+        if (Math.abs(body.scrollLeft - x) > 0.5) body.scrollLeft = x;
     }
 
     /**

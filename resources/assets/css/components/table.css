@@ -375,9 +375,12 @@
     }
 
     /* the header copy in the sticky block follows the body's side scroll */
-    /* scrolls sideways itself (no scrollbar), synced both ways with the body, so a swipe or trackpad over it works too */
+    /*
+     * scrolls sideways itself (no scrollbar), synced both ways with the body, so a swipe or trackpad over it works too;
+     * no elastic overscroll here nor in the body and bottom scrollbar (macOS / iOS would bounce one box alone)
+     */
     .data-table-head {
-        @apply overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+        @apply overflow-x-auto overflow-y-hidden overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
     }
 
     .data-table-header {
@@ -393,7 +396,7 @@
     }
 
     .data-table-body {
-        @apply relative overflow-x-auto overscroll-x-contain transition-opacity duration-200 ease-out [scrollbar-width:none] motion-reduce:transition-none [&::-webkit-scrollbar]:hidden;
+        @apply relative overflow-x-auto overscroll-x-none transition-opacity duration-200 ease-out [scrollbar-width:none] motion-reduce:transition-none [&::-webkit-scrollbar]:hidden;
     }
 
     /*
@@ -633,7 +636,7 @@
     }
 
     .data-table-scrollbar {
-        @apply mx-4 mt-1 overflow-x-auto;
+        @apply mx-4 mt-1 overflow-x-auto overscroll-x-none;
 
         div {
             @apply h-px;
