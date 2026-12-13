@@ -324,6 +324,24 @@
         @apply mr-1 font-medium;
     }
 
+    /* "2 rows can't be selected on this page", next to the selected count */
+    .data-table-locked {
+        @apply inline-flex items-center gap-1 text-[0.8125rem] whitespace-nowrap text-muted-foreground;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    /* in place of the checkbox of a row that cannot be selected; hover or focus shows why */
+    .data-table-lock {
+        @apply inline-grid size-4 cursor-help place-items-center rounded-sm text-muted-foreground/70 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
     .data-table-pager {
         @apply ml-auto flex shrink-0 items-center gap-1.5;
     }
