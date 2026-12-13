@@ -78,7 +78,7 @@ resources/
 │   │   ├── ui/<name>/           shadcn port, one folder per component + index.ts barrel (ui-components skill)
 │   │   ├── core/                building blocks without a look of their own: Portal.svelte, chart/, menu/
 │   │   ├── form/                form kit (forms skill): AppForm, FieldScope, FormField, elements/, layout/, schema/
-│   │   │   └── controls/        INTERNAL input primitives (shadcn input, select, checkbox, ... + DatePicker, FormSelect, PinInput)
+│   │   │   └── controls/        INTERNAL input primitives (shadcn input, select, checkbox, ... + DatePicker, DateRangePicker, FormSelect, PinInput)
 │   │   ├── table/               DataTable.svelte and its parts (DataTableCheckbox, ...)
 │   │   ├── chart/               chart wrappers used by pages: AreaChart, BarChart, LineChart, PieChart, RadarChart, RadialChart, ChartRangeSelect
 │   │   └── page/                building blocks pages put in their content: PageTitle, EmptyState, StatCard, StatGrid
@@ -166,7 +166,7 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
 - Every input is a form kit element, never the browser's control or a raw primitive: in a form an element inside
   `AppForm`; in filters, toolbars and settings bars an element inside a `FieldScope` bound to a `$state` object
   (DataTable's `filters` snippet already provides one). Dropdowns are `SelectElement` (options as data, `emptyLabel`
-  for "All" / "None"), dates `DateElement` / `DateRangeElement` (`Y-m-d` strings), a PIN `PinElement`. Form, dialog
+  for "All" / "None"), dates `DateElement` / `DateRangeElement` (`Y-m-d` strings, typed as copy-pasteable `DD/MM/YYYY` text), a PIN `PinElement`. Form, dialog
   and scope buttons are `ButtonElement` (in `FormActions` for a row). No `<input>` / `<select>` / `<textarea>` and no
   import from `components/form/controls` in pages, layouts, `components/{app,stat}` or modules
   (`tests/Unit/Architecture/FrontendElementsTest.php`); a file picker is `pickFiles()` from `@/frontend/utils/files`.

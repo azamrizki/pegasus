@@ -1,8 +1,9 @@
 <!--
 @component
-DateTimeElement — a date and a time of day side by side (DatePicker + TimePicker). The value is a `Y-m-d H:i:s` string
-with the seconds always `00`, `''` while no date is chosen; a time picked before the date waits for it, a date without
-a time takes `00:00`.
+DateTimeElement — a date and a time of day in one field, typed as `DD/MM/YYYY HH:mm` or picked on the DatePicker's
+panel (a calendar with an hour and a minute select, saved on Apply; Now takes the current time). The text can be
+copied into and pasted from any other date field; a pasted date without a time keeps the current time (or 00:00). The
+value is a `Y-m-d H:i:s` string with the seconds always `00`, `''` when empty; `min` / `max` are `Y-m-d`.
 
 ```svelte
 <DateTimeElement name="published_at" label={t('post.fields.publishedAt')} minuteStep={15} />
@@ -14,10 +15,9 @@ a time takes `00:00`.
      */
     import type { ElementProps } from '@/frontend/types/components/form';
 
-    import { useI18n } from '@/frontend/composables/useI18n';
     import { useField } from '@/frontend/lib/form/core/useField.svelte';
 
-    import { DatePicker, TimePicker } from '../controls';
+    import { DatePicker } from '../controls';
     import FormField from '../FormField.svelte';
 
     /**
@@ -30,7 +30,7 @@ a time takes `00:00`.
         max?: string;
         /** minutes between two offered minutes */
         minuteStep?: number;
-        /** text of the date while none is chosen; defaults to `form.pickDate` */
+        /** text while the field is empty; defaults to `DD/MM/YYYY HH:mm` */
         placeholder?: string;
     }
 
@@ -38,11 +38,6 @@ a time takes `00:00`.
      * define props
      */
     let { name, label, description, info, columns, horizontal, required, disabled = false, showIf, class: className, min, max, minuteStep = 5, placeholder }: Props = $props();
-
-    /**
-     * define initialization
-     */
-    const { t } = useI18n();
 
     /**
      * define injection
@@ -54,38 +49,23 @@ a time takes `00:00`.
 
     /**
      * define variable
-     *
-     * `pendingTime` holds a time picked while there is no date yet; the value cannot carry it on its own.
      */
-    let pendingTime = $state('');
-    const parts = $derived(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(field.value ?? ''));
-    const date = $derived(parts?.[1] ?? '');
-    const time = $derived(date ? (parts?.[2] ?? '00:00') : pendingTime);
-
-    /**
-     * write the date with the current time (or none when the date was cleared)
-     */
-    function changeDate(next: string) {
-        field.value = next ? `${next} ${time || '00:00'}:00` : '';
-        field.blur();
-    }
-
-    /**
-     * write the time onto the chosen date, or keep it until a date is picked
-     */
-    function changeTime(next: string) {
-        if (!date) {
-            pendingTime = next;
-            return;
-        }
-        field.value = `${date} ${next || '00:00'}:00`;
-        field.blur();
-    }
+    let problem = $state<string>();
 </script>
 
-<FormField {label} labelFor={field.id} {description} {info} error={field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
-    <div class="form-date-time">
-        <DatePicker id={field.id} value={date} {min} {max} placeholder={placeholder ?? t('form.pickDate')} disabled={field.disabled} invalid={!!field.error} onValueChange={changeDate} />
-        <TimePicker id="{field.id}-time" value={time} {minuteStep} disabled={field.disabled} invalid={!!field.error} class="form-date-time-time" onValueChange={changeTime} />
-    </div>
+<FormField {label} labelFor={field.id} {description} {info} error={problem ?? field.error} {columns} auto {horizontal} {required} {showIf} class={className}>
+    <DatePicker
+        id={field.id}
+        bind:value={() => field.value ?? '', (next) => (field.value = String(next ?? ''))}
+        bind:problem
+        time
+        {min}
+        {max}
+        {minuteStep}
+        {placeholder}
+        clearable={!required}
+        disabled={field.disabled}
+        invalid={!!field.error}
+        onValueChange={field.blur}
+    />
 </FormField>

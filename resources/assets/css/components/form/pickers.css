@@ -1,6 +1,6 @@
 /**
- * Picker and choice elements (components/form/elements: DateRange, Time, DateTime, Otp, Combobox, MultiSelect, Tags)
- * and the TimePicker control. The date triggers reuse `.date-picker` from form/controls.css.
+ * Picker and choice elements (components/form/elements: Time, Otp, Combobox, MultiSelect, Tags) and the TimePicker
+ * control. The date fields live in form/dates.css.
  */
 .time-picker {
     @apply w-full justify-start font-normal aria-invalid:border-destructive;
@@ -33,14 +33,6 @@
 /** the Clear row under a popover's calendar or time columns */
 .form-picker-footer {
     @apply flex justify-end border-t p-1;
-}
-
-.form-date-time {
-    @apply grid grid-cols-[minmax(0,1fr)_auto] gap-2;
-
-    .form-date-time-time {
-        @apply w-28;
-    }
 }
 
 .form-otp {
