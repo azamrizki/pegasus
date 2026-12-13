@@ -57,7 +57,7 @@
      * define variable
      *
      * Parents open as a flyout menu while the sidebar is collapsed to icons on desktop, where their sub list
-     * has no room. Variant, folding and side come from `config/ui.php` (shared `ui.sidebar`).
+     * has no room; the flyout shows the parent's icon in its title and each sub module with its own icon. Variant, folding and side come from `config/ui.php` (shared `ui.sidebar`).
      */
     const path = $derived(page.url.split(/[?#]/)[0]);
     const config = $derived(page.props.ui.sidebar);
@@ -179,13 +179,20 @@
                                         {/snippet}
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent side="right" align="start" class="app-sidebar-flyout">
-                                        <DropdownMenuLabel>{item.label}</DropdownMenuLabel>
+                                        <DropdownMenuLabel class="app-sidebar-flyout-label">
+                                            <Icon name={toIconName(item.icon)} />
+                                            {item.label}
+                                        </DropdownMenuLabel>
                                         <DropdownMenuSeparator />
                                         {#each item.children as sub (sub.id)}
-                                            <DropdownMenuItem data-active={isActive(sub.href)}>
+                                            <DropdownMenuItem data-active={!sub.external && isActive(sub.href)}>
                                                 {#snippet child({ props })}
                                                     {#snippet content()}
+                                                        <Icon name={toIconName(sub.icon)} />
                                                         <span>{sub.label}</span>
+                                                        {#if sub.external}
+                                                            <Icon name="tabler:external-link" class="app-sidebar-external" />
+                                                        {/if}
                                                     {/snippet}
                                                     {@render entry(sub, props, content)}
                                                 {/snippet}

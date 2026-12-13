@@ -62,11 +62,24 @@
 }
 
 .app-sidebar-flyout {
-    @apply min-w-48;
+    @apply min-w-52;
 
     [data-active='true'] {
         @apply bg-accent font-medium text-accent-foreground;
+
+        svg {
+            @apply text-foreground;
+        }
     }
+
+    [role='menuitem'] svg {
+        @apply text-muted-foreground;
+    }
+}
+
+/* the flyout title: the parent module's icon and name */
+.app-sidebar-flyout-label {
+    @apply flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground;
 }
 
 .nav-user-trigger {
