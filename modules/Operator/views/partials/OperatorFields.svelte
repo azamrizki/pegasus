@@ -71,10 +71,10 @@ Without `operator` the username and password are required; with it the username 
 
 <TextElement name="phone" label={t('operator.fields.phone')} placeholder={t('operator.fields.phonePlaceholder')} />
 
-<SwitchElement name="active" label={t('common.active')} />
+<SwitchElement name="active" label={t('common.status')} text={t('common.active')} />
 
 {#if operator}
-    <SwitchElement name="blocked" label={t('operator.fields.blocked')} description={blockedHint} />
+    <SwitchElement name="blocked" label={t('operator.fields.signIn')} text={t('operator.fields.blocked')} description={blockedHint} />
 
     <TextareaElement
         name="blocked_reason"

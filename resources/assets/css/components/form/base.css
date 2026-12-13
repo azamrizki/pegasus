@@ -65,7 +65,7 @@
         @apply flex flex-wrap items-end gap-2;
 
         > .form-field {
-            @apply w-auto min-w-40 gap-1.5;
+            @apply w-auto min-w-40 gap-1;
         }
 
         > .form-field[data-orientation='horizontal'] {
@@ -77,13 +77,28 @@
 .form-field {
     @apply min-w-0;
 
+    /* compact: a stacked label is a little smaller than the control text and sits close to it */
+    &[data-orientation='vertical'] {
+        @apply gap-1;
+
+        > .ui-label,
+        > .ui-field-title {
+            @apply text-[0.8125rem];
+        }
+    }
+
+    > .form-field-label > .ui-label,
+    > .form-field-label > .ui-field-title {
+        @apply text-[0.8125rem];
+    }
+
     /**
      * Vueform `columns` with `label` / `wrapper` below 12: the field is a 12-column grid, the label takes --col-l*
      * (beside the control when below 12, aligned with it through --col-lh*) and the rest (--col-i*) holds the
      * control, --col-w* wide, with the description and error under it.
      */
     &[data-col~='grid'] {
-        @apply grid grid-cols-12 gap-x-3 gap-y-1.5;
+        @apply grid grid-cols-12 gap-x-3 gap-y-1;
 
         > .form-field-label,
         > .form-field-inner {
@@ -95,7 +110,7 @@
         }
 
         > .form-field-inner {
-            @apply grid grid-cols-12 content-start gap-y-1.5;
+            @apply grid grid-cols-12 content-start gap-y-1;
 
             > * {
                 @apply col-span-12;
@@ -194,6 +209,29 @@
     .form-field-info {
         @apply inline-flex text-muted-foreground hover:text-foreground [&_svg]:size-3.5;
     }
+
+    /* the description keeps to one line; a cut-off one (data-clamped) opens its whole text in a tooltip */
+    .form-field-hint {
+        @apply max-w-full min-w-0 truncate;
+
+        &[data-clamped] {
+            @apply cursor-help rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50;
+        }
+    }
+
+    /* the label beside a switch or checkbox that also has a field label above (`text`) */
+    .form-field-toggle {
+        @apply flex min-h-9 items-center gap-2.5;
+
+        label {
+            @apply text-sm leading-snug font-normal select-none;
+        }
+    }
+}
+
+/* the whole description of a cut-off FieldHint */
+.form-field-hint-tip {
+    @apply max-w-80 text-balance;
 }
 
 .form-section {

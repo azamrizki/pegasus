@@ -1487,6 +1487,7 @@ return [
             'permissions' => 'Additional permissions',
             'permissionsHint' => 'Granted directly, on top of the operator group.',
             'blocked' => 'Blocked',
+            'signIn' => 'Sign-in',
             'blockedHint' => 'A blocked operator cannot sign in. Unblocking clears the reason and resets the failed sign-in counter.',
             'blockedReason' => 'Block reason',
             'blockedReasonPlaceholder' => 'Why is this operator blocked?',
@@ -1642,6 +1643,7 @@ return [
             'parentHint' => 'A sub-menu sits under a top-level module and takes its place in the menu; the parent then only opens its sub-menus.',
             'iconHint' => 'A Tabler icon name such as tabler:users. Unknown names show a dot.',
             'external' => 'External link',
+            'link' => 'Link',
             'active' => 'Active',
         ],
         'sort' => [

@@ -97,6 +97,6 @@ and the two switches.
         emptyText={t('module.fields.permissionEmpty')}
         layout="row"
     />
-    <SwitchElement name="external" label={t('module.fields.external')} />
-    <SwitchElement name="active" label={t('module.fields.active')} />
+    <SwitchElement name="external" label={t('module.fields.link')} text={t('module.fields.external')} />
+    <SwitchElement name="active" label={t('common.status')} text={t('module.fields.active')} />
 </AppForm>

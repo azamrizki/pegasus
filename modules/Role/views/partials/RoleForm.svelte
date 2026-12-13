@@ -70,7 +70,7 @@ store on it, so the fields validate live through Precognition.
         <CardContent>
             <AppForm {form} cancelHref={RoleController.index.url()} saveShortcut autocomplete="off">
                 <TextElement name="name" label={t('role.fields.name')} placeholder={t('role.fields.namePlaceholder')} required />
-                <SwitchElement name="requires_2fa" label={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} class="role-form-switch" />
+                <SwitchElement name="requires_2fa" label={t('role.fields.twoFactor')} text={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} />
                 <PermissionMatrixElement name="permissions" label={t('role.fields.permissions')} items={permissions} {modules} />
             </AppForm>
         </CardContent>

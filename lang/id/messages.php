@@ -1487,6 +1487,7 @@ return [
             'permissions' => 'Izin tambahan',
             'permissionsHint' => 'Diberikan langsung, di luar grup operator.',
             'blocked' => 'Diblokir',
+            'signIn' => 'Akses masuk',
             'blockedHint' => 'Operator yang diblokir tidak dapat masuk. Membuka blokir menghapus alasannya dan mengatur ulang hitungan gagal masuk.',
             'blockedReason' => 'Alasan blokir',
             'blockedReasonPlaceholder' => 'Mengapa operator ini diblokir?',
@@ -1642,6 +1643,7 @@ return [
             'parentHint' => 'Submenu berada di bawah modul level atas dan mengikuti posisinya di menu; induknya lalu hanya membuka submenunya.',
             'iconHint' => 'Nama ikon Tabler seperti tabler:users. Nama yang tidak dikenal tampil sebagai titik.',
             'external' => 'Tautan eksternal',
+            'link' => 'Tautan',
             'active' => 'Aktif',
         ],
         'sort' => [

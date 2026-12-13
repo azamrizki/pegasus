@@ -13,8 +13,4 @@
     .role-form-subtitle {
         @apply ml-1 font-normal text-muted-foreground;
     }
-
-    .role-form-switch {
-        @apply items-start self-center;
-    }
 }

@@ -43,5 +43,5 @@ GroupForm — the menu group form shared by Create and Edit: the label and the a
 
 <AppForm {form} cancelHref={ModuleGroupController.index.url()}>
     <TextElement name="label" label={t('moduleGroup.fields.label')} placeholder={t('moduleGroup.fields.labelPlaceholder')} required />
-    <SwitchElement name="active" label={t('moduleGroup.fields.active')} />
+    <SwitchElement name="active" label={t('common.status')} text={t('moduleGroup.fields.active')} />
 </AppForm>

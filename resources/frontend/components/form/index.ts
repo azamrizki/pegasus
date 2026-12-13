@@ -29,6 +29,7 @@ export { findFormContext, getFormContext, getNamePrefix } from '@/frontend/lib/f
 export { useField } from '@/frontend/lib/form/core/useField.svelte';
 
 export { default as AppForm } from './AppForm.svelte';
+export { default as FieldHint } from './FieldHint.svelte';
 export { default as FieldScope } from './FieldScope.svelte';
 export { default as FormField } from './FormField.svelte';
 export { default as FormSchema } from './schema/FormSchema.svelte';

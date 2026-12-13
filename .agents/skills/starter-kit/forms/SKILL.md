@@ -36,7 +36,7 @@ validation messages and attribute names in `i18n`.
 <AppForm {form} cancelHref={BrandController.index.url()} saveShortcut confirmLeave>
     <TextElement name="name" label={t('brand.fields.name')} required />
     <SelectElement name="type" label={t('brand.fields.type')} options={types} />
-    <SwitchElement name="active" label={t('brand.fields.active')} />
+    <SwitchElement name="active" label={t('common.status')} text={t('brand.fields.active')} />
 </AppForm>
 ```
 
@@ -97,7 +97,7 @@ All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `descri
 | `CardCheckboxElement` (cards, `itemColumns`, `min`/`max`) | `string[]` in check order |
 | `MatrixElement` (`rows` × `cols`, `type` radio/checkbox) | `Record<row, col \| null>` / `Record<row, col[]>` |
 | `PermissionMatrixElement` (`items`, `modules`) | `string[]` of permission names |
-| `CheckboxElement`, `SwitchElement` | `boolean` |
+| `CheckboxElement`, `SwitchElement` (`label` above + `text` beside, like Vueform; in forms always give both, so the field lines up with its neighbours) | `boolean` |
 | `SliderElement` (single or range) | `number` / `[number, number]` |
 | `DateElement`, `DateRangeElement` (`endName`), `TimeElement`, `DateTimeElement` | `Y-m-d`, `H:i`, `Y-m-d H:i:s` strings |
 | `DatesElement` (several separate days, `min`/`max`, `maxDates`) | sorted `Y-m-d` `string[]` |

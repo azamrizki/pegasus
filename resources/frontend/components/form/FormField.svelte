@@ -1,8 +1,9 @@
 <!--
 @component
-FormField — the frame of every form element: label (with `*` and an info tooltip), the control, a description and the
-error of the field, its `columns` and the `showIf` condition. Elements render their control as `children`; pass
-`labelFor` when the label targets a single control, leave it out for groups (it becomes a legend-like title).
+FormField — the frame of every form element: label (with `*` and an info tooltip), the control, a description (one
+line, the rest in a tooltip: FieldHint) and the error of the field, its `columns` and the `showIf` condition. Elements
+render their control as `children`; pass `labelFor` when the label targets a single control, leave it out for groups
+(it becomes a legend-like title).
 
 `columns` is Vueform's option (lib/form/core/columns.ts): the container size in the form grid, and with `label` / `wrapper`
 below 12 the label beside the control and the control narrower. Without `columns` here or on AppForm, `auto` puts the
@@ -23,7 +24,8 @@ field on the system columns (compact elements) and a plain FormField takes the w
     import { columnsLayout } from '@/frontend/lib/form/core/columns';
     import { getFormContext } from '@/frontend/lib/form/core/context.svelte';
 
-    import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/frontend/components/form/controls/field';
+    import FieldHint from './FieldHint.svelte';
+    import { Field, FieldContent, FieldError, FieldLabel, FieldTitle } from '@/frontend/components/form/controls/field';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
@@ -107,20 +109,20 @@ field on the system columns (compact elements) and a plain FormField takes the w
             {@render children()}
             <FieldContent>
                 {@render title()}
-                {#if description}<FieldDescription>{description}</FieldDescription>{/if}
+                {#if description}<FieldHint text={description} />{/if}
                 <FieldError errors={[{ message: error }]} />
             </FieldContent>
         {:else if split}
             {#if label}<div class="form-field-label">{@render title()}</div>{/if}
             <div class="form-field-inner">
                 <div class="form-field-control">{@render children()}</div>
-                {#if description}<FieldDescription>{description}</FieldDescription>{/if}
+                {#if description}<FieldHint text={description} />{/if}
                 <FieldError errors={[{ message: error }]} />
             </div>
         {:else}
             {@render title()}
             {@render children()}
-            {#if description}<FieldDescription>{description}</FieldDescription>{/if}
+            {#if description}<FieldHint text={description} />{/if}
             <FieldError errors={[{ message: error }]} />
         {/if}
     </Field>
