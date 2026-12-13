@@ -138,7 +138,7 @@
 >
     {#if checked === true || checked === 'indeterminate'}
         <span data-state={dataState} data-disabled={disabled ? '' : undefined} data-slot="checkbox-indicator" class="ui-checkbox-indicator" style:pointer-events="none">
-            <Icon name="check" class="size-3.5" />
+            <Icon name={checked === 'indeterminate' ? 'minus' : 'check'} class="size-3.5" />
         </span>
     {/if}
 </button>
