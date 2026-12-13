@@ -4,6 +4,75 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## 0.2.0 - 2026-12-13
+
+### Breaking Changes
+
+- **frontend:** keep only Svelte components in components/ (86342f7)
+- **showcase:** move every demo into the Showcase module (24a1164)
+- **frontend:** add chart wrappers and the page building blocks (0547ef0)
+- **table:** build DataTable filters and toolbar from form elements (20e3441)
+- **frontend:** add FieldScope, ButtonElement and new form elements (fe13164)
+- **frontend:** add Vueform columns and new elements to the form kit (9b9fb84)
+
+### Features
+
+- **ui:** show module icons in the collapsed sidebar flyout (382c070)
+- **table:** two-column cards on phones with a desktop view switch (7de927f)
+- **ui:** style toasts like helios (ba0d54b)
+- **table:** select rows by default and fold settings into submenus (7c06f69)
+- **ui:** add StatusBadge for record states (87a297c)
+- **form:** label toggles above, compact labels and one-line hints (2905ae2)
+- **table:** explain why a row cannot be selected (5a25425)
+- **table:** move rows per page into the settings menu (0b77a3d)
+- **table:** redesign DataTable as one card with sticky toolbar and filters (c9e391c)
+- **settings:** move the content width switch to preferences (1e095e2)
+- **frontend:** show keyboard shortcuts in the user's platform keys (597096c)
+- show a page header with icon, title and subtitle (3d084fd)
+- keep the Inertia SSR server running under supervisor (47c148a)
+- **showcase:** move every demo into the Showcase module (24a1164)
+- **frontend:** configure the sidebar and auth layout in config/ui.php (13e1f23)
+- **auth:** add self sign-up and a configurable auth layout (6e44c7e)
+- **frontend:** add chart wrappers and the page building blocks (0547ef0)
+- **table:** build DataTable filters and toolbar from form elements (20e3441)
+- **frontend:** add FieldScope, ButtonElement and new form elements (fe13164)
+- **frontend:** add Vueform columns and new elements to the form kit (9b9fb84)
+- **modules:** move every form to the form kit with live validation (075fcc4)
+- add a form kit with direct S3 uploads and rich text (6f847ba)
+
+### Bug Fixes
+
+- **ui:** let clicks through hidden sidebar group labels (3004fff)
+- **table:** add the missing styles of the row lock (673cfe4)
+- **ui:** show a minus in an indeterminate checkbox (75fc4e1)
+- **table:** stop rows and loading cues flashing on fast loads (39c1df4)
+- **frontend:** stop card element docblocks leaking as text (8df62f4)
+- **modules:** skip module Blade folders that do not exist (7a1b036)
+
+### Performance
+
+- **i18n:** send scoped translation groups only on their routes (4c4165d)
+
+### Refactors
+
+- **frontend:** keep only Svelte components in components/ (86342f7)
+- **modules:** build every page input from form kit elements (f52bab8)
+- **frontend:** tidy component, composable and css folders (cb1f05c)
+- **modules:** build every form from form kit elements only (65ef9a6)
+
+### Documentation
+
+- add a README for the starter kit (c84e4d5)
+- **skills:** describe the lib, types and wayfinder folders (1975f03)
+- **skills:** document FieldScope, Showcase and the page blocks (3fcf4c0)
+- **skills:** document form columns and the elements-only rule (642771c)
+- **skills:** add the forms skill and point page forms at the kit (30a8916)
+
+### Build
+
+- **deps:** bump actions/setup-node (0a12cd4)
+
 ## 0.1.0 - 2026-12-10
 
 ### Features
