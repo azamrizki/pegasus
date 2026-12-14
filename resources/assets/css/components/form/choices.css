@@ -151,8 +151,17 @@
         @apply text-xs text-muted-foreground tabular-nums;
     }
 
+    /** a scroll box; only the rows in view are drawn, in a window moved down the full height of the rows */
     .form-icon-grid {
-        @apply relative grid max-h-72 grid-cols-8 gap-0.5 overflow-y-auto px-2.5 pb-2;
+        @apply max-h-72 overflow-y-auto px-2.5 pb-2;
+    }
+
+    .form-icon-rows {
+        @apply relative;
+    }
+
+    .form-icon-window {
+        @apply absolute inset-x-0 top-0 grid grid-cols-8 gap-0.5;
     }
 
     .form-icon-cell {
@@ -169,6 +178,10 @@
 
     .form-icon-empty {
         @apply flex flex-col items-center gap-1 px-4 pt-6 pb-7 text-center text-[0.8125rem] text-muted-foreground [&_svg]:mb-1 [&_svg]:size-6;
+    }
+
+    .form-icon-status {
+        @apply border-t px-3 py-1.5 text-center text-xs text-muted-foreground;
     }
 
     .form-icon-footer {

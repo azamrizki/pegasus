@@ -996,6 +996,8 @@ return [
             'emptyHint' => 'Try another word, such as user, file or chart.',
             'pickHint' => 'Click to pick',
             'chosen' => 'Chosen',
+            'loading' => 'Loading all icons…',
+            'loadFailed' => "Couldn't load all icons; showing the registered ones.",
         ],
         'date' => [
             'open' => 'Open calendar',

@@ -996,6 +996,8 @@ return [
             'emptyHint' => 'Coba kata lain, misalnya user, file atau chart.',
             'pickHint' => 'Klik untuk memilih',
             'chosen' => 'Terpilih',
+            'loading' => 'Memuat semua ikon…',
+            'loadFailed' => 'Gagal memuat semua ikon; menampilkan ikon terdaftar.',
         ],
         'date' => [
             'open' => 'Buka kalender',

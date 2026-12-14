@@ -1,8 +1,9 @@
 <!--
 @component
-IconElement — an icon name (`tabler:users`) typed in the field, or picked from a searchable grid of the registered icons
-(components/ui/icon) that the button at its end opens, like an emoji picker: the search box takes the focus, the
-arrow keys move through the grid, Enter or a click picks and closes. The preview in front of the input shows the
+IconElement — an icon name (`tabler:users`) typed in the field, or picked from a searchable grid that the button at its
+end opens, like an emoji picker: every Tabler icon (fetched once on first open, lib/ui/icon/tabler.svelte.ts) plus the
+registered ones (components/ui/icon). The search box takes the focus, the arrow keys move through the grid, Enter or a
+click picks and closes; only the rows in view are drawn. The preview in front of the input shows the
 typed icon; an unknown or empty name previews `fallback`, and `tone` colours it (a notification type, a status). The
 value is the typed or picked name (a string).
 
@@ -27,6 +28,7 @@ value is the typed or picked name (a string).
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { icons } from '@/frontend/lib/ui/icon/icons';
+    import { tablerSet } from '@/frontend/lib/ui/icon/tabler.svelte';
     import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/frontend/components/ui/popover';
     import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/form/controls/input-group';
     import FormField from '../FormField.svelte';
@@ -40,7 +42,7 @@ value is the typed or picked name (a string).
         fallback?: IconName;
         /** colour of the preview */
         tone?: 'muted' | 'primary' | 'destructive';
-        /** offer the registered icons whose name starts with this prefix in the picker; `false` leaves only the field */
+        /** offer the icons whose name starts with this prefix in the picker (all of Tabler by default); `false` leaves only the field */
         suggestions?: string | false;
     }
 
@@ -81,9 +83,11 @@ value is the typed or picked name (a string).
      * define variable
      *
      * `active` is the grid cell the arrow keys are on (-1: none), `hovered` the one under the pointer; `fromInput`
-     * keeps the focus in the field when a click on it opened the picker.
+     * keeps the focus in the field when a click on it opened the picker. The grid draws only the rows between
+     * `scrollTop` and the bottom of its `viewHeight` (plus `OVERSCAN` rows each side), `rowHeight` apart.
      */
     const COLUMNS = 8;
+    const OVERSCAN = 3;
     let open = $state(false);
     let query = $state('');
     let active = $state(-1);
@@ -91,23 +95,53 @@ value is the typed or picked name (a string).
     let anchor = $state<HTMLDivElement | null>(null);
     let search = $state<HTMLInputElement | null>(null);
     let grid = $state<HTMLDivElement | null>(null);
+    let scrollTop = $state(0);
+    let viewHeight = $state(288);
+    let rowHeight = $state(40);
     let fromInput = false;
     const text = $derived(field.value ?? '');
     const preview = $derived(toIconName(text.trim(), fallback));
-    const chosen = $derived(text.trim() in icons ? (text.trim() as IconName) : null);
-    const offered = $derived(suggestions === false ? [] : (Object.keys(icons).filter((icon) => icon.startsWith(suggestions)) as IconName[]));
+    const offered = $derived(suggestions === false ? [] : collect(suggestions, tablerSet.icons));
+    const known = $derived(new Set<string>(offered));
+    const chosen = $derived(known.has(text.trim()) ? (text.trim() as IconName) : null);
     const matches = $derived(filter(offered, query));
     const shown = $derived(hovered ?? matches[active] ?? chosen);
+    const wantsTabler = $derived(suggestions !== false && 'tabler:'.startsWith(suggestions.slice(0, 7)));
+    const loading = $derived(wantsTabler && !tablerSet.icons);
+    const rows = $derived(Math.ceil(matches.length / COLUMNS));
+    const first = $derived(Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN));
+    const last = $derived(Math.min(rows, Math.ceil((scrollTop + viewHeight) / rowHeight) + OVERSCAN));
+    const visible = $derived(matches.slice(first * COLUMNS, last * COLUMNS));
 
     /**
-     * the icons whose name holds every word of the query, those starting with it first
+     * the registered icons and, once loaded, every Tabler icon whose name starts with the prefix, sorted
+     */
+    function collect(prefix: string, tabler: Record<string, string> | null): IconName[] {
+        const names = new Set<string>(Object.keys(icons));
+        for (const icon of Object.keys(tabler ?? {})) names.add(`tabler:${icon}`);
+        return ([...names].filter((icon) => icon.startsWith(prefix)) as IconName[]).sort();
+    }
+
+    /**
+     * the icons whose name holds every word of the query: first those starting with the whole query, then those where
+     * every word starts a part of the name (`brand git` → brand-github), then the rest
      */
     function filter(list: IconName[], input: string): IconName[] {
         const words = input.trim().toLowerCase().replace(/^tabler:/, '').split(/[\s-]+/).filter(Boolean);
         if (!words.length) return list;
+        const whole = words.join('-');
         const bare = (icon: string) => icon.slice(icon.indexOf(':') + 1);
-        const found = list.filter((icon) => words.every((word) => bare(icon).includes(word)));
-        return found.sort((first, second) => Number(!bare(first).startsWith(words[0])) - Number(!bare(second).startsWith(words[0])));
+        const rank = (name: string) => {
+            if (name.startsWith(whole)) return 0;
+            const parts = name.split('-');
+            return words.every((word) => parts.some((part) => part.startsWith(word))) ? 1 : 2;
+        };
+        return list
+            .map((icon) => ({ icon, name: bare(icon) }))
+            .filter(({ name }) => words.every((word) => name.includes(word)))
+            .map(({ icon, name }) => ({ icon, rank: rank(name) }))
+            .sort((first, second) => first.rank - second.rank)
+            .map(({ icon }) => icon);
     }
 
     /**
@@ -141,7 +175,22 @@ value is the typed or picked name (a string).
         query = '';
         hovered = null;
         active = -1;
-        void tick().then(() => reveal('[aria-pressed="true"]', true));
+        scrollTop = 0;
+        if (loading) void tablerSet.load().then(() => tick().then(() => !query && active < 0 && reveal(chosen ? matches.indexOf(chosen) : -1, true)));
+        void tick().then(() => {
+            measure();
+            reveal(chosen ? matches.indexOf(chosen) : -1, true);
+        });
+    }
+
+    /**
+     * the grid's height and the distance between two rows of cells, as drawn
+     */
+    function measure() {
+        const cell = grid?.querySelector<HTMLElement>('.form-icon-cell');
+        if (!grid || !cell) return;
+        viewHeight = grid.clientHeight;
+        rowHeight = cell.offsetHeight + (parseFloat(getComputedStyle(cell.parentElement ?? cell).rowGap) || 0);
     }
 
     /**
@@ -178,6 +227,7 @@ value is the typed or picked name (a string).
         query = event.currentTarget.value;
         hovered = null;
         active = query.trim() ? 0 : -1;
+        scrollTop = 0;
         if (grid) grid.scrollTop = 0;
     }
 
@@ -197,19 +247,20 @@ value is the typed or picked name (a string).
         hovered = null;
         const from = active < 0 && chosen ? matches.indexOf(chosen) : active;
         active = from < 0 ? 0 : Math.min(Math.max(from + steps[event.key], 0), matches.length - 1);
-        void tick().then(() => reveal('[data-active]'));
+        reveal(active);
     }
 
     /**
-     * scroll the grid (only the grid, never the page) so a cell shows, in the middle or just inside the edge
+     * scroll the grid (only the grid, never the page) so the cell at an index shows, in the middle or just inside the edge
      */
-    function reveal(selector: string, center = false) {
-        const cell = grid?.querySelector<HTMLElement>(selector);
-        if (!grid || !cell) return;
-        const top = cell.offsetTop;
-        if (center) grid.scrollTop = top - (grid.clientHeight - cell.offsetHeight) / 2;
+    function reveal(index: number, center = false) {
+        if (!grid || index < 0) return;
+        const top = Math.floor(index / COLUMNS) * rowHeight;
+        const height = rowHeight;
+        if (center) grid.scrollTop = top - (grid.clientHeight - height) / 2;
         else if (top < grid.scrollTop) grid.scrollTop = top;
-        else if (top + cell.offsetHeight > grid.scrollTop + grid.clientHeight) grid.scrollTop = top + cell.offsetHeight - grid.clientHeight;
+        else if (top + height > grid.scrollTop + grid.clientHeight) grid.scrollTop = top + height - grid.clientHeight;
+        scrollTop = grid.scrollTop;
     }
 
     /**
@@ -281,22 +332,27 @@ value is the typed or picked name (a string).
                 <InputGroupAddon align="inline-end" class="form-icon-count">{t('form.icon.count', { count: matches.length })}</InputGroupAddon>
             </InputGroup>
             {#if matches.length}
-                <div bind:this={grid} class="form-icon-grid" role="group" aria-label={t('form.icon.pick')} onmouseleave={() => (hovered = null)}>
-                    {#each matches as icon, index (icon)}
-                        <button
-                            type="button"
-                            tabindex="-1"
-                            class="form-icon-cell"
-                            title={icon}
-                            aria-label={icon}
-                            aria-pressed={icon === chosen}
-                            data-active={index === active ? '' : undefined}
-                            onmouseenter={() => (hovered = icon)}
-                            onclick={() => pick(icon)}
-                        >
-                            <Icon name={icon} />
-                        </button>
-                    {/each}
+                <div bind:this={grid} class="form-icon-grid" role="group" aria-label={t('form.icon.pick')} onscroll={() => (scrollTop = grid?.scrollTop ?? 0)} onmouseleave={() => (hovered = null)}>
+                    <div class="form-icon-rows" style:height="{rows * rowHeight}px">
+                        <div class="form-icon-window" style:transform="translateY({first * rowHeight}px)">
+                            {#each visible as icon, offset (icon)}
+                                {@const index = first * COLUMNS + offset}
+                                <button
+                                    type="button"
+                                    tabindex="-1"
+                                    class="form-icon-cell"
+                                    title={icon}
+                                    aria-label={icon}
+                                    aria-pressed={icon === chosen}
+                                    data-active={index === active ? '' : undefined}
+                                    onmouseenter={() => (hovered = icon)}
+                                    onclick={() => pick(icon)}
+                                >
+                                    <Icon name={icon} />
+                                </button>
+                            {/each}
+                        </div>
+                    </div>
                 </div>
             {:else}
                 <div class="form-icon-empty">
@@ -304,6 +360,9 @@ value is the typed or picked name (a string).
                     <p>{t('form.icon.empty', { query: query.trim() })}</p>
                     <p>{t('form.icon.emptyHint')}</p>
                 </div>
+            {/if}
+            {#if loading}
+                <p class="form-icon-status">{t(tablerSet.failed ? 'form.icon.loadFailed' : 'form.icon.loading')}</p>
             {/if}
             {#if shown || (text && !required)}
                 <div class="form-icon-footer">

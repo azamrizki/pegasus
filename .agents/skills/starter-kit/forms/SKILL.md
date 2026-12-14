@@ -92,7 +92,7 @@ All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `descri
 | `ColorElement` (hex field + picker popover, `swatches`) | `#rrggbb` \| `null` |
 | `SelectElement`, `ComboboxElement` (searchable), `RadioGroupElement` (`itemColumns`), `ToggleGroupElement` | `string` (ids as strings) |
 | `CardRadioElement` (options as cards with `icon`/`badge`, `itemColumns`) | `string`, `''` while none |
-| `IconElement` (typed name with a preview, or picked from a searchable grid of the registered icons like an emoji picker; `suggestions` prefix, `fallback`, `tone`) | `string` (`tabler:users`) |
+| `IconElement` (typed name with a preview, or picked from a searchable grid of every Tabler icon (fetched on first open) like an emoji picker; `suggestions` prefix, `fallback`, `tone`) | `string` (`tabler:users`) |
 | `MultiSelectElement`, `CheckboxGroupElement` (layout column/row/cards, `itemColumns`, `searchable`, option `group` headings), `TagsElement` (`separators`, `max`, `lowercase`, `suggestions`) | `string[]` |
 | `CardCheckboxElement` (cards, `itemColumns`, `min`/`max`) | `string[]` in check order |
 | `MatrixElement` (`rows` × `cols`, `type` radio/checkbox) | `Record<row, col \| null>` / `Record<row, col[]>` |
