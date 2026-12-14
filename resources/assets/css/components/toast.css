@@ -1,11 +1,12 @@
 /**
  * The app's toasts (layouts/AppLayout's Toaster), styled like helios: the Toaster is `unstyled`, so sonner's stylesheet
- * (components/ui/sonner.css) only places and animates them and every visual comes from these classes. A frosted card,
- * top centre, with muted type colours on the icon only. The blur uses Tailwind's backdrop utilities, never a
+ * (components/ui/sonner.css) only places and animates them and every visual comes from these classes. A frosted glass
+ * card like the header (layouts/header.css: the same border, background and blur), top centre, with muted type colours
+ * on the icon only. The blur uses Tailwind's backdrop utilities, never a
  * hand-written `backdrop-filter` (Lightning CSS collapses that pair to the webkit prefix only).
  */
 .sonner-toast {
-    @apply flex w-89 items-center gap-3 rounded-xl border border-white/40 bg-white/55 px-4 py-3 shadow-lg backdrop-blur-2xl backdrop-saturate-200 dark:border-white/10 dark:bg-zinc-900/45 dark:shadow-xl;
+    @apply flex w-89 items-center gap-3 rounded-xl border bg-background/95 px-4 py-3 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:shadow-xl;
 
     [data-content] {
         @apply flex flex-1 flex-col gap-0.5;
@@ -37,11 +38,11 @@
 }
 
 .sonner-title {
-    @apply text-sm font-semibold text-zinc-900 dark:text-zinc-50;
+    @apply text-sm font-semibold text-foreground;
 }
 
 .sonner-description {
-    @apply text-sm text-zinc-500 dark:text-zinc-400;
+    @apply text-sm text-muted-foreground;
 }
 
 .sonner-action {
