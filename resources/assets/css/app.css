@@ -98,6 +98,7 @@
 @import './layouts/error.css';
 @import './layouts/dashboard.css';
 @import './layouts/login.css';
+@import './layouts/lock-screen.css';
 @import './layouts/crud.css';
 @import './layouts/settings.css';
 @import './layouts/changelog.css';

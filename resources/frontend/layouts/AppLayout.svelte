@@ -9,12 +9,14 @@
     import { onMount } from 'svelte';
     import { useToast } from '@/frontend/composables/useToast';
     import { ConfirmState, setConfirmContext } from '@/frontend/stores/confirm.svelte';
+    import { screenLock } from '@/frontend/stores/lock.svelte';
 
     import { SidebarInset, SidebarProvider } from '@/frontend/components/ui/sidebar';
     import { Toaster } from '@/frontend/components/ui/sonner';
     import ConfirmDialog from '@/frontend/layouts/parts/ConfirmDialog.svelte';
     import Footer from '@/frontend/layouts/parts/Footer.svelte';
     import IdleLock from '@/frontend/layouts/parts/IdleLock.svelte';
+    import LockScreen from '@/frontend/layouts/parts/LockScreen.svelte';
     import PageHeader from '@/frontend/layouts/parts/PageHeader.svelte';
     import Sidebar from '@/frontend/layouts/parts/Sidebar.svelte';
     import Topbar from '@/frontend/layouts/parts/Topbar.svelte';
@@ -108,6 +110,9 @@
 
 <ConfirmDialog state={confirm} />
 <IdleLock />
+{#if screenLock.locked}
+    <LockScreen />
+{/if}
 <Toaster
     position="top-center"
     expand={false}

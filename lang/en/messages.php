@@ -909,6 +909,8 @@ return [
             'unlocking' => 'Unlocking…',
             'signOut' => 'Sign in as someone else',
             'locked' => 'The screen is locked. Enter your PIN to continue.',
+            'typeHint' => 'Type the 6 digits; it opens by itself.',
+            'notYou' => 'Not you?',
             'noPin' => 'Set a PIN in Settings to lock the screen.',
             'signedOut' => 'Too many wrong PINs. You were signed out.',
         ],

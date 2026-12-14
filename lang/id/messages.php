@@ -909,6 +909,8 @@ return [
             'unlocking' => 'Membuka kunci…',
             'signOut' => 'Masuk sebagai pengguna lain',
             'locked' => 'Layar terkunci. Masukkan PIN Anda untuk melanjutkan.',
+            'typeHint' => 'Ketik 6 digit; terbuka otomatis.',
+            'notYou' => 'Bukan Anda?',
             'noPin' => 'Atur PIN di Pengaturan untuk mengunci layar.',
             'signedOut' => 'Terlalu banyak PIN salah. Anda telah dikeluarkan.',
         ],
