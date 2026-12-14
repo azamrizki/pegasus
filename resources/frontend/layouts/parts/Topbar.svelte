@@ -12,6 +12,7 @@
     import { Separator } from '@/frontend/components/ui/separator';
     import { SidebarTrigger } from '@/frontend/components/ui/sidebar';
     import LocaleSwitcher from '@/frontend/layouts/parts/LocaleSwitcher.svelte';
+    import NavUser from '@/frontend/layouts/parts/NavUser.svelte';
     import NotificationBell from '@/frontend/layouts/parts/NotificationBell.svelte';
     import ThemeToggle from '@/frontend/layouts/parts/ThemeToggle.svelte';
 
@@ -80,6 +81,8 @@
         <ThemeToggle />
         {#if page.props.auth.user}
             <NotificationBell />
+            <Separator orientation="vertical" class="header-actions-divider" />
+            <NavUser variant="header" />
         {/if}
     </div>
 </header>

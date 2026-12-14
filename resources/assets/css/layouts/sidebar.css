@@ -35,7 +35,8 @@
 }
 
 /**
- * App sidebar content — brand, menu details and the operator menu (layouts/parts/Sidebar.svelte, NavUser.svelte).
+ * App sidebar content — brand, menu details, the clock and the operator menu (layouts/parts/Sidebar.svelte,
+ * SidebarClock.svelte, NavUser.svelte; NavUser's header variant is the avatar button in the top bar).
  */
 .app-sidebar-logo {
     @apply flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground;
@@ -82,6 +83,11 @@
     @apply flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground;
 }
 
+/** the ticking date and time above the operator menu, a full-width row between two rules; hidden while folded to icons */
+.sidebar-clock {
+    @apply -mx-2 flex items-center gap-2 border-y border-sidebar-border px-4 py-2 font-mono text-xs tracking-tight text-sidebar-foreground tabular-nums group-data-[collapsible=icon]:hidden [&_svg]:size-3.5 [&_svg]:shrink-0;
+}
+
 .nav-user-trigger {
     @apply data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground;
 }
@@ -102,8 +108,21 @@
     }
 }
 
+/** the header's avatar button: a light ring instead of a filled tile, round like the other actions' hover */
+.nav-user-button {
+    @apply rounded-full;
+}
+
+.nav-user-button-avatar {
+    @apply size-7 rounded-full ring-1 ring-primary/20;
+}
+
+.nav-user-button-initials {
+    @apply rounded-full bg-primary/10 text-[11px] font-semibold text-primary;
+}
+
 .nav-user-menu {
-    @apply w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg;
+    @apply w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg data-[variant=header]:w-auto;
 }
 
 .nav-user-header {

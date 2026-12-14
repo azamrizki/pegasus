@@ -41,7 +41,7 @@
 <DropdownMenu>
     <DropdownMenuTrigger>
         {#snippet child({ props })}
-            <Button {...props} variant="ghost" size="sm" aria-label={t('language.title')}>
+            <Button {...props} variant="ghost" size="sm" class="locale-switcher" aria-label={t('language.title')}>
                 <Icon name="tabler:language" />
                 <span class="locale-switcher-code">{i18n.locale}</span>
             </Button>
