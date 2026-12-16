@@ -283,9 +283,32 @@
         }
     }
 
-    /** The OTP and PIN boxes sit in the middle of their field. */
-    .login-otp .ui-input-otp-container {
-        @apply mx-auto justify-center;
+    /**
+     * The OTP and PIN boxes fill the form like the button below them: separate rounded boxes, square while there is
+     * room. The heading already names the field, so its label is only for screen readers.
+     */
+    .login-otp {
+        @apply [&_label]:sr-only;
+
+        .ui-input-otp-container {
+            @apply w-full gap-2 sm:gap-3;
+        }
+
+        .ui-input-otp-group {
+            @apply min-w-0 flex-1 gap-2 sm:gap-2.5;
+        }
+
+        .ui-input-otp-slot {
+            @apply aspect-square h-auto max-h-16 w-auto min-w-0 flex-1 rounded-xl border bg-background text-xl font-semibold first:rounded-xl last:rounded-xl has-[.pin-input-dot]:border-foreground/25 dark:bg-input/30;
+        }
+
+        .pin-input-dot {
+            @apply size-2.5;
+        }
+
+        [data-slot='input-otp-separator'] {
+            @apply shrink-0 text-muted-foreground;
+        }
     }
 
     .login-switch {
