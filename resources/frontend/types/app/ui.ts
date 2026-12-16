@@ -12,13 +12,13 @@ export type UiSidebar = {
 };
 
 /** the layout of the auth screens (AuthLayout) */
-export type AuthLayoutVariant = 'image' | 'split' | 'card' | 'muted' | 'simple';
+export type AuthLayoutVariant = 'image' | 'split' | 'card' | 'muted' | 'simple' | 'showcase';
 
 export type UiConfig = {
     sidebar: UiSidebar;
     auth: {
         layout: AuthLayoutVariant;
-        /** where the picture sits for the `image` and `split` layouts */
+        /** where the picture sits for the `image`, `split` and `showcase` layouts */
         image_side: 'left' | 'right';
     };
 };

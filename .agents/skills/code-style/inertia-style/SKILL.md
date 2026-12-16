@@ -65,8 +65,8 @@ Persistent layouts go in `<script module>` under `define layout`:
 - `AppLayout` mounts the sidebar (menu from `/api/modules.json`), Topbar, Footer, the Toaster, the confirm
   dialog, and turns flash messages into toasts. Pages never render these themselves.
 - Guest pages have no persistent layout; the Auth pages (login, register, two-factor, passcode, lock) wrap their
-  content in `<AuthLayout title subtitle>` (`@/frontend/layouts/AuthLayout.svelte`). Its look (`image`, `split`,
-  `card`, `muted`, `simple`; picture side) comes from `config/ui.php` `auth.layout` / `auth.image_side` through the
+  content in `<AuthLayout title subtitle>` (`@/frontend/layouts/AuthLayout.svelte`). Its look (`showcase`, `image`,
+  `split`, `card`, `muted`, `simple`; picture side) comes from `config/ui.php` `auth.layout` / `auth.image_side` through the
   shared `ui` prop, or the `variant` / `imageSide` props for one screen. The login page gets `canRegister` (self
   sign-up open: `config/auth.php` `registration.enabled`, env `AUTH_REGISTRATION`; new accounts get
   `registration.role`, env `AUTH_REGISTRATION_ROLE`) and links to `/auth/register` only then.

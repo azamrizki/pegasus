@@ -76,7 +76,7 @@ Besides the usual Laravel settings, `.env.example` is grouped by section. The pr
 | Setting | Where | What it does |
 | --- | --- | --- |
 | Sidebar look | `config/ui.php` `sidebar.variant` / `collapsible` / `side` | `sidebar`, `floating` or `inset`; `icon`, `offcanvas` or `none`; `left` or `right` |
-| Auth screens | `config/ui.php` `auth.layout` / `image_side` | `image`, `split`, `card`, `muted` or `simple` |
+| Auth screens | `config/ui.php` `auth.layout` / `image_side` | `showcase`, `image`, `split`, `card`, `muted` or `simple` |
 | Self sign-up | `AUTH_REGISTRATION`, `AUTH_REGISTRATION_ROLE` | off by default; new operators get the given role (default `operator`) |
 | Files | `BUCKET_*`, `UPLOAD_MAX_KB` | the `bucket` S3 disk; browsers upload straight to it, so the bucket needs CORS allowing `PUT` from `APP_URL` and exposing the `ETag` header |
 | WebSockets | `REVERB_*`, `VITE_REVERB_*` | Reverb server and the browser connection; `scripts/reverb-id` generates the credentials |

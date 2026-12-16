@@ -35,15 +35,17 @@ return [
     | layout:     "image" (a card with the picture beside the form, login-04),
     |             "split" (form and picture each fill half the page, login-02),
     |             "card" (a centred card, login-01), "muted" (a centred card
-    |             on a muted page under the brand, login-03) or "simple" (the
-    |             bare form, login-05).
-    | image_side: "left" or "right", where the picture sits for "image" and
-    |             "split".
+    |             on a muted page under the brand, login-03), "simple" (the
+    |             bare form, login-05) or "showcase" (the form beside a
+    |             picture carrying glass panes: the tagline, a dashboard
+    |             preview and the main features).
+    | image_side: "left" or "right", where the picture sits for "image",
+    |             "split" and "showcase".
     |
     */
 
     'auth' => [
-        'layout' => 'image',
+        'layout' => 'showcase',
         'image_side' => 'left',
     ],
 
