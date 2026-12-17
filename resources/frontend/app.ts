@@ -1,6 +1,7 @@
 import type { ResolvedComponent } from '@inertiajs/svelte';
 
 import { createInertiaApp, router } from '@inertiajs/svelte';
+import { pageTransition } from '@/frontend/utils/motion';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -26,6 +27,9 @@ void createInertiaApp({
     },
     progress: {
         color: '#4B5563',
+    },
+    defaults: {
+        visitOptions: pageTransition,
     },
 });
 

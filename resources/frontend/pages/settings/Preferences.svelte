@@ -13,10 +13,12 @@
      * define import
      */
     import type { IconName } from '@/frontend/components/ui/icon';
+    import type { MotionPreference } from '@/frontend/utils/motion';
 
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
+    import { motionPreference, setMotionPreference } from '@/frontend/utils/motion';
 
     import SettingsController from '@/frontend/wayfinder/actions/App/Http/Controllers/SettingsController';
     import { PageTitle } from '@/frontend/components/page';
@@ -47,10 +49,11 @@
     /**
      * define variable
      *
-     * The inline script in app.blade.php applies the saved theme (localStorage `theme`, absent = system) and content
-     * width (localStorage `layout`, absent = full) before first paint, so both are only read back once mounted.
+     * The inline script in app.blade.php applies the saved theme (localStorage `theme`, absent = system), content
+     * width (localStorage `layout`, absent = full) and animations (localStorage `motion`, absent = the system's
+     * reduced-motion setting) before first paint, so they are only read back once mounted.
      */
-    let preferences = $state({ theme: 'system' as Theme, locale: i18n.locale, layout: 'full' as ContentWidth });
+    let preferences = $state({ theme: 'system' as Theme, locale: i18n.locale, layout: 'full' as ContentWidth, motion: 'full' as MotionPreference });
     const themeIcons: Record<Theme, IconName> = {
         light: 'tabler:sun',
         dark: 'tabler:moon',
@@ -61,12 +64,17 @@
         { value: 'full', label: t('contentWidth.full'), icon: 'maximize-2' },
         { value: 'contained', label: t('contentWidth.contained'), icon: 'minimize-2' },
     ]);
+    const motionOptions = $derived([
+        { value: 'full', label: t('motion.full'), description: t('motion.fullHint'), icon: 'tabler:sparkles' },
+        { value: 'reduced', label: t('motion.reduced'), description: t('motion.reducedHint'), icon: 'tabler:player-pause' },
+    ]);
     const localeOptions = $derived(i18n.locales.map((code) => ({ value: code, label: t(`language.${code}`), badge: code.toUpperCase() })));
 
     onMount(() => {
         const saved = localStorage.getItem('theme');
         preferences.theme = saved === 'light' || saved === 'dark' ? saved : 'system';
         preferences.layout = document.documentElement.dataset.layout === 'contained' ? 'contained' : 'full';
+        preferences.motion = motionPreference();
     });
 
     /**
@@ -82,6 +90,7 @@
     function change(name: string, value: unknown) {
         if (name === 'theme') setTheme(value as Theme);
         else if (name === 'layout') setLayout(value as ContentWidth);
+        else if (name === 'motion') setMotionPreference(value as MotionPreference);
         else if (name === 'locale') setLocale(String(value));
     }
 
@@ -135,6 +144,18 @@
     <CardContent>
         <FieldScope bind:value={preferences} onchange={change}>
             <CardRadioElement name="layout" options={layoutOptions} itemColumns={3} />
+        </FieldScope>
+    </CardContent>
+</Card>
+
+<Card class="settings-card">
+    <CardHeader>
+        <CardTitle>{t('motion.title')}</CardTitle>
+        <CardDescription>{t('motion.description')}</CardDescription>
+    </CardHeader>
+    <CardContent>
+        <FieldScope bind:value={preferences} onchange={change}>
+            <CardRadioElement name="motion" options={motionOptions} itemColumns={3} />
         </FieldScope>
     </CardContent>
 </Card>

@@ -824,6 +824,14 @@ return [
         'full' => 'Lebar penuh',
         'contained' => 'Terpusat',
     ],
+    'motion' => [
+        'title' => 'Animasi',
+        'description' => 'Transisi halaman serta gerakan menu, dialog dan notifikasi. Disimpan di browser ini',
+        'full' => 'Penuh',
+        'fullHint' => 'Transisi halaman dan efek yang halus',
+        'reduced' => 'Dikurangi',
+        'reducedHint' => 'Perubahan tampil langsung; indikator loading tetap',
+    ],
     'auth' => [
         'brandName' => 'Laravel Kit',
         'tagline' => 'Bangun dasbor secepat kilat.',

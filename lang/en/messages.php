@@ -824,6 +824,14 @@ return [
         'full' => 'Full width',
         'contained' => 'Contained',
     ],
+    'motion' => [
+        'title' => 'Animations',
+        'description' => 'Page transitions and the motion of menus, dialogs and toasts. Saved in this browser',
+        'full' => 'Full',
+        'fullHint' => 'Smooth page transitions and effects',
+        'reduced' => 'Reduced',
+        'reducedHint' => 'Changes appear at once; loading indicators stay',
+    ],
     'auth' => [
         'brandName' => 'Laravel Kit',
         'tagline' => 'Build dashboards at lightning speed.',
