@@ -5,9 +5,10 @@
  *   image:  login-04, a card with the picture beside the form (the picture on `data-image-side`);
  *   split:  login-02, form and picture each fill half the page;
  *   card:   login-01, a centred card;  muted: login-03, the card on a muted page under the brand;
- *   simple: login-05, the bare form.
+ *   simple: login-05, the bare form;
+ *   showcase: the form beside the picture, which carries glass panes (tagline, a dashboard preview, the features).
  *
- * Only the picture gets glass: a frosted pane carrying the brand floats on a sharp photo. Photos: "Holo" in light
+ * Only the picture gets glass (`.login-glass`): frosted panes float on a sharp photo. Photos: "Holo" in light
  * mode, "Ocean" in dark mode (Unsplash License, gOfXb8eW4g8 and rMRT4hF-Fsg).
  */
 .login {
@@ -19,6 +20,15 @@
 
     &[data-variant='split'] {
         @apply grid items-stretch p-0 lg:grid-cols-2;
+    }
+
+    /** the picture is the wider column */
+    &[data-variant='showcase'] {
+        @apply grid items-stretch p-0 lg:grid-cols-[1fr_1.15fr];
+    }
+
+    &[data-variant='showcase'][data-image-side='left'] {
+        @apply lg:grid-cols-[1.15fr_1fr];
     }
 
     .login-wrap {
@@ -49,14 +59,22 @@
         @apply text-xl;
     }
 
-    .login-picture {
-        @apply relative hidden md:block;
-
+    .login-picture,
+    .login-showcase {
         background: url('@/assets/images/login-light.webp') center / cover no-repeat;
 
         .dark & {
             background-image: url('@/assets/images/login-dark.webp');
         }
+    }
+
+    .login-picture {
+        @apply relative hidden md:block;
+    }
+
+    /** the frosted glass of every pane on the picture */
+    .login-glass {
+        @apply border border-white/45 bg-card/35 text-foreground shadow-[0_8px_32px_rgb(0_0_0/12%),inset_0_1px_0_oklch(1_0_0/40%)] backdrop-blur-md backdrop-saturate-140 dark:border-white/18 dark:bg-card/40;
     }
 
     &[data-variant='split'] .login-picture {
@@ -72,7 +90,7 @@
     }
 
     .login-pane {
-        @apply absolute inset-5 flex flex-col justify-end gap-1 rounded-xl border border-white/45 bg-card/35 p-5 text-foreground shadow-[0_8px_32px_rgb(0_0_0/12%),inset_0_1px_0_oklch(1_0_0/40%)] backdrop-blur-md backdrop-saturate-140 dark:border-white/18 dark:bg-card/40;
+        @apply absolute inset-5 flex flex-col justify-end gap-1 rounded-xl p-5;
 
         .login-brand {
             @apply self-start text-lg font-semibold;
@@ -81,6 +99,97 @@
 
     .login-pane-tagline {
         @apply text-sm text-foreground/75;
+    }
+
+    /** showcase: the picture in a rounded panel beside the form, hidden below lg */
+    .login-showcase {
+        @apply relative m-3 hidden flex-col justify-between gap-6 overflow-hidden rounded-2xl p-7 lg:flex;
+    }
+
+    &[data-image-side='left'] .login-showcase {
+        @apply mr-0 lg:-order-1;
+    }
+
+    &[data-image-side='right'] .login-showcase {
+        @apply ml-0;
+    }
+
+    .login-showcase-intro {
+        @apply flex max-w-lg flex-col items-start gap-3 rounded-2xl px-7 py-6;
+    }
+
+    .login-showcase-stack {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-card/45 px-2.5 py-1 text-xs dark:border-white/15 [&_svg]:size-3.5;
+    }
+
+    .login-showcase-title {
+        @apply mt-1 text-4xl leading-tight font-semibold tracking-tight text-balance;
+    }
+
+    .login-showcase-text {
+        @apply text-[0.9375rem] leading-relaxed text-foreground/70;
+    }
+
+    /** a dashboard in perspective, leaning away from the form and running off the panel's outer edge */
+    .login-showcase-preview {
+        @apply flex h-78 w-[34rem] shrink-0 flex-col gap-3 rounded-2xl p-4 shadow-[0_40px_80px_-24px_rgb(0_0_0/35%),inset_0_1px_0_oklch(1_0_0/40%)];
+    }
+
+    &[data-image-side='left'] .login-showcase-preview {
+        @apply -ml-12 self-start;
+
+        transform: perspective(1400px) rotateY(12deg) rotateX(6deg);
+    }
+
+    &[data-image-side='right'] .login-showcase-preview {
+        @apply -mr-12 self-end;
+
+        transform: perspective(1400px) rotateY(-12deg) rotateX(6deg);
+    }
+
+    .login-showcase-dots {
+        @apply flex gap-1.5;
+
+        i {
+            @apply size-2.25 rounded-full bg-foreground/20;
+        }
+    }
+
+    .login-showcase-stats {
+        @apply grid grid-cols-3 gap-2.5;
+    }
+
+    .login-showcase-stat,
+    .login-showcase-chart {
+        @apply rounded-lg border border-white/35 bg-card/55 dark:border-white/12;
+    }
+
+    .login-showcase-stat {
+        @apply px-3 py-2.5 text-xs text-muted-foreground;
+
+        b {
+            @apply mt-1 block text-xl font-semibold text-foreground;
+        }
+
+        em {
+            @apply text-emerald-600 not-italic dark:text-emerald-400;
+        }
+    }
+
+    .login-showcase-chart {
+        @apply relative flex-1 overflow-hidden text-blue-600 dark:text-blue-400;
+
+        svg {
+            @apply absolute inset-0 size-full;
+        }
+    }
+
+    .login-showcase-features {
+        @apply flex flex-wrap gap-2.5;
+
+        li {
+            @apply inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm [&_svg]:size-4 [&_svg]:text-blue-600 dark:[&_svg]:text-blue-400;
+        }
     }
 
     .login-brand {
@@ -113,6 +222,10 @@
 
     .login-form {
         @apply flex flex-col gap-6 p-6 md:p-8;
+    }
+
+    &[data-variant='showcase'] .login-split-body .login-form {
+        @apply max-w-sm;
     }
 
     &:is([data-variant='card'], [data-variant='muted'], [data-variant='simple']) .login-form {
@@ -170,9 +283,32 @@
         }
     }
 
-    /** The OTP and PIN boxes sit in the middle of their field. */
-    .login-otp .ui-input-otp-container {
-        @apply mx-auto justify-center;
+    /**
+     * The OTP and PIN boxes fill the form like the button below them: separate rounded boxes, square while there is
+     * room. The heading already names the field, so its label is only for screen readers.
+     */
+    .login-otp {
+        @apply [&_label]:sr-only;
+
+        .ui-input-otp-container {
+            @apply w-full gap-2 sm:gap-3;
+        }
+
+        .ui-input-otp-group {
+            @apply min-w-0 flex-1 gap-2 sm:gap-2.5;
+        }
+
+        .ui-input-otp-slot {
+            @apply aspect-square h-auto max-h-16 w-auto min-w-0 flex-1 rounded-xl border bg-background text-xl font-semibold first:rounded-xl last:rounded-xl has-[.pin-input-dot]:border-foreground/25 dark:bg-input/30;
+        }
+
+        .pin-input-dot {
+            @apply size-2.5;
+        }
+
+        [data-slot='input-otp-separator'] {
+            @apply shrink-0 text-muted-foreground;
+        }
     }
 
     .login-switch {

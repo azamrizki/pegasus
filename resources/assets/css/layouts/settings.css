@@ -1,7 +1,7 @@
 /**
  * Settings pages (pages/settings): profile, password, two-factor, PIN, sessions and preferences, inside the section
  * layout (pages/settings/partials/SettingsLayout.svelte). The nav is a scrollable tab row on mobile and a left
- * column from lg up.
+ * column from lg up; the security pages share a tab row (the look of the default Tabs list) above the page.
  */
 .settings {
     @apply flex flex-col gap-6;
@@ -24,6 +24,14 @@
 
     .settings-content {
         @apply flex min-w-0 flex-1 flex-col gap-6;
+    }
+
+    .settings-tabs {
+        @apply flex h-9 w-full max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] sm:w-fit;
+    }
+
+    .settings-tab {
+        @apply inline-flex h-full flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm sm:flex-none sm:px-3 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:border-border dark:aria-[current=page]:border-input dark:aria-[current=page]:bg-input/30 [&_svg]:hidden [&_svg]:size-4 sm:[&_svg]:block;
     }
 
     .settings-card-title {

@@ -136,9 +136,9 @@
         {/if}
 
         <AppForm {form} {options} precognitive={false} actions={pinActions}>
-            <PasswordElement name="current_password" label={t('settings.pin.currentPassword')} required />
-            <PinElement name="pin" label={t('settings.pin.new')} />
-            <PinElement name="pin_confirmation" label={t('settings.pin.confirm')} />
+            <PasswordElement name="current_password" label={t('settings.pin.currentPassword')} required columns={12} />
+            <PinElement name="pin" label={t('settings.pin.new')} columns={{ default: 12, md: 6 }} />
+            <PinElement name="pin_confirmation" label={t('settings.pin.confirm')} columns={{ default: 12, md: 6 }} />
         </AppForm>
     </CardContent>
 </Card>

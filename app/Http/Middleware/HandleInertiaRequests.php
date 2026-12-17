@@ -187,7 +187,7 @@ class HandleInertiaRequests extends Middleware
                 'side' => $this->option($config['ui.sidebar.side'], ['left', 'right']),
             ],
             'auth' => [
-                'layout' => $this->option($config['ui.auth.layout'], ['image', 'split', 'card', 'muted', 'simple']),
+                'layout' => $this->option($config['ui.auth.layout'], ['image', 'split', 'card', 'muted', 'simple', 'showcase']),
                 'image_side' => $this->option($config['ui.auth.image_side'], ['left', 'right']),
             ],
         ];

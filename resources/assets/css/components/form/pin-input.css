@@ -1,6 +1,21 @@
 /**
  * PinInput (components/form/controls/PinInput.svelte): the InputOTP boxes of a 6-digit PIN, each typed digit shown as a dot.
+ * The boxes stand apart, square and rounded, as on the sign-in page; login.css and lock-screen.css size them for their pages.
  */
+@layer components {
+    .pin-input {
+        @apply gap-2 sm:gap-2.5;
+
+        .ui-input-otp-group {
+            @apply gap-2 sm:gap-2.5;
+        }
+
+        .ui-input-otp-slot {
+            @apply aspect-square size-11 rounded-xl border bg-background text-lg font-semibold first:rounded-xl last:rounded-xl has-[.pin-input-dot]:border-foreground/25 sm:size-12 dark:bg-input/30;
+        }
+    }
+}
+
 .pin-input-dot {
-    @apply size-2 rounded-full bg-foreground;
+    @apply size-2.5 rounded-full bg-foreground;
 }

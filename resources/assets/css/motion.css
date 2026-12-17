@@ -1,0 +1,28 @@
+/**
+ * Motion — the page transition and the "Animations" preference (utils/motion.ts).
+ *
+ * Page transition: the browser's View Transition crossfade, a little quicker than its default. Both snapshots run
+ * the same duration and easing, so what is the same on both pages (sidebar, top bar) keeps its full opacity and
+ * only what changed fades.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/**
+ * Reduced (`<html data-motion="reduced">`): the cosmetic animations and transitions (menus, dialogs, toasts, hovers,
+ * the sidebar, the lock screen shake) end at once. They still run their single frame, so what waits for
+ * animationend or transitionend carries on. The loading indicators keep moving: spinners, the table's progress
+ * bar, the toast spinner, the caret, a pulsing dot.
+ */
+html[data-motion='reduced']
+    *:not(.animate-spin, .animate-pulse, .animate-caret-blink, .data-table-progress i, .sonner-loading-bar),
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}

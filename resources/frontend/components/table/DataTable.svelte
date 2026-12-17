@@ -14,7 +14,7 @@ off): a checkbox column, a selection box dragged over them and Shift + click (li
 (the page's `bulk` buttons, Copy selected, Clear) then shows in the info bar and the bottom bar. A row `canSelect`
 refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
 Phones (below 768px) get one card too: the head, search with the filter-sheet and ⋯ buttons, chips, the range with a
-sort menu, the rows as two-column cards (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
+sort menu, the rows as cards with one field per row (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
 switches to the desktop table and its ⚙ menu back, remembered for every table (lib/table/layout.svelte.ts); tablets
 and up always get the desktop table.
 Keys: `/` focuses the search, `mod+enter` (⌘↵ / Ctrl+Enter) applies changed filters or reloads, Enter in the filter
@@ -329,19 +329,39 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     }
 
     /**
-     * keep the header and the bottom scrollbar in line with the body's side scroll
+     * keep the header and the bottom scrollbar in line with the body's side scroll; each write is skipped when the
+     * other box is already there, so the echo of a synced scroll stops at once (and never cuts a touch fling short)
      */
     function onBodyScroll() {
         if (!body) return;
-        if (head) head.scrollLeft = body.scrollLeft;
-        if (bar && bar.scrollLeft !== body.scrollLeft) bar.scrollLeft = body.scrollLeft;
+        const x = scrollX(body);
+        if (head && Math.abs(head.scrollLeft - x) > 0.5) head.scrollLeft = x;
+        if (bar && Math.abs(bar.scrollLeft - x) > 0.5) bar.scrollLeft = x;
+    }
+
+    /**
+     * a swipe, trackpad or shift + wheel over the header scrolls the body the same way
+     */
+    function onHeadScroll() {
+        if (!body || !head) return;
+        const x = scrollX(head);
+        if (Math.abs(body.scrollLeft - x) > 0.5) body.scrollLeft = x;
+    }
+
+    /**
+     * a box's side scroll within its range: Safari reports a position past the edge while an overscroll bounces
+     */
+    function scrollX(node: HTMLElement): number {
+        return Math.min(Math.max(node.scrollLeft, 0), Math.max(node.scrollWidth - node.clientWidth, 0));
     }
 
     /**
      * the bottom scrollbar moves the body
      */
     function onBarScroll() {
-        if (body && bar && body.scrollLeft !== bar.scrollLeft) body.scrollLeft = bar.scrollLeft;
+        if (!body || !bar) return;
+        const x = scrollX(bar);
+        if (Math.abs(body.scrollLeft - x) > 0.5) body.scrollLeft = x;
     }
 
     /**
@@ -676,7 +696,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
             {/if}
             {#if !blank}
                 <div class="data-table-head-sticky" bind:this={headBox}>
-                    <div class="data-table-head" bind:this={head}>
+                    <div class="data-table-head" bind:this={head} onscroll={onHeadScroll}>
                         <table data-slot="table" class="ui-table data-table-grid" style:width={gridWidth ? `${gridWidth}px` : undefined} style:table-layout={widths.length ? 'fixed' : undefined}>
                             {#if widths.length}
                                 <colgroup>

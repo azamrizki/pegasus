@@ -81,6 +81,7 @@
         'tooltipIndicators',
         'tooltipFormatter',
         'tooltipIcons',
+        'authShowcase',
         'authImage',
         'authSplit',
         'authCard',

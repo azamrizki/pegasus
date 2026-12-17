@@ -117,7 +117,19 @@
     }
 }
 
-/** IconElement: the preview of the typed icon in front of the input */
+/** IconElement: the preview of the typed icon in front of the input, and the picker grid it opens */
+.form-icon-anchor {
+    @apply w-full;
+}
+
+.ui-input-group.form-icon {
+    @apply w-full;
+
+    .form-icon-input {
+        @apply font-mono text-[0.8125rem];
+    }
+}
+
 .form-icon .form-icon-preview {
     &[data-tone='primary'] {
         @apply text-primary;
@@ -125,6 +137,71 @@
 
     &[data-tone='destructive'] {
         @apply text-destructive;
+    }
+}
+
+.form-icon-picker {
+    @apply flex w-[21.5rem] max-w-[calc(100vw-1rem)] flex-col p-0;
+
+    .form-icon-search {
+        @apply m-2.5 mb-1.5 w-auto;
+    }
+
+    .form-icon-count {
+        @apply text-xs text-muted-foreground tabular-nums;
+    }
+
+    /** a scroll box; only the rows in view are drawn, in a window moved down the full height of the rows */
+    .form-icon-grid {
+        @apply max-h-72 overflow-y-auto px-2.5 pb-2;
+    }
+
+    .form-icon-rows {
+        @apply relative;
+    }
+
+    .form-icon-window {
+        @apply absolute inset-x-0 top-0 grid grid-cols-8 gap-0.5;
+    }
+
+    .form-icon-cell {
+        @apply grid aspect-square place-items-center rounded-md outline-none hover:bg-accent [&_svg]:size-5;
+
+        &[aria-pressed='true'] {
+            @apply bg-primary text-primary-foreground;
+        }
+
+        &[data-active] {
+            @apply ring-2 ring-ring;
+        }
+    }
+
+    .form-icon-empty {
+        @apply flex flex-col items-center gap-1 px-4 pt-6 pb-7 text-center text-[0.8125rem] text-muted-foreground [&_svg]:mb-1 [&_svg]:size-6;
+    }
+
+    .form-icon-status {
+        @apply border-t px-3 py-1.5 text-center text-xs text-muted-foreground;
+    }
+
+    .form-icon-footer {
+        @apply flex items-center gap-2.5 border-t py-2 pr-2 pl-3;
+    }
+
+    .form-icon-footer-preview {
+        @apply grid size-8 shrink-0 place-items-center rounded-md bg-muted [&_svg]:size-5;
+    }
+
+    .form-icon-footer-name {
+        @apply mr-auto flex min-w-0 flex-col truncate font-mono text-xs;
+
+        small {
+            @apply font-sans text-[0.6875rem] text-muted-foreground;
+        }
+    }
+
+    .form-icon-clear {
+        @apply ml-auto;
     }
 }
 

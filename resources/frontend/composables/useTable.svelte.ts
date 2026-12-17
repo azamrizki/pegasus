@@ -37,7 +37,7 @@ export interface TableCellContext<TRow> {
  *   (`summary.totals[key]`, sent by the module's `tableSummary()`).
  * - `text`: the plain text used by "Copy rows" (default: the formatted value).
  * - `hideOnMobile` drops the field from the cards; `card: 'head'` puts it in the card's head next to the title (a status
- *   badge), `card: 'wide'` gives it both columns of the card's grid (an email, a long text).
+ *   badge).
  */
 export interface TableColumn<TRow> {
     key: string;
@@ -57,7 +57,7 @@ export interface TableColumn<TRow> {
     total?: boolean;
     text?: (row: TRow) => string;
     hideOnMobile?: boolean;
-    card?: 'head' | 'wide';
+    card?: 'head';
 }
 
 /** the paging part of Laravel's LengthAwarePaginator JSON */

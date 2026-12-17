@@ -60,7 +60,7 @@
     }
 
     .showcase-card {
-        @apply flex flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground shadow-xs transition-colors hover:bg-accent/50;
+        @apply flex flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground transition-colors hover:bg-accent/50;
     }
 
     .showcase-card-icon {

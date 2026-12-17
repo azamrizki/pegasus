@@ -6,6 +6,7 @@
     import type { IconName } from '@/frontend/lib/ui/icon/icons';
 
     import { icons } from '@/frontend/lib/ui/icon/icons';
+    import { tablerSet } from '@/frontend/lib/ui/icon/tabler.svelte';
 
     /**
      * define types
@@ -28,7 +29,18 @@
      * icons ("tabler:<name>-filled") are painted with fill instead of stroke, like @tabler/icons-react.
      */
     const filled = $derived(name.startsWith('tabler:') && name.endsWith('-filled'));
+    const body = $derived((icons as Record<string, string | undefined>)[name] ?? tablerSet.body(name));
     const brand = $derived(name.startsWith('tabler:') ? ['icon', 'icon-tabler', filled ? 'icons-tabler-filled' : 'icons-tabler-outline', `icon-tabler-${name.slice(7)}`] : ['lucide', `lucide-${name}`]);
+
+    /**
+     * define effect
+     *
+     * A Tabler name outside icons.ts (from data or the icon picker, see utils/icon.ts) fetches the full set once and
+     * draws when it arrives; the server render leaves such an icon empty.
+     */
+    $effect(() => {
+        if (body === undefined && name.startsWith('tabler:')) void tablerSet.load();
+    });
 </script>
 
 <svg
@@ -45,5 +57,5 @@
     class={[...brand, className]}
     {...rest}
 >
-    {@html icons[name]}
+    {@html body ?? ''}
 </svg>

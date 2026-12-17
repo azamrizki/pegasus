@@ -40,9 +40,14 @@ PinInput — the 6-digit PIN field: InputOTP with digits only and masked boxes. 
      */
     const length = 6;
     const indexes = Array.from({ length }, (_, index) => index);
+
+    /**
+     * a PIN is no saved password: password managers (1Password, LastPass, Bitwarden, Dashlane) leave the field alone
+     */
+    const ignoredByPasswordManagers = { 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' };
 </script>
 
-<InputOTP bind:value {id} {name} maxLength={length} pattern={REGEXP_ONLY_DIGITS} autocomplete="off" containerClass={['pin-input', className]} aria-invalid={invalid || undefined} {disabled} {onComplete}>
+<InputOTP bind:value {id} {name} maxLength={length} pattern={REGEXP_ONLY_DIGITS} autocomplete="off" {...ignoredByPasswordManagers} containerClass={['pin-input', className]} aria-invalid={invalid || undefined} {disabled} {onComplete}>
     <InputOTPGroup>
         {#each indexes as index (index)}
             <PinInputSlot {index} />

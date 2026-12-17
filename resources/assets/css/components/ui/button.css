@@ -20,7 +20,7 @@
         }
 
         &[data-variant='outline'] {
-            @apply border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
+            @apply border bg-background hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
         }
 
         &[data-variant='secondary'] {

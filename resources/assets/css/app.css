@@ -3,6 +3,7 @@
 @import './vendors/shadcn.css';
 @import './tokens.css';
 @import './base.css';
+@import './motion.css';
 
 /** UI components — shadcn/ui new-york-v4 port, one file per component */
 @import './components/ui/accordion.css';
@@ -98,6 +99,7 @@
 @import './layouts/error.css';
 @import './layouts/dashboard.css';
 @import './layouts/login.css';
+@import './layouts/lock-screen.css';
 @import './layouts/crud.css';
 @import './layouts/settings.css';
 @import './layouts/changelog.css';

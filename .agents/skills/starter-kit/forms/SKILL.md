@@ -92,7 +92,7 @@ All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `descri
 | `ColorElement` (hex field + picker popover, `swatches`) | `#rrggbb` \| `null` |
 | `SelectElement`, `ComboboxElement` (searchable), `RadioGroupElement` (`itemColumns`), `ToggleGroupElement` | `string` (ids as strings) |
 | `CardRadioElement` (options as cards with `icon`/`badge`, `itemColumns`) | `string`, `''` while none |
-| `IconElement` (preview + suggestions of the registered icons, `fallback`, `tone`) | `string` (`tabler:users`) |
+| `IconElement` (typed name with a preview, or picked from a searchable grid of every Tabler icon (fetched on first open) like an emoji picker; `suggestions` prefix, `fallback`, `tone`) | `string` (`tabler:users`) |
 | `MultiSelectElement`, `CheckboxGroupElement` (layout column/row/cards, `itemColumns`, `searchable`, option `group` headings), `TagsElement` (`separators`, `max`, `lowercase`, `suggestions`) | `string[]` |
 | `CardCheckboxElement` (cards, `itemColumns`, `min`/`max`) | `string[]` in check order |
 | `MatrixElement` (`rows` × `cols`, `type` radio/checkbox) | `Record<row, col \| null>` / `Record<row, col[]>` |
@@ -100,6 +100,17 @@ All take `name` (dot path: `address.city`, `contacts.0.email`), `label`, `descri
 | `CheckboxElement`, `SwitchElement` (`label` above + `text` beside, like Vueform; in forms always give both, so the field lines up with its neighbours) | `boolean` |
 | `SliderElement` (single or range) | `number` / `[number, number]` |
 | `DateElement`, `DateRangeElement` (`endName`), `TimeElement`, `DateTimeElement` | `Y-m-d`, `H:i`, `Y-m-d H:i:s` strings |
+
+The date fields (`DateElement`, `DateRangeElement`, `DateTimeElement`) are **text inputs**: they show `DD/MM/YYYY`
+(`DD/MM/YYYY HH:mm` with a time, `DD/MM/YYYY - DD/MM/YYYY` for a range) so operators can copy a value from one date
+field and paste it into another. Pasted text is taken at once; typed text on Enter or blur. Both accept `13/12/2026`,
+`13-12-2026`, `2026-12-13`, `13 Des 2026`, `Dec 13, 2026`, with an optional `14:30`, and a range split by ` - `, `–`,
+`s/d`, `to` or `sampai`. A pasted range in a single date field takes its start; one day pasted into a range is a
+one-day range. Text that is not a date keeps the old value and shows `form.date.invalid`. `DateRangeElement` opens a
+panel with quick ranges (`presets`: `true`, `false` or keys from `today`, `yesterday`, `last7`, `last30`, `thisMonth`,
+`lastMonth`), two calendars and Cancel / Apply (a bottom sheet with one calendar on phones); `time` adds a start and an
+end time (00:00 / 23:59 by default, values `Y-m-d H:i:s`). `DateTimeElement` is one field with a calendar, an hour and
+a minute select (`minuteStep`) and Apply. The parsing and formatting live in `lib/form/controls/dates.ts`.
 | `DatesElement` (several separate days, `min`/`max`, `maxDates`) | sorted `Y-m-d` `string[]` |
 | `PinElement`, `OtpElement` (`onComplete`) | `string` of digits |
 | `FileElement` (`multiple`, `accept`, `maxSize` KB, `maxFiles`, `existing`) | upload token or stored path; `string[]` with `multiple` |
@@ -115,7 +126,8 @@ Options are `ChoiceOption[]`: `{ value, label, description?, disabled?, group? }
 module included) is a kit element, in an `AppForm` or a `FieldScope`. No raw `<input>` / `<select>` / `<textarea>`,
 no picker partials, no `FormField` + control hand-built in a page. The shadcn input primitives (input, input-group,
 textarea, select, native-select, checkbox, radio-group, switch, slider, input-otp, calendar, combobox, field, label)
-and the composite controls (`DatePicker`, `TimePicker`, `FormSelect`, `PinInput`, `PermissionMatrix`) live in the
+and the composite controls (`DatePicker`, `DateRangePicker`, `TimePicker`, `TimeSelect`, `FormSelect`, `PinInput`,
+`PermissionMatrix`) live in the
 **internal** `components/form/controls/`: they are not exported from the barrel, and only library code
 (`components/{form,table,ui,core}`) imports them. `tests/Unit/Architecture/FrontendElementsTest.php` enforces it: it
 scans `resources/frontend/{pages,layouts}`, `components/{app,stat}` and `modules/*/views` for `<input`, `<select`,

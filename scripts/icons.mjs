@@ -5,7 +5,8 @@
  * Usage: node icons.mjs <ReactNameOrKebab>...   e.g. ChevronDownIcon AlertCircle circle-check tabler:git-branch
  * Resolves lucide-react export names (including aliases such as AlertCircleIcon) to the canonical
  * kebab-case icon, then rewrites resources/frontend/lib/ui/icon/icons.ts with every icon
- * already there plus the requested ones, sorted.
+ * already there plus the requested ones, sorted. It also rewrites resources/frontend/lib/ui/icon/tabler.json with
+ * every Tabler icon, which the browser loads only when an icon outside icons.ts is asked for.
  *
  * Names follow the latest lucide release, but each icon's artwork comes from lucide 0.474.0 when that
  * release has it (under its current name or one of its older aliases): ui.shadcn.com pins
@@ -17,6 +18,7 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const target = join(root, 'resources/frontend/lib/ui/icon/icons.ts');
+const tablerTarget = join(root, 'resources/frontend/lib/ui/icon/tabler.json');
 const scratchRoot = join(root, '.cache/icons');
 mkdirSync(scratchRoot, { recursive: true });
 const work = mkdtempSync(join(scratchRoot, 'lucide-'));
@@ -146,6 +148,28 @@ export type IconName = keyof typeof icons;
 `,
     );
     console.log(`${entries.length} icons in ${target}`);
+
+    /**
+     * every Tabler icon (outline as "<name>", filled as "<name>-filled"), loaded by the browser only when an icon
+     * outside icons.ts is asked for (lib/ui/icon/tabler.svelte.ts): the icon picker, or a name saved in data
+     */
+    const all = {};
+    for (const [folder, suffix] of [
+        ['outline', ''],
+        ['filled', '-filled'],
+    ]) {
+        const dir = join(work, `tabler/package/icons/${folder}`);
+        for (const file of readdirSync(dir).filter((f) => f.endsWith('.svg'))) {
+            all[file.slice(0, -4) + suffix] = readFileSync(join(dir, file), 'utf8')
+                .replace(/^[\s\S]*?<svg[^>]*>/, '')
+                .replace(/<\/svg>[\s\S]*$/, '')
+                .replace(/\s*\n\s*/g, '')
+                .trim();
+        }
+    }
+    const sorted = Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+    writeFileSync(tablerTarget, JSON.stringify(sorted));
+    console.log(`${Object.keys(sorted).length} Tabler icons in ${tablerTarget}`);
 } finally {
     rmSync(work, { recursive: true, force: true });
 }

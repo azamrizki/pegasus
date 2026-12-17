@@ -78,6 +78,23 @@ describe('lock', function () {
         expect(session()->has(PinService::LOCKED))->toBeFalse();
     });
 
+    it('locks in place for the overlay of an open page', function () {
+        operatorWithPin();
+
+        $this->postJson(route('auth.lock.store'))->assertNoContent();
+
+        expect(session(PinService::LOCKED))->toBeTrue();
+    });
+
+    it('refuses the overlay of an operator without a PIN', function () {
+        $this->actingAs(Operator::factory()->create())
+            ->postJson(route('auth.lock.store'))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Set a PIN in Settings to lock the screen.');
+
+        expect(session()->has(PinService::LOCKED))->toBeFalse();
+    });
+
     it('refuses a return address off this site', function (string $url) {
         operatorWithPin();
 
@@ -126,6 +143,32 @@ describe('unlock', function () {
         $this->post(route('auth.lock.unlock'), ['pin' => '000000'])
             ->assertRedirect(route('auth.login'))
             ->assertSessionHasErrors(['username' => 'Too many wrong PINs. You were signed out.']);
+
+        $this->assertGuest();
+    });
+
+    it('unlocks the overlay and tells where to go on', function () {
+        operatorWithPin();
+        $this->withSession([PinService::LOCKED => true, 'url.intended' => '/operator']);
+
+        $this->postJson(route('auth.lock.unlock'), ['pin' => '123456'])
+            ->assertOk()
+            ->assertJsonPath('redirect', url('/operator'));
+
+        expect(session()->has(PinService::LOCKED))->toBeFalse();
+    });
+
+    it('answers the overlay with errors, then a sign-out on the last wrong PIN', function () {
+        operatorWithPin();
+        $this->withSession([PinService::LOCKED => true, PinService::UNLOCK_ATTEMPTS => 3]);
+
+        $this->postJson(route('auth.lock.unlock'), ['pin' => '000000'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.pin.0', 'The PIN is incorrect. 1 attempts left before you are signed out.');
+
+        $this->postJson(route('auth.lock.unlock'), ['pin' => '000000'])
+            ->assertUnauthorized()
+            ->assertJsonPath('redirect', route('auth.login'));
 
         $this->assertGuest();
     });

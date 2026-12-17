@@ -4,7 +4,9 @@ AuthLayout — the frame of every guest screen (sign in, sign up, two-factor, pa
 signup blocks. The look comes from `config/ui.php` (`auth.layout`, `auth.image_side`, shared as `ui.auth`), or the
 `variant` / `imageSide` props for one screen:
 
-- `image` (default): a card with the picture beside the form (login-04);
+- `showcase` (default): the form beside the picture, which carries glass panes with the tagline, a dashboard preview
+  and the main features (the picture hides below lg);
+- `image`: a card with the picture beside the form (login-04);
 - `split`: form and picture each fill half the page, brand at the top (login-02);
 - `card`: a centred card (login-01); `muted`: the same on a muted page under the brand (login-03);
 - `simple`: the bare form on the page, logo above the heading (login-05).
@@ -91,16 +93,51 @@ It shows the title, the subtitle and a server `flash.error` above the content. `
 
 {#snippet picture()}
     <div class="login-picture">
-        <div class="login-pane">
+        <div class="login-pane login-glass">
             {@render brand()}
             <p class="login-pane-tagline">{t('auth.tagline')}</p>
         </div>
     </div>
 {/snippet}
 
+{#snippet showcase()}
+    <div class="login-showcase">
+        <div class="login-glass login-showcase-intro">
+            <span class="login-showcase-stack"><Icon name="tabler:bolt" />{t('auth.showcase.stack')}</span>
+            <h2 class="login-showcase-title">{t('auth.tagline')}</h2>
+            <p class="login-showcase-text">{t('auth.description')}</p>
+        </div>
+        <div class="login-glass login-showcase-preview" role="img" aria-label={t('auth.showcase.preview')}>
+            <div class="login-showcase-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="login-showcase-stats" aria-hidden="true">
+                <div class="login-showcase-stat">{t('auth.showcase.operators')}<b>1,284</b><em>+12.4%</em></div>
+                <div class="login-showcase-stat">{t('auth.showcase.activeToday')}<b>342</b><em>+3.1%</em></div>
+                <div class="login-showcase-stat">{t('auth.showcase.sessions')}<b>98%</b><em>{t('auth.showcase.healthy')}</em></div>
+            </div>
+            <div class="login-showcase-chart" aria-hidden="true">
+                <svg viewBox="0 0 400 140" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="login-showcase-fill" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0" stop-color="currentColor" stop-opacity="0.4" />
+                            <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M0 110 C40 100 60 70 100 76 S160 104 200 70 S270 30 300 44 S360 24 400 14 V140 H0Z" fill="url(#login-showcase-fill)" />
+                    <path d="M0 110 C40 100 60 70 100 76 S160 104 200 70 S270 30 300 44 S360 24 400 14" fill="none" stroke="currentColor" stroke-width="2.2" vector-effect="non-scaling-stroke" />
+                </svg>
+            </div>
+        </div>
+        <ul class="login-showcase-features">
+            <li class="login-glass"><Icon name="tabler:shield-check" />{t('auth.showcase.security')}</li>
+            <li class="login-glass"><Icon name="tabler:bell" />{t('auth.showcase.realtime')}</li>
+            <li class="login-glass"><Icon name="tabler:history" />{t('auth.showcase.audit')}</li>
+        </ul>
+    </div>
+{/snippet}
+
 {#snippet heading()}
     <div class="login-heading">
-        {#if layout !== 'split'}
+        {#if layout !== 'split' && layout !== 'showcase'}
             <div class="login-heading-logo">{@render mark()}</div>
         {/if}
         <h1 class="login-title">{title}</h1>
@@ -131,7 +168,19 @@ It shows the title, the subtitle and a server `flash.error` above the content. `
 {#if pageTitle}<PageTitle {title} />{/if}
 
 <div class="login" data-variant={layout} data-image-side={side}>
-    {#if layout === 'split'}
+    {#if layout === 'showcase'}
+        <div class="login-split-main">
+            {@render brand()}
+            <div class="login-split-body">
+                <div class="login-form">
+                    {@render heading()}
+                    {@render body()}
+                </div>
+            </div>
+            {@render bottom()}
+        </div>
+        {@render showcase()}
+    {:else if layout === 'split'}
         <div class="login-split-main">
             {@render brand()}
             <div class="login-split-body">

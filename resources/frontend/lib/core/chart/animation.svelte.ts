@@ -16,14 +16,13 @@ export interface AnimationOptions {
 }
 
 /**
- * true when the user asked the system for reduced motion
+ * true when the user asked for reduced motion: Settings > Preferences > Animations (`<html data-motion="reduced">`,
+ * which follows the system's setting until one is chosen) or the system's setting itself
  */
 export function prefersReducedMotion(): boolean {
-    return (
-        typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
+    if (typeof window === 'undefined') return false;
+    if (document.documentElement.dataset.motion === 'reduced') return true;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**

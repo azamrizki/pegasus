@@ -1,0 +1,134 @@
+/**
+ * Lock screen (layouts/parts/LockScreen.svelte): a frosted glass layer over the app — the open page, or on the lock
+ * screen page a blurred outline of the dashboard — with a large clock and a glass card holding the PIN. The glass
+ * follows the header and the toasts (translucent background, border, backdrop blur); blur and saturation use
+ * Tailwind's backdrop utilities, never a hand-written `backdrop-filter`.
+ */
+.lock-screen {
+    @apply fixed inset-0 z-[100] overflow-hidden bg-background;
+
+    /** over an open page the page itself shows through the glass */
+    &:not([data-standalone]) {
+        @apply bg-transparent;
+    }
+}
+
+.lock-screen-glass {
+    @apply absolute inset-0 flex flex-col items-center justify-center gap-7 overflow-y-auto bg-background/80 p-4 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/45;
+}
+
+.lock-screen-clock {
+    @apply flex min-h-24 flex-col items-center text-center select-none;
+
+    .lock-screen-time {
+        @apply text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-8xl;
+    }
+
+    .lock-screen-date {
+        @apply mt-2 text-sm text-muted-foreground first-letter:uppercase sm:text-base;
+    }
+}
+
+.lock-screen-card {
+    @apply flex w-full max-w-sm flex-col items-center rounded-3xl border border-white/60 bg-white/60 px-6 pt-6 pb-3 text-center shadow-2xl backdrop-blur-2xl dark:border-white/12 dark:bg-white/[0.06] dark:shadow-black/50;
+
+    &[data-shake] {
+        animation: lock-screen-shake 0.4s ease-in-out;
+    }
+
+    .lock-screen-avatar {
+        @apply relative mb-3 grid size-16 place-items-center rounded-2xl bg-muted text-xl font-semibold;
+    }
+
+    .lock-screen-avatar-badge {
+        @apply absolute -right-1.5 -bottom-1.5 grid size-6.5 place-items-center rounded-full bg-foreground text-background ring-3 ring-background/60 [&_svg]:size-3.5;
+    }
+
+    .lock-screen-name {
+        @apply text-lg font-semibold;
+    }
+
+    .lock-screen-hint {
+        @apply mt-1 mb-5 text-sm text-muted-foreground;
+    }
+
+    .lock-screen-pin {
+        @apply w-full [&_label]:sr-only;
+
+        .ui-input-otp-container {
+            @apply justify-center;
+        }
+
+        .ui-input-otp-group {
+            @apply gap-2;
+        }
+
+        .ui-input-otp-slot {
+            @apply aspect-square size-11 rounded-xl border bg-white/50 sm:size-12 dark:bg-white/5;
+        }
+    }
+
+    .lock-screen-status {
+        @apply mt-2 flex min-h-5 items-center justify-center gap-2 text-xs text-muted-foreground;
+    }
+
+    .lock-screen-spinner {
+        @apply size-3.5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent;
+    }
+
+    .lock-screen-footer {
+        @apply mt-4 flex w-full items-center justify-between border-t pt-2 text-xs text-muted-foreground;
+    }
+}
+
+/** the lock screen page: the dashboard's outline behind the glass */
+.lock-screen-outline {
+    @apply absolute inset-0 flex;
+
+    .lock-screen-outline-side {
+        @apply hidden w-64 flex-col gap-3 border-r bg-sidebar p-4 md:flex;
+
+        span {
+            @apply h-7 rounded-md bg-muted first:mb-4 first:h-9 nth-2:bg-accent;
+        }
+    }
+
+    .lock-screen-outline-main {
+        @apply flex flex-1 flex-col gap-5;
+    }
+
+    .lock-screen-outline-head {
+        @apply h-16 border-b;
+    }
+
+    .lock-screen-outline-stats {
+        @apply grid grid-cols-2 gap-4 px-6 lg:grid-cols-4;
+
+        span {
+            @apply h-24 rounded-xl border bg-card;
+        }
+    }
+
+    .lock-screen-outline-chart {
+        @apply mx-6 h-64 rounded-xl border bg-linear-to-t from-blue-500/30 to-blue-500/5;
+    }
+
+    .lock-screen-outline-rows {
+        @apply mx-6 flex-1 rounded-t-xl border bg-card;
+    }
+}
+
+@keyframes lock-screen-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    20%,
+    60% {
+        transform: translateX(-8px);
+    }
+    40%,
+    80% {
+        transform: translateX(8px);
+    }
+}

@@ -1,6 +1,6 @@
 /**
- * FormSelect and DatePicker (components/form/controls): the dropdown and date field of forms and filter panels. Both fill their
- * field; an empty date shows its placeholder muted, like the select's.
+ * FormSelect (components/form/controls) and the DatesElement trigger: the dropdown and the day chips button of forms and
+ * filter panels. Both fill their field; an empty one shows its placeholder muted. The typed date fields are in form/dates.css.
  */
 .form-select {
     @apply w-full;

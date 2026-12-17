@@ -1,18 +1,18 @@
 <!--
 @component
-IdleLock — locks the screen after the idle minutes the operator chose (preference `lock_after`), and sends every
-other tab to the lock screen when one of them locks. Does nothing without a PIN or with auto lock off. Activity
+IdleLock — locks the screen after the idle minutes the operator chose (preference `lock_after`), and covers every
+other tab with the lock overlay when one of them locks (and uncovers them when one unlocks). Does nothing without a PIN or with auto lock off. Activity
 is shared through localStorage, so working in one tab keeps the others unlocked. Renders nothing.
 -->
 <script lang="ts">
     /**
      * define import
      */
-    import { page, router } from '@inertiajs/svelte';
+    import { page } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
 
-    import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
-    import { ACTIVITY_KEY, LOCKED_KEY, lockScreen } from '@/frontend/utils/lock';
+    import { screenLock } from '@/frontend/stores/lock.svelte';
+    import { ACTIVITY_KEY, LOCKED_KEY, lockScreen, UNLOCKED_KEY } from '@/frontend/utils/lock';
 
     /**
      * define variable
@@ -51,7 +51,7 @@ is shared through localStorage, so working in one tab keeps the others unlocked.
      * lock once the newest activity of any tab is older than the chosen delay
      */
     function checkIdle() {
-        if (lockAfterMs <= 0 || locking) return;
+        if (lockAfterMs <= 0 || locking || screenLock.locked) return;
         let last = lastWrite;
         try {
             last = Math.max(last, Number(localStorage.getItem(ACTIVITY_KEY) ?? 0));
@@ -60,16 +60,18 @@ is shared through localStorage, so working in one tab keeps the others unlocked.
         }
         if (Date.now() - last < lockAfterMs) return;
         locking = true;
-        lockScreen(page.url);
+        void lockScreen(page.url).finally(() => (locking = false));
     }
 
     /**
-     * another tab locked the screen: follow it
+     * another tab locked the screen: cover this page too; another tab unlocked it: uncover it
      */
     function onStorage(event: StorageEvent) {
-        if (event.key !== LOCKED_KEY || !page.props.auth.pin || locking) return;
-        locking = true;
-        router.visit(PinController.show.url());
+        if (event.key === LOCKED_KEY && page.props.auth.pin) screenLock.locked = true;
+        if (event.key === UNLOCKED_KEY) {
+            screenLock.locked = false;
+            markActivity(true);
+        }
     }
 </script>
 

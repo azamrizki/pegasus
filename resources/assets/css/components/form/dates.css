@@ -1,7 +1,137 @@
 /**
- * DatesElement (components/form/elements/DatesElement.svelte): the picked days as chips in the `.date-picker` trigger
- * (form/controls.css), and the count with the Clear button under the calendar.
+ * The date fields (components/form/controls: DatePicker, DateRangePicker, TimeSelect) and DatesElement.
+ *
+ * DatePicker and DateRangePicker are a text input (`.date-input`) with a clear and a calendar button, anchoring a
+ * panel: the calendar(s), an optional time row (`.date-panel-time`) and a footer (`.date-panel-footer`). The range
+ * panel adds the quick ranges (`.date-range-presets`): a column on the left, or chips over one calendar in the phone
+ * sheet (`[data-compact]`).
  */
+.date-input-anchor {
+    @apply w-full;
+}
+
+.ui-input-group.date-input {
+    @apply w-full;
+
+    .date-input-text {
+        @apply tabular-nums;
+    }
+}
+
+/** the time row under the calendar(s) */
+.date-panel-time {
+    @apply flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-dashed px-3 py-2.5;
+}
+
+/** the buttons under a panel: the first one on the left, the rest on the right */
+.date-panel-footer {
+    @apply flex items-center gap-1 border-t p-1.5 [&>:first-child]:mr-auto;
+}
+
+/** an hour and a minute select */
+.time-select {
+    @apply flex items-center gap-1;
+
+    .time-select-label {
+        @apply mr-1.5 text-xs text-muted-foreground;
+    }
+
+    .time-select-colon {
+        @apply text-sm text-muted-foreground;
+    }
+
+    .ui-native-select.time-select-part {
+        @apply w-auto pr-7 pl-2.5 tabular-nums;
+    }
+
+    .ui-native-select-icon {
+        @apply right-2;
+    }
+}
+
+.date-range-content {
+    @apply max-w-[calc(100vw-1rem)];
+}
+
+.date-range-panel {
+    @apply flex;
+
+    .date-range-presets {
+        @apply flex w-40 shrink-0 flex-col gap-0.5 border-r p-2;
+    }
+
+    .date-range-preset {
+        @apply flex h-8 shrink-0 items-center rounded-md px-2.5 text-left text-sm whitespace-nowrap outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-active:bg-accent data-active:font-medium;
+    }
+
+    .date-range-preset-custom {
+        @apply mt-auto;
+    }
+
+    .date-range-main {
+        @apply flex min-w-0 flex-col;
+    }
+
+    /** the days of the neighbour months stay out of the range band (the other calendar shows them) */
+    .ui-calendar-day.rdp-outside {
+        @apply bg-transparent;
+
+        .ui-button.ui-calendar-day-button {
+            @apply rounded-md bg-transparent text-muted-foreground;
+        }
+    }
+
+    /** the phone sheet: chips that scroll sideways over one calendar */
+    &[data-compact] {
+        @apply flex-col;
+
+        .date-range-presets {
+            @apply w-auto flex-row gap-1.5 overflow-x-auto border-r-0 border-b px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+        }
+
+        .date-range-preset {
+            @apply rounded-full border px-3 hover:bg-accent data-active:border-primary data-active:bg-primary data-active:text-primary-foreground;
+        }
+
+        .date-range-preset-custom {
+            @apply mt-0;
+        }
+
+        .date-range-main {
+            @apply items-center;
+
+            .date-panel-time {
+                @apply self-stretch;
+            }
+        }
+    }
+}
+
+.date-range-footer {
+    @apply gap-1.5 pl-3;
+
+    .date-range-summary {
+        @apply min-w-0 truncate text-sm tabular-nums;
+    }
+
+    .date-range-days {
+        @apply text-muted-foreground;
+    }
+}
+
+.date-range-sheet {
+    @apply max-h-[90dvh] gap-0 overflow-y-auto rounded-t-2xl;
+
+    .date-range-footer {
+        @apply sticky bottom-0 flex-wrap justify-end bg-background p-3;
+
+        .date-range-summary {
+            @apply basis-full pb-1;
+        }
+    }
+}
+
+/** DatesElement: the picked days as chips in the `.date-picker` trigger (form/controls.css) */
 .date-picker.form-dates {
     @apply h-auto min-h-9 py-1.5;
 

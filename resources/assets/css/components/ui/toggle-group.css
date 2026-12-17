@@ -4,7 +4,7 @@
  */
 @layer components {
     .ui-toggle-group {
-        @apply flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs;
+        @apply flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md;
     }
 
     .ui-toggle-group-item {

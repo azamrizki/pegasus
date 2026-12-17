@@ -120,7 +120,7 @@ Positioned content (popover, tooltip, hover-card, menus, select popper mode) ren
  */
 @layer components {
     .ui-card {
-        @apply flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm;
+        @apply flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground;
     }
 
     .ui-card-header {
@@ -131,6 +131,7 @@ Positioned content (popover, tooltip, hover-card, menus, select popper mode) ren
 
 - Everything lives inside `@layer components`, so a consumer's utility class (`class="rounded-full"`) overrides the component exactly like shadcn's `cn()` / tailwind-merge does. A new component CSS file gets its `@import` in `resources/assets/css/app.css` next to the others.
 - **Copy shadcn's class strings verbatim** into `@apply` (including `ring-[3px]`, `h-[calc(...)]`, `text-[0.8rem]` and similar). Fidelity beats the "no brackets" rule of `tailwind-style` for ported components.
+- **Elevation (Pegasus design, the one exception to verbatim):** what sits in the page is flat, border only, no shadow: cards and panels, inputs, selects, textareas, checkboxes, radios, switches, slider thumbs, OTP boxes, buttons, toggles, button groups, option cards, the active segment of tabs (a `border-border` hairline instead), sidebar variants. Drop shadcn's `shadow-xs` / `shadow-sm` there. Only layers floating above the page get a shadow, in two steps: menus, popovers, selects' and comboboxes' lists, hover cards, chart tooltips `shadow-md`; dialogs, sheets, toasts and floating bars `shadow-lg`. Kept on purpose: the stuck-edge shadows of the data table and the glass of the sign-in page and lock screen.
 - The base class string goes on `.ui-<slot>`. Each variant and size gets its own nested rule (`&[data-variant='ghost'] { … }`, `&[data-size='sm'] { … }`) so the more specific selector wins where shadcn relied on tailwind-merge (for example `gap-2` in the base and `gap-1` in a size).
 - When shadcn computes classes in JS (conditional `cn(...)` branches), express the branch as a data attribute or a modifier in CSS. Do not put long utility strings in the template.
 - Do not write `<style>` blocks.

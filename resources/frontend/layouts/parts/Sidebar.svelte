@@ -30,6 +30,7 @@
         useSidebar,
     } from '@/frontend/components/ui/sidebar';
     import NavUser from '@/frontend/layouts/parts/NavUser.svelte';
+    import SidebarClock from '@/frontend/layouts/parts/SidebarClock.svelte';
 
     /**
      * define types
@@ -241,6 +242,7 @@
     </SidebarContent>
 
     <SidebarFooter>
+        <SidebarClock />
         <NavUser />
     </SidebarFooter>
     {#if config.collapsible !== 'none'}

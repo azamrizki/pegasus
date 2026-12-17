@@ -13,8 +13,13 @@
         @apply mr-2 data-[orientation=vertical]:h-4;
     }
 
+    /** every action a size-8 ghost button; a divider sets the user menu apart */
     .header-actions {
-        @apply ml-auto flex items-center gap-1;
+        @apply ml-auto flex items-center gap-0.5;
+    }
+
+    .header-actions-divider {
+        @apply mx-1.5 data-[orientation=vertical]:h-5;
     }
 
     /** The app name hides on small screens once a page title follows it */
@@ -97,6 +102,10 @@
     .theme-toggle-dark {
         @apply hidden dark:block;
     }
+}
+
+.locale-switcher {
+    @apply gap-1 px-2 text-xs font-medium;
 }
 
 .locale-switcher-code {

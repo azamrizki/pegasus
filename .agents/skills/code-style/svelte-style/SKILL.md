@@ -78,7 +78,7 @@ resources/
 │   │   ├── ui/<name>/           shadcn port, one folder per component + index.ts barrel (ui-components skill)
 │   │   ├── core/                building blocks without a look of their own: Portal.svelte, chart/, menu/
 │   │   ├── form/                form kit (forms skill): AppForm, FieldScope, FormField, elements/, layout/, schema/
-│   │   │   └── controls/        INTERNAL input primitives (shadcn input, select, checkbox, ... + DatePicker, FormSelect, PinInput)
+│   │   │   └── controls/        INTERNAL input primitives (shadcn input, select, checkbox, ... + DatePicker, DateRangePicker, FormSelect, PinInput)
 │   │   ├── table/               DataTable.svelte and its parts (DataTableCheckbox, ...)
 │   │   ├── chart/               chart wrappers used by pages: AreaChart, BarChart, LineChart, PieChart, RadarChart, RadialChart, ChartRangeSelect
 │   │   └── page/                building blocks pages put in their content: PageTitle, EmptyState, StatCard, StatGrid
@@ -166,7 +166,7 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
 - Every input is a form kit element, never the browser's control or a raw primitive: in a form an element inside
   `AppForm`; in filters, toolbars and settings bars an element inside a `FieldScope` bound to a `$state` object
   (DataTable's `filters` snippet already provides one). Dropdowns are `SelectElement` (options as data, `emptyLabel`
-  for "All" / "None"), dates `DateElement` / `DateRangeElement` (`Y-m-d` strings), a PIN `PinElement`. Form, dialog
+  for "All" / "None"), dates `DateElement` / `DateRangeElement` (`Y-m-d` strings, typed as copy-pasteable `DD/MM/YYYY` text), a PIN `PinElement`. Form, dialog
   and scope buttons are `ButtonElement` (in `FormActions` for a row). No `<input>` / `<select>` / `<textarea>` and no
   import from `components/form/controls` in pages, layouts, `components/{app,stat}` or modules
   (`tests/Unit/Architecture/FrontendElementsTest.php`); a file picker is `pickFiles()` from `@/frontend/utils/files`.
@@ -178,9 +178,10 @@ RoleForm — the role form shared by Create and Edit: name, 2FA requirement and 
   `<Badge variant="outline" class="operator-status" data-status={value}>`.
 - Icons: `import { Icon } from '@/frontend/components/ui/icon';` then `<Icon name="pencil" />` (lucide,
   kebab-case) or `<Icon name="tabler:user-check" />` (Tabler). A name that comes from data (menu rows, page
-  headers) goes through `toIconName(name)` from `@/frontend/utils/icon`. A missing icon is added with
-  `node scripts/icons.mjs <name>...`, which rewrites `lib/ui/icon/icons.ts`; never edit that file by
-  hand. When several agents work in the same checkout, report the missing icon instead of running it.
+  headers) goes through `toIconName(name)` from `@/frontend/utils/icon`: any Tabler name passes, and one
+  outside icons.ts makes the browser fetch the full Tabler set (`lib/ui/icon/tabler.json`) once, so the
+  server render leaves it empty. An icon used in code is added with `node scripts/icons.mjs <name>...`,
+  which rewrites `lib/ui/icon/icons.ts` and `tabler.json`; never edit those files by hand. When several agents work in the same checkout, report the missing icon instead of running it.
 - Icon-only buttons carry `aria-label` and `title`: `<Button size="icon-sm" variant="ghost" aria-label={t('common.edit')} title={t('common.edit')}>`.
 - Shared helpers live once in `utils/` or `composables/`; never redeclare a local copy in a component.
 

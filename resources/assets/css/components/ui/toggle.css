@@ -15,7 +15,7 @@
         }
 
         &:where([data-variant='outline']) {
-            @apply border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground;
+            @apply border border-input bg-transparent hover:bg-accent hover:text-accent-foreground;
         }
 
         /** Sizes */

@@ -10,7 +10,7 @@
     @apply flex flex-col gap-4;
 
     .horizon-statusbar {
-        @apply flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm;
+        @apply flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-card-foreground;
     }
 
     .horizon-status {
