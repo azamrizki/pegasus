@@ -5,6 +5,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+
+## 0.3.0 - 2026-12-17
+
+### Features
+
+- **ui:** add smooth page transitions and an Animations preference (f431185)
+- **settings:** group security pages under one Security menu with tabs (5a03715)
+- **auth:** add a showcase layout for the auth screens (297691b)
+- **icon:** offer every Tabler icon in the picker and in data (aa426c5)
+- **auth:** lock the screen in place with a frosted glass overlay (2fb4a79)
+- **layout:** add a sidebar clock and a user menu in the header (2695992)
+- **form:** pick icons from a searchable grid like an emoji picker (d3df503)
+- **form:** typed, copy-pasteable date fields with range presets (ef2b797)
+- **table:** one field per row in phone cards (0caa4f6)
+
+### Bug Fixes
+
+- **form:** keep password managers out of PIN fields (fe3b55e)
+- **table:** keep the sticky header aligned during Safari's elastic scroll (3e6169e)
+- **table:** scroll the sticky header and the rows together (0d6c8b7)
+
+### Styling
+
+- **ui:** flatten in-page surfaces and unify overlay shadows (e978ddd)
+- **form:** give PIN inputs the separate rounded boxes of the sign-in page (8a50322)
+- **auth:** let the PIN and code boxes fill the sign-in form (e726a39)
+- **toast:** frosted glass toasts matching the header (6b2a26e)
+
 ## 0.2.0 - 2026-12-13
 
 ### Breaking Changes
