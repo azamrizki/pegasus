@@ -1113,6 +1113,7 @@ return [
         'nav' => [
             'label' => 'Bagian pengaturan',
             'profile' => 'Profil',
+            'security' => 'Keamanan',
             'password' => 'Kata sandi',
             'twoFactor' => 'Dua faktor',
             'pin' => 'PIN',

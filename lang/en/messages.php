@@ -1113,6 +1113,7 @@ return [
         'nav' => [
             'label' => 'Settings sections',
             'profile' => 'Profile',
+            'security' => 'Security',
             'password' => 'Password',
             'twoFactor' => 'Two-factor',
             'pin' => 'PIN',
