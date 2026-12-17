@@ -18,7 +18,7 @@
     }
 
     .form-card {
-        @apply relative flex items-start gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs transition-colors hover:bg-accent/50;
+        @apply relative flex items-start gap-3 rounded-lg border bg-card p-4 text-sm transition-colors hover:bg-accent/50;
         @apply has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10;
         @apply has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50;
         @apply has-aria-invalid:border-destructive;

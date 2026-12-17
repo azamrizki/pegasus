@@ -4,7 +4,7 @@
  * content. The frame follows the shadcn input (border, focus ring, invalid state).
  */
 .form-editor {
-    @apply flex w-full min-w-0 flex-col overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] dark:bg-input/30;
+    @apply flex w-full min-w-0 flex-col overflow-hidden rounded-md border border-input bg-transparent transition-[color,box-shadow] dark:bg-input/30;
     @apply focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50;
 
     &[data-invalid] {

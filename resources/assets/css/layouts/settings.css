@@ -31,7 +31,7 @@
     }
 
     .settings-tab {
-        @apply inline-flex h-full flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm sm:flex-none sm:px-3 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm dark:aria-[current=page]:border-input dark:aria-[current=page]:bg-input/30 [&_svg]:hidden [&_svg]:size-4 sm:[&_svg]:block;
+        @apply inline-flex h-full flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm sm:flex-none sm:px-3 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:border-border dark:aria-[current=page]:border-input dark:aria-[current=page]:bg-input/30 [&_svg]:hidden [&_svg]:size-4 sm:[&_svg]:block;
     }
 
     .settings-card-title {

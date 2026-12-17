@@ -1,10 +1,11 @@
 /**
  * Card — shadcn/ui new-york-v4.
  * Rexus: tight spacing on purpose — padding and section gaps 16px, title to description 6px (shadcn: 24px, 8px).
+ * Flat: border only, no shadow (shadcn: shadow-sm).
  */
 @layer components {
     .ui-card {
-        @apply flex flex-col gap-4 rounded-xl border bg-card py-4 text-card-foreground shadow-sm;
+        @apply flex flex-col gap-4 rounded-xl border bg-card py-4 text-card-foreground;
     }
 
     .ui-card-header {

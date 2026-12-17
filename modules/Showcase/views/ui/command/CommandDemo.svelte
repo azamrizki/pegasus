@@ -13,7 +13,7 @@
     const shortcut = useShortcut();
 </script>
 
-<Command class="rounded-lg border shadow-md md:min-w-[450px]">
+<Command class="rounded-lg border md:min-w-[450px]">
     <CommandInput placeholder="Type a command or search..." />
     <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>

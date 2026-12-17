@@ -4,7 +4,7 @@
  * signing line and the Undo / Clear buttons over the canvas.
  */
 .form-signature {
-    @apply relative h-(--signature-height) w-full overflow-hidden rounded-md border border-input bg-transparent shadow-xs dark:bg-input/30;
+    @apply relative h-(--signature-height) w-full overflow-hidden rounded-md border border-input bg-transparent dark:bg-input/30;
     @apply has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50;
 
     &[data-invalid] {

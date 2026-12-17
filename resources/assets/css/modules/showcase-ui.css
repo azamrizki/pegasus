@@ -11,7 +11,7 @@
 
     /** ui/message-scroller/parts/ChatComposer.svelte: the queued message in a field frame, the buttons under it */
     .showcase-ui-composer {
-        @apply flex w-full flex-col rounded-md border border-input shadow-xs dark:bg-input/30;
+        @apply flex w-full flex-col rounded-md border border-input dark:bg-input/30;
     }
 
     .showcase-ui-composer-text {
