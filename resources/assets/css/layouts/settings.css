@@ -34,6 +34,35 @@
         @apply inline-flex h-full flex-1 shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm sm:flex-none sm:px-3 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:border-border dark:aria-[current=page]:border-input dark:aria-[current=page]:bg-input/30 [&_svg]:hidden [&_svg]:size-4 sm:[&_svg]:block;
     }
 
+    /** Preferences: one row per setting, its name and hint beside a segmented choice (the look of the tab row) */
+    .settings-rows {
+        @apply flex flex-col divide-y;
+    }
+
+    .settings-row {
+        @apply flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6;
+    }
+
+    .settings-row-text {
+        @apply min-w-0;
+    }
+
+    .settings-row-title {
+        @apply text-sm font-medium;
+    }
+
+    .settings-row-description {
+        @apply text-[0.8125rem] text-muted-foreground;
+    }
+
+    .settings-segment {
+        @apply h-9 w-full max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] sm:w-fit;
+    }
+
+    .settings-segment-item {
+        @apply h-full flex-1 gap-1.5 rounded-md border border-transparent px-3 text-sm font-medium text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:border-border data-[state=on]:bg-background data-[state=on]:text-foreground sm:flex-none dark:data-[state=on]:border-input dark:data-[state=on]:bg-input/30;
+    }
+
     .settings-card-title {
         @apply flex flex-wrap items-center gap-2;
     }

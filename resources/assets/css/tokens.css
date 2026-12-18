@@ -3,10 +3,15 @@
  * Source: the values ui.shadcn.com itself renders with (apps/v4/app/globals.css plus its default
  * theme): the neutral registry colours, with black text in light mode, a lighter dark-mode accent,
  * and blue charts.
+ *
+ * Surfaces (Settings > Preferences > Surface, `<html data-surface>` set by app.blade.php): by default the page is a
+ * shade apart from the cards in both themes (light #f8f8f8-ish page, white cards; dark page 0.145, cards 0.195);
+ * `flat` gives the page the card colour, so cards stand out by their border only. Muted, secondary and accent are a
+ * step darker on the tinted light page (0.955, shadcn 0.97), so a muted chip or an active row still shows on it.
  */
 
 :root {
-    --background: oklch(1 0 0);
+    --background: oklch(0.975 0 0);
     --foreground: oklch(0% 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0% 0 0);
@@ -14,11 +19,11 @@
     --popover-foreground: oklch(0% 0 0);
     --primary: oklch(0% 0 0);
     --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
+    --secondary: oklch(0.955 0 0);
     --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
+    --muted: oklch(0.955 0 0);
     --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
+    --accent: oklch(0.955 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
@@ -43,7 +48,7 @@
 .dark {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
+    --card: oklch(0.195 0 0);
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
@@ -72,4 +77,20 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.439 0 0);
+}
+
+/** Surface: flat, the page takes the card colour */
+html[data-surface='flat'] {
+    --background: oklch(1 0 0);
+    --secondary: oklch(0.97 0 0);
+    --muted: oklch(0.97 0 0);
+    --accent: oklch(0.97 0 0);
+}
+
+html.dark[data-surface='flat'] {
+    --background: oklch(0.145 0 0);
+    --card: oklch(0.145 0 0);
+    --secondary: oklch(0.269 0 0);
+    --muted: oklch(0.269 0 0);
+    --accent: oklch(0.371 0 0);
 }

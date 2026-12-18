@@ -35,6 +35,28 @@
 }
 
 /**
+ * Flat sidebar (Settings > Preferences > Sidebar, `<html data-sidebar="flat">` set by app.blade.php): no photo and no
+ * glass, the sidebar takes the page colour and a translucent tint marks hover and active rows on either surface.
+ */
+html[data-sidebar='flat'] {
+    --sidebar: var(--background);
+    --sidebar-accent: oklch(0 0 0 / 5%);
+
+    &.dark {
+        --sidebar-accent: oklch(1 0 0 / 8%);
+    }
+
+    :is(.ui-sidebar-container, .ui-sidebar-mobile):has(.app-sidebar-header) {
+        background: none;
+        --sidebar-accent: inherit;
+    }
+
+    :is(.ui-sidebar-inner, .ui-sidebar-mobile-inner):has(.app-sidebar-header) {
+        @apply bg-sidebar backdrop-blur-none backdrop-saturate-100;
+    }
+}
+
+/**
  * App sidebar content — brand, menu details, the clock and the operator menu (layouts/parts/Sidebar.svelte,
  * SidebarClock.svelte, NavUser.svelte; NavUser's header variant is the avatar button in the top bar).
  */

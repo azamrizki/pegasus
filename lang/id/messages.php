@@ -799,6 +799,7 @@ return [
     ],
     'theme' => [
         'title' => 'Tampilan',
+        'label' => 'Tema',
         'description' => 'Pilih tema yang Anda sukai',
         'light' => 'Terang',
         'dark' => 'Gelap',
@@ -824,9 +825,25 @@ return [
         'full' => 'Lebar penuh',
         'contained' => 'Terpusat',
     ],
+    'surface' => [
+        'title' => 'Permukaan',
+        'description' => 'Cara kartu tampil terhadap halaman, di mode terang dan gelap',
+        'contrast' => 'Kontras',
+        'contrastHint' => 'Kartu sedikit berbeda warna dari halaman',
+        'flat' => 'Datar',
+        'flatHint' => 'Halaman dan kartu satu warna, dibedakan oleh border',
+    ],
+    'sidebarStyle' => [
+        'title' => 'Sidebar',
+        'description' => 'Tampilan menu samping',
+        'colorful' => 'Berwarna',
+        'colorfulHint' => 'Kaca buram di atas gambar',
+        'flat' => 'Datar',
+        'flatHint' => 'Polos, sewarna halaman',
+    ],
     'motion' => [
         'title' => 'Animasi',
-        'description' => 'Transisi halaman serta gerakan menu, dialog dan notifikasi. Disimpan di browser ini',
+        'description' => 'Transisi halaman serta gerakan menu, dialog dan notifikasi',
         'full' => 'Penuh',
         'fullHint' => 'Transisi halaman dan efek yang halus',
         'reduced' => 'Dikurangi',
@@ -1257,6 +1274,7 @@ return [
         'preferences' => [
             'title' => 'Preferensi',
             'description' => 'Tema dan bahasa antarmuka',
+            'appearanceHint' => 'Tema, tata letak dan gerak. Tema mengikuti akun Anda, sisanya disimpan di browser ini.',
         ],
         'account' => [
             'title' => 'Hapus akun',

@@ -799,6 +799,7 @@ return [
     ],
     'theme' => [
         'title' => 'Appearance',
+        'label' => 'Theme',
         'description' => 'Choose your preferred theme',
         'light' => 'Light',
         'dark' => 'Dark',
@@ -824,9 +825,25 @@ return [
         'full' => 'Full width',
         'contained' => 'Contained',
     ],
+    'surface' => [
+        'title' => 'Surface',
+        'description' => 'How cards stand against the page, in light and dark mode',
+        'contrast' => 'Contrast',
+        'contrastHint' => 'Cards a shade apart from the page',
+        'flat' => 'Flat',
+        'flatHint' => 'Page and cards one colour, told apart by borders',
+    ],
+    'sidebarStyle' => [
+        'title' => 'Sidebar',
+        'description' => 'The look of the side menu',
+        'colorful' => 'Colourful',
+        'colorfulHint' => 'Frosted glass over a picture',
+        'flat' => 'Flat',
+        'flatHint' => 'Plain, in the page colour',
+    ],
     'motion' => [
         'title' => 'Animations',
-        'description' => 'Page transitions and the motion of menus, dialogs and toasts. Saved in this browser',
+        'description' => 'Page transitions and the motion of menus, dialogs and toasts',
         'full' => 'Full',
         'fullHint' => 'Smooth page transitions and effects',
         'reduced' => 'Reduced',
@@ -1257,6 +1274,7 @@ return [
         'preferences' => [
             'title' => 'Preferences',
             'description' => 'The theme and language of the interface',
+            'appearanceHint' => 'Theme, layout and motion. The theme follows your account, the rest is saved in this browser.',
         ],
         'account' => [
             'title' => 'Delete account',
