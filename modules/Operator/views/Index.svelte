@@ -28,7 +28,7 @@
     import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
-    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { DropdownMenuItem, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { PageTitle, StatusBadge } from '@/frontend/components/page';
 
@@ -182,7 +182,7 @@
 {/snippet}
 
 <div class="operator-page">
-    <DataTable {table} {columns} exportable archivable numbered>
+    <DataTable {table} {columns} exportable archivable numbered rowLabel={(row) => row.username}>
         {#snippet toolbar()}
             {#if can('operator.create')}
                 <Button size="sm" onclick={() => router.visit(OperatorController.create.url())}>
@@ -214,8 +214,6 @@
         {/snippet}
         {#snippet menu({ row })}
             {@const allowed = rowActions(row)}
-            <DropdownMenuLabel>{row.username}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             {#if allowed.edit}
                 <DropdownMenuItem onSelect={() => router.visit(OperatorController.edit.url(row.id))}>
                     <Icon name="pencil" />

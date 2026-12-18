@@ -27,7 +27,7 @@
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
-    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { DropdownMenuItem, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Progress } from '@/frontend/components/ui/progress';
     import NotificationDetail from './partials/NotificationDetail.svelte';
@@ -204,7 +204,7 @@
         </Card>
     </div>
 
-    <DataTable {table} {columns} exportable>
+    <DataTable {table} {columns} exportable rowLabel={(row) => row.title}>
         {#snippet toolbar()}
             {#if can('notification.create')}
                 <Button size="sm" onclick={() => router.visit(NotificationController.create.url())}>
@@ -219,7 +219,6 @@
             <SelectElement name="state" label={t('notifications.monitor.filter.state')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'unread', label: t('notifications.monitor.filter.unreadOnly') }]} />
         {/snippet}
         {#snippet menu({ row })}
-            <DropdownMenuLabel class="notification-menu-label">{row.title}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => detail?.show(row.id)}>
                 <Icon name="tabler:eye" />
                 {t('common.view')}

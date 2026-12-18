@@ -16,7 +16,7 @@
     import { DataTable, DataTableCell } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
-    import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { DropdownMenuItem, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
 
     /**
@@ -224,7 +224,7 @@
         />
     </StatGrid>
 
-    <DataTable {table} {columns} numbered searchPlaceholder={t('showcase.table.search')} filterHint={t('showcase.table.filter.defaults')}>
+    <DataTable {table} {columns} numbered rowLabel={(row) => row.ref} searchPlaceholder={t('showcase.table.search')} filterHint={t('showcase.table.filter.defaults')}>
         {#snippet toolbar()}
             <Button size="sm" onclick={() => sampleOnly(t('showcase.table.new'))}>
                 <Icon name="plus" />
@@ -250,7 +250,6 @@
             </Button>
         {/snippet}
         {#snippet menu({ row }: { row: Row })}
-            <DropdownMenuLabel>{row.ref}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => sampleOnly(t('showcase.table.actions.view'))}>
                 <Icon name="file-text" />
                 {t('showcase.table.actions.view')}

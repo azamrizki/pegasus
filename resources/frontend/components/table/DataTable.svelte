@@ -12,7 +12,8 @@ scrolled under the stuck toolbar, the Filter button then floats it over the rows
 page scrolls back up (lib/table/stickyFilters.svelte.ts). Rows are selectable by default (`selectable={false}` turns it
 off): a checkbox column, a selection box dragged over them and Shift + click (lib/table/dragSelect.ts); the bulk bar
 (the page's `bulk` buttons, Copy selected, Clear) then shows in the info bar and the bottom bar. A row `canSelect`
-refuses shows a lock with the reason (`selectHint`) instead of its checkbox.
+refuses shows a lock with the reason (`selectHint`) instead of its checkbox. A right click on a row opens its menu at the
+pointer: the `menu` items, then select the row, copy the clicked cell and copy the row (DataTableContextMenu).
 Phones (below 768px) get one card too: the head, search with the filter-sheet and ⋯ buttons, chips, the range with a
 sort menu, the rows as cards with one field per row (DataTableCards; column option `card`) and a floating pager. The ⋯ menu
 switches to the desktop table and its ⚙ menu back, remembered for every table (lib/table/layout.svelte.ts); tablets
@@ -82,7 +83,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     <Badge variant={row.active ? 'secondary' : 'outline'}>{t(row.active ? 'common.active' : 'common.inactive')}</Badge>
 {/snippet}
 
-<DataTable {table} {columns} exportable archivable numbered>
+<DataTable {table} {columns} exportable archivable numbered rowLabel={(row) => row.username}>
     {#snippet toolbar()}
         {#if can('operator.create')}
             <Button size="sm" onclick={() => router.visit('/operator/create')}><Icon name="plus" />{t('common.add')}</Button>
@@ -123,6 +124,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     import DataTableCheckbox from './DataTableCheckbox.svelte';
     import DataTableLock from './DataTableLock.svelte';
     import DataTableChips from './DataTableChips.svelte';
+    import DataTableContextMenu from './DataTableContextMenu.svelte';
     import DataTableFilters from './DataTableFilters.svelte';
     import DataTableInfo from './DataTableInfo.svelte';
     import DataTablePager from './DataTablePager.svelte';
@@ -183,6 +185,8 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
         bulk?: Snippet<[BulkContext]>;
         /** the items of a row's ⋯ menu (DropdownMenuItem, DropdownMenuSeparator, ...) */
         menu?: Snippet<[TableCellContext<TRow>]>;
+        /** names a row at the top of its menus, after its number: "Row #12 — operator" */
+        rowLabel?: (row: TRow) => string | null | undefined;
         /** inline buttons in the last column instead of a menu */
         actions?: Snippet<[TableCellContext<TRow>]>;
         /** the body of a mobile card (default: the first column as title, the rest as label / value lines) */
@@ -210,6 +214,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
         filterHint,
         bulk,
         menu,
+        rowLabel,
         actions,
         card,
         empty,
@@ -248,6 +253,8 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     let bottomStuck = $state(false);
     let cardBox = $state<HTMLElement | null>(null);
     let headBox = $state<HTMLElement | null>(null);
+    let contextMenu = $state<DataTableContextMenu<TRow> | null>(null);
+    let contextIndex = $state<number | null>(null);
     let bottom = $state<HTMLElement | null>(null);
     let floatingPanel = $state<HTMLElement | null>(null);
 
@@ -380,6 +387,14 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
     async function copyRows(rows: TRow[]) {
         if (!rows.length) return;
         if (await copyText(tsv(rows))) toast.success(t('table.copied', { count: rows.length }), t('table.copiedHint'));
+        else toast.error(t('table.copyFailed'));
+    }
+
+    /**
+     * copy one cell's text and say so
+     */
+    async function copyValue(text: string) {
+        if (await copyText(text)) toast.success(t('table.valueCopied'), text);
         else toast.error(t('table.copyFailed'));
     }
 
@@ -636,7 +651,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
                         <button type="button" class="data-table-link" onclick={table.clearSelection}>{t('table.clear')}</button>
                     </div>
                 {/if}
-                <DataTableCards {table} columns={visible} {selectable} {skeleton} {menu} {actions} {card} />
+                <DataTableCards {table} columns={visible} {selectable} {skeleton} {menu} {rowLabel} {actions} {card} />
             {/if}
         </section>
         {#if !blank && table.loaded && table.meta.last_page > 1}
@@ -694,6 +709,17 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
             {#if table.loaded && !blank}
                 <DataTableInfo {table} {selectable} {bulk} oncopyselected={() => copyRows(table.selectedRows)} />
             {/if}
+            <DataTableContextMenu
+                bind:this={contextMenu}
+                bind:active={contextIndex}
+                {table}
+                columns={visible}
+                {selectable}
+                {menu}
+                {rowLabel}
+                oncopyrow={(row) => copyRows([row])}
+                oncopyvalue={copyValue}
+            />
             {#if !blank}
                 <div class="data-table-head-sticky" bind:this={headBox}>
                     <div class="data-table-head" bind:this={head} onscroll={onHeadScroll}>
@@ -738,9 +764,9 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
                                 {/each}
                             </TableBody>
                         {:else}
-                            <TableBody class="data-table-rows" {@attach selectable && selectRows}>
+                            <TableBody class="data-table-rows" oncontextmenu={(event: MouseEvent) => contextMenu?.open(event)} {@attach selectable && selectRows}>
                                 {#each table.rows as row, index (table.keyOf(row))}
-                                    <TableRow data-index={index} data-state={table.isSelected(row) ? 'selected' : undefined}>
+                                    <TableRow data-index={index} data-state={table.isSelected(row) ? 'selected' : undefined} data-context={contextIndex === index || undefined}>
                                         {#if selectable}
                                             <TableCell class="data-table-select">
                                                 {#if table.canSelect(row)}
@@ -754,12 +780,12 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
                                             <TableCell class="data-table-number">{table.formatNumber((table.meta.from ?? 1) + index)}</TableCell>
                                         {/if}
                                         {#each visible as column (column.key)}
-                                            <TableCell class={column.class} data-align={column.align} data-muted={column.muted || undefined}>
+                                            <TableCell class={column.class} data-column={column.key} data-align={column.align} data-muted={column.muted || undefined}>
                                                 <DataTableValue {column} {row} {index} />
                                             </TableCell>
                                         {/each}
                                         {#if menu}
-                                            <TableCell class="data-table-actions"><DataTableRowMenu context={{ row, value: undefined, index }} {menu} /></TableCell>
+                                            <TableCell class="data-table-actions"><DataTableRowMenu {table} context={{ row, value: undefined, index }} {menu} {rowLabel} /></TableCell>
                                         {:else if actions}
                                             <TableCell class="data-table-actions">{@render actions({ row, value: undefined, index })}</TableCell>
                                         {/if}

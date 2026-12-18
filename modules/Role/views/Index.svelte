@@ -142,7 +142,7 @@
 <PageTitle title={t('role.title')} />
 
 <div class="role-page">
-    <DataTable {table} {columns} exportable numbered>
+    <DataTable {table} {columns} exportable numbered rowLabel={(row) => row.name}>
         {#snippet toolbar()}
             {#if can('role.create')}
                 <Button size="sm" onclick={() => router.visit(RoleController.create.url())}>

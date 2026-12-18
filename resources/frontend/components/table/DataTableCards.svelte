@@ -28,6 +28,7 @@ left and value on the right, with a line between rows. A `card` snippet replaces
         selectable?: boolean;
         skeleton?: boolean;
         menu?: Snippet<[TableCellContext<TRow>]>;
+        rowLabel?: (row: TRow) => string | null | undefined;
         actions?: Snippet<[TableCellContext<TRow>]>;
         card?: Snippet<[TableCellContext<TRow>]>;
     }
@@ -35,7 +36,7 @@ left and value on the right, with a line between rows. A `card` snippet replaces
     /**
      * define props
      */
-    let { table, columns, selectable = false, skeleton = false, menu, actions, card }: Props = $props();
+    let { table, columns, selectable = false, skeleton = false, menu, rowLabel, actions, card }: Props = $props();
 
     /**
      * define initialization
@@ -88,7 +89,7 @@ left and value on the right, with a line between rows. A `card` snippet replaces
                             <div class={['data-table-item-badge', column.class]}><DataTableValue {column} {row} {index} /></div>
                         {/each}
                         {#if menu}
-                            <div class="data-table-item-menu"><DataTableRowMenu {context} {menu} /></div>
+                            <div class="data-table-item-menu"><DataTableRowMenu {table} {context} {menu} {rowLabel} /></div>
                         {:else if actions}
                             <div class="data-table-item-actions">{@render actions(context)}</div>
                         {/if}

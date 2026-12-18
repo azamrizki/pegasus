@@ -577,6 +577,11 @@
         }
     }
 
+    /* the row a right click opened the menu for */
+    .data-table-rows tr[data-context] {
+        @apply bg-muted/50;
+    }
+
     tr:hover .data-table-copy,
     .data-table-item .data-table-copy {
         @apply opacity-100;
@@ -797,6 +802,23 @@
 /* parts rendered in a portal (menus, popover, sheet) */
 .data-table-menu {
     @apply min-w-48;
+}
+
+/* "Row #12 — operator" at the top of a row's menus (in a portal, outside .data-table) */
+.data-table-menu-heading {
+    @apply flex max-w-72 items-center gap-1.5;
+}
+
+.data-table-menu-heading-number {
+    @apply shrink-0 font-normal text-muted-foreground;
+}
+
+.data-table-menu-heading-dash {
+    @apply shrink-0 font-normal text-muted-foreground/60;
+}
+
+.data-table-menu-heading-label {
+    @apply min-w-0 truncate;
 }
 
 /* the current value of a ⚙ submenu (rows per page, auto refresh), right before its chevron */
