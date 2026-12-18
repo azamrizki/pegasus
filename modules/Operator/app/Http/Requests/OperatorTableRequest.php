@@ -35,8 +35,8 @@ class OperatorTableRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:191'],
             'sortColumn' => ['nullable', 'string', 'max:64'],
             'sortDir' => ['nullable', 'string', 'in:asc,desc'],
-            'archive' => ['nullable', 'boolean'],
-            'active' => ['nullable', 'boolean'],
+            'archive' => ['nullable', 'in:true,false,1,0'],
+            'active' => ['nullable', 'in:true,false,1,0'],
             'format' => ['nullable', 'string'],
         ];
     }

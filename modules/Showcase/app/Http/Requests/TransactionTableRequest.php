@@ -51,7 +51,7 @@ class TransactionTableRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:191'],
             'sortColumn' => ['nullable', 'string', 'max:64'],
             'sortDir' => ['nullable', 'string', 'in:asc,desc'],
-            'archive' => ['nullable', 'boolean'],
+            'archive' => ['nullable', 'in:true,false,1,0'],
             'period' => ['nullable', Rule::in(self::PERIODS)],
             'status' => ['nullable', Rule::in(ShowcaseTransactions::STATUSES)],
             'type' => ['nullable', Rule::in(ShowcaseTransactions::TYPES)],

@@ -157,7 +157,7 @@
         {/snippet}
 
         {#snippet filters()}
-            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }, { value: '0', label: t('common.inactive') }]} />
+            <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]} />
         {/snippet}
     </DataTable>
 </div>

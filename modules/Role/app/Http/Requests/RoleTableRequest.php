@@ -31,7 +31,7 @@ class RoleTableRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:191'],
-            'requires_2fa' => ['nullable', 'boolean'],
+            'requires_2fa' => ['nullable', 'in:true,false,1,0'],
             'sortColumn' => ['nullable', 'string', 'max:64'],
             'sortDir' => ['nullable', 'string', 'max:4'],
             'page' => ['nullable', 'integer', 'min:1'],

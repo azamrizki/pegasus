@@ -133,6 +133,20 @@ describe('table', function () {
             ->and(operatorTableUsernames(operatorTable($actor, ['active' => '1', 'sortColumn' => 'username', 'sortDir' => 'desc'])))->toBe(['zed', 'alice']);
     });
 
+    it('reads true and false in the address bar as well as 1 and 0', function () {
+        $actor = operatorManager();
+        $actor->update(['username' => 'zed']);
+        Operator::factory()->inactive()->create(['username' => 'bob']);
+        Operator::factory()->create(['username' => 'archived'])->delete();
+
+        expect(operatorTableUsernames(operatorTable($actor, ['active' => 'false'])))->toBe(['bob'])
+            ->and(operatorTableUsernames(operatorTable($actor, ['active' => 'true'])))->toBe(['zed'])
+            ->and(operatorTableUsernames(operatorTable($actor, ['archive' => 'true'])))->toBe(['archived'])
+            ->and(operatorTableUsernames(operatorTable($actor, ['archive' => 'false'])))->not->toContain('archived');
+
+        operatorTable($actor, ['active' => 'yes'])->assertUnprocessable();
+    });
+
     it('falls back to the newest first for a column outside the whitelist', function () {
         $actor = operatorManager();
         $actor->update(['login_attempt' => 5]);

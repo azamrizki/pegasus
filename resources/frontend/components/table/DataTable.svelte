@@ -89,7 +89,7 @@ sheet's archive switch) are elements too, in a FieldScope over `table.query`.
         {/if}
     {/snippet}
     {#snippet filters()}
-        <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('common.active') }]} />
+        <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'true', label: t('common.active') }]} />
         <DateRangeElement name="from" endName="to" label={t('common.created')} />
     {/snippet}
     {#snippet bulk({ keys, clear })}

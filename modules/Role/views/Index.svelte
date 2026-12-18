@@ -152,7 +152,7 @@
             {/if}
         {/snippet}
         {#snippet filters()}
-            <SelectElement name="requires_2fa" label={t('role.fields.twoFactor')} emptyLabel={t('common.placeholderAll')} options={[{ value: '1', label: t('role.filter.required') }, { value: '0', label: t('role.filter.notRequired') }]} />
+            <SelectElement name="requires_2fa" label={t('role.fields.twoFactor')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'true', label: t('role.filter.required') }, { value: 'false', label: t('role.filter.notRequired') }]} />
         {/snippet}
         {#snippet menu({ row })}
             {@const editable = row.manageable && can('role.update')}

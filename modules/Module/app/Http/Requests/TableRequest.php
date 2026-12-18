@@ -35,8 +35,8 @@ class TableRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:191'],
-            'active' => ['nullable', 'boolean'],
-            'archive' => ['nullable', 'boolean'],
+            'active' => ['nullable', 'in:true,false,1,0'],
+            'archive' => ['nullable', 'in:true,false,1,0'],
             'sortColumn' => ['nullable', 'string', 'max:64'],
             'sortDir' => ['nullable', 'string', 'in:asc,desc'],
             'page' => ['nullable', 'integer', 'min:1'],

@@ -269,9 +269,10 @@ export class Table<TRow> {
         if (this.search) params.set('search', this.search);
         params.set('sortColumn', this.sortColumn);
         params.set('sortDir', this.sortDir);
-        params.set('archive', this.archive ? '1' : '0');
+        params.set('archive', this.archive ? 'true' : 'false');
         for (const [key, value] of Object.entries(this.applied)) {
-            if (!isEmpty(value)) params.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+            if (!isEmpty(value))
+                params.set(key, typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value));
         }
         return params;
     }
@@ -289,11 +290,14 @@ export class Table<TRow> {
             params.set('sortColumn', this.sortColumn);
             params.set('sortDir', this.sortDir);
         }
-        if (this.archive) params.set('archive', '1');
+        if (this.archive) params.set('archive', 'true');
         for (const key of new Set([...Object.keys(this.defaults), ...Object.keys(this.applied)])) {
             const value = this.applied[key];
             if (normalize(value) === normalize(this.defaults[key])) continue;
-            params.set(key, isEmpty(value) ? '' : typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+            params.set(
+                key,
+                isEmpty(value) ? '' : typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value),
+            );
         }
         return params;
     }
@@ -320,7 +324,7 @@ export class Table<TRow> {
         if (params.get('search')) this.search = params.get('search') ?? '';
         if (params.get('sortColumn')) this.sortColumn = params.get('sortColumn') ?? this.sortColumn;
         if (sortDir === 'asc' || sortDir === 'desc') this.sortDir = sortDir;
-        if (params.get('archive') === '1') this.archive = true;
+        if (params.get('archive') === 'true' || params.get('archive') === '1') this.archive = true;
         for (const [key, value] of params) {
             if (!RESERVED.includes(key)) this.filters[key] = value;
         }
@@ -794,7 +798,7 @@ function isEmpty(value: FilterValue): boolean {
  */
 function normalize(value: FilterValue): string {
     if (isEmpty(value)) return '';
-    return typeof value === 'boolean' ? (value ? '1' : '0') : String(value);
+    return typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value);
 }
 
 /**
