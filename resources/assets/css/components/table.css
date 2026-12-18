@@ -313,10 +313,19 @@
 
     .data-table-info-main {
         @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2;
+    }
+
+    /* the applied filters, a row of their own above the info bar */
+    .data-table-filter-row {
+        @apply flex min-h-12 animate-in flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-2 text-sm duration-200 ease-out fade-in motion-reduce:animate-none;
 
         .data-table-chips {
             @apply min-w-0;
         }
+    }
+
+    .data-table-filter-row-label {
+        @apply text-[0.8125rem] font-medium text-muted-foreground;
     }
 
     .data-table-range {

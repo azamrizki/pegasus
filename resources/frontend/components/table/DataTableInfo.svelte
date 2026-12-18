@@ -1,7 +1,7 @@
 <!--
 @component
 DataTableInfo — the bar above and below the rows, with the pager on the right. Above: "Showing 51–75 of 12,480 ·
-filtered from 48,210" and the chips of the applied filters; below (the bar that sticks to the bottom of the screen):
+filtered from 48,210", with the chips of the applied filters in their own bordered row over it; below (the bar that sticks to the bottom of the screen):
 the same count. With `selectable`, both turn into the bulk bar while rows are selected: the selection checkbox, the
 count (and how many rows of the page cannot be selected), the page's bulk buttons, "Copy selected" and "Clear".
 -->
@@ -66,6 +66,12 @@ count (and how many rows of the page cannot be selected), the page's bulk button
     const bulkMode = $derived(selectable && table.selection.size > 0);
 </script>
 
+{#if where === 'top' && table.chips.length}
+    <div class="data-table-filter-row">
+        <span class="data-table-filter-row-label">{t('table.filters')}</span>
+        <DataTableChips {table} />
+    </div>
+{/if}
 <div class="data-table-info" data-where={where}>
     {#if bulkMode}
         <div class="data-table-info-main data-table-bulk">
@@ -99,10 +105,6 @@ count (and how many rows of the page cannot be selected), the page's bulk button
             {/if}
             {#if table.summary.unfiltered !== null && table.summary.unfiltered !== meta.total}
                 <span class="data-table-muted">· {t('table.filteredFrom', { count: table.formatNumber(table.summary.unfiltered) })}</span>
-            {/if}
-            {#if where === 'top' && table.chips.length}
-                <span class="data-table-sep"></span>
-                <DataTableChips {table} />
             {/if}
         </div>
     {/if}

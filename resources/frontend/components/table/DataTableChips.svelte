@@ -1,6 +1,6 @@
 <!--
 @component
-DataTableChips — one chip per applied filter (× drops it) and "Clear all". On desktop they follow the row count in the
+DataTableChips — one chip per applied filter (× drops it) and "Clear all". On desktop they get their own row above the
 info bar; on mobile they stay on one line and scroll sideways.
 -->
 <script lang="ts" generics="TRow">
