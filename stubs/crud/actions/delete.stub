@@ -1,0 +1,19 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+
+/**
+ * Removes {{ article }} {{ lower }}.
+ */
+final class Delete{{ name }}
+{
+    /**
+     * Delete the {{ lower }}.
+     */
+    public function handle({{ name }} ${{ variable }}): void
+    {
+        ${{ variable }}->delete();
+    }
+}

@@ -1,0 +1,78 @@
+<!--
+@component
+{{ name }}Form — the {{ lower }} form shared by Create and Edit.
+With `historyId` (Edit) the form sits in the Details tab next to the {{ lower }}'s History tab.
+`action` is the Wayfinder route (`{{ name }}Controller.store()`, `{{ name }}Controller.update(id)`); the form is a `useForm()`
+store on it, so the fields validate live through Precognition.
+-->
+<script lang="ts">
+    /**
+     * define import
+     */
+    import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
+
+    import { useForm } from '@inertiajs/svelte';
+    import { useCan } from '@/frontend/composables/useCan';
+    import { useI18n } from '@/frontend/composables/useI18n';
+
+    import {{ name }}Controller from '@/frontend/wayfinder/actions/Modules/{{ name }}/Http/Controllers/{{ name }}Controller';
+    import { {{ formImports }} } from '@/frontend/components/form';
+    import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { HistoryTabs } from '@/frontend/components/page';
+    import { {{ variable }}HistoryFields } from './history';
+
+    /**
+     * define types
+     */
+    interface {{ name }}Values {
+        {{ valuesType }}
+    }
+
+    interface Props {
+        action: RouteDefinition<'post' | 'put'>;
+        title: string;
+        subtitle?: string;
+        {{ variable }}?: {{ name }}Values;
+        /** the id of the edited {{ lower }}: shows the Details | History tabs */
+        historyId?: number;
+    }
+
+    /**
+     * define props
+     */
+    let { action, title, subtitle, {{ variable }} = { {{ emptyValues }} }, historyId }: Props = $props();
+
+    /**
+     * define initialization
+     *
+     * The form is seeded once from the {{ lower }} and owns the values from then on.
+     */
+    const { t } = useI18n();
+    const can = useCan();
+    const form = useForm(
+        () => action,
+        () => ({
+            {{ formDefaults }}
+        }),
+    );
+</script>
+
+<div class="crud-page {{ slug }}-page">
+    <Card class="crud-card">
+        <CardHeader>
+            <CardTitle>
+                {title}
+                {#if subtitle}
+                    <span class="{{ slug }}-form-subtitle">{subtitle}</span>
+                {/if}
+            </CardTitle>
+        </CardHeader>
+        <CardContent>
+            <HistoryTabs subject="{{ slug }}" id={historyId ?? 0} fields={{{ variable }}HistoryFields(t)} show={historyId !== undefined && can('{{ slug }}.read')}>
+                <AppForm {form} cancelHref={{{ name }}Controller.index.url()} saveShortcut autocomplete="off">
+                    {{ elements }}
+                </AppForm>
+            </HistoryTabs>
+        </CardContent>
+    </Card>
+</div>

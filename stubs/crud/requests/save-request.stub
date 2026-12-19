@@ -1,0 +1,72 @@
+<?php
+
+namespace Modules\{{ name }}\Http\Requests;
+
+{{#hasUnique}}
+use App\Models\{{ name }};
+{{/hasUnique}}
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+{{#hasUnique}}
+use Illuminate\Validation\Rule;
+{{/hasUnique}}
+
+/**
+ * The {{ lower }} form, for both create and update.
+ */
+class Save{{ name }}Request extends FormRequest
+{
+    /**
+     * The route's `can:{{ slug }}.create` / `can:{{ slug }}.update` middleware already gated the request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            {{ rules }}
+        ];
+    }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            {{ attributes }}
+        ];
+    }
+
+    /**
+     * The validated form, typed.{{ dataNote }}
+     *
+     * @return {{ dataType }}
+     */
+    public function {{ variable }}Data(): array
+    {
+        return [
+            {{ getters }}
+        ];
+    }
+
+    /**
+     * Translate a line, falling back to the key.
+     */
+    private function translate(string $key): string
+    {
+        $line = __($key);
+
+        return is_string($line) ? $line : $key;
+    }
+}

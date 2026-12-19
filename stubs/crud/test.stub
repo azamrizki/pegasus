@@ -1,0 +1,381 @@
+<?php
+
+use App\Models\{{ name }};
+use App\Models\Operator;
+use App\Models\OperatorLog;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * An operator holding exactly these permissions (through a role of his own).
+ *
+ * @param  list<string>  $permissions
+ */
+function {{ variable }}Actor(array $permissions): Operator
+{
+    return Operator::factory()->withPermissions($permissions)->create();
+}
+
+/**
+ * A valid {{ lower }} form, with some values replaced.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function {{ variable }}Payload(array $overrides = []): array
+{
+    return [
+        {{ payload }}
+        ...$overrides,
+    ];
+}
+
+/**
+ * Rows of a streamed {{ lower }} CSV export, header row first, BOM stripped.
+ *
+ * @return list<list<string|null>>
+ */
+function {{ variable }}CsvRows(TestResponse $response): array
+{
+    $lines = preg_split('/\r?\n/', trim(substr($response->streamedContent(), 3))) ?: [];
+
+    return array_map(fn (string $line): array => str_getcsv($line, ',', '"', ''), $lines);
+}
+
+/**
+ * The audit rows written for {{ article }} {{ lower }}.
+ */
+function {{ variable }}AuditCount(string $event): int
+{
+    return OperatorLog::query()->where('event', $event)->where('subject_type', (new {{ name }})->getMorphClass())->count();
+}
+
+describe('index', function () {
+    it('renders the {{ lower }} list', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))
+            ->get(route('{{ slug }}.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('{{ name }}::Index')->has('pageHeader'));
+    });
+
+    it('forbids an operator without {{ slug }}.read', function () {
+        $this->actingAs({{ variable }}Actor(['operator.read']))->get(route('{{ slug }}.index'))->assertForbidden();
+    });
+
+    it('sends guests to the sign-in page', function () {
+        $this->get(route('{{ slug }}.index'))->assertRedirect(route('auth.login'));
+    });
+});
+
+describe('table', function () {
+    it('returns a page of {{ lowerPlural }} with the summary', function () {
+        {{ name }}::factory()->count(3)->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))
+            ->getJson(route('{{ slug }}.table'))
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.total', 3)
+            ->assertJsonPath('summary.unfiltered', null);
+    });
+{{#hasSearch}}
+
+    it('searches and reports the unfiltered row count', function () {
+        {{ name }}::factory()->create(['{{ searchField }}' => 'Needle {{ lower }}']);
+        {{ name }}::factory()->count(2)->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))
+            ->getJson(route('{{ slug }}.table', ['search' => 'Needle']))
+            ->assertJsonPath('data.total', 1)
+            ->assertJsonPath('data.data.0.{{ searchField }}', 'Needle {{ lower }}')
+            ->assertJsonPath('summary.unfiltered', 3);
+    });
+{{/hasSearch}}
+{{#hasBooleans}}
+
+    it('filters by {{ flagLabel }}', function () {
+        {{ name }}::factory()->create(['{{ flagField }}' => true]);
+        {{ name }}::factory()->count(2)->create(['{{ flagField }}' => false]);
+        $actor = {{ variable }}Actor(['{{ slug }}.read']);
+
+        $this->actingAs($actor)->getJson(route('{{ slug }}.table', ['{{ flagField }}' => 'true']))->assertJsonPath('data.total', 1);
+        $this->actingAs($actor)->getJson(route('{{ slug }}.table', ['{{ flagField }}' => 'false']))->assertJsonPath('data.total', 2);
+    });
+{{/hasBooleans}}
+{{#softDeletes}}
+
+    it('shows the archived rows behind the archive switch', function () {
+        {{ name }}::factory()->count(2)->create();
+        {{ name }}::factory()->create()->delete();
+        $actor = {{ variable }}Actor(['{{ slug }}.read']);
+
+        $this->actingAs($actor)->getJson(route('{{ slug }}.table'))->assertJsonPath('data.total', 2);
+        $this->actingAs($actor)->getJson(route('{{ slug }}.table', ['archive' => 'true']))->assertJsonPath('data.total', 1);
+    });
+{{/softDeletes}}
+
+    it('forbids the table without {{ slug }}.read', function () {
+        $this->actingAs({{ variable }}Actor(['operator.read']))->getJson(route('{{ slug }}.table'))->assertForbidden();
+    });
+});
+
+describe('export', function () {
+    it('downloads the matching {{ lowerPlural }} as CSV with the table columns', function () {
+        {{ name }}::factory()->count(2)->create();
+
+        $rows = {{ variable }}CsvRows($this->actingAs({{ variable }}Actor(['{{ slug }}.read']))->get(route('{{ slug }}.export')));
+
+        expect($rows[0])->toBe([{{ csvHeader }}])
+            ->and($rows)->toHaveCount(3);
+    });
+
+    it('forbids the export without {{ slug }}.read', function () {
+        $this->actingAs({{ variable }}Actor(['operator.read']))->get(route('{{ slug }}.export'))->assertForbidden();
+    });
+});
+
+describe('create', function () {
+    it('renders the create form', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.create']))
+            ->get(route('{{ slug }}.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('{{ name }}::Create'));
+    });
+
+    it('forbids the form without {{ slug }}.create', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))->get(route('{{ slug }}.create'))->assertForbidden();
+    });
+});
+
+describe('store', function () {
+    it('creates the {{ lower }} and audits it', function () {
+        $actor = {{ variable }}Actor(['{{ slug }}.create']);
+
+        $this->actingAs($actor)
+            ->post(route('{{ slug }}.store'), {{ variable }}Payload())
+            ->assertRedirect(route('{{ slug }}.index'))
+            ->assertSessionHas('success', __('messages.{{ variable }}.flash.created'));
+
+        ${{ variable }} = {{ name }}::query()->sole();
+
+        expect(${{ variable }}->only([{{ checkKeys }}]))->toEqual([{{ checkValues }}])
+            ->and({{ variable }}AuditCount('created'))->toBe(1);
+    });
+{{#hasRequired}}
+
+    it('requires the mandatory fields', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.create']))
+            ->post(route('{{ slug }}.store'), [])
+            ->assertSessionHasErrors([{{ requiredFields }}]);
+
+        expect({{ name }}::query()->count())->toBe(0);
+    });
+{{/hasRequired}}
+
+    it('rejects invalid values', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.create']))
+            ->post(route('{{ slug }}.store'), {{ variable }}Payload([
+                {{ invalidPayload }}
+            ]))
+            ->assertSessionHasErrors([{{ invalidFields }}]);
+    });
+{{#hasUnique}}
+
+    it('rejects a duplicate {{ uniqueLabel }}', function () {
+        {{ name }}::factory()->create(['{{ uniqueField }}' => {{ uniqueValue }}]);
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.create']))
+            ->post(route('{{ slug }}.store'), {{ variable }}Payload())
+            ->assertSessionHasErrors(['{{ uniqueField }}']);
+    });
+{{/hasUnique}}
+
+    it('answers a precognitive request without saving', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.create']))
+            ->withHeaders(['Precognition' => 'true'])
+            ->post(route('{{ slug }}.store'), {{ variable }}Payload())
+            ->assertNoContent();
+
+        expect({{ name }}::query()->count())->toBe(0);
+    });
+
+    it('forbids saving without {{ slug }}.create', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))->post(route('{{ slug }}.store'), {{ variable }}Payload())->assertForbidden();
+    });
+});
+
+describe('edit', function () {
+    it('renders the edit form with the {{ lower }}', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))
+            ->get(route('{{ slug }}.edit', ${{ variable }}))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('{{ name }}::Edit')->where('{{ variable }}.id', ${{ variable }}->id));
+    });
+
+    it('forbids the form without {{ slug }}.update', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))->get(route('{{ slug }}.edit', {{ name }}::factory()->create()))->assertForbidden();
+    });
+});
+
+describe('update', function () {
+    it('saves the {{ lower }} and audits the change', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))
+            ->put(route('{{ slug }}.update', ${{ variable }}), {{ variable }}Payload())
+            ->assertRedirect(route('{{ slug }}.index'))
+            ->assertSessionHas('success', __('messages.{{ variable }}.flash.updated'));
+
+        expect(${{ variable }}->refresh()->only([{{ checkKeys }}]))->toEqual([{{ checkValues }}])
+            ->and({{ variable }}AuditCount('updated'))->toBe(1);
+    });
+{{#hasUnique}}
+
+    it('keeps its own {{ uniqueLabel }}', function () {
+        ${{ variable }} = {{ name }}::factory()->create(['{{ uniqueField }}' => {{ uniqueValue }}]);
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))
+            ->put(route('{{ slug }}.update', ${{ variable }}), {{ variable }}Payload())
+            ->assertSessionHasNoErrors();
+    });
+{{/hasUnique}}
+
+    it('forbids saving without {{ slug }}.update', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))->put(route('{{ slug }}.update', ${{ variable }}), {{ variable }}Payload())->assertForbidden();
+    });
+});
+
+describe('destroy', function () {
+{{#softDeletes}}
+    it('archives a live {{ lower }}, then deletes it permanently', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+        $actor = {{ variable }}Actor(['{{ slug }}.delete']);
+
+        $this->actingAs($actor)
+            ->delete(route('{{ slug }}.destroy', ${{ variable }}->id))
+            ->assertRedirect(route('{{ slug }}.index'))
+            ->assertSessionHas('success', __('messages.{{ variable }}.flash.archived'));
+
+        $this->assertSoftDeleted(${{ variable }});
+
+        $this->actingAs($actor)
+            ->delete(route('{{ slug }}.destroy', ${{ variable }}->id))
+            ->assertSessionHas('success', __('messages.{{ variable }}.flash.deleted'));
+
+        $this->assertModelMissing(${{ variable }});
+        expect({{ variable }}AuditCount('deleted'))->toBe(1)
+            ->and({{ variable }}AuditCount('force_deleted'))->toBe(1);
+    });
+{{/softDeletes}}
+{{^softDeletes}}
+    it('deletes the {{ lower }} and audits it', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.delete']))
+            ->delete(route('{{ slug }}.destroy', ${{ variable }}))
+            ->assertRedirect(route('{{ slug }}.index'))
+            ->assertSessionHas('success', __('messages.{{ variable }}.flash.deleted'));
+
+        $this->assertModelMissing(${{ variable }});
+        expect({{ variable }}AuditCount('deleted'))->toBe(1);
+    });
+{{/softDeletes}}
+
+    it('forbids deleting without {{ slug }}.delete', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))->delete(route('{{ slug }}.destroy', ${{ variable }}->id))->assertForbidden();
+
+        $this->assertModelExists(${{ variable }});
+    });
+});
+{{#softDeletes}}
+
+describe('restore', function () {
+    it('brings an archived {{ lower }} back', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+        ${{ variable }}->delete();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.delete']))
+            ->patch(route('{{ slug }}.restore', ${{ variable }}->id))
+            ->assertRedirect(route('{{ slug }}.index'))
+            ->assertSessionHas('success', __('messages.{{ variable }}.flash.restored'));
+
+        $this->assertNotSoftDeleted(${{ variable }});
+        expect({{ variable }}AuditCount('restored'))->toBe(1);
+    });
+
+    it('returns 404 for {{ article }} {{ lower }} that is not archived', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.delete']))->patch(route('{{ slug }}.restore', ${{ variable }}->id))->assertNotFound();
+    });
+
+    it('forbids restoring without {{ slug }}.delete', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+        ${{ variable }}->delete();
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))->patch(route('{{ slug }}.restore', ${{ variable }}->id))->assertForbidden();
+    });
+});
+{{/softDeletes}}
+{{#hasSearch}}
+
+describe('command search', function () {
+    it('finds {{ article }} {{ lower }} in the command palette and links it to its edit form', function () {
+        ${{ variable }} = {{ name }}::factory()->create(['{{ searchField }}' => {{ commandSample }}]);
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read', '{{ slug }}.update']))
+            ->getJson(route('api.command.search', ['q' => 'zebra']))
+            ->assertOk()
+            ->assertJsonPath('groups.0.key', '{{ slug }}')
+            ->assertJsonPath('groups.0.label', __('messages.{{ variable }}.title'))
+            ->assertJsonPath('groups.0.items.0.id', ${{ variable }}->id)
+            ->assertJsonPath('groups.0.items.0.title', {{ commandSample }})
+            ->assertJsonPath('groups.0.items.0.url', route('{{ slug }}.edit', ${{ variable }}, false));
+    });
+
+    it('links to the searched list without {{ slug }}.update', function () {
+        {{ name }}::factory()->create(['{{ searchField }}' => {{ commandSample }}]);
+
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.read']))
+            ->getJson(route('api.command.search', ['q' => 'zebra']))
+            ->assertOk()
+            ->assertJsonPath('groups.0.items.0.url', route('{{ slug }}.index', ['search' => {{ commandSample }}], false));
+    });
+
+    it('leaves the {{ lowerPlural }} out without {{ slug }}.read', function () {
+        {{ name }}::factory()->create(['{{ searchField }}' => {{ commandSample }}]);
+
+        $response = $this->actingAs({{ variable }}Actor(['operator.read']))
+            ->getJson(route('api.command.search', ['q' => 'zebra']))
+            ->assertOk();
+
+        expect(array_column($response->json('groups'), 'key'))->not->toContain('{{ slug }}');
+    });
+});
+{{/hasSearch}}
+
+describe('history', function () {
+    it('serves the change history of {{ article }} {{ lower }}', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+        $actor = {{ variable }}Actor(['{{ slug }}.read', '{{ slug }}.update']);
+
+        $this->actingAs($actor)->put(route('{{ slug }}.update', ${{ variable }}), {{ variable }}Payload());
+
+        $this->actingAs($actor)
+            ->getJson(route('log-history.show', ['subject' => '{{ slug }}', 'id' => ${{ variable }}->id]))
+            ->assertOk()
+            ->assertJsonPath('items.0.event', 'updated');
+    });
+
+    it('forbids the history without {{ slug }}.read', function () {
+        $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))
+            ->getJson(route('log-history.show', ['subject' => '{{ slug }}', 'id' => {{ name }}::factory()->create()->id]))
+            ->assertForbidden();
+    });
+});

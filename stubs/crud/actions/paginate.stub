@@ -1,0 +1,24 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * Reads one page of the {{ lower }} table.
+ */
+final class Paginate{{ plural }}
+{
+    /**
+     * The requested page of {{ article }} {{ lower }} table query.
+     *
+     * @param  Builder<{{ name }}>  $query
+     * @return LengthAwarePaginator<int, {{ name }}>
+     */
+    public function handle(Builder $query, int $perPage): LengthAwarePaginator
+    {
+        return $query->paginate($perPage);
+    }
+}

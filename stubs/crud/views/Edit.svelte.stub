@@ -1,0 +1,45 @@
+<script module lang="ts">
+    /**
+     * define layout
+     */
+    import AppLayout from '@/frontend/layouts/AppLayout.svelte';
+
+    export const layout = AppLayout;
+</script>
+
+<script lang="ts">
+    /**
+     * define import
+     */
+    import { useI18n } from '@/frontend/composables/useI18n';
+
+    import {{ name }}Controller from '@/frontend/wayfinder/actions/Modules/{{ name }}/Http/Controllers/{{ name }}Controller';
+    import { PageTitle } from '@/frontend/components/page';
+    import {{ name }}Form from './partials/{{ name }}Form.svelte';
+
+    /**
+     * define types
+     */
+    interface {{ name }} {
+        id: number;
+        {{ valuesType }}
+    }
+
+    interface Props {
+        {{ variable }}: {{ name }};
+    }
+
+    /**
+     * define props
+     */
+    let { {{ variable }} }: Props = $props();
+
+    /**
+     * define initialization
+     */
+    const { t } = useI18n();
+</script>
+
+<PageTitle title={t('{{ variable }}.editTitle', { name: {{ editLabel }} })} />
+
+<{{ name }}Form action={{{ name }}Controller.update({{ variable }}.id)} title={t('{{ variable }}.editHeading')} subtitle={{{ editLabel }}} {{{ variable }}} historyId={{{ variable }}.id} />

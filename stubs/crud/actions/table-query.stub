@@ -1,0 +1,36 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+use App\Support\TableSort;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Builds the query behind the {{ lower }} DataTable and its export.
+ */
+final class {{ name }}TableQuery
+{
+    /** Columns the table may sort by. */
+    public const SORTABLE = [{{ sortable }}];
+
+    /**
+     {{ queryDescription }}
+     *
+     * @param  {{ filtersType }}  $filters
+     * @return Builder<{{ name }}>
+     */
+    public function handle(array $filters): Builder
+    {
+        $query = {{ name }}::query();
+{{#softDeletes}}
+
+        if ($filters['archive'] ?? false) {
+            $query->onlyTrashed();
+        }
+{{/softDeletes}}
+        {{ queryClauses }}
+
+        return TableSort::apply($query, $filters, self::SORTABLE, '{{ sortColumn }}', '{{ sortDir }}');
+    }
+}

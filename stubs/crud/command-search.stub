@@ -1,0 +1,74 @@
+<?php
+
+namespace Modules\{{ name }}\Services;
+
+use App\Contracts\CommandSearchProvider;
+use App\Models\{{ name }};
+use App\Models\Operator;
+use Illuminate\Contracts\Translation\Translator;
+use Modules\{{ name }}\Actions\Search{{ plural }};
+
+/**
+ * The "{{ title }}" group of the command palette (Ctrl/⌘ K): {{ commandFieldsText }} matching the term.
+ * A row opens the edit form for an operator holding `{{ slug }}.update`, else the {{ lower }} list searched for it.
+ */
+final readonly class {{ name }}CommandSearch implements CommandSearchProvider
+{
+    public function __construct(
+        private Search{{ plural }} $search{{ plural }},
+        private Translator $translator,
+    ) {}
+
+    /**
+     * The group's key: the module slug.
+     */
+    public function key(): string
+    {
+        return '{{ slug }}';
+    }
+
+    /**
+     * The group's heading.
+     */
+    public function label(): string
+    {
+        $text = $this->translator
+            ->get('messages.{{ variable }}.title');
+
+        return is_string($text) ? $text : '{{ title }}';
+    }
+
+    /**
+     * Listing {{ lowerPlural }} needs `{{ slug }}.read`.
+     */
+    public function permission(): string
+    {
+        return '{{ slug }}.read';
+    }
+
+    /**
+     * The matching {{ lowerPlural }}, shaped for the palette.
+     *
+     * {@inheritDoc}
+     */
+    public function search(Operator $actor, string $term, int $limit): array
+    {
+        ${{ variablePlural }} = $this->search{{ plural }}
+            ->handle($term, $limit);
+        $canEdit = $actor->can('{{ slug }}.update');
+
+        return array_values(${{ variablePlural }}->map(function ({{ name }} ${{ variable }}) use ($canEdit): array {
+            $title = {{ commandTitle }};
+
+            return [
+                'id' => ${{ variable }}->id,
+                'title' => $title,
+                'subtitle' => {{ commandSubtitle }},
+                'url' => $canEdit
+                    ? route('{{ slug }}.edit', ${{ variable }}, false)
+                    : route('{{ slug }}.index', ['search' => $title], false),
+                'icon' => '{{ icon }}',
+            ];
+        })->all());
+    }
+}

@@ -1,0 +1,19 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+
+/**
+ * Brings an archived {{ lower }} back.
+ */
+final class Restore{{ name }}
+{
+    /**
+     * Clear the soft-delete stamp.
+     */
+    public function handle({{ name }} ${{ variable }}): void
+    {
+        ${{ variable }}->restore();
+    }
+}

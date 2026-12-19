@@ -1,0 +1,27 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+
+/**
+ * Looks up one {{ lower }} by id, live or archived.
+ */
+final class Find{{ name }}
+{
+    /**
+     * The {{ lower }} with this id. `$archivedOnly` limits the lookup to soft-deleted rows; otherwise
+     * live and archived rows are both found.
+     *
+     * @throws ModelNotFoundException<{{ name }}>
+     */
+    public function handle(int $id, bool $archivedOnly = false): {{ name }}
+    {
+        if ($archivedOnly) {
+            return {{ name }}::onlyTrashed()->findOrFail($id);
+        }
+
+        return {{ name }}::withTrashed()->findOrFail($id);
+    }
+}

@@ -1,0 +1,8 @@
+/**
+ * {{ slug }} module pages (modules/{{ name }}/views). Nested under one page class, @apply only.
+ */
+.{{ slug }}-page {
+    .{{ slug }}-form-subtitle {
+        @apply ml-1 font-normal text-muted-foreground;
+    }
+}

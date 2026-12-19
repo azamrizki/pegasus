@@ -1,0 +1,29 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+
+/**
+ * Archives a live {{ lower }}, or deletes an archived one for good.
+ */
+final class Delete{{ name }}
+{
+    /**
+     * Soft-delete a live row; force-delete one already in the archive.
+     *
+     * @return bool True when the row was deleted permanently.
+     */
+    public function handle({{ name }} ${{ variable }}): bool
+    {
+        if (${{ variable }}->trashed()) {
+            ${{ variable }}->forceDelete();
+
+            return true;
+        }
+
+        ${{ variable }}->delete();
+
+        return false;
+    }
+}

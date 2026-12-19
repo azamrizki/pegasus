@@ -58,6 +58,34 @@ module in `modules_statuses.json`. After scaffolding:
   real page, and its `EmptyState` placeholder with the real UI.
 - Never hand-create a module directory.
 
+### `make:crud` (a whole CRUD module)
+
+```bash
+php artisan make:crud Brand --fields="name:string:unique,code:string:nullable,price:decimal,active:boolean" --soft-deletes --dry-run
+php artisan make:crud ProductCategory                      # default fields: name:string:unique,active:boolean
+```
+
+- Name PascalCase singular; slug `product-category` (alias, URL, route names, permissions), table `product_categories`,
+  lang section `productCategory`. Options: `--soft-deletes` (archive/restore, `{id}` routes), `--group=home` (a
+  `ModuleSeeder` group), `--icon=tabler:box`, `--dry-run` (lists what it would write and edit), `--force` (else it refuses
+  an existing module, model or migration).
+- Fields `name:type[:nullable][:unique]`, snake_case; types `string`/`email` (searchable table column), `text` (form and
+  export only), `integer`, `decimal` (15,2), `boolean` (switch, status badge, table filter; `active` defaults to true and
+  shows active/inactive), `date`, `datetime`.
+- Runs `module:make`, then writes from `stubs/crud/*.stub` (`App\Support\Crud\CrudStub`, per-field mapping in `CrudField`):
+  model, migration, factory, routes, controller, service, actions (`TableQuery`, `Paginate`, `Create`, `Update`, `Delete`,
+  plus `Find`/`Restore`), `XTableRequest`, `SaveXRequest`, `Index`/`Create`/`Edit` pages + `partials/XForm.svelte`, module
+  CSS, `tests/Feature/Modules/<Name>/<Name>ControllerTest.php`; adds the lang sections (en + id), the `ModuleSeeder` entry,
+  the `$fallbackSlugs` slug and the `app.css` import (skipped when present), and runs `composer dump-autoload`.
+- Every generated module has record history: the provider's `$history = ['<slug>' => Model::class]` registers it
+  (`BaseModuleServiceProvider` adds it to `config('history.subjects')`, reading needs `<slug>.read`), the Index row menu
+  opens `HistorySheet`, the Edit page shows `HistoryTabs` (Details | History) through the form's `historyId` prop, and the
+  field labels live in `views/partials/history.ts`. A searchable field also adds the command palette provider
+  (`$commandSearch`).
+- Then: `php artisan migrate`, both seeders, `php artisan wayfinder:generate --with-form --path=resources/frontend/wayfinder`
+  (with cached routes, prefix `APP_ROUTES_CACHE=<missing file>`), the module's tests; refine the strings (the Indonesian
+  labels fall back to English) and the pages from there.
+
 ## Slug (PATENT RULE)
 
 **One flat kebab-case slug, spelled identically in four places:** the menu `alias`, the URL prefix, the route-name prefix and

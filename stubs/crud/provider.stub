@@ -1,0 +1,50 @@
+<?php
+
+namespace Modules\{{ name }}\Providers;
+
+use App\Models\{{ name }};
+{{#hasSearch}}
+use App\Contracts\CommandSearchProvider;
+{{/hasSearch}}
+use App\Providers\BaseModuleServiceProvider;
+use Illuminate\Database\Eloquent\Model;
+{{#hasSearch}}
+use Modules\{{ name }}\Services\{{ name }}CommandSearch;
+{{/hasSearch}}
+
+/**
+ * Registers the {{ name }} module{{ providerSummary }} and the change history of its records. Routes in
+ * routes/web.php are loaded by BaseModuleServiceProvider.
+ */
+class {{ name }}ServiceProvider extends BaseModuleServiceProvider
+{
+    /**
+     * The name of the module.
+     */
+    protected string $name = '{{ name }}';
+
+    /**
+     * The lowercase version of the module name.
+     */
+    protected string $nameLower = '{{ moduleLower }}';
+{{#hasSearch}}
+
+    /**
+     * Command palette providers.
+     *
+     * @var list<class-string<CommandSearchProvider>>
+     */
+    protected array $commandSearch = [
+        {{ name }}CommandSearch::class,
+    ];
+{{/hasSearch}}
+
+    /**
+     * Records with a change history (Index row menu and Edit page).
+     *
+     * @var array<string, class-string<Model>>
+     */
+    protected array $history = [
+        '{{ slug }}' => {{ name }}::class,
+    ];
+}

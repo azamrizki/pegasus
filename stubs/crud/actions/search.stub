@@ -1,0 +1,30 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+{{#hasSearchGroup}}
+use Illuminate\Database\Eloquent\Builder;
+{{/hasSearchGroup}}
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Finds {{ lowerPlural }} for the command palette: {{ commandFieldsText }} containing the term.
+ */
+final class Search{{ plural }}
+{
+    /**
+     * Up to `$limit` matching {{ lowerPlural }} by {{ commandTitleField }}, with only the columns the palette shows.
+     *
+     * @return Collection<int, {{ name }}>
+     */
+    public function handle(string $term, int $limit): Collection
+    {
+        return {{ name }}::query()
+            ->select([{{ commandColumns }}])
+            {{ commandWhere }}
+            ->orderBy('{{ commandTitleField }}')
+            ->limit($limit)
+            ->get();
+    }
+}

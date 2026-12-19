@@ -1,0 +1,11 @@
+/**
+ * define import
+ */
+import type { I18n } from '@/frontend/composables/useI18n';
+
+/** the labels of a {{ lower }}'s attributes in its history (Index sheet and Edit tab) */
+export function {{ variable }}HistoryFields(t: I18n['t']): Record<string, string> {
+    return {
+        {{ historyFields }}
+    };
+}

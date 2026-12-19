@@ -1,0 +1,21 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+
+/**
+ * Saves {{ article }} {{ lower }}.
+ */
+final class Update{{ name }}
+{
+    /**
+     * Fill the {{ lower }} from the validated form and save it.
+     *
+     * @param  {{ dataType }}  $data
+     */
+    public function handle({{ name }} ${{ variable }}, array $data): void
+    {
+        ${{ variable }}->update($data);
+    }
+}

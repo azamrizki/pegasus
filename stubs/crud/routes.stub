@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\{{ name }}\Http\Controllers\{{ name }}Controller;
+
+/**
+ * {{ title }} management. `/table` and `/export` feed the DataTable.
+{{#softDeletes}}
+ * `destroy` and `restore` take a plain id because they also reach archived rows, which route model
+ * binding would not find.
+{{/softDeletes}}
+ */
+Route::name('{{ slug }}.')
+    ->prefix('{{ slug }}')
+    ->controller({{ name }}Controller::class)
+    ->middleware('auth')
+    ->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('can:{{ slug }}.read');
+        Route::get('/table', 'table')->name('table')->middleware('can:{{ slug }}.read');
+        Route::get('/export', 'export')->name('export')->middleware('can:{{ slug }}.read');
+        Route::get('/create', 'create')->name('create')->middleware('can:{{ slug }}.create');
+        Route::post('/', 'store')->name('store')->middleware('can:{{ slug }}.create');
+{{#softDeletes}}
+        Route::patch('/{id}/restore', 'restore')->name('restore')->whereNumber('id')->middleware('can:{{ slug }}.delete');
+        Route::delete('/{id}', 'destroy')->name('destroy')->whereNumber('id')->middleware(['can:{{ slug }}.delete', 'pin.confirm']);
+{{/softDeletes}}
+
+        Route::prefix('{{{ variable }}}')->group(function () {
+            Route::get('/edit', 'edit')->name('edit')->middleware('can:{{ slug }}.update');
+            Route::put('/', 'update')->name('update')->middleware('can:{{ slug }}.update');
+{{^softDeletes}}
+            Route::delete('/', 'destroy')->name('destroy')->middleware(['can:{{ slug }}.delete', 'pin.confirm']);
+{{/softDeletes}}
+        });
+    });

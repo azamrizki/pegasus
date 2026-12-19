@@ -1,0 +1,21 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+
+/**
+ * Inserts {{ article }} {{ lower }}.
+ */
+final class Create{{ name }}
+{
+    /**
+     * Create the {{ lower }} from the validated form.
+     *
+     * @param  {{ dataType }}  $data
+     */
+    public function handle(array $data): {{ name }}
+    {
+        return {{ name }}::query()->create($data);
+    }
+}

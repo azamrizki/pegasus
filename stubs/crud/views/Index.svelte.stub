@@ -1,0 +1,220 @@
+<script module lang="ts">
+    /**
+     * define layout
+     */
+    import AppLayout from '@/frontend/layouts/AppLayout.svelte';
+
+    export const layout = AppLayout;
+</script>
+
+<script lang="ts">
+    /**
+     * define import
+     */
+    import type { TableColumn } from '@/frontend/composables/useTable.svelte';
+
+    import { router } from '@inertiajs/svelte';
+    import { useCan } from '@/frontend/composables/useCan';
+    import { useConfirm } from '@/frontend/composables/useConfirm';
+    import { useI18n } from '@/frontend/composables/useI18n';
+    import { useTable } from '@/frontend/composables/useTable.svelte';
+
+    import {{ name }}Controller from '@/frontend/wayfinder/actions/Modules/{{ name }}/Http/Controllers/{{ name }}Controller';
+    import { {{ pageImports }} } from '@/frontend/components/page';
+{{#hasBooleans}}
+    import { SelectElement } from '@/frontend/components/form';
+{{/hasBooleans}}
+    import { DataTable } from '@/frontend/components/table';
+    import { Button } from '@/frontend/components/ui/button';
+    import { DropdownMenuItem, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
+    import { Icon } from '@/frontend/components/ui/icon';
+    import { {{ variable }}HistoryFields } from './partials/history';
+
+    /**
+     * define types
+     */
+    interface Row {
+        id: number;
+        {{ rowType }}
+        created_at: string | null;
+{{#softDeletes}}
+        deleted_at: string | null;
+{{/softDeletes}}
+    }
+
+    /**
+     * define initialization
+     */
+    const { t } = useI18n();
+    const can = useCan();
+    const confirm = useConfirm();
+    const table = useTable<Row>({
+        url: {{ name }}Controller.index.url(),
+        tableUrl: {{ name }}Controller.table.url(),
+        exportUrl: {{ name }}Controller.export.url(),
+        sortColumn: '{{ sortColumn }}',
+        sortDir: '{{ sortDir }}',
+{{#hasBooleans}}
+        filters: { {{ filterDefaults }} },
+        filterLabels: {
+            {{ filterLabels }}
+        },
+{{/hasBooleans}}
+    });
+
+    /**
+     * define variable
+     */
+    const columns: TableColumn<Row>[] = [
+        {{ columns }}
+        { key: 'created_at', label: 'common.created', muted: true },
+    ];
+
+    /** the row whose history the sheet shows */
+    let historyRow = $state<Row | null>(null);
+    let historyOpen = $state(false);
+    const historyFields = $derived({{ variable }}HistoryFields(t));
+
+    /**
+     * open the history sheet of a row
+     */
+    function openHistory(row: Row) {
+        historyRow = row;
+        historyOpen = true;
+    }
+{{#softDeletes}}
+
+    /**
+     * the row menu's items the signed-in operator may use
+     */
+    function rowActions(row: Row) {
+        const edit = can('{{ slug }}.update') && !row.deleted_at;
+        const restorable = can('{{ slug }}.delete') && Boolean(row.deleted_at);
+        const removable = can('{{ slug }}.delete');
+        return { edit, restorable, removable };
+    }
+
+    /**
+     * options shared by every row request: keep the scroll and reload the rows once it succeeds
+     */
+    function visitOptions() {
+        return { preserveScroll: true, onSuccess: () => void table.reload() };
+    }
+
+    /**
+     * archive a live row, or delete an archived one permanently, after confirmation
+     */
+    async function destroy(row: Row) {
+        const archived = Boolean(row.deleted_at);
+        const ok = await confirm({
+            title: t(archived ? '{{ variable }}.confirm.deleteTitle' : '{{ variable }}.confirm.archiveTitle', { name: {{ rowLabel }} }),
+            description: t(archived ? '{{ variable }}.confirm.deleteDescription' : '{{ variable }}.confirm.archiveDescription'),
+            confirmText: t(archived ? 'common.delete' : '{{ variable }}.confirm.archive'),
+            variant: 'destructive',
+            pin: true,
+        });
+        if (ok) router.delete({{ name }}Controller.destroy.url(row.id), visitOptions());
+    }
+
+    /**
+     * bring an archived row back
+     */
+    function restore(row: Row) {
+        router.patch({{ name }}Controller.restore.url(row.id), {}, visitOptions());
+    }
+{{/softDeletes}}
+{{^softDeletes}}
+
+    /**
+     * delete a row once confirmed, then reload the rows
+     */
+    async function destroy(row: Row) {
+        const ok = await confirm({
+            title: t('{{ variable }}.confirm.deleteTitle', { name: {{ rowLabel }} }),
+            description: t('{{ variable }}.confirm.deleteDescription'),
+            confirmText: t('common.delete'),
+            variant: 'destructive',
+            pin: true,
+        });
+        if (ok) router.delete({{ name }}Controller.destroy.url(row.id), { preserveScroll: true, onSuccess: () => table.reload() });
+    }
+{{/softDeletes}}
+</script>
+{{ cellSnippets }}
+
+<PageTitle title={t('{{ variable }}.title')} />
+
+<div class="{{ slug }}-page">
+    <DataTable {table} {columns} {{ tableProps }} rowLabel={(row) => {{ rowLabel }}}>
+        {#snippet toolbar()}
+            {#if can('{{ slug }}.create')}
+                <Button size="sm" onclick={() => router.visit({{ name }}Controller.create.url())}>
+                    <Icon name="plus" />
+                    {t('common.add')}
+                </Button>
+            {/if}
+        {/snippet}
+{{#hasBooleans}}
+        {#snippet filters()}
+            {{ filterElements }}
+        {/snippet}
+{{/hasBooleans}}
+        {#snippet menu({ row })}
+{{#softDeletes}}
+            {@const allowed = rowActions(row)}
+            {#if allowed.edit}
+                <DropdownMenuItem onSelect={() => router.visit({{ name }}Controller.edit.url(row.id))}>
+                    <Icon name="pencil" />
+                    {t('common.edit')}
+                </DropdownMenuItem>
+            {/if}
+            {#if allowed.restorable}
+                <DropdownMenuItem onSelect={() => restore(row)}>
+                    <Icon name="rotate-ccw" />
+                    {t('common.restore')}
+                </DropdownMenuItem>
+            {/if}
+            {#if can('{{ slug }}.read')}
+                <DropdownMenuItem onSelect={() => openHistory(row)}>
+                    <Icon name="tabler:history" />
+                    {t('history.label')}
+                </DropdownMenuItem>
+            {/if}
+            {#if allowed.removable}
+                {#if allowed.edit || allowed.restorable || can('{{ slug }}.read')}
+                    <DropdownMenuSeparator />
+                {/if}
+                <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
+                    <Icon name={row.deleted_at ? 'trash-2' : 'archive'} />
+                    {t(row.deleted_at ? 'common.delete' : '{{ variable }}.confirm.archive')}
+                </DropdownMenuItem>
+            {/if}
+{{/softDeletes}}
+{{^softDeletes}}
+            {#if can('{{ slug }}.update')}
+                <DropdownMenuItem onSelect={() => router.visit({{ name }}Controller.edit.url(row.id))}>
+                    <Icon name="pencil" />
+                    {t('common.edit')}
+                </DropdownMenuItem>
+            {/if}
+            {#if can('{{ slug }}.read')}
+                <DropdownMenuItem onSelect={() => openHistory(row)}>
+                    <Icon name="tabler:history" />
+                    {t('history.label')}
+                </DropdownMenuItem>
+            {/if}
+            {#if can('{{ slug }}.delete')}
+                {#if can('{{ slug }}.update') || can('{{ slug }}.read')}
+                    <DropdownMenuSeparator />
+                {/if}
+                <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
+                    <Icon name="trash-2" />
+                    {t('common.delete')}
+                </DropdownMenuItem>
+            {/if}
+{{/softDeletes}}
+        {/snippet}
+    </DataTable>
+</div>
+
+<HistorySheet bind:open={historyOpen} subject="{{ slug }}" id={historyRow?.id ?? null} label={historyRow ? {{ historyLabel }} : ''} fields={historyFields} />

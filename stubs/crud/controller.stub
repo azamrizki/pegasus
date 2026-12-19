@@ -1,0 +1,147 @@
+<?php
+
+namespace Modules\{{ name }}\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\{{ name }};
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Inertia\Response;
+use Modules\{{ name }}\Http\Requests\{{ name }}TableRequest;
+use Modules\{{ name }}\Http\Requests\Save{{ name }}Request;
+use Modules\{{ name }}\Services\{{ name }}Service;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+{{#softDeletes}}
+ * {{ title }}: the DataTable page and its JSON/export endpoints, the create and edit forms, archive and
+ * restore. Use cases live in {@see {{ name }}Service}.
+{{/softDeletes}}
+{{^softDeletes}}
+ * {{ title }}: the DataTable page and its JSON/export endpoints, the create and edit forms and delete.
+ * Use cases live in {@see {{ name }}Service}.
+{{/softDeletes}}
+ */
+class {{ name }}Controller extends Controller
+{
+    /** Module alias in the `modules` table: drives the auto-resolved page header. */
+    protected ?string $moduleAlias = '{{ slug }}';
+
+    public function __construct(
+        private readonly {{ name }}Service ${{ variable }}Service,
+    ) {}
+
+    /**
+     * Show the {{ lower }} list; rows come from {@see self::table()}.
+     */
+    public function index(): Response
+    {
+        return $this->render('{{ name }}::Index');
+    }
+
+    /**
+     * One page of the {{ lower }} DataTable, with the table summary.
+     */
+    public function table({{ name }}TableRequest $request): JsonResponse
+    {
+        $rows = $this->{{ variable }}Service
+            ->table($request->filters(), $request->perPage());
+
+        $summary = $this->{{ variable }}Service
+            ->tableSummary($request->filters());
+
+        return response()->json([
+            'success' => true,
+            'data' => $rows,
+            'summary' => $summary,
+        ]);
+    }
+
+    /**
+     * Download the rows the table currently shows as CSV or XLSX.
+     */
+    public function export({{ name }}TableRequest $request): StreamedResponse
+    {
+        return $this->{{ variable }}Service
+            ->export($request->filters(), $request->exportFormat());
+    }
+
+    /**
+     * Show the create form.
+     */
+    public function create(): Response
+    {
+        return $this->render('{{ name }}::Create', [], __('messages.common.create'));
+    }
+
+    /**
+     * Create the {{ lower }} and return to the list.
+     */
+    public function store(Save{{ name }}Request $request): RedirectResponse
+    {
+        $this->{{ variable }}Service
+            ->create($request->{{ variable }}Data());
+
+        return redirect()->route('{{ slug }}.index')->with('success', __('messages.{{ variable }}.flash.created'));
+    }
+
+    /**
+     * Show the edit form.
+     */
+    public function edit({{ name }} ${{ variable }}): Response
+    {
+        $editForm = $this->{{ variable }}Service
+            ->editForm(${{ variable }});
+
+        return $this->render('{{ name }}::Edit', $editForm, __('messages.common.edit'));
+    }
+
+    /**
+     * Save the {{ lower }} and return to the list.
+     */
+    public function update(Save{{ name }}Request $request, {{ name }} ${{ variable }}): RedirectResponse
+    {
+        $this->{{ variable }}Service
+            ->update(${{ variable }}, $request->{{ variable }}Data());
+
+        return redirect()->route('{{ slug }}.index')->with('success', __('messages.{{ variable }}.flash.updated'));
+    }
+{{#softDeletes}}
+
+    /**
+     * Archive a live {{ lower }}, or delete an archived one permanently.
+     */
+    public function destroy(int $id): RedirectResponse
+    {
+        $purged = $this->{{ variable }}Service
+            ->destroy($id);
+
+        return redirect()->route('{{ slug }}.index')
+            ->with('success', __($purged ? 'messages.{{ variable }}.flash.deleted' : 'messages.{{ variable }}.flash.archived'));
+    }
+
+    /**
+     * Bring an archived {{ lower }} back.
+     */
+    public function restore(int $id): RedirectResponse
+    {
+        $this->{{ variable }}Service
+            ->restore($id);
+
+        return redirect()->route('{{ slug }}.index')->with('success', __('messages.{{ variable }}.flash.restored'));
+    }
+{{/softDeletes}}
+{{^softDeletes}}
+
+    /**
+     * Delete the {{ lower }} and return to the list.
+     */
+    public function destroy({{ name }} ${{ variable }}): RedirectResponse
+    {
+        $this->{{ variable }}Service
+            ->delete(${{ variable }});
+
+        return redirect()->route('{{ slug }}.index')->with('success', __('messages.{{ variable }}.flash.deleted'));
+    }
+{{/softDeletes}}
+}

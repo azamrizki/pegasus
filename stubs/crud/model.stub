@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\LogsActivity;
+use App\Traits\SerializesDates;
+use Carbon\CarbonImmutable;
+use Database\Factories\{{ name }}Factory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+{{#softDeletes}}
+use Illuminate\Database\Eloquent\SoftDeletes;
+{{/softDeletes}}
+
+/**
+ * One row of the `{{ table }}` table, managed by the {{ name }} module. Writes are audited by LogsActivity.
+ *
+ * @property int $id
+ {{ properties }}
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+{{#softDeletes}}
+ * @property CarbonImmutable|null $deleted_at
+{{/softDeletes}}
+ */
+{{ fillable }}
+class {{ name }} extends Model
+{
+    /** @use HasFactory<{{ name }}Factory> */
+{{#softDeletes}}
+    use HasFactory, LogsActivity, SerializesDates, SoftDeletes;
+{{/softDeletes}}
+{{^softDeletes}}
+    use HasFactory, LogsActivity, SerializesDates;
+{{/softDeletes}}
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        {{ casts }}
+    }
+}

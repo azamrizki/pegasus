@@ -1,0 +1,209 @@
+<?php
+
+namespace Modules\{{ name }}\Services;
+
+use App\Models\{{ name }};
+use App\Services\TableExportService;
+use App\Services\TableSummaryService;
+{{#hasFlags}}
+use Illuminate\Contracts\Translation\Translator;
+{{/hasFlags}}
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Modules\{{ name }}\Actions\{{ name }}TableQuery;
+use Modules\{{ name }}\Actions\Create{{ name }};
+use Modules\{{ name }}\Actions\Delete{{ name }};
+{{#softDeletes}}
+use Modules\{{ name }}\Actions\Find{{ name }};
+{{/softDeletes}}
+use Modules\{{ name }}\Actions\Paginate{{ plural }};
+{{#softDeletes}}
+use Modules\{{ name }}\Actions\Restore{{ name }};
+{{/softDeletes}}
+use Modules\{{ name }}\Actions\Update{{ name }};
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+{{#softDeletes}}
+ * {{ title }} use cases: the table and its export, create, update, archive, restore and delete. Attribute
+ * changes are audited by the model's LogsActivity trait.
+{{/softDeletes}}
+{{^softDeletes}}
+ * {{ title }} use cases: the table and its export, create, update and delete. Attribute changes are audited
+ * by the model's LogsActivity trait.
+{{/softDeletes}}
+ *
+ * @phpstan-type TableFilters {{ filtersType }}
+ *
+ * @phpstan-import-type Summary from TableSummaryService
+ *
+ * @phpstan-type {{ name }}Data {{ dataType }}
+ * @phpstan-type EditForm {{ editFormType }}
+ */
+final readonly class {{ name }}Service
+{
+    /** Module slug: export file name and audit context. */
+    public const SLUG = '{{ slug }}';
+
+    public function __construct(
+        private TableExportService $tableExportService,
+        private TableSummaryService $tableSummaryService,
+{{#hasFlags}}
+        private Translator $translator,
+{{/hasFlags}}
+        private ConnectionInterface $connectionInterface,
+        private {{ name }}TableQuery ${{ variable }}TableQuery,
+        private Paginate{{ plural }} $paginate{{ plural }},
+{{#softDeletes}}
+        private Find{{ name }} $find{{ name }},
+{{/softDeletes}}
+        private Create{{ name }} $create{{ name }},
+        private Update{{ name }} $update{{ name }},
+        private Delete{{ name }} $delete{{ name }},
+{{#softDeletes}}
+        private Restore{{ name }} $restore{{ name }},
+{{/softDeletes}}
+    ) {}
+
+    /**
+     * One page of the {{ lower }} table.
+     *
+     * @param  TableFilters  $filters
+     * @return LengthAwarePaginator<int, {{ name }}>
+     */
+    public function table(array $filters, int $perPage): LengthAwarePaginator
+    {
+        $query = $this->{{ variable }}TableQuery
+            ->handle($filters);
+
+        return $this->paginate{{ plural }}
+            ->handle($query, $perPage);
+    }
+
+    /**
+     * The summary of the same table view: the row count without search and filters (null when none
+     * is active) and no column totals.
+     *
+     * @param  TableFilters  $filters
+     * @return Summary
+     */
+    public function tableSummary(array $filters): array
+    {
+        return $this->tableSummaryService
+            ->summary(fn (array $queryFilters): Builder => $this->{{ variable }}TableQuery
+                ->handle($queryFilters), $filters);
+    }
+
+    /**
+     * Every row the table currently matches (same search, filters and sort, no paging) as CSV or XLSX.
+     *
+     * @param  TableFilters  $filters
+     */
+    public function export(array $filters, string $format): StreamedResponse
+    {
+        $query = $this->{{ variable }}TableQuery
+            ->handle($filters);
+
+        return $this->tableExportService
+            ->download(self::SLUG, $query, [
+                {{ exportColumns }}
+                'messages.common.created' => fn ({{ name }} ${{ variable }}): mixed => ${{ variable }}->created_at,
+            ], $format);
+    }
+
+    /**
+     * The edit form props.
+     *
+     * @return EditForm
+     */
+    public function editForm({{ name }} ${{ variable }}): array
+    {
+        return [
+            '{{ variable }}' => [
+                'id' => ${{ variable }}->id,
+                {{ editValues }}
+            ],
+        ];
+    }
+
+    /**
+     * Create {{ article }} {{ lower }}.
+     *
+     * @param  {{ name }}Data  $data
+     */
+    public function create(array $data): {{ name }}
+    {
+        return $this->connectionInterface
+            ->transaction(fn (): {{ name }} => $this->create{{ name }}
+                ->handle($data));
+    }
+
+    /**
+     * Update {{ article }} {{ lower }}.
+     *
+     * @param  {{ name }}Data  $data
+     */
+    public function update({{ name }} ${{ variable }}, array $data): void
+    {
+        $this->connectionInterface
+            ->transaction(fn () => $this->update{{ name }}
+                ->handle(${{ variable }}, $data));
+    }
+{{#softDeletes}}
+
+    /**
+     * Archive a live {{ lower }} or delete an archived one permanently.
+     *
+     * @return bool True when the {{ lower }} was deleted permanently.
+     */
+    public function destroy(int $id): bool
+    {
+        ${{ variable }} = $this->find{{ name }}
+            ->handle($id);
+
+        return $this->connectionInterface
+            ->transaction(fn (): bool => $this->delete{{ name }}
+                ->handle(${{ variable }}));
+    }
+
+    /**
+     * Bring an archived {{ lower }} back.
+     */
+    public function restore(int $id): void
+    {
+        ${{ variable }} = $this->find{{ name }}
+            ->handle($id, archivedOnly: true);
+
+        $this->connectionInterface
+            ->transaction(fn () => $this->restore{{ name }}
+                ->handle(${{ variable }}));
+    }
+{{/softDeletes}}
+{{^softDeletes}}
+
+    /**
+     * Delete {{ article }} {{ lower }}.
+     */
+    public function delete({{ name }} ${{ variable }}): void
+    {
+        $this->connectionInterface
+            ->transaction(fn () => $this->delete{{ name }}
+                ->handle(${{ variable }}));
+    }
+{{/softDeletes}}
+{{#hasFlags}}
+
+    /**
+     * The export text of a yes/no column.
+     */
+    private function flagText(bool $value): string
+    {
+        $key = $value ? 'messages.{{ variable }}.filter.yes' : 'messages.{{ variable }}.filter.no';
+        $line = $this->translator
+            ->get($key);
+
+        return is_string($line) ? $line : $key;
+    }
+{{/hasFlags}}
+}
