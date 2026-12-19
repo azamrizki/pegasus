@@ -2,6 +2,9 @@
  * Card — shadcn/ui new-york-v4.
  * Rexus: tight spacing on purpose — padding and section gaps 16px, title to description 6px (shadcn: 24px, 8px).
  * Flat: border only, no shadow (shadcn: shadow-sm).
+ * Sections: a card with a header reads header | content | actions, each divided by a line. The actions are the
+ * CardFooter or the FormActions row ending the content (the AppForm's Save/Cancel), which reaches the card edges.
+ * The auth cards (`.login-card`) keep their own look.
  */
 @layer components {
     .ui-card {
@@ -31,5 +34,54 @@
 
     .ui-card-footer {
         @apply flex items-center px-4 [.border-t]:pt-4;
+    }
+
+    .ui-card:not(.login-card):has(> [data-slot='card-header']) {
+        @apply gap-0 py-0;
+
+        > .ui-card-header {
+            @apply py-3.5;
+
+            &:not(:last-child) {
+                @apply border-b;
+            }
+        }
+
+        > .ui-card-content {
+            @apply py-4;
+        }
+
+        > .ui-card-content:has(
+                > .form-actions:last-child,
+                > .app-form:last-child > .form-actions:last-child,
+                > .history-tabs:last-child > [data-state='active'] > .app-form:last-child > .form-actions:last-child
+            ) {
+            @apply pb-0;
+        }
+
+        > .ui-card-footer {
+            @apply border-t py-3;
+        }
+    }
+}
+
+/**
+ * The FormActions row ending a sectioned card's content is its actions section: a line above, flush with the card
+ * edges. Outside the layer, like the form kit's own rules, so it wins over `.form-actions`.
+ */
+.ui-card:not(.login-card):has(> [data-slot='card-header']) > .ui-card-content {
+    > .form-actions:last-child,
+    > .app-form:last-child > .form-actions:last-child,
+    > .history-tabs:last-child > [data-slot='tabs-content'] > .app-form:last-child > .form-actions:last-child {
+        @apply col-span-full -mx-4 mt-1 border-t px-4 py-3;
+    }
+
+    /** nothing above the row but the header: the header's line is enough */
+    > .form-actions:only-child {
+        @apply mt-0 border-t-0;
+    }
+
+    &:has(> .form-actions:only-child) {
+        @apply pt-0;
     }
 }
