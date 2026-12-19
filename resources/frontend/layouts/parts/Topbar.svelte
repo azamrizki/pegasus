@@ -11,6 +11,7 @@
     import { Icon } from '@/frontend/components/ui/icon';
     import { Separator } from '@/frontend/components/ui/separator';
     import { SidebarTrigger } from '@/frontend/components/ui/sidebar';
+    import CommandPalette from '@/frontend/layouts/parts/CommandPalette.svelte';
     import LocaleSwitcher from '@/frontend/layouts/parts/LocaleSwitcher.svelte';
     import NavUser from '@/frontend/layouts/parts/NavUser.svelte';
     import NotificationBell from '@/frontend/layouts/parts/NotificationBell.svelte';
@@ -77,6 +78,9 @@
     </Breadcrumb>
 
     <div class="header-actions">
+        {#if page.props.auth.user}
+            <CommandPalette />
+        {/if}
         <LocaleSwitcher onchange={changeLocale} />
         <ThemeToggle />
         {#if page.props.auth.user}

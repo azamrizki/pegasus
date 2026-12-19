@@ -34,8 +34,7 @@
     ];
 
     onMount(() => {
-        const saved = localStorage.getItem('theme');
-        theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+        readSaved();
 
         /** follow the operating system while the choice is "system" */
         const media = matchMedia('(prefers-color-scheme: dark)');
@@ -45,6 +44,14 @@
         media.addEventListener('change', follow);
         return () => media.removeEventListener('change', follow);
     });
+
+    /**
+     * read the saved choice back; the command palette may have switched it since
+     */
+    function readSaved() {
+        const saved = localStorage.getItem('theme');
+        theme = saved === 'light' || saved === 'dark' ? saved : 'system';
+    }
 
     /**
      * put the `dark` class on <html> for a theme
@@ -66,7 +73,7 @@
     }
 </script>
 
-<DropdownMenu>
+<DropdownMenu onOpenChange={(next) => next && readSaved()}>
     <DropdownMenuTrigger>
         {#snippet child({ props })}
             <Button {...props} variant="ghost" size="icon-sm" class="theme-toggle" aria-label={t('theme.toggle')}>

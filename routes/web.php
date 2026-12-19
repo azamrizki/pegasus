@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ChangelogController;
+use App\Http\Controllers\CommandController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UploadController;
@@ -46,3 +47,7 @@ Route::inertia('/welcome', 'Welcome')->name('welcome');
 Route::get('/api/lang.json', [ApiController::class, 'lang'])->name('api.lang');
 Route::get('/api/modules.json', [ApiController::class, 'modules'])->middleware('auth')->name('api.modules');
 Route::get('/api/dashboard/chart', [DashboardController::class, 'chart'])->middleware('auth')->name('api.dashboard.chart');
+
+/** The command palette (Ctrl/⌘ K): record search across the module providers, and the "Add …" actions. */
+Route::get('/api/command/search', [CommandController::class, 'search'])->middleware(['auth', 'throttle:120,1,command'])->name('api.command.search');
+Route::get('/api/command/actions', [CommandController::class, 'actions'])->middleware('auth')->name('api.command.actions');

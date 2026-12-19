@@ -103,6 +103,7 @@
 @import './layouts/crud.css';
 @import './layouts/settings.css';
 @import './layouts/changelog.css';
+@import './layouts/command-palette.css';
 
 /** Module pages — one file per module, owned by that module */
 @import './modules/operator.css';

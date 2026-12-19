@@ -1,0 +1,111 @@
+/**
+ * Command palette (layouts/parts/CommandPalette) — the "Search…" button at the start of the Topbar actions and the
+ * Ctrl/⌘ K dialog: 640px wide, near the top of the screen, record rows with an avatar or icon, a muted subtitle and
+ * a badge, the matched part of a label underlined, and a footer with the keys.
+ */
+.command-trigger {
+    @apply mr-1 w-8 justify-start gap-2 px-0 font-normal text-muted-foreground md:w-60 md:px-2.5;
+
+    /** on phones only the icon shows, centred */
+    & > svg {
+        @apply mx-auto md:mx-0;
+    }
+
+    .command-trigger-label {
+        @apply hidden md:inline;
+    }
+
+    .command-trigger-keys {
+        @apply ml-auto hidden md:inline-flex;
+    }
+}
+
+.command-palette {
+    @apply top-[12%] max-w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden rounded-xl bg-popover p-0 text-popover-foreground sm:max-w-160;
+
+    .command-palette-command {
+        @apply rounded-none;
+    }
+
+    .command-palette-search {
+        @apply relative;
+
+        [data-slot='command-input-wrapper'] {
+            @apply h-13 gap-2.5 px-4 pr-24;
+        }
+
+        [data-slot='command-input'] {
+            @apply h-13 text-base;
+        }
+    }
+
+    .command-palette-search-end {
+        @apply absolute inset-y-0 right-4 flex items-center gap-2;
+    }
+
+    .command-palette-spinner {
+        @apply size-4 animate-spin text-muted-foreground;
+    }
+
+    .command-palette-list {
+        @apply max-h-[min(27rem,60vh)] px-2 pt-1.5 pb-2;
+
+        [cmdk-group] {
+            @apply p-0;
+        }
+
+        [cmdk-group-heading] {
+            @apply px-2 pt-2.5 pb-1 text-xs font-medium text-muted-foreground;
+        }
+    }
+
+    .command-palette-item {
+        @apply min-h-10 gap-2.5 rounded-lg p-2;
+
+        mark {
+            @apply bg-transparent font-semibold text-inherit underline decoration-foreground/35 underline-offset-3;
+        }
+    }
+
+    .command-palette-title {
+        @apply max-w-[60%] shrink-0 truncate;
+    }
+
+    .command-palette-subtitle {
+        @apply min-w-0 truncate text-sm text-muted-foreground;
+    }
+
+    .command-palette-avatar {
+        @apply grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-muted-foreground;
+    }
+
+    .command-palette-end {
+        @apply ml-auto flex shrink-0 items-center gap-2 pl-2;
+    }
+
+    /** the ↵ key shows on the highlighted row only */
+    .command-palette-enter {
+        @apply invisible;
+    }
+
+    .command-palette-item[data-selected='true'] .command-palette-enter {
+        @apply visible;
+    }
+
+    .command-palette-empty {
+        @apply py-8 text-muted-foreground;
+    }
+
+    .command-palette-footer {
+        @apply flex items-center gap-4 border-t bg-muted/40 px-3.5 py-2 text-xs text-muted-foreground;
+    }
+
+    /** the key hints help a keyboard: hidden on phones */
+    .command-palette-key {
+        @apply hidden items-center gap-1.5 sm:inline-flex;
+    }
+
+    .command-palette-hint {
+        @apply ml-auto truncate;
+    }
+}
