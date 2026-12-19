@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Contracts\CommandSearchProvider;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Routing\Registrar;
+use Illuminate\Database\Eloquent\Model;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 use Override;
 
@@ -13,7 +14,7 @@ use Override;
  * translations, Blade views when the module has any) it loads the module's `routes/web.php` in the `web` middleware group, so a
  * module needs no RouteServiceProvider or EventServiceProvider of its own, the same way the
  * Laravel 11+ application skeleton dropped them. The classes in `$commandSearch` are tagged as command
- * palette providers.
+ * palette providers, the models in `$history` join the record history registry (config/history.php).
  */
 abstract class BaseModuleServiceProvider extends ModuleServiceProvider
 {
@@ -25,7 +26,15 @@ abstract class BaseModuleServiceProvider extends ModuleServiceProvider
     protected array $commandSearch = [];
 
     /**
-     * Register the module and tag its command palette providers.
+     * The module's records with a change history (`GET /log-history/{alias}/{id}`): alias => model. Reading a
+     * history needs the `<alias>.read` permission.
+     *
+     * @var array<string, class-string<Model>>
+     */
+    protected array $history = [];
+
+    /**
+     * Register the module, tag its command palette providers and add its records to the history registry.
      */
     #[Override]
     public function register(): void
@@ -34,6 +43,11 @@ abstract class BaseModuleServiceProvider extends ModuleServiceProvider
 
         if ($this->commandSearch !== []) {
             $this->app->tag($this->commandSearch, CommandSearchProvider::TAG);
+        }
+
+        foreach ($this->history as $alias => $model) {
+            $this->app->make(ConfigRepository::class)
+                ->set("history.subjects.{$alias}", ['model' => $model, 'permission' => "{$alias}.read"]);
         }
     }
 

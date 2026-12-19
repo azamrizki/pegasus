@@ -1,6 +1,7 @@
 <!--
 @component
 RoleForm — the role form shared by Create and Edit: name, 2FA requirement and the permission matrix.
+With `historyId` (Edit) the form sits in the Details tab next to the role's History tab.
 `action` is the Wayfinder route (`RoleController.store()`, `RoleController.update(id)`); the form is a `useForm()`
 store on it, so the fields validate live through Precognition.
 -->
@@ -12,11 +13,14 @@ store on it, so the fields validate live through Precognition.
     import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
 
     import { useForm } from '@inertiajs/svelte';
+    import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import RoleController from '@/frontend/wayfinder/actions/Modules/Role/Http/Controllers/RoleController';
     import { AppForm, PermissionMatrixElement, SwitchElement, TextElement } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+    import { HistoryTabs } from '@/frontend/components/page';
+    import { roleHistoryFields } from './history';
 
     /**
      * define types
@@ -34,12 +38,14 @@ store on it, so the fields validate live through Precognition.
         permissions: PermissionItem[];
         modules: ModuleOption[];
         role?: RoleDefaults;
+        /** the id of the edited role: shows the Details | History tabs */
+        historyId?: number;
     }
 
     /**
      * define props
      */
-    let { action, title, subtitle, permissions, modules, role = { name: '', requires_2fa: false, permissions: [] } }: Props = $props();
+    let { action, title, subtitle, permissions, modules, role = { name: '', requires_2fa: false, permissions: [] }, historyId }: Props = $props();
 
     /**
      * define initialization
@@ -47,6 +53,7 @@ store on it, so the fields validate live through Precognition.
      * The form is seeded once from the role and owns the values from then on.
      */
     const { t } = useI18n();
+    const can = useCan();
     const form = useForm(
         () => action,
         () => ({
@@ -68,11 +75,13 @@ store on it, so the fields validate live through Precognition.
             </CardTitle>
         </CardHeader>
         <CardContent>
-            <AppForm {form} cancelHref={RoleController.index.url()} saveShortcut autocomplete="off">
-                <TextElement name="name" label={t('role.fields.name')} placeholder={t('role.fields.namePlaceholder')} required />
-                <SwitchElement name="requires_2fa" label={t('role.fields.twoFactor')} text={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} />
-                <PermissionMatrixElement name="permissions" label={t('role.fields.permissions')} items={permissions} {modules} />
-            </AppForm>
+            <HistoryTabs subject="role" id={historyId ?? 0} fields={roleHistoryFields(t)} show={historyId !== undefined && can('role.read')}>
+                <AppForm {form} cancelHref={RoleController.index.url()} saveShortcut autocomplete="off">
+                    <TextElement name="name" label={t('role.fields.name')} placeholder={t('role.fields.namePlaceholder')} required />
+                    <SwitchElement name="requires_2fa" label={t('role.fields.twoFactor')} text={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} />
+                    <PermissionMatrixElement name="permissions" label={t('role.fields.permissions')} items={permissions} {modules} />
+                </AppForm>
+            </HistoryTabs>
         </CardContent>
     </Card>
 </div>

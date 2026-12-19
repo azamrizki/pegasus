@@ -22,13 +22,14 @@
     import { copyText } from '@/frontend/utils/clipboard';
 
     import RoleController from '@/frontend/wayfinder/actions/Modules/Role/Http/Controllers/RoleController';
-    import { PageTitle, StatusBadge } from '@/frontend/components/page';
+    import { HistorySheet, PageTitle, StatusBadge } from '@/frontend/components/page';
     import { SelectElement } from '@/frontend/components/form';
     import { DataTable } from '@/frontend/components/table';
     import { Badge } from '@/frontend/components/ui/badge';
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { roleHistoryFields } from './partials/history';
 
     /**
      * define types
@@ -88,6 +89,19 @@
         { key: 'active', label: 'common.status', sortable: false, align: 'center', cell: status, card: 'head' },
         { key: 'created_at', label: 'common.created', muted: true },
     ];
+
+    /** the row whose history the sheet shows */
+    let historyRow = $state<Row | null>(null);
+    let historyOpen = $state(false);
+    const historyFields = $derived(roleHistoryFields(t));
+
+    /**
+     * open the history sheet of a row
+     */
+    function openHistory(row: Row) {
+        historyRow = row;
+        historyOpen = true;
+    }
 
     /**
      * copy a role's name to the clipboard (the menu item of a role the operator may not manage)
@@ -171,8 +185,14 @@
                     {t('table.copyValue')}
                 </DropdownMenuItem>
             {/if}
+            {#if can('role.read')}
+                <DropdownMenuItem onSelect={() => openHistory(row)}>
+                    <Icon name="tabler:history" />
+                    {t('history.label')}
+                </DropdownMenuItem>
+            {/if}
             {#if deletable}
-                {#if editable}
+                {#if editable || can('role.read')}
                     <DropdownMenuSeparator />
                 {/if}
                 <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
@@ -182,4 +202,5 @@
             {/if}
         {/snippet}
     </DataTable>
+    <HistorySheet bind:open={historyOpen} subject="role" id={historyRow?.id ?? null} label={historyRow?.name ?? ''} fields={historyFields} />
 </div>

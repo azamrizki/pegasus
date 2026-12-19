@@ -14,14 +14,16 @@
     import type { EditableOperator, OperatorFormOptions } from './partials/types';
 
     import { useForm } from '@inertiajs/svelte';
+    import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
     import OperatorController from '@/frontend/wayfinder/actions/Modules/Operator/Http/Controllers/OperatorController';
     import { AppForm } from '@/frontend/components/form';
     import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { PageTitle } from '@/frontend/components/page';
+    import { HistoryTabs, PageTitle } from '@/frontend/components/page';
     import OperatorFields from './partials/OperatorFields.svelte';
+    import { operatorHistoryFields } from './partials/history';
 
     /**
      * define types
@@ -42,6 +44,7 @@
      * is not part of the data; the reason of an unblocked operator is dropped by the server.
      */
     const { t } = useI18n();
+    const can = useCan();
     const form = useForm(
         () => OperatorController.update(operator.id),
         () => ({
@@ -70,9 +73,11 @@
             </CardTitle>
         </CardHeader>
         <CardContent>
-            <AppForm {form} cancelHref={OperatorController.index.url()} saveShortcut autocomplete="off">
-                <OperatorFields {roles} {permissions} {modules} {operator} />
-            </AppForm>
+            <HistoryTabs subject="operator" id={operator.id} fields={operatorHistoryFields(t)} show={can('operator.read')}>
+                <AppForm {form} cancelHref={OperatorController.index.url()} saveShortcut autocomplete="off">
+                    <OperatorFields {roles} {permissions} {modules} {operator} />
+                </AppForm>
+            </HistoryTabs>
         </CardContent>
     </Card>
 </div>

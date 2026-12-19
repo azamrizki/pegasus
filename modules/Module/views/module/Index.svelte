@@ -27,7 +27,7 @@
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { PageTitle, StatusBadge } from '@/frontend/components/page';
+    import { HistorySheet, PageTitle, StatusBadge } from '@/frontend/components/page';
 
     /**
      * define initialization
@@ -48,7 +48,7 @@
     /**
      * define variable
      *
-     * The row menu is left out for operators who can neither edit nor delete, so no empty ⋯ menu shows.
+     * The row menu is left out for operators who can neither read the history, edit nor delete, so no empty ⋯ menu shows.
      */
     const columns: TableColumn<Row>[] = [
         { key: 'label', label: 'module.columns.label', sub: 'name' },
@@ -72,13 +72,38 @@
             card: 'head',
         },
     ];
-    const hasMenu = $derived(can('module.update') || can('module.delete'));
+    const hasMenu = $derived(can('module.read') || can('module.update') || can('module.delete'));
+
+    /** the row whose history the sheet shows, and the labels of its attributes */
+    let historyRow = $state<Row | null>(null);
+    let historyOpen = $state(false);
+    const historyFields = $derived<Record<string, string>>({
+        label: t('module.fields.label'),
+        name: t('module.fields.name'),
+        icon: t('module.fields.icon'),
+        url: t('module.fields.url'),
+        route_name: t('module.fields.routeName'),
+        permission: t('module.fields.permission'),
+        parent_id: t('module.fields.parent'),
+        module_groups_id: t('module.fields.group'),
+        external: t('module.fields.external'),
+        order: t('module.columns.order'),
+        active: t('common.status'),
+    });
+
+    /**
+     * open the history sheet of a row
+     */
+    function openHistory(row: Row) {
+        historyRow = row;
+        historyOpen = true;
+    }
 
     /**
      * whether a row's menu has any item besides its title
      */
     function hasActions(row: Row): boolean {
-        return (row.deleted_at === null && can('module.update')) || can('module.delete');
+        return can('module.read') || (row.deleted_at === null && can('module.update')) || can('module.delete');
     }
 
     /**
@@ -142,8 +167,14 @@
                 {t('common.edit')}
             </DropdownMenuItem>
         {/if}
+        {#if can('module.read')}
+            <DropdownMenuItem onSelect={() => openHistory(row)}>
+                <Icon name="tabler:history" />
+                {t('history.label')}
+            </DropdownMenuItem>
+        {/if}
         {#if can('module.delete')}
-            {#if can('module.update')}
+            {#if can('module.update') || can('module.read')}
                 <DropdownMenuSeparator />
             {/if}
             <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
@@ -151,16 +182,26 @@
                 {t('module.confirm.archiveConfirm')}
             </DropdownMenuItem>
         {/if}
-    {:else if can('module.delete')}
-        <DropdownMenuItem onSelect={() => restore(row)}>
-            <Icon name="rotate-ccw" />
-            {t('common.restore')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
-            <Icon name="trash-2" />
-            {t('common.delete')}
-        </DropdownMenuItem>
+    {:else}
+        {#if can('module.delete')}
+            <DropdownMenuItem onSelect={() => restore(row)}>
+                <Icon name="rotate-ccw" />
+                {t('common.restore')}
+            </DropdownMenuItem>
+        {/if}
+        {#if can('module.read')}
+            <DropdownMenuItem onSelect={() => openHistory(row)}>
+                <Icon name="tabler:history" />
+                {t('history.label')}
+            </DropdownMenuItem>
+        {/if}
+        {#if can('module.delete')}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
+                <Icon name="trash-2" />
+                {t('common.delete')}
+            </DropdownMenuItem>
+        {/if}
     {/if}
 {/snippet}
 
@@ -183,4 +224,5 @@
             <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]} />
         {/snippet}
     </DataTable>
+    <HistorySheet bind:open={historyOpen} subject="module" id={historyRow?.id ?? null} label={historyRow?.label ?? ''} fields={historyFields} />
 </div>

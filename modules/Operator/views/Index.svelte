@@ -30,7 +30,8 @@
     import { Button } from '@/frontend/components/ui/button';
     import { DropdownMenuItem, DropdownMenuSeparator } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { PageTitle, StatusBadge } from '@/frontend/components/page';
+    import { HistorySheet, PageTitle, StatusBadge } from '@/frontend/components/page';
+    import { operatorHistoryFields } from './partials/history';
 
     /**
      * define types
@@ -62,6 +63,11 @@
      */
     const currentId = $derived(page.props.auth?.user?.id ?? null);
 
+    /** the row whose history the sheet shows */
+    let historyRow = $state<Row | null>(null);
+    let historyOpen = $state(false);
+    const historyFields = $derived(operatorHistoryFields(t));
+
     const columns: TableColumn<Row>[] = [
         { key: 'username', label: 'operator.columns.username', sub: 'fullname', copy: true, class: 'operator-username' },
         { key: 'fullname', label: 'operator.columns.fullname', hidden: true },
@@ -88,6 +94,14 @@
         const restorable = can('operator.delete') && Boolean(row.deleted_at);
         const removable = can('operator.delete') && row.can_delete && row.id !== currentId;
         return { edit, restorable, removable, none: !edit && !restorable && !removable };
+    }
+
+    /**
+     * open the history sheet of a row
+     */
+    function openHistory(row: Row) {
+        historyRow = row;
+        historyOpen = true;
     }
 
     /**
@@ -232,8 +246,14 @@
                     {t('table.copyValue')}
                 </DropdownMenuItem>
             {/if}
+            {#if can('operator.read')}
+                <DropdownMenuItem onSelect={() => openHistory(row)}>
+                    <Icon name="tabler:history" />
+                    {t('history.label')}
+                </DropdownMenuItem>
+            {/if}
             {#if allowed.removable}
-                {#if allowed.edit || allowed.restorable}
+                {#if allowed.edit || allowed.restorable || can('operator.read')}
                     <DropdownMenuSeparator />
                 {/if}
                 <DropdownMenuItem variant="destructive" onSelect={() => destroy(row)}>
@@ -243,4 +263,5 @@
             {/if}
         {/snippet}
     </DataTable>
+    <HistorySheet bind:open={historyOpen} subject="operator" id={historyRow?.id ?? null} label={historyRow?.username ?? ''} fields={historyFields} />
 </div>

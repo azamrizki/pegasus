@@ -1,0 +1,162 @@
+/**
+ * HistoryTimeline, HistorySheet and HistoryTabs (components/page): a record's change history. A vertical line of
+ * entries, newest first: the event icon in a circle on the line, the author's initials and name, the event badge and
+ * the raw timestamp on the right; the changed fields in a bordered box (label | old struck through → new) and a muted
+ * IP/browser line. Flat in the page (borders only); the sheet keeps the shadow of the overlay.
+ *
+ * The off-scale font sizes of the approved mockup are theme tokens here, so they stay utilities.
+ */
+@theme {
+    --text-history-avatar: 0.625rem;
+    --text-history-change: 0.8125rem;
+    --text-history-count: 0.6875rem;
+}
+
+.history-timeline {
+    @apply min-w-0 text-sm;
+
+    .history-list {
+        @apply flex flex-col;
+    }
+
+    .history-entry {
+        @apply relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3 pb-5;
+
+        &:not(:last-child)::before {
+            @apply absolute top-8 bottom-0.5 left-3.5 w-px -translate-x-1/2 bg-border;
+            content: '';
+        }
+    }
+
+    .history-dot {
+        @apply relative z-10 flex size-7 items-center justify-center rounded-full border bg-card text-muted-foreground;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .history-head {
+        @apply flex min-h-7 flex-wrap items-center gap-2;
+    }
+
+    .history-avatar {
+        @apply flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-history-avatar font-semibold text-muted-foreground;
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    .history-actor {
+        @apply min-w-0 truncate font-semibold;
+    }
+
+    .history-time {
+        @apply ml-auto text-xs text-muted-foreground tabular-nums;
+    }
+
+    .history-changes {
+        @apply mt-2 overflow-hidden rounded-lg border text-history-change;
+    }
+
+    .history-change {
+        @apply grid grid-cols-[minmax(5rem,7.5rem)_minmax(0,1fr)] gap-2.5 px-2.5 py-1.5;
+
+        & + & {
+            @apply border-t;
+        }
+    }
+
+    .history-change-label {
+        @apply text-muted-foreground;
+    }
+
+    .history-change-value {
+        @apply min-w-0 wrap-anywhere whitespace-pre-line;
+    }
+
+    .history-old {
+        @apply text-muted-foreground line-through decoration-muted-foreground/60;
+    }
+
+    .history-arrow {
+        @apply mx-1.5 text-muted-foreground;
+    }
+
+    .history-new {
+        @apply font-medium;
+    }
+
+    .history-meta {
+        @apply mt-1.5 text-xs text-muted-foreground;
+    }
+
+    .history-error {
+        @apply pb-2 text-center text-xs text-destructive;
+    }
+
+    .history-more {
+        @apply mx-auto flex font-normal text-muted-foreground;
+    }
+
+    .history-skeleton {
+        @apply flex flex-col gap-5;
+    }
+
+    .history-skeleton-row {
+        @apply grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3;
+    }
+
+    .history-skeleton-dot {
+        @apply size-7 rounded-full;
+    }
+
+    .history-skeleton-lines {
+        @apply flex flex-col gap-2 pt-1.5;
+    }
+
+    .history-skeleton-line {
+        @apply h-4 w-1/2;
+    }
+
+    .history-skeleton-box {
+        @apply h-16 w-full rounded-lg;
+    }
+}
+
+.history-sheet {
+    @apply w-full gap-0 sm:max-w-md;
+
+    .history-sheet-header {
+        @apply border-b pr-12;
+    }
+
+    .history-sheet-title {
+        @apply flex items-center gap-2;
+
+        svg {
+            @apply size-4.5 text-muted-foreground;
+        }
+    }
+
+    .history-sheet-body {
+        @apply min-h-0 flex-1 overflow-y-auto px-4 py-4;
+    }
+}
+
+.history-tabs {
+    @apply gap-4;
+
+    > [data-slot='tabs-content'][data-state='inactive'] {
+        @apply hidden;
+    }
+
+    .history-tabs-count {
+        @apply rounded-full bg-muted px-1.5 text-history-count text-muted-foreground tabular-nums;
+    }
+
+    .history-tabs-panel {
+        @apply max-w-3xl;
+    }
+}

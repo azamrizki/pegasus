@@ -42,7 +42,7 @@ trait LogsActivity
             /** @var Model&self $model */
             $changes = $model->getChanges();
 
-            if ($model->suppressActivityLog || $changes === []) {
+            if ($model->suppressActivityLog || $changes === [] || self::isRestoreSave($changes)) {
                 return;
             }
 
@@ -112,6 +112,19 @@ trait LogsActivity
         $except = property_exists($this, 'logExcept') ? (array) $this->logExcept : [];
 
         return array_diff_key($attributes, array_flip([...$this->getHidden(), ...$except]));
+    }
+
+    /**
+     * Whether an update is only the save inside `restore()` (clearing `deleted_at`, maybe stamping
+     * `updated_at`): the `restored` row that follows already records it.
+     *
+     * @param  array<string, mixed>  $changes
+     */
+    private static function isRestoreSave(array $changes): bool
+    {
+        return array_key_exists('deleted_at', $changes)
+            && $changes['deleted_at'] === null
+            && array_diff(array_keys($changes), ['deleted_at', 'updated_at']) === [];
     }
 
     /**
