@@ -11,6 +11,7 @@
     import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
     import { ButtonElement, FieldScope, FormActions, PinElement } from '@/frontend/components/form';
     import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from '@/frontend/components/ui/alert-dialog';
+    import { Icon } from '@/frontend/components/ui/icon';
 
     /**
      * define types
@@ -36,6 +37,8 @@
      * the action through without it.
      */
     const needsPin = $derived(state.options.pin === true && page.props.auth.pin);
+    /** While a superadmin is signed in as this operator, the superadmin's own PIN is asked for. */
+    const pinLabel = $derived(page.props.auth.impersonator ? t('auth.pin.hintImpersonating', { name: page.props.auth.impersonator.name }) : t('auth.pin.hint'));
 
     /**
      * the PIN element reads and writes the store through a FieldScope and shows the store's error
@@ -83,7 +86,7 @@
     async function checkPin() {
         if (state.checking) return;
         if (state.pin.length < 6) {
-            state.pinError = t('auth.pin.hint');
+            state.pinError = pinLabel;
             return;
         }
 
@@ -120,16 +123,23 @@
             {#if state.options.description}
                 <AlertDialogDescription>{state.options.description}</AlertDialogDescription>
             {/if}
+            {#if state.options.note}
+                <p class="confirm-dialog-note">
+                    <Icon name="tabler:lock" />
+                    <span>{state.options.note}</span>
+                </p>
+            {/if}
         </AlertDialogHeader>
         <FieldScope value={values} {errors} layout="stack" processing={state.checking}>
             {#if needsPin}
-                <PinElement name="pin" label={t('auth.pin.hint')} onComplete={() => void checkPin()} />
+                <PinElement name="pin" label={pinLabel} onComplete={() => void checkPin()} />
             {/if}
             <FormActions>
                 <ButtonElement variant="outline" label={state.options.cancelText ?? t('common.cancel')} class="confirm-dialog-cancel" onclick={state.cancel} />
                 <ButtonElement
                     variant={state.options.variant === 'destructive' ? 'destructive' : 'default'}
                     label={state.options.confirmText ?? t('common.confirm')}
+                    icon={state.options.confirmIcon}
                     loading={state.checking}
                     onclick={handleConfirm}
                 />

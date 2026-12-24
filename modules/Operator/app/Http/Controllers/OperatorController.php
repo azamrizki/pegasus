@@ -4,9 +4,11 @@ namespace Modules\Operator\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Operator;
+use App\Services\ImpersonationService;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Response;
 use Modules\Operator\Http\Requests\BulkOperatorRequest;
 use Modules\Operator\Http\Requests\OperatorTableRequest;
@@ -17,8 +19,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Operator accounts: the DataTable page and its JSON/export endpoints, the create and edit
- * forms, archive, restore and bulk actions. Use cases and RBAC containment live in
- * {@see OperatorService}.
+ * forms, archive, restore and bulk actions, and signing in as an operator. Use cases and RBAC
+ * containment live in {@see OperatorService}, impersonation in {@see ImpersonationService}.
  */
 class OperatorController extends Controller
 {
@@ -27,23 +29,27 @@ class OperatorController extends Controller
 
     public function __construct(
         private readonly OperatorService $operatorService,
+        private readonly ImpersonationService $impersonationService,
     ) {}
 
     /**
-     * Show the operator table.
+     * Show the operator table, with how long signing in as an operator lasts (the confirm dialog says it).
      */
     public function index(): Response
     {
-        return $this->render('Operator::Index');
+        $minutes = $this->impersonationService
+            ->minutes();
+
+        return $this->render('Operator::Index', ['impersonationMinutes' => $minutes]);
     }
 
     /**
      * One page of rows for the DataTable, with the table summary.
      */
-    public function table(OperatorTableRequest $request): JsonResponse
+    public function table(OperatorTableRequest $request, #[CurrentUser] Operator $actor): JsonResponse
     {
         $rows = $this->operatorService
-            ->table($request->filters(), $request->perPage());
+            ->table($actor, $request->filters(), $request->perPage());
 
         $summary = $this->operatorService
             ->tableSummary($request->filters());
@@ -150,5 +156,32 @@ class OperatorController extends Controller
             '{applied}' => (string) $applied,
             '{total}' => (string) count($ids),
         ]));
+    }
+
+    /**
+     * Sign in as another operator (superadmin only, PIN confirmed by the route) and open the dashboard.
+     */
+    public function impersonate(int $id, Request $request, #[CurrentUser] Operator $actor): RedirectResponse
+    {
+        $this->impersonationService
+            ->start($actor, $id, $request);
+
+        return redirect()->route('home');
+    }
+
+    /**
+     * Switch back from an impersonated operator to the superadmin, on the Operator page; to the login
+     * page when the superadmin's own account can no longer be used.
+     */
+    public function stopImpersonating(Request $request): RedirectResponse
+    {
+        $restored = $this->impersonationService
+            ->leave($request);
+
+        if (! $restored) {
+            return redirect()->route('auth.login')->with('error', __('messages.impersonate.flash.signedOut'));
+        }
+
+        return redirect()->route('operator.index')->with('success', __('messages.impersonate.flash.left'));
     }
 }

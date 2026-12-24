@@ -1,0 +1,11 @@
+/**
+ * Confirm dialog — the one AlertDialog AppLayout mounts (layouts/parts/ConfirmDialog.svelte): the small
+ * print under the description, after a lock icon.
+ */
+.confirm-dialog-note {
+    @apply flex items-start gap-2 text-left text-xs text-muted-foreground;
+
+    svg {
+        @apply mt-px size-3.5 shrink-0;
+    }
+}

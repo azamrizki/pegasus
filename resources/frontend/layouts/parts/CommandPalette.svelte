@@ -20,7 +20,7 @@ module provider, after a 200 ms pause and from two characters). ↑/↓ move, En
     import { screenLock } from '@/frontend/stores/lock.svelte';
     import { flattenPages, highlight, matchScore, readRecent, recentPages, rememberVisit } from '@/frontend/utils/command';
     import { toIconName } from '@/frontend/utils/icon';
-    import { lockScreen } from '@/frontend/utils/lock';
+    import { canLock, lockScreen } from '@/frontend/utils/lock';
 
     import ApiController from '@/frontend/wayfinder/actions/App/Http/Controllers/ApiController';
     import CommandController from '@/frontend/wayfinder/actions/App/Http/Controllers/CommandController';
@@ -93,7 +93,7 @@ module provider, after a 200 ms pause and from two characters). ↑/↓ move, En
             icon: dark ? 'tabler:sun' : 'tabler:moon',
             run: toggleTheme,
         },
-        ...(page.props.auth.pin
+        ...(canLock()
             ? [{ id: 'lock', label: t('common.lockScreen'), icon: 'tabler:lock', run: () => void lockScreen(page.url) }]
             : []),
     ]);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EndExpiredImpersonation;
 use App\Http\Middleware\EnforceWebConfig;
 use App\Http\Middleware\EnsureOperatorIsActive;
 use App\Http\Middleware\EnsureScreenUnlocked;
@@ -7,6 +8,7 @@ use App\Http\Middleware\ForceTwoFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequirePinConfirmation;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -29,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['sidebar_state']);
 
         $middleware->web(append: [
+            /** First, so everything after it (locale, shared props, gates) sees the operator the session is back on. */
+            EndExpiredImpersonation::class,
             SetLocale::class,
             HandleInertiaRequests::class,
             EnforceWebConfig::class,
@@ -40,6 +44,13 @@ return Application::configure(basePath: dirname(__DIR__))
             ForceTwoFactor::class,
             EnsureScreenUnlocked::class,
         ]);
+
+        /**
+         * Laravel sorts the auth middleware ahead of the rest of the group; the impersonation check must run
+         * before them, so an expired one is already back on the superadmin and a running one is detached from
+         * the target's password before AuthenticateSession compares it.
+         */
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EndExpiredImpersonation::class);
 
         /** Sensitive routes (deletes, bulk changes) ask for the PIN of operators who set one. */
         $middleware->alias(['pin.confirm' => RequirePinConfirmation::class]);

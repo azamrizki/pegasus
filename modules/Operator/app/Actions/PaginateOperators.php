@@ -3,8 +3,8 @@
 namespace Modules\Operator\Actions;
 
 use App\Models\Operator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Reads one page of the operator table.

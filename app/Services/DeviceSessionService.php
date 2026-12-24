@@ -12,7 +12,6 @@ use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use LogicException;
 
 /**
@@ -21,6 +20,12 @@ use LogicException;
  *
  * The raw session id never leaves the server: each row is addressed by an
  * HMAC of its id, which cannot be turned back into a session cookie.
+ *
+ * A session in which a superadmin is signed in as the operator
+ * ({@see ImpersonationService}) is listed but belongs to the superadmin: the
+ * operator can neither revoke it nor sign it out with the others.
+ *
+ * The last activity is shown in the display timezone ({@see DisplayTimezoneService}).
  */
 final readonly class DeviceSessionService
 {
@@ -30,13 +35,14 @@ final readonly class DeviceSessionService
         private DeleteOtherSessions $deleteOtherSessions,
         private AuthFactory $authFactory,
         private ConfigRepository $configRepository,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
      * Sessions of the operator behind the request, most recent activity first.
      * Empty when the app does not store sessions in the database.
      *
-     * @return list<array{key: string, ip_address: string|null, browser: string|null, os: string|null, last_activity: string|null, is_current: bool}>
+     * @return list<array{key: string, ip_address: string|null, browser: string|null, os: string|null, last_activity: string|null, is_current: bool, impersonated: bool}>
      *
      * @throws AuthenticationException
      */
@@ -51,8 +57,6 @@ final readonly class DeviceSessionService
 
         $operator = $this->operator($request);
         $currentId = $request->session()->getId();
-        $timezone = $this->configRepository
-            ->get('app.timezone');
         $rows = $this->operatorSessions
             ->handle($operator->id);
         $sessions = [];
@@ -68,9 +72,11 @@ final readonly class DeviceSessionService
                 'ip_address' => $row['ip_address'],
                 ...UserAgent::parse($row['user_agent']),
                 'last_activity' => $lastActivity > 0
-                    ? Carbon::createFromTimestamp($lastActivity, is_string($timezone) ? $timezone : null)->format('Y-m-d H:i:s')
+                    ? $this->displayTimezoneService
+                        ->formatTimestamp($lastActivity)
                     : null,
                 'is_current' => $isCurrent,
+                'impersonated' => $row['impersonated'],
                 'timestamp' => $lastActivity,
             ];
         }
@@ -84,12 +90,14 @@ final readonly class DeviceSessionService
             'os' => $session['os'],
             'last_activity' => $session['last_activity'],
             'is_current' => $session['is_current'],
+            'impersonated' => $session['impersonated'],
         ], $sessions);
     }
 
     /**
      * Sign out one other device of the operator. Aborts 404 for a key that is
-     * not one of the operator's sessions and 403 for the current device.
+     * not one of the operator's sessions, 403 for the current device and for a
+     * superadmin's impersonation session.
      *
      * @throws AuthenticationException
      */
@@ -97,19 +105,21 @@ final readonly class DeviceSessionService
     {
         $operator = $this->operator($request);
         $sessionId = null;
+        $impersonated = false;
         $rows = $this->operatorSessions
             ->handle($operator->id);
 
         foreach ($rows as $row) {
             if (hash_equals($this->key($row['id']), $key)) {
                 $sessionId = $row['id'];
+                $impersonated = $row['impersonated'];
 
                 break;
             }
         }
 
         abort_if($sessionId === null, 404);
-        abort_if(hash_equals($request->session()->getId(), $sessionId), 403);
+        abort_if($impersonated || hash_equals($request->session()->getId(), $sessionId), 403);
 
         $this->deleteSession
             ->handle($sessionId);
@@ -118,8 +128,9 @@ final readonly class DeviceSessionService
     }
 
     /**
-     * Sign out every device of the operator except the current one. The
-     * password must already be validated as the operator's current password.
+     * Sign out every device of the operator except the current one and any
+     * superadmin's impersonation session. The password must already be
+     * validated as the operator's current password.
      *
      * @throws AuthenticationException
      */
@@ -133,8 +144,18 @@ final readonly class DeviceSessionService
             $guard->logoutOtherDevices($password);
         });
 
+        $keep = [$request->session()->getId()];
+        $rows = $this->operatorSessions
+            ->handle($operator->id);
+
+        foreach ($rows as $row) {
+            if ($row['impersonated']) {
+                $keep[] = $row['id'];
+            }
+        }
+
         $this->deleteOtherSessions
-            ->handle($operator->id, $request->session()->getId());
+            ->handle($operator->id, $keep);
 
         $this->rotateRememberToken($operator);
     }

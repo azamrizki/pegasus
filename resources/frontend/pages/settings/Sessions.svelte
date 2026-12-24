@@ -24,6 +24,7 @@
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
     import { Icon } from '@/frontend/components/ui/icon';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
 
     /**
      * define types
@@ -35,6 +36,8 @@
         os: string | null;
         last_activity: string | null;
         is_current: boolean;
+        /** a superadmin is signed in as this operator here: only the superadmin can end it */
+        impersonated: boolean;
     }
 
     interface LoginAttempt {
@@ -72,7 +75,7 @@
      */
     let open = $state(false);
     let target = $state.raw<DeviceSession | null>(null);
-    const hasOthers = $derived(sessions.some((session) => !session.is_current));
+    const hasOthers = $derived(sessions.some((session) => !session.is_current && !session.impersonated));
     const action = $derived(target ? SettingsController.destroySession(target.key) : SettingsController.destroyOtherSessions());
     const options = {
         preserveScroll: true,
@@ -140,10 +143,22 @@
                                 {#if session.is_current}
                                     <Badge variant="outline">{t('settings.sessions.thisDevice')}</Badge>
                                 {/if}
+                                {#if session.impersonated}
+                                    <Badge variant="outline"><Icon name="tabler:spy" />{t('settings.sessions.impersonated')}</Badge>
+                                {/if}
                             </p>
                             <p class="settings-list-detail">IP {session.ip_address ?? '—'} · {t('settings.sessions.lastActivity')}: {session.last_activity ?? '—'}</p>
                         </div>
-                        {#if !session.is_current}
+                        {#if session.impersonated}
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    {#snippet child({ props })}
+                                        <button {...props} type="button" class="settings-list-lock" aria-label={t('settings.sessions.impersonatedHint')}><Icon name="tabler:lock" /></button>
+                                    {/snippet}
+                                </TooltipTrigger>
+                                <TooltipContent>{t('settings.sessions.impersonatedHint')}</TooltipContent>
+                            </Tooltip>
+                        {:else if !session.is_current}
                             <ButtonElement variant="outline" size="sm" label={t('settings.sessions.revoke')} onclick={() => ask(session)} />
                         {/if}
                     </li>

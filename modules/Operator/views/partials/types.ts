@@ -45,6 +45,8 @@ export interface OperatorRow {
     blocked: boolean;
     can_update: boolean;
     can_delete: boolean;
+    /** whether the signed-in operator may sign in as this one (superadmin only, from OperatorService::table()) */
+    impersonable: boolean;
     roles: RoleOption[];
     created_at: string | null;
     deleted_at: string | null;

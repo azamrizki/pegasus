@@ -16,6 +16,7 @@
     import ConfirmDialog from '@/frontend/layouts/parts/ConfirmDialog.svelte';
     import Footer from '@/frontend/layouts/parts/Footer.svelte';
     import IdleLock from '@/frontend/layouts/parts/IdleLock.svelte';
+    import ImpersonationBanner from '@/frontend/layouts/parts/ImpersonationBanner.svelte';
     import LockScreen from '@/frontend/layouts/parts/LockScreen.svelte';
     import PageHeader from '@/frontend/layouts/parts/PageHeader.svelte';
     import Sidebar from '@/frontend/layouts/parts/Sidebar.svelte';
@@ -96,6 +97,7 @@
         <Sidebar {appName} />
     {/if}
     <SidebarInset>
+        <ImpersonationBanner />
         <Topbar {appName} {title} />
         <div class="app-content">
             <PageHeader />

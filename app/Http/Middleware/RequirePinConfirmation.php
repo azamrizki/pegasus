@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The `pin.confirm` route middleware: a sensitive action of an operator who has a PIN only runs right
- * after the PIN was confirmed (the confirm dialog posts it first). Operators without a PIN pass.
+ * after the PIN was confirmed (the confirm dialog posts it first). Operators without a PIN pass. While a
+ * superadmin is signed in as the operator, the superadmin's PIN is the one that counts.
  */
 class RequirePinConfirmation
 {
@@ -31,8 +32,10 @@ class RequirePinConfirmation
             return $next($request);
         }
 
+        $holder = $this->pinService
+            ->holder($operator, $request);
         $hasPin = $this->pinService
-            ->hasPin($operator);
+            ->hasPin($holder);
 
         if (! $hasPin) {
             return $next($request);

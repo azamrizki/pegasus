@@ -18,7 +18,7 @@
     } from '@/frontend/components/ui/dropdown-menu';
     import { Icon } from '@/frontend/components/ui/icon';
     import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/frontend/components/ui/sidebar';
-    import { lockScreen } from '@/frontend/utils/lock';
+    import { canLock, lockScreen } from '@/frontend/utils/lock';
 
     /**
      * define types
@@ -107,7 +107,7 @@
             </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {#if page.props.auth.pin}
+        {#if canLock()}
             <DropdownMenuItem onSelect={lock}>
                 <Icon name="tabler:lock" />
                 {t('common.lockScreen')}

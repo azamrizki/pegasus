@@ -36,6 +36,15 @@
     /**
      * define types
      */
+    interface Props {
+        /** how long signing in as an operator lasts (`auth.impersonation.minutes`) */
+        impersonationMinutes: number;
+    }
+
+    /**
+     * define props
+     */
+    let { impersonationMinutes }: Props = $props();
 
     /**
      * define initialization
@@ -110,6 +119,21 @@
     async function copyUsername(row: Row) {
         if (await copyText(row.username)) toast.success(t('table.valueCopied'));
         else toast.error(t('table.copyFailed'));
+    }
+
+    /**
+     * sign in as a row's operator after confirmation (PIN); the server opens the dashboard as that operator
+     */
+    async function impersonate(row: Row) {
+        const ok = await confirm({
+            title: t('impersonate.confirm.title', { username: row.username }),
+            description: t('impersonate.confirm.description', { name: row.fullname || row.username }),
+            note: t('impersonate.confirm.note', { minutes: impersonationMinutes }),
+            confirmText: t('impersonate.confirm.confirm', { username: row.username }),
+            confirmIcon: 'tabler:spy',
+            pin: true,
+        });
+        if (ok) router.post(OperatorController.impersonate.url(row.id));
     }
 
     /**
@@ -252,6 +276,12 @@
                     {t('history.label')}
                 </DropdownMenuItem>
             {/if}
+            {#if row.impersonable}
+                <DropdownMenuItem onSelect={() => impersonate(row)}>
+                    <Icon name="tabler:spy" />
+                    {t('impersonate.action')}
+                </DropdownMenuItem>
+            {/if}
             {#if allowed.removable}
                 {#if allowed.edit || allowed.restorable || can('operator.read')}
                     <DropdownMenuSeparator />
@@ -263,5 +293,5 @@
             {/if}
         {/snippet}
     </DataTable>
-    <HistorySheet bind:open={historyOpen} subject="operator" id={historyRow?.id ?? null} label={historyRow?.username ?? ''} fields={historyFields} />
+    <HistorySheet bind:open={historyOpen} subject="operator" id={historyRow?.id ?? null} label={historyRow?.username ?? ''} fields={historyFields} onrestored={() => table.reload()} />
 </div>

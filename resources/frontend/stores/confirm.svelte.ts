@@ -1,6 +1,8 @@
 /**
  * define import
  */
+import type { IconName } from '@/frontend/components/ui/icon';
+
 import { createContext } from 'svelte';
 
 /**
@@ -9,8 +11,12 @@ import { createContext } from 'svelte';
 export interface ConfirmOptions {
     title: string;
     description?: string;
+    /** a small print line under the description, after a lock icon (what the PIN and limits mean) */
+    note?: string;
     /** confirm button text; defaults to `common.confirm` */
     confirmText?: string;
+    /** icon before the confirm button text */
+    confirmIcon?: IconName;
     /** cancel button text; defaults to `common.cancel` */
     cancelText?: string;
     /** `destructive` paints the confirm button red (delete, archive, revoke) */

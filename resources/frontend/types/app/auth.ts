@@ -18,6 +18,17 @@ export type Operator = {
     updated_at: string | null;
 };
 
+/**
+ * The superadmin signed in as the current operator, from ImpersonationService::shared(). `since` is the start
+ * time as HH:MM, formatted by the backend; `started_at` the same moment as ISO-8601.
+ */
+export type Impersonator = {
+    name: string;
+    username: string;
+    started_at: string;
+    since: string;
+};
+
 export type Auth = {
     /** Null for guests. */
     user: Operator | null;
@@ -25,6 +36,8 @@ export type Auth = {
     can: Record<string, boolean>;
     /** Whether the operator set a PIN: the confirm dialog asks for it and the screen can be locked. */
     pin: boolean;
+    /** Set while a superadmin is signed in as this operator (the banner above the topbar); null otherwise. */
+    impersonator: Impersonator | null;
 };
 
 export type Flash = {

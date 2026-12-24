@@ -4,6 +4,7 @@ namespace Modules\Auth\Services;
 
 use App\Models\Operator;
 use App\Services\ActivityLogService;
+use App\Services\ImpersonationService;
 use App\Support\AuthThrottle;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
@@ -42,6 +43,7 @@ final readonly class AuthService
         private RecordCompletedLogin $recordCompletedLogin,
         private MarkOperatorOffline $markOperatorOffline,
         private ActivityLogService $activityLogService,
+        private ImpersonationService $impersonationService,
         private AuthFactory $authFactory,
         private Hasher $hasher,
         private ConfigRepository $configRepository,
@@ -144,10 +146,15 @@ final readonly class AuthService
     }
 
     /**
-     * Sign the current operator out: mark them offline, end the session and rotate the CSRF token.
+     * Sign the current operator out: mark them offline, end the session and rotate the CSRF token. A
+     * superadmin signed in as another operator ends the impersonation first and is then signed out
+     * itself, so signing out never leaves a session behind.
      */
     public function logout(Request $request): void
     {
+        $this->impersonationService
+            ->leave($request, ImpersonationService::REASON_LOGOUT);
+
         $operator = $request->user();
 
         if ($operator instanceof Operator) {

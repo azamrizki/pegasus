@@ -1,7 +1,7 @@
 <!--
 @component
 IdleLock — locks the screen after the idle minutes the operator chose (preference `lock_after`), and covers every
-other tab with the lock overlay when one of them locks (and uncovers them when one unlocks). Does nothing without a PIN or with auto lock off. Activity
+other tab with the lock overlay when one of them locks (and uncovers them when one unlocks). Does nothing without a PIN, while a superadmin is signed in as the operator, or with auto lock off. Activity
 is shared through localStorage, so working in one tab keeps the others unlocked. Renders nothing.
 -->
 <script lang="ts">
@@ -12,7 +12,7 @@ is shared through localStorage, so working in one tab keeps the others unlocked.
     import { onMount } from 'svelte';
 
     import { screenLock } from '@/frontend/stores/lock.svelte';
-    import { ACTIVITY_KEY, LOCKED_KEY, lockScreen, UNLOCKED_KEY } from '@/frontend/utils/lock';
+    import { ACTIVITY_KEY, canLock, LOCKED_KEY, lockScreen, UNLOCKED_KEY } from '@/frontend/utils/lock';
 
     /**
      * define variable
@@ -25,7 +25,7 @@ is shared through localStorage, so working in one tab keeps the others unlocked.
     let lastWrite = 0;
     let locking = false;
 
-    const lockAfterMs = $derived(page.props.auth.pin ? Number(page.props.userPreferences.lock_after ?? 0) * 60_000 : 0);
+    const lockAfterMs = $derived(canLock() ? Number(page.props.userPreferences.lock_after ?? 0) * 60_000 : 0);
 
     onMount(() => {
         markActivity(true);
@@ -67,7 +67,7 @@ is shared through localStorage, so working in one tab keeps the others unlocked.
      * another tab locked the screen: cover this page too; another tab unlocked it: uncover it
      */
     function onStorage(event: StorageEvent) {
-        if (event.key === LOCKED_KEY && page.props.auth.pin) screenLock.locked = true;
+        if (event.key === LOCKED_KEY && canLock()) screenLock.locked = true;
         if (event.key === UNLOCKED_KEY) {
             screenLock.locked = false;
             markActivity(true);

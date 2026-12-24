@@ -1,6 +1,6 @@
 ---
 name: rbac
-description: "Roles, permissions and access checks in this project (spatie/laravel-permission + App\\Services\\RbacService). Use when gating a route or button, adding a permission, building any form that assigns roles or grants permissions, touching the Role, Permission, Operator or Module modules, the PermissionMatrix, useCan(), superadmin, two-factor enforcement (requires_2fa, ForceTwoFactor), PIN confirmation of sensitive routes (pin.confirm) and the lock screen, or the Horizon/Telescope gates. Triggers: can:, permission, role, superadmin, grant, assignable, containment, 403, 2FA required, PIN, pin.confirm, lock screen."
+description: "Roles, permissions and access checks in this project (spatie/laravel-permission + App\\Services\\RbacService). Use when gating a route or button, adding a permission, building any form that assigns roles or grants permissions, touching the Role, Permission, Operator or Module modules, the PermissionMatrix, useCan(), superadmin, two-factor enforcement (requires_2fa, ForceTwoFactor), PIN confirmation of sensitive routes (pin.confirm) and the lock screen, impersonation (sign in as an operator), or the Horizon/Telescope gates. Triggers: can:, permission, role, superadmin, grant, assignable, containment, 403, 2FA required, PIN, pin.confirm, lock screen, impersonate."
 ---
 
 # RBAC
@@ -110,6 +110,26 @@ sensitive actions:
 - Page: `confirm({ ..., pin: true })`. The dialog posts the PIN to `auth.pin.confirm` and only resolves `true` once it is accepted.
 - Lock: `EnsureScreenUnlocked` (web group) keeps a locked session on `auth.lock`; JSON calls get 423. `IdleLock` in AppLayout locks
   after the operator's `lock_after` preference (minutes, 0 = never).
+
+## Impersonation
+
+A superadmin may "Sign in as this operator" (Operator row menu, `tabler:spy`; `POST /operator/{id}/impersonate`,
+`operator.impersonate`, `can:operator.update` + `pin.confirm`). `App\Services\ImpersonationService` is the authority:
+`canImpersonate()` (actor superadmin per `RbacService::isSuperAdmin()`; target someone else, not superadmin, active, not
+blocked, not archived) feeds the table's per-row `impersonable` flag and is checked again by `start()`, which also refuses
+nesting. The switch is not a sign-in: the session guard is pointed at the target (no `Login` event, no `login` row, no
+last-login stamp, no 2FA/PIN challenge), the session id rotates on start and leave (the CSRF token stays), and the session
+key `impersonation` holds the impersonator's id, name, username, start time and its `password_hash_web` from before the
+switch. `POST /impersonate/leave` (`impersonate.leave`) switches back and opens the Operator page; when the impersonator
+was blocked, deactivated, archived, deleted or changed its password meanwhile, the session is signed out instead.
+`EndExpiredImpersonation` (first web middleware) ends it after `auth.impersonation.minutes` (env `AUTH_IMPERSONATION_MINUTES`,
+60): page visits and posts go to the Operator page with a warning (a post is never replayed as the superadmin), JSON reads
+go on as the superadmin, JSON writes get a 409. Signing out while impersonating ends it and signs the superadmin out too.
+Audit: `impersonated` / `impersonation_ended` (`context.reason` = `left` / `expired` / `logout`) under the impersonator,
+subject the target, both in `OperatorLog::AUTH_EVENTS`; every row written meanwhile carries `context.impersonator_id`.
+`auth.impersonator` (`{name, username, started_at, since}` or null) drives the amber banner above the Topbar
+(`layouts/parts/ImpersonationBanner.svelte`). Meanwhile `ForceTwoFactor` lets the session through, and the screen cannot
+be locked (`canLock()` in `utils/lock.ts`, `PinService::lock()` refuses); `pin.confirm` still asks for the target's PIN.
 
 ## Vendor dashboards
 

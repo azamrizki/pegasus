@@ -7,7 +7,7 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Deletes every session row of one operator except the given one.
+ * Deletes every session row of one operator except the given ones.
  */
 final class DeleteOtherSessions
 {
@@ -17,13 +17,15 @@ final class DeleteOtherSessions
     ) {}
 
     /**
-     * Delete the operator's session rows other than `$keepSessionId`.
+     * Delete the operator's session rows other than `$keepSessionIds`.
+     *
+     * @param  list<string>  $keepSessionIds
      */
-    public function handle(int $operatorId, string $keepSessionId): void
+    public function handle(int $operatorId, array $keepSessionIds): void
     {
         $this->table()
             ->where('user_id', $operatorId)
-            ->where('id', '!=', $keepSessionId)
+            ->whereNotIn('id', $keepSessionIds)
             ->delete();
     }
 

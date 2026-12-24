@@ -1,7 +1,7 @@
 /**
  * define import
  */
-import { router } from '@inertiajs/svelte';
+import { page, router } from '@inertiajs/svelte';
 
 import PinController from '@/frontend/wayfinder/actions/Modules/Auth/Http/Controllers/PinController';
 import { screenLock } from '@/frontend/stores/lock.svelte';
@@ -17,6 +17,14 @@ import { xsrfHeaders } from '@/frontend/utils/echo';
 export const ACTIVITY_KEY = 'pegasus.lock:activity';
 export const LOCKED_KEY = 'pegasus.lock:locked';
 export const UNLOCKED_KEY = 'pegasus.lock:unlocked';
+
+/**
+ * whether the screen can be locked: the operator set a PIN, and no superadmin is signed in as them (the PIN would be
+ * the operator's, not the superadmin's; the server refuses it too)
+ */
+export function canLock(): boolean {
+    return Boolean(page.props.auth.pin) && !page.props.auth.impersonator;
+}
 
 /**
  * lock the screen in place: the server locks the session (a JSON call) and the lock overlay covers the open page

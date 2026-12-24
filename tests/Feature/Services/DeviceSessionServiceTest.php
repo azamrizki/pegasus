@@ -2,6 +2,9 @@
 
 use App\Models\Operator;
 use App\Services\DeviceSessionService;
+use App\Services\DisplayTimezoneService;
+use App\Services\PreferenceService;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Http\Request;
@@ -122,9 +125,22 @@ it('lists only the operator\'s own sessions, newest first, with the agent parsed
 
     $response->assertOk()->assertJsonCount(2);
     expect($response->json('0'))->toMatchArray(['key' => $service->key($current), 'browser' => 'Chrome', 'os' => 'Windows', 'is_current' => true])
-        ->and($response->json('1'))->toMatchArray(['key' => $service->key($old), 'browser' => 'Safari', 'os' => 'iOS', 'is_current' => false])
-        ->and(array_keys($response->json('1')))->toBe(['key', 'ip_address', 'browser', 'os', 'last_activity', 'is_current'])
+        ->and($response->json('1'))->toMatchArray(['key' => $service->key($old), 'browser' => 'Safari', 'os' => 'iOS', 'is_current' => false, 'impersonated' => false])
+        ->and(array_keys($response->json('1')))->toBe(['key', 'ip_address', 'browser', 'os', 'last_activity', 'is_current', 'impersonated'])
         ->and($response->json('1.last_activity'))->toMatch('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/');
+});
+
+it('tells the last activity in the operator\'s display timezone', function () {
+    $me = Operator::factory()->create();
+    app(PreferenceService::class)->set($me, 'timezone', 'Asia/Tokyo');
+    $old = deviceSession($me, DEVICE_SESSION_SAFARI, 3600);
+    $current = deviceSession($me, DEVICE_SESSION_CHROME, 60);
+    $stamp = (int) DB::table('sessions')->where('id', $old)->value('last_activity');
+    app(DisplayTimezoneService::class)->forget();
+
+    $response = onDevice($this, $current)->getJson('/_test/sessions')->assertOk();
+
+    expect($response->json('1.last_activity'))->toBe(CarbonImmutable::createFromTimestamp($stamp, 'Asia/Tokyo')->format('Y-m-d H:i:s'));
 });
 
 it('never returns the raw session ids', function () {

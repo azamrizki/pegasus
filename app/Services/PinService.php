@@ -16,6 +16,8 @@ use Illuminate\Validation\ValidationException;
  *
  * Confirmation is one-shot: the confirm dialog posts the PIN, a correct one stamps the session, and the
  * next request behind the `pin.confirm` middleware consumes the stamp, so every sensitive action asks again.
+ * While a superadmin is signed in as another operator ({@see ImpersonationService}), the confirm dialog asks
+ * for the superadmin's own PIN ({@see self::holder()}).
  */
 final readonly class PinService
 {
@@ -48,7 +50,20 @@ final readonly class PinService
         private ClearOperatorPin $clearOperatorPin,
         private PreferenceService $preferenceService,
         private Hasher $hasher,
+        private ImpersonationService $impersonationService,
     ) {}
+
+    /**
+     * Whose PIN confirms a sensitive action of the signed-in operator: the impersonating superadmin's
+     * while one is signed in as the operator, otherwise the operator's own.
+     */
+    public function holder(Operator $operator, Request $request): Operator
+    {
+        $impersonator = $this->impersonationService
+            ->impersonator($request);
+
+        return $impersonator ?? $operator;
+    }
 
     /**
      * Whether the operator has set a PIN.
@@ -113,18 +128,19 @@ final readonly class PinService
     }
 
     /**
-     * Check the PIN of the confirm dialog, rate-limited per operator + IP, and stamp the session so the
-     * next sensitive request passes.
+     * Check the PIN of the confirm dialog against the {@see self::holder()}'s, rate-limited per holder + IP,
+     * and stamp the session so the next sensitive request passes.
      *
      * @throws ValidationException
      */
     public function confirm(Operator $operator, string $pin, Request $request): void
     {
-        $throttleKey = AuthThrottle::pinKey($operator->id, $request->ip() ?? '');
+        $holder = $this->holder($operator, $request);
+        $throttleKey = AuthThrottle::pinKey($holder->id, $request->ip() ?? '');
 
         AuthThrottle::ensureNotLimited($throttleKey, AuthThrottle::PIN_MAX, 'pin');
 
-        if (! $this->matches($operator, $pin)) {
+        if (! $this->matches($holder, $pin)) {
             AuthThrottle::hit($throttleKey);
 
             throw ValidationException::withMessages(['pin' => __('auth.pin.invalid')]);
@@ -146,13 +162,14 @@ final readonly class PinService
     }
 
     /**
-     * Lock the screen. Without a PIN there is nothing to unlock it with, so nothing happens.
+     * Lock the screen. Without a PIN there is nothing to unlock it with, so nothing happens; nor while a
+     * superadmin is signed in as the operator ({@see ImpersonationService}): the PIN would be the operator's.
      *
      * @return bool Whether the screen is now locked.
      */
     public function lock(Operator $operator, Request $request): bool
     {
-        if (! $this->hasPin($operator)) {
+        if (! $this->hasPin($operator) || $request->session()->has(ImpersonationService::SESSION_KEY)) {
             return false;
         }
 

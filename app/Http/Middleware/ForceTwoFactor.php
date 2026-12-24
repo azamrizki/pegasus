@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Operator;
+use App\Services\ImpersonationService;
 use App\Services\RbacService;
 use Closure;
 use Illuminate\Http\Request;
@@ -16,13 +17,15 @@ class ForceTwoFactor
 {
     public function __construct(
         private readonly RbacService $rbacService,
+        private readonly ImpersonationService $impersonationService,
     ) {}
 
     /**
      * Redirect an un-enrolled operator of a 2FA role to the enrolment page.
      * Enrolled operators (`totp_confirmed_at` set), JSON/XHR calls (the SPA
      * boot fetches and the enrolment wizard itself), the enrolment page and
-     * logout pass straight through.
+     * logout pass straight through, and so does a superadmin signed in as the
+     * operator (impersonation never enrols anybody).
      *
      * @param  Closure(Request): Response  $next
      */
@@ -34,6 +37,13 @@ class ForceTwoFactor
             || $operator->totp_confirmed_at !== null
             || $request->expectsJson()
             || $request->routeIs('auth.two-factor.setup*', 'auth.logout')) {
+            return $next($request);
+        }
+
+        $isImpersonating = $this->impersonationService
+            ->active($request);
+
+        if ($isImpersonating) {
             return $next($request);
         }
 

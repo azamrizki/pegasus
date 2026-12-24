@@ -131,4 +131,19 @@ return [
         'role' => env('AUTH_REGISTRATION_ROLE', 'operator'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Impersonation
+    |--------------------------------------------------------------------------
+    |
+    | A superadmin may sign in as another operator ("Sign in as this
+    | operator" on the Operator page). The switch ends on its own after
+    | this many minutes and the session returns to the superadmin.
+    |
+    */
+
+    'impersonation' => [
+        'minutes' => (int) env('AUTH_IMPERSONATION_MINUTES', 60),
+    ],
+
 ];
