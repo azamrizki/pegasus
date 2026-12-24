@@ -2,6 +2,7 @@
 
 namespace Modules\Showcase\Services;
 
+use App\Services\DisplayTimezoneService;
 use App\Services\TableSummaryService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
@@ -16,6 +17,9 @@ use stdClass;
  * database, with the same JSON a module table sends (a page of rows plus its `summary`) and the
  * figures of the summary cards above it.
  *
+ * The made-up times are generated in the operator's display timezone ({@see DisplayTimezoneService}) and shown
+ * as they are, so "today", "yesterday" and the period filters are days of that timezone, like real data.
+ *
  * @phpstan-import-type ShowcaseTransaction from ShowcaseTransactions
  * @phpstan-import-type TransactionFilters from TransactionTableRequest
  */
@@ -26,6 +30,10 @@ final class TransactionService
 
     /** @var Collection<int, ShowcaseTransaction>|null */
     private ?Collection $rows = null;
+
+    public function __construct(
+        private readonly DisplayTimezoneService $displayTimezoneService,
+    ) {}
 
     /**
      * One page of the filtered and sorted rows.
@@ -67,7 +75,7 @@ final class TransactionService
      */
     public function stats(): array
     {
-        $today = CarbonImmutable::today();
+        $today = $this->today();
         $rows = $this->all();
         $on = fn (CarbonImmutable $day, string $type): Collection => $rows->filter(
             fn (array $row): bool => $row['type'] === $type && $row['status'] === 'accepted' && str_starts_with($row['requested_at'], $day->toDateString()),
@@ -88,13 +96,24 @@ final class TransactionService
     }
 
     /**
+     * The first moment of today in the display timezone.
+     */
+    private function today(): CarbonImmutable
+    {
+        $timezone = $this->displayTimezoneService
+            ->timezone();
+
+        return CarbonImmutable::today($timezone);
+    }
+
+    /**
      * Every row, generated once per request.
      *
      * @return Collection<int, ShowcaseTransaction>
      */
     private function all(): Collection
     {
-        return $this->rows ??= collect(ShowcaseTransactions::rows(CarbonImmutable::today()));
+        return $this->rows ??= collect(ShowcaseTransactions::rows($this->today()));
     }
 
     /**
@@ -107,7 +126,7 @@ final class TransactionService
     {
         $search = mb_strtolower($filters['search'] ?? '');
         $from = $this->periodStart($filters['period'] ?? null);
-        $until = ($filters['period'] ?? null) === 'yesterday' ? CarbonImmutable::today()->toDateTimeString() : null;
+        $until = ($filters['period'] ?? null) === 'yesterday' ? $this->today()->toDateTimeString() : null;
 
         return $this->all()->filter(function (array $row) use ($filters, $search, $from, $until): bool {
             if ($search !== '' && ! str_contains(mb_strtolower($row['ref'].' '.$row['username'].' '.$row['fullname'].' '.str_replace(' ', '', $row['account'])), str_replace(' ', '', $search))) {
@@ -129,7 +148,7 @@ final class TransactionService
      */
     private function periodStart(?string $period): ?string
     {
-        $today = CarbonImmutable::today();
+        $today = $this->today();
 
         return match ($period) {
             'today' => $today->toDateTimeString(),

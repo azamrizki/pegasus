@@ -3,6 +3,10 @@
 use App\Models\Operator;
 use App\Models\OperatorLog;
 use App\Services\DeviceSessionService;
+use App\Services\DisplayTimezoneService;
+use App\Services\ImpersonationService;
+use App\Services\PreferenceService;
+use App\Services\SettingService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -23,9 +27,20 @@ const SETTINGS_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) 
 /**
  * Insert a signed-in session row for the operator and return its id.
  */
-function settingsDevice(Operator $operator, string $agent = SETTINGS_CHROME, int $secondsAgo = 0): string
+function settingsDevice(Operator $operator, string $agent = SETTINGS_CHROME, int $secondsAgo = 0, ?Operator $impersonator = null): string
 {
     $id = Str::random(40);
+    $guard = Auth::guard('web');
+    $impersonation = $impersonator === null ? [] : [
+        ImpersonationService::SESSION_KEY => [
+            'id' => $impersonator->id,
+            'name' => $impersonator->fullname,
+            'username' => $impersonator->username,
+            'started_at' => time(),
+            'password_hash' => null,
+        ],
+        'password_hash_web' => $guard->hashPasswordForCookie($operator->password),
+    ];
 
     DB::table('sessions')->insert([
         'id' => $id,
@@ -34,7 +49,8 @@ function settingsDevice(Operator $operator, string $agent = SETTINGS_CHROME, int
         'user_agent' => $agent,
         'payload' => base64_encode((string) json_encode([
             '_token' => Str::random(40),
-            Auth::guard('web')->getName() => $operator->id,
+            $guard->getName() => $operator->id,
+            ...$impersonation,
         ])),
         'last_activity' => time() - $secondsAgo,
     ]);
@@ -252,6 +268,19 @@ describe('preferences', function () {
             ->assertInertia(fn (Assert $page) => $page->component('settings/Preferences')
                 ->where('themes', ['light', 'dark', 'system']));
     });
+
+    it('sends the timezone choices: every identifier, the operator\'s own and the default it follows', function () {
+        config(['app.timezone' => 'Asia/Jakarta']);
+        app(SettingService::class)->set(['timezone' => 'Asia/Makassar']);
+        app(DisplayTimezoneService::class)->forget();
+
+        $this->actingAs(Operator::factory()->create())
+            ->get(route('settings.preferences.edit'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('timezones', DateTimeZone::listIdentifiers())
+                ->where('timezone', null)
+                ->where('defaultTimezone', 'Asia/Makassar'));
+    });
 });
 
 describe('updatePreferences', function () {
@@ -295,6 +324,40 @@ describe('updatePreferences', function () {
         expect($operator->operatorPreferences()->pluck('value', 'key')->all())->toBe(['theme' => 'dark']);
     });
 
+    it('stores the display timezone on the account, and the next page shows times in it', function () {
+        config(['app.timezone' => 'Asia/Jakarta']);
+        date_default_timezone_set('Asia/Jakarta');
+        $operator = Operator::factory()->create(['last_login' => '2026-12-20 10:00:00']);
+
+        $this->actingAs($operator)
+            ->from(route('settings.preferences.edit'))
+            ->put(route('settings.preferences'), ['timezone' => 'Asia/Tokyo'])
+            ->assertRedirect(route('settings.preferences.edit'))
+            ->assertSessionHasNoErrors();
+
+        expect($operator->operatorPreferences()->where('key', 'timezone')->value('value'))->toBe('Asia/Tokyo')
+            ->and($operator->fresh()->getRawOriginal('last_login'))->toBe('2026-12-20 10:00:00');
+
+        $this->get(route('settings.preferences.edit'))
+            ->assertInertia(fn (Assert $page) => $page->where('timezone', 'Asia/Tokyo')
+                ->where('auth.user.last_login', '2026-12-20 12:00:00'));
+    });
+
+    it('follows the default display timezone again when the timezone is sent empty', function () {
+        config(['app.timezone' => 'Asia/Jakarta']);
+        $operator = Operator::factory()->create();
+        app(PreferenceService::class)->set($operator, 'timezone', 'Asia/Tokyo');
+
+        $this->actingAs($operator)
+            ->put(route('settings.preferences'), ['timezone' => ''])
+            ->assertSessionHasNoErrors();
+
+        expect($operator->operatorPreferences()->where('key', 'timezone')->exists())->toBeFalse();
+
+        $this->get(route('settings.preferences.edit'))
+            ->assertInertia(fn (Assert $page) => $page->where('timezone', null)->where('defaultTimezone', 'Asia/Jakarta'));
+    });
+
     it('refuses unknown values and an empty request', function (array $payload, string $field) {
         $operator = Operator::factory()->create();
 
@@ -306,6 +369,7 @@ describe('updatePreferences', function () {
     })->with([
         'unsupported locale' => [['locale' => 'fr'], 'locale'],
         'unknown theme' => [['theme' => 'neon'], 'theme'],
+        'unknown timezone' => [['timezone' => 'Mars/Olympus'], 'timezone'],
         'nothing sent' => [[], 'locale'],
     ]);
 });
@@ -393,6 +457,52 @@ describe('destroySession', function () {
         onSettingsDevice($this, $current)->delete(route('settings.sessions.destroy', settingsSessionKey($current)), ['current_password' => 'password'])->assertForbidden();
 
         expect(settingsSessionIds())->toBe($before);
+    });
+});
+
+describe('impersonation sessions', function () {
+    beforeEach(function () {
+        config(['session.driver' => 'database']);
+    });
+
+    it('flags the session a superadmin is signed in as the operator on', function () {
+        $me = Operator::factory()->create();
+        $current = settingsDevice($me);
+        $boss = settingsDevice($me, SETTINGS_SAFARI, 60, Operator::factory()->superadmin()->create());
+
+        onSettingsDevice($this, $current)->get(route('settings.sessions'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('sessions.0.key', settingsSessionKey($current))
+                ->where('sessions.0.impersonated', false)
+                ->where('sessions.1.key', settingsSessionKey($boss))
+                ->where('sessions.1.impersonated', true));
+    });
+
+    it('refuses to sign it out', function () {
+        $me = Operator::factory()->create();
+        $current = settingsDevice($me);
+        $boss = settingsDevice($me, SETTINGS_SAFARI, 0, Operator::factory()->superadmin()->create());
+
+        onSettingsDevice($this, $current)->delete(route('settings.sessions.destroy', settingsSessionKey($boss)), ['current_password' => 'password'])->assertForbidden();
+
+        expect(settingsSessionIds())->toContain($boss);
+    });
+
+    it('keeps it when the operator signs out every other device', function () {
+        $me = Operator::factory()->create();
+        $current = settingsDevice($me);
+        $laptop = settingsDevice($me, SETTINGS_SAFARI);
+        $boss = settingsDevice($me, SETTINGS_SAFARI, 0, Operator::factory()->superadmin()->create());
+
+        onSettingsDevice($this, $current)->from(route('settings.sessions'))
+            ->delete(route('settings.sessions.destroy-others'), ['current_password' => 'password'])
+            ->assertSessionHasNoErrors();
+
+        expect(settingsSessionIds())->toEqualCanonicalizing([$current, $boss])
+            ->and(settingsSessionIds())->not->toContain($laptop);
+
+        onSettingsDevice($this, $boss)->get(route('settings.sessions'))->assertOk();
+        $this->assertAuthenticatedAs($me->fresh());
     });
 });
 

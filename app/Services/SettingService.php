@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Actions\Setting\SaveSettings;
 use App\Actions\Setting\StoredSettings;
-use DateTimeZone;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Foundation\Application;
@@ -13,7 +12,9 @@ use Throwable;
 
 /**
  * Runtime settings edited on the Web Config page: maintenance state, the IP
- * access lists, and the default locale / timezone. Stored one key per row in
+ * access lists, the default locale and the default display timezone (see
+ * {@see DisplayTimezoneService}; dates are always stored in `app.timezone`,
+ * whatever it says). Stored one key per row in
  * `settings` and read through a forever cache that every write through this
  * service drops.
  *
@@ -26,8 +27,8 @@ final readonly class SettingService
 
     /**
      * Every known key with its default, also the allow-list of keys
-     * {@see self::set()} persists. A null `locale` / `timezone` keeps the value
-     * from config/app.php.
+     * {@see self::set()} persists. A null `locale` keeps the value from
+     * config/app.php; a null `timezone` shows dates in `app.timezone`.
      */
     public const DEFAULTS = [
         'maintenance' => false,
@@ -111,7 +112,8 @@ final readonly class SettingService
      * Recover from a lockout the Web Config page itself can no longer fix,
      * e.g. an operator's IP changed after it was whitelisted: switch
      * maintenance off and clear the access whitelist and blacklist. The
-     * maintenance whitelist and the locale / timezone are left as they are.
+     * maintenance whitelist, the default locale and the default display
+     * timezone are left as they are.
      */
     public function reset(): void
     {
@@ -123,26 +125,22 @@ final readonly class SettingService
     }
 
     /**
-     * Lay the stored default locale and timezone over config/app.php. Meant to
-     * run at boot, so web requests, queue workers and the scheduler share the
-     * same values. A stored value that is no longer valid is skipped.
+     * Lay the stored default locale over config/app.php. Meant to run at boot,
+     * so web requests, queue workers and the scheduler share the same value. A
+     * stored locale that is no longer supported is skipped. The stored timezone
+     * is left alone: it is only the default display timezone, the storage
+     * timezone stays `app.timezone`.
      */
     public function applyRuntime(): void
     {
-        ['locale' => $locale, 'timezone' => $timezone] = $this->all();
+        $locale = $this->get('locale');
 
         $supportedLocales = $this->configRepository
             ->get('app.supported_locales', []);
 
-        if ($locale !== null && is_array($supportedLocales) && in_array($locale, $supportedLocales, true)) {
+        if (is_string($locale) && is_array($supportedLocales) && in_array($locale, $supportedLocales, true)) {
             $this->application
                 ->setLocale($locale);
-        }
-
-        if ($timezone !== null && in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
-            $this->configRepository
-                ->set('app.timezone', $timezone);
-            date_default_timezone_set($timezone);
         }
     }
 

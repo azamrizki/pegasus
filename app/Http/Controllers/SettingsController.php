@@ -79,11 +79,14 @@ class SettingsController extends Controller
     }
 
     /**
-     * Show the theme and language choices.
+     * Show the theme, language and timezone choices.
      */
-    public function preferences(): Response
+    public function preferences(#[CurrentUser] Operator $operator): Response
     {
-        return $this->page('settings/Preferences', ['themes' => ProfileService::THEMES]);
+        $timezoneOptions = $this->profileService
+            ->timezoneOptions($operator);
+
+        return $this->page('settings/Preferences', ['themes' => ProfileService::THEMES, ...$timezoneOptions]);
     }
 
     /**

@@ -20,7 +20,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *
  * Every module export goes through here so the file contract stays the same
  * everywhere and for every format: one header row translated for the active
- * locale, `{slug}-{Ymd-His}.{csv|xlsx}` file name in the app timezone, rows
+ * locale, `{slug}-{Ymd-His}.{csv|xlsx}` file name and date-time cells in the
+ * display timezone ({@see DisplayTimezoneService}), rows
  * read in chunks so memory stays flat no matter how large the table is, and
  * one `exported` audit row once the file is written.
  *
@@ -50,6 +51,7 @@ final readonly class TableExportService
         private ActivityLogService $activityLogService,
         private ResponseFactory $responseFactory,
         private Translator $translator,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
@@ -71,7 +73,9 @@ final readonly class TableExportService
         }
 
         $header = array_map(fn (string $key): string => $this->translate($key), array_keys($columns));
-        $filename = $slug.'-'.now()->format('Ymd-His').'.'.$format;
+        $stamp = $this->displayTimezoneService
+            ->format(now(), 'Ymd-His');
+        $filename = $slug.'-'.$stamp.'.'.$format;
 
         return $this->responseFactory
             ->streamDownload(function () use ($slug, $query, $columns, $header, $format): void {
@@ -97,6 +101,8 @@ final readonly class TableExportService
      * already turn booleans/statuses into the table's display text; the
      * fallbacks here only keep odd values from breaking the row. Formula
      * safety is the writer's job: CSV prefixes an apostrophe, XLSX stores text.
+     * A date-time is a moment, written `Y-m-d H:i:s` in the display timezone;
+     * pass a date-only value as its `Y-m-d` text so it never moves a day.
      */
     public function value(mixed $value): string|int|float
     {
@@ -108,7 +114,8 @@ final readonly class TableExportService
             $value === null => '',
             is_bool($value) => $value ? 1 : 0,
             is_int($value), is_float($value), is_string($value) => $value,
-            $value instanceof DateTimeInterface => $value->format('Y-m-d H:i:s'),
+            $value instanceof DateTimeInterface => $this->displayTimezoneService
+                ->format($value),
             default => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '',
         };
     }

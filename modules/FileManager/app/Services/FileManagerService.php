@@ -3,8 +3,7 @@
 namespace Modules\FileManager\Services;
 
 use App\Services\ActivityLogService;
-use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
+use App\Services\DisplayTimezoneService;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -61,7 +60,7 @@ final readonly class FileManagerService
         private OpenReadStream $openReadStream,
         private ActivityLogService $activityLogService,
         private Translator $translator,
-        #[Config('app.timezone')] private string $timezone,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
@@ -81,7 +80,8 @@ final readonly class FileManagerService
             'extension' => mb_strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)),
             'last_modified' => $file['last_modified'] === null
                 ? null
-                : CarbonImmutable::createFromTimestamp($file['last_modified'], $this->timezone)->format('Y-m-d H:i:s'),
+                : $this->displayTimezoneService
+                    ->formatTimestamp($file['last_modified']),
             'url' => $file['url'],
         ], $listing['files']);
 

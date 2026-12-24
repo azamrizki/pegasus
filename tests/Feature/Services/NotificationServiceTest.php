@@ -3,7 +3,9 @@
 use App\Events\NotificationCreated;
 use App\Models\Notification;
 use App\Models\Operator;
+use App\Services\DisplayTimezoneService;
 use App\Services\NotificationService;
+use App\Services\PreferenceService;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;
 
@@ -34,7 +36,22 @@ it('creates one global row for every operator and broadcasts it on the shared ch
     Event::assertDispatchedTimes(NotificationCreated::class, 1);
     Event::assertDispatched(fn (NotificationCreated $event): bool => $event->notification->is($notification)
         && $event->broadcastOn() == new PrivateChannel('notifications')
-        && $event->broadcastWith() === $notification->toPayload());
+        && $event->broadcastWith() === [...$notification->toPayload(), 'created_at' => $notification->created_at?->toIso8601String()]);
+});
+
+it('broadcasts the creation time with its offset, whatever display timezone the sender has', function () {
+    Event::fake([NotificationCreated::class]);
+    $this->freezeTime();
+    config(['app.timezone' => 'Asia/Jakarta']);
+    $sender = Operator::factory()->create();
+    app(PreferenceService::class)->set($sender, 'timezone', 'Asia/Tokyo');
+    app(DisplayTimezoneService::class)->forget();
+    $this->actingAs($sender);
+
+    app(NotificationService::class)->info('Backup done')->toAll();
+
+    Event::assertDispatched(fn (NotificationCreated $event): bool => $event->broadcastWith()['created_at'] === $event->notification->created_at?->setTimezone('Asia/Jakarta')->toIso8601String()
+        && str_ends_with((string) $event->broadcastWith()['created_at'], '+07:00'));
 });
 
 it('creates one row per distinct recipient on their own channel', function () {

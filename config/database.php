@@ -50,6 +50,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            /** Session timezone, so SQL `now()` and column defaults match the storage timezone (APP_TIMEZONE). */
+            'timezone' => env('DB_TIMEZONE') ?: env('APP_TIMEZONE', 'Asia/Jakarta'),
         ],
 
         /** Testing only, see $sqliteDatabase above. */

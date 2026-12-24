@@ -47,12 +47,17 @@ class NotificationCreated implements ShouldBroadcastNow
     }
 
     /**
-     * The payload delivered to subscribers: freshly created, so never read.
+     * The payload delivered to subscribers: freshly created, so never read. It reaches operators with different
+     * display timezones at once, so `created_at` is ISO-8601 with its offset and each browser formats it in its
+     * operator's own timezone, instead of the `Y-m-d H:i:s` text of the sender's.
      *
      * @return array<string, mixed>
      */
     public function broadcastWith(): array
     {
-        return $this->notification->toPayload(read: false);
+        return [
+            ...$this->notification->toPayload(read: false),
+            'created_at' => $this->notification->created_at?->toIso8601String(),
+        ];
     }
 }

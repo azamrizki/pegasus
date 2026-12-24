@@ -4,6 +4,7 @@ namespace Modules\Log\Services;
 
 use App\Models\Operator;
 use App\Models\OperatorLog;
+use App\Services\DisplayTimezoneService;
 use App\Services\TableExportService;
 use App\Services\TableSummaryService;
 use App\Support\UserAgent;
@@ -18,7 +19,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The operator log: the audit trail written by ActivityLogService, read-only. Lists it with filters,
- * exports it, and shapes each row for the detail drawer (before/after diff, context).
+ * exports it, and shapes each row for the detail drawer (before/after diff, context). Times are shown in the
+ * display timezone: the row's own and the snapshot values of the subject's date-time attributes. The date
+ * filter picks whole days of the display timezone.
  *
  * @phpstan-type TableFilters array{search: string|null, event: string|null, operator_id: int|null, date_from: string|null, date_to: string|null, sortColumn: string|null, sortDir: string|null}
  *
@@ -36,6 +39,7 @@ final readonly class OperatorLogService
     public function __construct(
         private TableExportService $tableExportService,
         private TableSummaryService $tableSummaryService,
+        private DisplayTimezoneService $displayTimezoneService,
         private OperatorLogTableQuery $operatorLogTableQuery,
         private PaginateOperatorLogs $paginateOperatorLogs,
         private OperatorLogEvents $operatorLogEvents,
@@ -72,7 +76,7 @@ final readonly class OperatorLogService
     public function table(array $filters, int $perPage): LengthAwarePaginator
     {
         $query = $this->operatorLogTableQuery
-            ->handle($filters);
+            ->handle($this->queryFilters($filters));
 
         return $this->paginateOperatorLogs
             ->handle($query, $perPage)
@@ -90,7 +94,7 @@ final readonly class OperatorLogService
     {
         return $this->tableSummaryService
             ->summary(fn (array $queryFilters): Builder => $this->operatorLogTableQuery
-                ->handle($queryFilters), $filters);
+                ->handle($this->queryFilters($queryFilters)), $filters);
     }
 
     /**
@@ -102,7 +106,7 @@ final readonly class OperatorLogService
     public function export(array $filters, string $format): StreamedResponse
     {
         $query = $this->operatorLogTableQuery
-            ->handle($filters);
+            ->handle($this->queryFilters($filters));
         $columns = [
             'messages.log.operator.columns.when' => fn (OperatorLog $log): mixed => $log->created_at,
             'messages.log.operator.columns.operator' => fn (OperatorLog $log): ?string => $this->operatorName($log),
@@ -116,6 +120,37 @@ final readonly class OperatorLogService
     }
 
     /**
+     * The filters of the table query: the picked days (`date_from` / `date_to`, days of the display timezone)
+     * become the storage-timezone bounds `created_from` (first moment of the first day) and `created_before`
+     * (first moment after the last day).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{search?: string|null, event?: string|null, operator_id?: int|null, created_from?: string|null, created_before?: string|null, sortColumn?: string|null, sortDir?: string|null}
+     */
+    private function queryFilters(array $filters): array
+    {
+        $from = $filters['date_from'] ?? null;
+        $to = $filters['date_to'] ?? null;
+        $search = $filters['search'] ?? null;
+        $event = $filters['event'] ?? null;
+        $operatorId = $filters['operator_id'] ?? null;
+        $sortColumn = $filters['sortColumn'] ?? null;
+        $sortDir = $filters['sortDir'] ?? null;
+
+        return [
+            'search' => is_string($search) ? $search : null,
+            'event' => is_string($event) ? $event : null,
+            'operator_id' => is_int($operatorId) ? $operatorId : null,
+            'created_from' => is_string($from) && $from !== '' ? $this->displayTimezoneService
+                ->dayBounds($from)[0] : null,
+            'created_before' => is_string($to) && $to !== '' ? $this->displayTimezoneService
+                ->dayBounds($to)[1] : null,
+            'sortColumn' => is_string($sortColumn) ? $sortColumn : null,
+            'sortDir' => is_string($sortDir) ? $sortDir : null,
+        ];
+    }
+
+    /**
      * One row of the operator log table JSON, carrying everything the detail drawer shows.
      *
      * @return TableRow
@@ -126,7 +161,8 @@ final readonly class OperatorLogService
 
         return [
             'id' => $log->id,
-            'created_at' => $log->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => $this->displayTimezoneService
+                ->format($log->created_at),
             'event' => $log->event,
             'ip' => $log->ip,
             'user_agent' => $log->user_agent,
@@ -141,23 +177,27 @@ final readonly class OperatorLogService
                 'name' => class_basename($log->subject_type),
                 'id' => $log->subject_id,
             ],
-            'changes' => $this->changes($log->before, $log->after),
+            'changes' => $this->changes($log->before, $log->after, $this->datetimeAttributes($log->subject_type)),
             'context' => $log->context === null || $log->context->count() === 0 ? null : $this->json($log->context->getArrayCopy(), true),
         ];
     }
 
     /**
      * The before/after snapshots side by side, one line per attribute in the order they were logged. A side
-     * without the attribute is null; values are shown as text (JSON for arrays).
+     * without the attribute is null; values are shown as text (JSON for arrays), date-time attributes in the
+     * display timezone.
      *
      * @param  ArrayObject<string, mixed>|null  $before
      * @param  ArrayObject<string, mixed>|null  $after
+     * @param  list<string>  $datetimes
      * @return list<Change>
      */
-    private function changes(?ArrayObject $before, ?ArrayObject $after): array
+    private function changes(?ArrayObject $before, ?ArrayObject $after, array $datetimes): array
     {
-        $old = $before?->getArrayCopy() ?? [];
-        $new = $after?->getArrayCopy() ?? [];
+        $old = $this->displayTimezoneService
+            ->displaySnapshot($before?->getArrayCopy() ?? [], $datetimes);
+        $new = $this->displayTimezoneService
+            ->displaySnapshot($after?->getArrayCopy() ?? [], $datetimes);
         $changes = [];
 
         foreach (array_keys($old + $new) as $field) {
@@ -168,6 +208,21 @@ final readonly class OperatorLogService
         }
 
         return $changes;
+    }
+
+    /**
+     * The date-time attributes of a subject type, none without one.
+     *
+     * @return list<string>
+     */
+    private function datetimeAttributes(?string $subjectType): array
+    {
+        if ($subjectType === null) {
+            return [];
+        }
+
+        return $this->displayTimezoneService
+            ->datetimeAttributes($subjectType);
     }
 
     /**

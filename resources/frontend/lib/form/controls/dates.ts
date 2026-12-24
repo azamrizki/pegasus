@@ -130,6 +130,60 @@ export function parseRangeText(text: string, locale?: string): DateRangeParts | 
 }
 
 /**
+ * the wall-clock time now in a timezone (the display timezone the backend formats dates in, shared as `timezone`),
+ * as a local Date carrying that day and time; the browser's own time when the zone is missing or unknown
+ */
+export function nowIn(timeZone?: string): Date {
+    const now = new Date();
+    if (!timeZone) return now;
+    try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+            hourCycle: 'h23',
+        }).formatToParts(now);
+        const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+        const result = new Date(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+        result.setFullYear(get('year'));
+        return result;
+    } catch {
+        return now;
+    }
+}
+
+/**
+ * a moment sent with its offset (ISO-8601, such as a broadcast `created_at`) as `YYYY-MM-DD HH:mm:ss` in a timezone
+ * (the display timezone shared as `timezone`), the way the backend formats dates for pages; the browser's own zone
+ * when the zone is missing or unknown, and the text as it came when it is not a date
+ */
+export function formatInTimezone(value: string, timeZone?: string): string {
+    const moment = new Date(value);
+    if (Number.isNaN(moment.getTime())) return value;
+    const options: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+    };
+    let formatter: Intl.DateTimeFormat;
+    try {
+        formatter = new Intl.DateTimeFormat('en-US', { ...options, timeZone });
+    } catch {
+        formatter = new Intl.DateTimeFormat('en-US', options);
+    }
+    const parts = Object.fromEntries(formatter.formatToParts(moment).map((part) => [part.type, part.value]));
+    return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/**
  * the quick ranges offered next to the calendars, counted back from `today`
  */
 export function datePresets(today: Date, keys: DatePresetKey[] = DATE_PRESETS): DatePreset[] {

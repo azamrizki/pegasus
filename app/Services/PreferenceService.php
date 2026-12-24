@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Actions\Preference\DeletePreference;
 use App\Actions\Preference\OperatorPreferences;
 use App\Actions\Preference\SavePreference;
 use App\Models\Operator;
@@ -14,6 +15,7 @@ final readonly class PreferenceService
     public function __construct(
         private OperatorPreferences $operatorPreferences,
         private SavePreference $savePreference,
+        private DeletePreference $deletePreference,
     ) {}
 
     /**
@@ -42,5 +44,14 @@ final readonly class PreferenceService
     {
         $this->savePreference
             ->handle($operator, $key, $value);
+    }
+
+    /**
+     * Remove one preference, so it follows its default again.
+     */
+    public function forget(Operator $operator, string $key): void
+    {
+        $this->deletePreference
+            ->handle($operator, $key);
     }
 }

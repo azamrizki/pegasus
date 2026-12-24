@@ -27,7 +27,8 @@ class WebConfigResetCommand extends Command
     /**
      * Recovery path for a lockout the Web Config page itself can no longer fix,
      * e.g. an operator's IP changed after it was whitelisted. The maintenance
-     * whitelist and the locale / timezone are left as they are.
+     * whitelist, the default locale and the default display timezone are left
+     * as they are.
      */
     public function handle(SettingService $settingService): int
     {

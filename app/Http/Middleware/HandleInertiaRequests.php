@@ -3,6 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Models\Operator;
+use App\Services\DisplayTimezoneService;
+use App\Services\ImpersonationService;
+use App\Services\PinService;
 use App\Services\PreferenceService;
 use App\Services\RbacService;
 use App\Support\LangCatalog;
@@ -55,6 +58,9 @@ class HandleInertiaRequests extends Middleware
     public function __construct(
         private readonly RbacService $rbacService,
         private readonly PreferenceService $preferenceService,
+        private readonly ImpersonationService $impersonationService,
+        private readonly PinService $pinService,
+        private readonly DisplayTimezoneService $displayTimezoneService,
         private readonly LangCatalog $langCatalog,
         private readonly ConfigRepository $configRepository,
         private readonly Application $application,
@@ -76,10 +82,17 @@ class HandleInertiaRequests extends Middleware
      * `auth.can` mirrors the Gate::before superadmin bypass: a superadmin
      * receives the whole catalogue, so the UI never hides a page the backend
      * would serve. `auth.pin` says whether the operator set a PIN (the confirm
-     * dialog asks for it, the screen can be locked); the hash never leaves.
+     * dialog asks for it, the screen can be locked); while a superadmin is signed
+     * in as the operator it is the superadmin's PIN that the confirm dialog asks
+     * for. The hash never leaves.
+     * `auth.impersonator` names the superadmin signed in as this operator
+     * (the banner above the topbar), null otherwise.
      * `platform` tells keyboard shortcuts apart: `apple` (macOS, iOS: ⌘) or
      * `other` (Windows, Linux: Ctrl), so even the server render shows the
      * right keys (useShortcut, KbdShortcut).
+     * `timezone` is the display timezone the backend formats dates in (the
+     * operator's preference, else the Web Config default, else `app.timezone`),
+     * for the few widgets that tell the time in the browser (the sidebar clock).
      *
      * @see https://inertiajs.com/shared-data
      *
@@ -93,13 +106,20 @@ class HandleInertiaRequests extends Middleware
             ->getLocale();
         $config = $this->configRepository
             ->get(['app.name', 'app.supported_locales', 'app.version', 'app.commit', 'app.released_at']);
+        $impersonator = $this->impersonationService
+            ->shared($request);
+        $pinHolder = $operator === null ? null : $this->pinService
+            ->holder($operator, $request);
+        $hasPin = $pinHolder !== null && $this->pinService
+            ->hasPin($pinHolder);
 
         return [
             ...parent::share($request),
             'name' => $config['app.name'],
             'auth' => [
                 'user' => $operator ? Arr::only($operator->toArray(), self::OPERATOR_ATTRIBUTES) : null,
-                'pin' => $operator?->pin !== null,
+                'pin' => $hasPin,
+                'impersonator' => $impersonator,
                 'can' => fn (): array => $this->rbacService
                     ->abilities($operator),
             ],
@@ -122,6 +142,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => $request->cookie('sidebar_state') !== 'false',
             'platform' => $this->platform($request),
+            'timezone' => fn (): string => $this->displayTimezoneService
+                ->timezone(),
         ];
     }
 

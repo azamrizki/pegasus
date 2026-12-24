@@ -6,6 +6,7 @@ use App\Actions\Profile\DeleteOperatorAccount;
 use App\Actions\Profile\UpdateOperatorPassword;
 use App\Actions\Profile\UpdateOperatorProfile;
 use App\Models\Operator;
+use DateTimeZone;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Contracts\Translation\Translator;
@@ -23,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 final readonly class ProfileService
 {
     /** Preference keys the settings accept. */
-    public const PREFERENCE_KEYS = ['locale', 'theme'];
+    public const PREFERENCE_KEYS = ['locale', 'theme', DisplayTimezoneService::PREFERENCE_KEY];
 
     /** Values of the `theme` preference. */
     public const THEMES = ['light', 'dark', 'system'];
@@ -36,6 +37,7 @@ final readonly class ProfileService
         private UpdateOperatorPassword $updateOperatorPassword,
         private DeleteOperatorAccount $deleteOperatorAccount,
         private PreferenceService $preferenceService,
+        private DisplayTimezoneService $displayTimezoneService,
         private AuthFactory $authFactory,
         private Translator $translator,
     ) {}
@@ -61,21 +63,53 @@ final readonly class ProfileService
     }
 
     /**
-     * Store the given preferences. A new `locale` also goes into the session, so SetLocale applies it
-     * on the very next request (and keeps it should the stored preference be unreadable).
+     * Store the given preferences; a null value removes the preference, so it follows its default (a null
+     * `timezone` shows dates in the default display timezone again). A new `locale` also goes into the
+     * session, so SetLocale applies it on the very next request (and keeps it should the stored preference
+     * be unreadable).
      *
-     * @param  array<string, string>  $preferences  Validated `key => value` pairs, any subset of {@see self::PREFERENCE_KEYS}.
+     * @param  array<string, string|null>  $preferences  Validated `key => value` pairs, any subset of {@see self::PREFERENCE_KEYS}.
      */
     public function updatePreferences(Operator $operator, array $preferences, Session $session): void
     {
         foreach ($preferences as $key => $value) {
-            $this->preferenceService
-                ->set($operator, $key, $value);
+            if ($value === null) {
+                $this->preferenceService
+                    ->forget($operator, $key);
+            } else {
+                $this->preferenceService
+                    ->set($operator, $key, $value);
+            }
+        }
+
+        if (array_key_exists(DisplayTimezoneService::PREFERENCE_KEY, $preferences)) {
+            $this->displayTimezoneService
+                ->forget();
         }
 
         if (isset($preferences['locale'])) {
             $session->put(self::SESSION_LOCALE, $preferences['locale']);
         }
+    }
+
+    /**
+     * The timezone choices of the preferences page: every identifier, the operator's own choice (null when
+     * they follow the default) and the default display timezone they follow then.
+     *
+     * @return array{timezones: list<string>, timezone: string|null, defaultTimezone: string}
+     */
+    public function timezoneOptions(Operator $operator): array
+    {
+        $preferred = $this->displayTimezoneService
+            ->preferredTimezone($operator);
+        $default = $this->displayTimezoneService
+            ->defaultTimezone();
+
+        return [
+            'timezones' => DateTimeZone::listIdentifiers(),
+            'timezone' => $preferred,
+            'defaultTimezone' => $default,
+        ];
     }
 
     /**

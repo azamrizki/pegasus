@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Models\NotificationRead;
 use App\Models\Operator;
 use App\Services\ActivityLogService;
+use App\Services\DisplayTimezoneService;
 use App\Services\NotificationService;
 use App\Services\TableExportService;
 use App\Services\TableSummaryService;
@@ -66,6 +67,7 @@ final readonly class NotificationMonitorService
         private NotificationCounts $notificationCounts,
         private NotificationAudience $notificationAudience,
         private RecipientOptions $recipientOptions,
+        private DisplayTimezoneService $displayTimezoneService,
         private OperatorIdsWithRoles $operatorIdsWithRoles,
         private DeleteNotification $deleteNotification,
     ) {}
@@ -200,7 +202,8 @@ final readonly class NotificationMonitorService
                 'id' => $read->operator_id,
                 'name' => $this->operatorName($read->operator) ?? '—',
                 'username' => $read->operator?->username,
-                'read_at' => $read->read_at?->format('Y-m-d H:i:s'),
+                'read_at' => $this->displayTimezoneService
+                    ->format($read->read_at),
             ], $audience['readers']),
             'pending' => array_map(fn (Operator $operator): array => [
                 'id' => $operator->id,
@@ -296,7 +299,8 @@ final readonly class NotificationMonitorService
             'recipient' => $this->operatorName($notification->operator),
             'reads_count' => $this->readsCount($notification),
             'audience' => $this->audience($notification, $recipients),
-            'created_at' => $notification->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => $this->displayTimezoneService
+                ->format($notification->created_at),
         ];
     }
 

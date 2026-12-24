@@ -3,6 +3,8 @@
 use App\Models\Operator;
 use App\Models\OperatorLog;
 use App\Models\Role;
+use App\Services\DisplayTimezoneService;
+use App\Services\PreferenceService;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -131,6 +133,25 @@ describe('table', function () {
             ->and($ips(['date_from' => '2026-11-02', 'date_to' => '2026-11-02']))->toBe(['10.0.0.2'])
             ->and($ips(['search' => 'bob']))->toBe(['192.168.1.9'])
             ->and($ips(['search' => '10.0.0', 'sortColumn' => 'ip', 'sortDir' => 'asc']))->toBe(['10.0.0.1', '10.0.0.2']);
+    });
+
+    it('picks whole days of the display timezone on the stored times', function () {
+        config(['app.timezone' => 'Asia/Jakarta']);
+        $actor = operatorLogActor();
+        app(PreferenceService::class)->set($actor, 'timezone', 'UTC');
+        app(DisplayTimezoneService::class)->forget();
+        /** Stored in Asia/Jakarta (UTC+7): 2026-11-02 in UTC runs from 07:00 that day to 07:00 the next. */
+        operatorLogRow(['ip' => '10.0.0.1', 'created_at' => '2026-11-02 06:59:59']);
+        operatorLogRow(['ip' => '10.0.0.2', 'created_at' => '2026-11-02 07:00:00']);
+        operatorLogRow(['ip' => '10.0.0.3', 'created_at' => '2026-11-03 06:59:59']);
+        operatorLogRow(['ip' => '10.0.0.4', 'created_at' => '2026-11-03 07:00:00']);
+
+        $rows = $this->actingAs($actor)
+            ->getJson(route('log-operator.table', ['date_from' => '2026-11-02', 'date_to' => '2026-11-02']))
+            ->json('data.data');
+
+        expect(array_column($rows, 'ip'))->toBe(['10.0.0.3', '10.0.0.2'])
+            ->and(array_column($rows, 'created_at'))->toBe(['2026-11-02 23:59:59', '2026-11-02 00:00:00']);
     });
 
     it('rejects a date range that ends before it starts', function () {

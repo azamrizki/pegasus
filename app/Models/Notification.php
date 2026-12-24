@@ -136,7 +136,7 @@ class Notification extends Model
             'operator_id' => $this->operator_id,
             'data' => $this->data,
             'read' => $read,
-            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => $this->created_at === null ? null : $this->serializeDate($this->created_at),
         ];
     }
 }

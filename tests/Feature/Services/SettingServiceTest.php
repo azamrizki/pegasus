@@ -90,16 +90,18 @@ it('lifts maintenance and clears the access lists on reset, keeping the rest', f
     ]);
 });
 
-it('applies the stored locale and timezone at runtime', function () {
+it('applies the stored locale at runtime but never moves the storage timezone', function () {
     config(['app.locale' => 'en', 'app.timezone' => 'Asia/Jakarta']);
+    date_default_timezone_set('Asia/Jakarta');
     $service = app(SettingService::class);
     $service->set(['locale' => 'id', 'timezone' => 'Asia/Makassar']);
 
     $service->applyRuntime();
 
     expect(app()->getLocale())->toBe('id')
-        ->and(config('app.timezone'))->toBe('Asia/Makassar')
-        ->and(date_default_timezone_get())->toBe('Asia/Makassar');
+        ->and(config('app.timezone'))->toBe('Asia/Jakarta')
+        ->and(date_default_timezone_get())->toBe('Asia/Jakarta')
+        ->and(now()->getTimezone()->getName())->toBe('Asia/Jakarta');
 });
 
 it('skips a stored locale or timezone that is no longer valid', function () {

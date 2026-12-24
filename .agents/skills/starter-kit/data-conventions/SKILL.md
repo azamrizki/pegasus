@@ -12,21 +12,37 @@ the database is in the `module-development` skill. Models live in `app/Models`.
 
 **The backend formats, the frontend shows verbatim.**
 
-- Every model `use`s `App\Traits\SerializesDates`, which serializes dates as `Y-m-d H:i:s` (no ISO-8601, no timezone).
+- **Storage vs display timezone.** Dates are stored in `app.timezone` (`APP_TIMEZONE`, default `Asia/Jakarta`; the pgsql
+  session timezone follows it, `DB_TIMEZONE`) and never move with any setting. They are shown in the **display timezone**
+  (`App\Services\DisplayTimezoneService`, scoped): the operator's `timezone` preference (Settings > Preferences), else the Web
+  Config default, else `app.timezone`; workers and the console use the default. Output: `format($date)`, `formatTimestamp()`,
+  `fromStored($snapshotValue)` (plain text = storage tz, ISO with offset = its own). Input typed by an operator (a date-time
+  field, a date filter on a date-time column): `toStorage($typed)`, `dayBounds('Y-m-d')` (`>=` / `<` bounds) before the query
+  or the save. Date-only values (`date:Y-m-d` casts, `Y-m-d` filters on date columns) are never converted. The shared
+  `timezone` prop carries the display timezone for browser-side clocks (`SidebarClock`, `nowIn()` in `dates.ts`).
+  Counts per day ("today", charts) use days of the display timezone and cache per timezone: bounds from
+  `CarbonImmutable::today($tz)` converted to storage text, and grouping as in `DailyOperatorSignups` (pgsql
+  `AT TIME ZONE`, other drivers bucket in PHP). A broadcast reaching many operators sends moments as ISO-8601 with
+  the offset and the browser formats them (`formatInTimezone()` in `dates.ts`; `NotificationCreated`).
+- Every model `use`s `App\Traits\SerializesDates`, which serializes dates as `Y-m-d H:i:s` in the display timezone (no
+  ISO-8601, no timezone). A date-only column takes a `date:Y-m-d` cast, which Eloquent formats without the trait.
 - Every datetime column is `datetime`-cast so it goes through the trait. `created_at`, `updated_at`, `deleted_at` are cast by
   Eloquent; custom ones need an entry in `casts()` (`Operator`: `last_login`, `last_seen`, `totp_confirmed_at`;
   `NotificationRead`: `read_at`).
 - `AppServiceProvider` sets `Date::use(CarbonImmutable::class)`: `now()` and casts give `CarbonImmutable`; type `@property` dates as
   `CarbonImmutable|null`.
-- A hand-built row (a service shaping table rows) takes the serialized string from `$model->attributesToArray()`, not
-  `$model->created_at` (`RoleService::tableRow()`). Exports pass the Carbon value; `TableExportService::value()` formats it the same way.
+- A hand-built row (a service shaping table rows) takes the serialized string from `$model->attributesToArray()` or
+  `DisplayTimezoneService::format()`, never `$model->created_at->format()` (`RoleService::tableRow()`). Exports pass the Carbon
+  value; `TableExportService::value()` formats it in the display timezone (pass a date-only value as its `Y-m-d` text).
 - The frontend renders the string **as is**, `—` when null. Never `new Date(...)`, `toLocaleString()` or reformatting for a table
   column or detail view. `DataTable` already shows raw values. Relative widgets ("5m ago") are a separate presentation.
 
 ## Audit log
 
 - Models that `use App\Traits\LogsActivity` (`Operator`, `Module`, `ModuleGroup`, `Setting`) write a row on `created`, `updated`
-  (changed attributes only, before/after), `deleted` / `force_deleted` and `restored`. Hidden attributes and the names in a
+  (changed attributes only, before/after), `deleted` / `force_deleted` and `restored`. Snapshot dates are raw `Y-m-d H:i:s` in the
+  storage timezone (rows before 2026-12-20 may hold ISO-8601 UTC in `before`); the history timeline and the operator log convert the
+  subject's `datetime`-cast attributes to the display timezone, and a restore hands them to the restorer in the storage timezone. Hidden attributes and the names in a
   `protected array $logExcept` property are left out. Wrap bookkeeping writes already covered by another event in
   `$model->withoutActivityLog(fn () => ...)`.
 - Everything else is logged by the **service** through `App\Services\ActivityLogService::log(string $event, ?Model $subject = null,
@@ -36,6 +52,9 @@ the database is in the `module-development` skill. Models live in `app/Models`.
 - Rows go to `operator_logs` (`App\Models\OperatorLog`) with operator, IP, user agent, subject, before, after, context. A write with no
   signed-in operator (seeders, workers, tinker) is skipped unless `$operatorId` is passed; a failing write is logged, never thrown.
 - Browse at `/log-operator` (Log module, `log-operator.read`); application log files at `/log-viewer`.
+- Retention: `OperatorLog` is `MassPrunable`; the daily `model:prune` deletes sign-in rows (`OperatorLog::AUTH_EVENTS`) older than
+  `history.retention.auth_days` (env `AUDIT_AUTH_RETENTION_DAYS`, 90) and the rest older than `record_days`
+  (`AUDIT_RECORD_RETENTION_DAYS`, empty = forever, so record histories stay whole).
 
 ## Query cache
 
@@ -82,7 +101,8 @@ $this->notificationService
 - `App\Services\SettingService` owns the `settings` table (one key per row, `App\Models\Setting`, audited): `maintenance`,
   `maintenance_whitelist`, `access_whitelist`, `access_blacklist` (IPs or CIDR), `locale`, `timezone` — `SettingService::DEFAULTS` is
   the allow-list. `all()` / `get($key)` read a forever cache (`web-config`); `set(array)` writes and drops it. Never read the table directly.
-- `applyRuntime()` (called in `AppServiceProvider::boot()`) lays the stored locale/timezone over `config/app.php`.
+- `applyRuntime()` (called in `AppServiceProvider::boot()`) lays the stored locale over `config/app.php`. The stored `timezone` is
+  only the default display timezone: it never touches `app.timezone`.
 - The global `EnforceWebConfig` web middleware: blacklisted IP → 403; IP outside a non-empty access whitelist → 403; maintenance → 503
   unless the IP is on the maintenance whitelist, the operator can `web-config.update`, or the route is `auth.*`. `/api/lang.json` is exempt.
 - Edited at `/web-config` (`web-config.read` / `web-config.update`, partial updates). Lockout recovery:

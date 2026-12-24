@@ -2,7 +2,7 @@
 
 namespace Modules\Monitoring\Services;
 
-use Carbon\CarbonImmutable;
+use App\Services\DisplayTimezoneService;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use Modules\Monitoring\Actions\CountJobs;
@@ -45,7 +45,7 @@ final readonly class HorizonDashboardService
         private ListQueueSnapshots $listQueueSnapshots,
         private ListMonitoredTags $listMonitoredTags,
         #[Config('horizon.trim', [])] private mixed $trim,
-        #[Config('app.timezone')] private string $timezone,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
@@ -197,7 +197,8 @@ final readonly class HorizonDashboardService
 
             return [
                 'time' => $time,
-                'label' => CarbonImmutable::createFromTimestamp($time, $this->timezone)->format('H:i'),
+                'label' => $this->displayTimezoneService
+                    ->formatTimestamp($time, 'H:i'),
                 'throughput' => (int) $this->number($snapshot->throughput ?? 0),
                 'runtime' => round($this->number($snapshot->runtime ?? 0) / 1000, 3),
                 'wait' => $this->number($snapshot->wait ?? 0),

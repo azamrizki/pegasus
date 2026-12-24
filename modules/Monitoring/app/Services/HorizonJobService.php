@@ -3,8 +3,7 @@
 namespace Modules\Monitoring\Services;
 
 use App\Services\ActivityLogService;
-use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
+use App\Services\DisplayTimezoneService;
 use Modules\Monitoring\Actions\CountJobs;
 use Modules\Monitoring\Actions\DispatchFailedJobRetry;
 use Modules\Monitoring\Actions\FindJob;
@@ -32,7 +31,7 @@ final readonly class HorizonJobService
         private FindJob $findJob,
         private DispatchFailedJobRetry $dispatchFailedJobRetry,
         private ActivityLogService $activityLogService,
-        #[Config('app.timezone')] private string $timezone,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
@@ -158,7 +157,8 @@ final readonly class HorizonJobService
             return null;
         }
 
-        return CarbonImmutable::createFromTimestamp((float) $timestamp, $this->timezone)->format('Y-m-d H:i:s');
+        return $this->displayTimezoneService
+            ->formatTimestamp((float) $timestamp);
     }
 
     /**

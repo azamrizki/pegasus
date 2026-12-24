@@ -28,6 +28,8 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             /** keyboard shortcut keys: `apple` (⌘) or `other` (Ctrl); see useShortcut */
             platform: 'apple' | 'other';
+            /** the display timezone (IANA id) the backend formats dates in; see SidebarClock */
+            timezone: string;
             translations: Messages;
             ui: UiConfig;
             [key: string]: unknown;

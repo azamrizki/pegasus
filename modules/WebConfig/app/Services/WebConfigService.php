@@ -2,6 +2,7 @@
 
 namespace Modules\WebConfig\Services;
 
+use App\Services\DisplayTimezoneService;
 use App\Services\SettingService;
 use DateTimeZone;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
@@ -12,19 +13,22 @@ use Illuminate\Contracts\Config\Repository as ConfigRepository;
  * model logs every create and update) belong to the global {@see SettingService}.
  *
  * @phpstan-type PageConfig array{maintenance: bool, maintenance_whitelist: list<string>, access_whitelist: list<string>, access_blacklist: list<string>, locale: string, timezone: string}
- * @phpstan-type PageProps array{config: PageConfig, clientIp: string|null, timezones: list<string>}
+ * @phpstan-type PageProps array{config: PageConfig, clientIp: string|null, timezones: list<string>, storageTimezone: string}
  * @phpstan-type Settings array{maintenance?: bool, maintenance_whitelist?: list<string>, access_whitelist?: list<string>, access_blacklist?: list<string>, locale?: string, timezone?: string}
  */
 final readonly class WebConfigService
 {
     public function __construct(
         private SettingService $settingService,
+        private DisplayTimezoneService $displayTimezoneService,
         private ConfigRepository $configRepository,
     ) {}
 
     /**
      * The page props. Locale and timezone are sent as their effective values: the stored override, or
-     * config/app.php when none is stored. The caller's IP lets the page show it next to the access lists.
+     * config/app.php when none is stored. The timezone is only the default display timezone of operators who
+     * did not pick one; `storageTimezone` (`app.timezone`) is the one data is stored in, whatever is chosen
+     * here. The caller's IP lets the page show it next to the access lists.
      *
      * @return PageProps
      */
@@ -44,12 +48,13 @@ final readonly class WebConfigService
             ],
             'clientIp' => $clientIp,
             'timezones' => DateTimeZone::listIdentifiers(),
+            'storageTimezone' => $this->configString('app.timezone'),
         ];
     }
 
     /**
      * Save the keys one card submitted. The settings cache is dropped, so the access middleware applies the
-     * change from the next request on.
+     * change from the next request on; so is the memoized display timezone.
      *
      * @param  Settings  $values
      */
@@ -57,6 +62,9 @@ final readonly class WebConfigService
     {
         $this->settingService
             ->set($values);
+
+        $this->displayTimezoneService
+            ->forget();
     }
 
     /**

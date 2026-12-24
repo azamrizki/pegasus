@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleGroup;
 use App\Models\Operator;
 use App\Services\ActivityLogService;
+use App\Services\DisplayTimezoneService;
 use App\Services\MenuService;
 use App\Services\RbacService;
 use App\Services\SettingService;
@@ -42,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
     {
         /** One instance per request, so its grant-scope memo is shared by middleware and controllers. */
         $this->app->scoped(RbacService::class);
+
+        /** One instance per request, so the display timezone is resolved once (dates serialize through it). */
+        $this->app->scoped(DisplayTimezoneService::class);
     }
 
     /**

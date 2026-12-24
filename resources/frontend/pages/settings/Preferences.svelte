@@ -16,12 +16,13 @@
     import type { MotionPreference } from '@/frontend/utils/motion';
 
     import { router } from '@inertiajs/svelte';
-    import { onMount } from 'svelte';
+    import { onMount, untrack } from 'svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { motionPreference, setMotionPreference } from '@/frontend/utils/motion';
 
     import SettingsController from '@/frontend/wayfinder/actions/App/Http/Controllers/SettingsController';
     import { PageTitle } from '@/frontend/components/page';
+    import { ComboboxElement, FieldScope } from '@/frontend/components/form';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
     import { ToggleGroup, ToggleGroupItem } from '@/frontend/components/ui/toggle-group';
@@ -46,12 +47,18 @@
 
     interface Props {
         themes: Theme[];
+        /** every timezone identifier */
+        timezones: string[];
+        /** the operator's own display timezone, null when they follow the default */
+        timezone: string | null;
+        /** the default display timezone (Web Config, else the server's) */
+        defaultTimezone: string;
     }
 
     /**
      * define props
      */
-    let { themes }: Props = $props();
+    let { themes, timezones, timezone, defaultTimezone }: Props = $props();
 
     /**
      * define initialization
@@ -91,6 +98,9 @@
         { value: 'reduced', label: t('motion.reduced'), description: t('motion.reducedHint'), icon: 'tabler:player-pause' },
     ]);
     const localeOptions = $derived<Option[]>(i18n.locales.map((code) => ({ value: code, label: t(`language.${code}`) })));
+    /** the timezone choice, `''` = follow the default; stored on the account, so it follows the operator */
+    let timezoneChoice = $state({ timezone: untrack(() => timezone ?? '') });
+    const timezoneOptions = $derived<Option[]>([{ value: '', label: t('timezone.default', { timezone: defaultTimezone }) }, ...timezones.map((zone) => ({ value: zone, label: zone }))]);
 
     onMount(() => {
         const saved = localStorage.getItem('theme');
@@ -106,6 +116,13 @@
      */
     $effect(() => {
         preferences.locale = i18n.locale;
+    });
+
+    /**
+     * the timezone follows the server too
+     */
+    $effect(() => {
+        timezoneChoice.timezone = timezone ?? '';
     });
 
     /**
@@ -158,6 +175,15 @@
     }
 
     /**
+     * store the display timezone (`''` follows the default again); the reload shows every time in it
+     */
+    function setTimezone(next: unknown) {
+        const value = typeof next === 'string' ? next : '';
+        if (value === (timezone ?? '')) return;
+        router.put(SettingsController.updatePreferences.url(), { timezone: value }, { preserveScroll: true });
+    }
+
+    /**
      * store the locale; the response carries the new `locale` and its `translations`
      */
     function setLocale(next: string) {
@@ -202,5 +228,14 @@
 <Card class="settings-card">
     <CardContent class="settings-rows">
         {@render row('locale', t('language.title'), t('language.description'), localeOptions)}
+        <div class="settings-row">
+            <div class="settings-row-text">
+                <p class="settings-row-title">{t('timezone.title')}</p>
+                <p class="settings-row-description">{t('timezone.description')}</p>
+            </div>
+            <FieldScope bind:value={timezoneChoice} layout="stack" class="settings-row-field" onchange={(_, value) => setTimezone(value)}>
+                <ComboboxElement name="timezone" placeholder={t('timezone.search')} emptyText={t('timezone.empty')} options={timezoneOptions} />
+            </FieldScope>
+        </div>
     </CardContent>
 </Card>

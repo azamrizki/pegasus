@@ -39,12 +39,14 @@
         config: WebConfig;
         clientIp: string | null;
         timezones: string[];
+        /** `app.timezone`: data is stored in it whatever the default display timezone is */
+        storageTimezone: string;
     }
 
     /**
      * define props
      */
-    let { config, clientIp, timezones }: Props = $props();
+    let { config, clientIp, timezones, storageTimezone }: Props = $props();
 
     /**
      * define initialization
@@ -133,7 +135,7 @@
         <CardContent>
             <AppForm form={regionalForm} options={{ preserveScroll: true }} disabled={!canUpdate} submitLabel={t('webConfig.save')} {actions}>
                 <SelectElement name="locale" label={t('webConfig.regional.locale')} options={localeOptions} />
-                <ComboboxElement name="timezone" label={t('webConfig.regional.timezone')} placeholder={t('webConfig.regional.timezoneSearch')} emptyText={t('webConfig.regional.timezoneEmpty')} options={timezoneOptions} />
+                <ComboboxElement name="timezone" label={t('webConfig.regional.timezone')} description={t('webConfig.regional.timezoneHint', { storage: storageTimezone })} placeholder={t('webConfig.regional.timezoneSearch')} emptyText={t('webConfig.regional.timezoneEmpty')} options={timezoneOptions} />
             </AppForm>
         </CardContent>
     </Card>

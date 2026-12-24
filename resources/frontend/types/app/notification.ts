@@ -5,8 +5,10 @@ export type NotificationType = 'alert' | 'info' | (string & {});
 export type NotificationTarget = 'global' | 'operator';
 
 /**
- * A notification as the bell API and the `notification.created` broadcast send it
- * (`App\Models\Notification::toPayload()`). Dates are `Y-m-d H:i:s` strings, shown verbatim.
+ * A notification as the bell API sends it (`App\Models\Notification::toPayload()`). Dates are `Y-m-d H:i:s`
+ * strings in the operator's display timezone, shown verbatim. The `notification.created` broadcast goes to many
+ * operators at once, so its `created_at` is ISO-8601 with an offset instead, formatted on arrival
+ * (useNotifications, `formatInTimezone`).
  */
 export interface AppNotification {
     id: number;

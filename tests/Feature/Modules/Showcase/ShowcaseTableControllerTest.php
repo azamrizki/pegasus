@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Operator;
+use App\Services\DisplayTimezoneService;
+use App\Services\PreferenceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -105,3 +107,23 @@ it('refuses an operator without showcase.read', function (string $route) {
 
     $this->getJson(route($route))->assertForbidden();
 })->with(['showcase.table', 'showcase.table.rows']);
+
+it('counts its days in the operator\'s display timezone', function () {
+    config(['app.timezone' => 'Asia/Jakarta']);
+    /** 23:00 in Jakarta is already the 8th in Tokyo. */
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-07 23:00:00', 'Asia/Jakarta'));
+    $operator = Operator::factory()->withPermissions(['showcase.read'])->create();
+    app(PreferenceService::class)->set($operator, 'timezone', 'Asia/Tokyo');
+    app(DisplayTimezoneService::class)->forget();
+    $today = CarbonImmutable::today('Asia/Tokyo');
+    $expected = collect(ShowcaseTransactions::rows($today))
+        ->filter(fn (array $row): bool => $row['requested_at'] >= $today->toDateTimeString())
+        ->count();
+
+    expect($today->toDateString())->toBe('2026-12-08');
+
+    $this->actingAs($operator)
+        ->getJson(route('showcase.table.rows', ['period' => 'today', 'perPage' => 100]))
+        ->assertOk()
+        ->assertJsonPath('data.total', $expected);
+});

@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Services\ActivityLogService;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,9 +11,14 @@ use Illuminate\Database\Eloquent\Model;
  * force delete and restore of the model.
  *
  * Hidden attributes and the names listed in a `$logExcept` property are left
- * out of the before/after snapshots. Model events cannot receive injected
- * dependencies, so the trait resolves {@see ActivityLogService} from the
- * container: the one place outside a service or controller that does so.
+ * out of the before/after snapshots. Dates are stored as their raw column
+ * text (`Y-m-d H:i:s` in the storage timezone, `app.timezone`) on both sides,
+ * never as a cast Carbon (which would JSON-encode as ISO-8601 UTC); the pages
+ * that show a snapshot convert them to the display timezone.
+ *
+ * Model events cannot receive injected dependencies, so the trait resolves
+ * {@see ActivityLogService} from the container: one of the two places outside
+ * a service or controller that do so (the other is `SerializesDates`).
  *
  * @mixin Model
  */
@@ -46,7 +52,7 @@ trait LogsActivity
                 return;
             }
 
-            $original = array_intersect_key($model->getOriginal(), $changes);
+            $original = array_intersect_key($model->loggedOriginal(), $changes);
 
             self::activityLog()->log(
                 'updated',
@@ -64,7 +70,7 @@ trait LogsActivity
 
             $event = method_exists($model, 'isForceDeleting') && $model->isForceDeleting() ? 'force_deleted' : 'deleted';
 
-            self::activityLog()->log($event, $model, $model->filterLoggedAttributes($model->getOriginal()));
+            self::activityLog()->log($event, $model, $model->filterLoggedAttributes($model->loggedOriginal()));
         });
 
         if (method_exists(static::class, 'restored')) {
@@ -112,6 +118,25 @@ trait LogsActivity
         $except = property_exists($this, 'logExcept') ? (array) $this->logExcept : [];
 
         return array_diff_key($attributes, array_flip([...$this->getHidden(), ...$except]));
+    }
+
+    /**
+     * The original attributes as the `before` snapshot stores them: cast values (arrays, booleans) as they are,
+     * dates as their raw column text in the storage timezone, the same shape `getChanges()` gives the `after`.
+     *
+     * @return array<string, mixed>
+     */
+    public function loggedOriginal(): array
+    {
+        $original = $this->getOriginal();
+
+        foreach ($original as $key => $value) {
+            if ($value instanceof DateTimeInterface) {
+                $original[$key] = $this->getRawOriginal($key);
+            }
+        }
+
+        return $original;
     }
 
     /**

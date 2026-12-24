@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Services\DisplayTimezoneService;
 use App\Services\ProfileService;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -9,7 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Any subset of the operator's preferences: `locale` (one of `app.supported_locales`) and `theme`.
+ * Any subset of the operator's preferences: `locale` (one of `app.supported_locales`), `theme` and
+ * `timezone` (a timezone identifier, or empty to follow the default display timezone again).
  */
 class UpdatePreferencesRequest extends FormRequest
 {
@@ -22,7 +24,8 @@ class UpdatePreferencesRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request. At least one known key must be sent.
+     * Get the validation rules that apply to the request. At least one known key must be sent (an empty
+     * `timezone` counts: it resets the display timezone).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -31,15 +34,17 @@ class UpdatePreferencesRequest extends FormRequest
         $supported = $configRepository->get('app.supported_locales', []);
 
         return [
-            'locale' => ['required_without_all:theme', 'string', Rule::in(is_array($supported) ? $supported : [])],
-            'theme' => ['required_without_all:locale', 'string', Rule::in(ProfileService::THEMES)],
+            'locale' => [Rule::requiredIf(fn (): bool => ! $this->hasAny(['theme', 'timezone'])), 'string', Rule::in(is_array($supported) ? $supported : [])],
+            'theme' => [Rule::requiredIf(fn (): bool => ! $this->hasAny(['locale', 'timezone'])), 'string', Rule::in(ProfileService::THEMES)],
+            'timezone' => ['nullable', 'string', 'timezone:all'],
         ];
     }
 
     /**
-     * The validated preferences as `key => value`, only the keys that were sent.
+     * The validated preferences as `key => value`, only the keys that were sent; an empty `timezone` is null
+     * (remove the preference).
      *
-     * @return array<string, string>
+     * @return array<string, string|null>
      */
     public function preferences(): array
     {
@@ -48,6 +53,8 @@ class UpdatePreferencesRequest extends FormRequest
         foreach (ProfileService::PREFERENCE_KEYS as $key) {
             if ($this->filled($key)) {
                 $preferences[$key] = $this->string($key)->toString();
+            } elseif ($key === DisplayTimezoneService::PREFERENCE_KEY && $this->has($key)) {
+                $preferences[$key] = null;
             }
         }
 

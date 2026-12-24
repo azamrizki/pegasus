@@ -23,9 +23,10 @@ and Clear. With `time` the panel adds an hour and minute select and saves on App
     import type { Matcher } from '@/frontend/components/form/controls/calendar';
     import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
 
+    import { page } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useToast } from '@/frontend/composables/useToast';
-    import { currentTime, dateTextFormat, formatDateText, outsideBounds, parseIsoValue, parseRangeText, toIsoValue } from '@/frontend/lib/form/controls/dates';
+    import { currentTime, dateTextFormat, formatDateText, nowIn, outsideBounds, parseIsoValue, parseRangeText, toIsoValue } from '@/frontend/lib/form/controls/dates';
 
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
@@ -117,7 +118,7 @@ and Clear. With `time` the panel adds an hour and minute select and saves on App
         if (latest) matchers.push({ after: latest });
         return matchers;
     });
-    const todayAllowed = $derived(!outsideBounds(new Date(), min, max));
+    const todayAllowed = $derived(!outsideBounds(nowIn(page.props.timezone), min, max));
 
     /**
      * save a value (or `''`), drop the typed text and tell the caller
@@ -157,7 +158,7 @@ and Clear. With `time` the panel adds an hour and minute select and saves on App
     function prepare() {
         pendingDate = parsed?.date ?? null;
         pendingTime = parsed?.time ?? '00:00';
-        month = parsed?.date ?? new Date();
+        month = parsed?.date ?? nowIn(page.props.timezone);
     }
 
     /**
@@ -244,10 +245,10 @@ and Clear. With `time` the panel adds an hour and minute select and saves on App
     }
 
     /**
-     * Today (or, with `time`, Now) saves at once
+     * Today (or, with `time`, Now) saves at once, told in the display timezone like every date the app shows
      */
     function pickNow() {
-        const now = new Date();
+        const now = nowIn(page.props.timezone);
         write(toIsoValue(now, time ? currentTime(now, minuteStep) : null));
         open = false;
     }

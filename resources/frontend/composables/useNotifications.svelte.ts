@@ -12,6 +12,7 @@ import { page, router } from '@inertiajs/svelte';
 import { onMount } from 'svelte';
 import { useToast } from '@/frontend/composables/useToast';
 import { listenPrivate, xsrfHeaders } from '@/frontend/utils/echo';
+import { formatInTimezone } from '@/frontend/lib/form/controls/dates';
 
 import NotificationFeedController from '@/frontend/wayfinder/actions/Modules/Notification/Http/Controllers/NotificationFeedController';
 
@@ -204,7 +205,14 @@ export function useNotifications(): NotificationInbox {
         return listenPrivate<AppNotification>(
             ['notifications', `notifications.operator.${operatorId}`],
             CREATED_EVENT,
-            (notification) => {
+            (broadcast) => {
+                /** the broadcast carries `created_at` with its offset: shown in this operator's own display timezone */
+                const notification = {
+                    ...broadcast,
+                    created_at: broadcast.created_at
+                        ? formatInTimezone(broadcast.created_at, page.props.timezone)
+                        : null,
+                };
                 if (!inbox.push(notification)) return;
                 const show = notification.type === 'alert' ? toast.warning : toast.info;
                 show(notification.title, notification.description ?? undefined);

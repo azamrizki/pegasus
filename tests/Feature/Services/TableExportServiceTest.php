@@ -2,6 +2,9 @@
 
 use App\Models\Operator;
 use App\Models\OperatorLog;
+use App\Services\DisplayTimezoneService;
+use App\Services\PreferenceService;
+use App\Services\SettingService;
 use App\Services\TableExportService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -347,9 +350,28 @@ describe('value', function () {
         'int' => [-5, -5],
         'float' => [1.5, 1.5],
         'string' => ['plain', 'plain'],
-        'date' => [new DateTimeImmutable('2026-10-21 08:09:10'), '2026-10-21 08:09:10'],
         'array' => [['a' => 'é/b'], '{"a":"é/b"}'],
     ]);
+
+    it('writes a date-time in the display timezone', function () {
+        config(['app.timezone' => 'Asia/Jakarta']);
+        $moment = new DateTimeImmutable('2026-10-21 08:09:10', new DateTimeZone('Asia/Jakarta'));
+        $operator = Operator::factory()->create();
+        app(PreferenceService::class)->set($operator, 'timezone', 'UTC');
+        $this->actingAs($operator);
+        app(DisplayTimezoneService::class)->forget();
+
+        expect(app(TableExportService::class)->value($moment))->toBe('2026-10-21 01:09:10');
+    });
+});
+
+it('names the file after the time in the display timezone', function () {
+    $this->travelTo(Carbon::parse('2026-10-21 17:30:05', 'UTC'));
+    app(SettingService::class)->set(['timezone' => 'America/New_York']);
+    $this->actingAs(Operator::factory()->create());
+    app(DisplayTimezoneService::class)->forget();
+
+    expect(exportOperatorsCsv()->headers->get('Content-Disposition'))->toContain('operator-20261021-133005.csv');
 });
 
 describe('activeText', function () {

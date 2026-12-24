@@ -26,6 +26,7 @@ phone the panel is a bottom sheet with the presets as chips and one calendar.
     import type { FocusOutsideEvent, PointerDownOutsideEvent } from '@/frontend/lib/core/composables/useDismissableLayer.svelte';
     import type { DatePreset, DatePresetKey, DateTimeParts } from '@/frontend/lib/form/controls/dates';
 
+    import { page } from '@inertiajs/svelte';
     import { useI18n } from '@/frontend/composables/useI18n';
     import { useIsMobile } from '@/frontend/composables/useIsMobile.svelte';
     import { useToast } from '@/frontend/composables/useToast';
@@ -35,6 +36,7 @@ phone the panel is a bottom sheet with the presets as chips and one calendar.
         datePresets,
         dateTextFormat,
         formatDateText,
+        nowIn,
         outsideBounds,
         parseIsoValue,
         parseRangeText,
@@ -172,7 +174,7 @@ phone the panel is a bottom sheet with the presets as chips and one calendar.
      * the first month shown: the end sits in the second calendar unless the start is earlier still
      */
     function firstMonth(day: Date | null, endDay: Date | null): Date {
-        const base = day ?? endDay ?? new Date();
+        const base = day ?? endDay ?? nowIn(page.props.timezone);
         if (mobile.matches || !endDay) return new Date(base.getFullYear(), base.getMonth(), 1);
         const beforeEnd = new Date(endDay.getFullYear(), endDay.getMonth() - 1, 1);
         const startMonth = new Date(base.getFullYear(), base.getMonth(), 1);
@@ -225,7 +227,7 @@ phone the panel is a bottom sheet with the presets as chips and one calendar.
         hover = null;
         startTime = first?.time ?? '00:00';
         endTime = last?.time ?? '23:59';
-        offered = presets === false ? [] : datePresets(new Date(), presets === true ? DATE_PRESETS : presets);
+        offered = presets === false ? [] : datePresets(nowIn(page.props.timezone), presets === true ? DATE_PRESETS : presets);
         month = firstMonth(from, to);
     }
 
