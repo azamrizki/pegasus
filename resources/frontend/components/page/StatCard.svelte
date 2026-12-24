@@ -5,10 +5,14 @@ optional prefix, and a meta line with a delta pill, a note and an extra text on 
 cut with an ellipsis. A number `value` is formatted for the active locale; pass a string to format it yourself.
 The pill tone follows `trend` (up: success, down: destructive, flat: warning) unless `deltaTone` is given.
 
+With `spark` (daily values, oldest first) the card draws them as a Sparkline along its bottom edge in the colour of
+`tone`; the delta then reads as coloured text with a trend arrow instead of a pill, and `sub` adds a small second line.
+
 ```svelte
 <StatGrid>
     <StatCard title={t('wallet.deposits')} value={1250000} prefix="IDR" icon="arrow-down-left" tone="success" delta="12.4%" trend="up" note={t('wallet.vsLastWeek')} extra="342 tx" />
     <StatCard title={t('wallet.pending')} value={18} icon="clock" tone="warning" />
+    <StatCard title={t('dashboard.newToday')} value={4} icon="tabler:user-plus" tone="warning" delta="+33%" trend="up" note={t('dashboard.vsYesterday')} sub={t('dashboard.registered', { count: '35' })} spark={[1, 0, 2, 3, 4]} />
 </StatGrid>
 ```
 -->
@@ -23,6 +27,7 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
 
     import { useI18n } from '@/frontend/composables/useI18n';
 
+    import { Sparkline } from '@/frontend/components/chart';
     import { Card } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
 
@@ -45,6 +50,10 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
         note?: string;
         /** text pushed to the right end of the meta line */
         extra?: string;
+        /** daily values drawn as a sparkline along the bottom edge, oldest first */
+        spark?: number[];
+        /** a small second line under the meta line */
+        sub?: string;
         /** custom content below the meta line */
         children?: Snippet;
     }
@@ -52,7 +61,7 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
     /**
      * define props
      */
-    let { title, value, prefix, icon, tone = 'neutral', delta, trend, deltaTone, note, extra, class: className, children, ...rest }: Props = $props();
+    let { title, value, prefix, icon, tone = 'neutral', delta, trend, deltaTone, note, extra, spark, sub, class: className, children, ...rest }: Props = $props();
 
     /**
      * define initialization
@@ -70,6 +79,11 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
         down: 'destructive',
         flat: 'warning',
     };
+    const TREND_ICONS: Record<StatTrend, IconName> = {
+        up: 'tabler:trending-up',
+        down: 'tabler:trending-down',
+        flat: 'tabler:minus',
+    };
     const TREND_ARROWS: Record<StatTrend, string> = {
         up: '▲',
         down: '▼',
@@ -82,7 +96,7 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
     const hasMeta = $derived(Boolean(delta || note || extra));
 </script>
 
-<Card class={['stat-card', className]} {...rest}>
+<Card class={['stat-card', className]} data-spark={spark ? '' : undefined} data-tone={spark ? tone : undefined} {...rest}>
     <div class="stat-card-top">
         <span class="stat-card-title">{title}</span>
         {#if icon}
@@ -99,7 +113,12 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
     </div>
     {#if hasMeta}
         <div class="stat-card-meta">
-            {#if delta}
+            {#if delta && spark}
+                <span class="stat-card-trend" data-tone={pillTone}>
+                    <Icon name={TREND_ICONS[trend ?? 'flat']} />
+                    {delta}
+                </span>
+            {:else if delta}
                 <span class="stat-card-delta" data-tone={pillTone}>
                     {#if arrow}
                         <span aria-hidden="true">{arrow}</span>
@@ -115,5 +134,11 @@ The pill tone follows `trend` (up: success, down: destructive, flat: warning) un
             {/if}
         </div>
     {/if}
+    {#if sub}
+        <p class="stat-card-sub">{sub}</p>
+    {/if}
     {@render children?.()}
+    {#if spark}
+        <Sparkline values={spark} class="stat-card-spark" />
+    {/if}
 </Card>

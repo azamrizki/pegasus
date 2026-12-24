@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Actions\Dashboard\DailyOperatorSignups;
+use App\Actions\Dashboard\DailyRecordChanges;
+use App\Actions\Dashboard\DailySignIns;
 use App\Actions\Dashboard\OperatorsPerRole;
 use App\Actions\Dashboard\OperatorStats;
 use App\Actions\Dashboard\RecentActivity;
@@ -14,12 +16,14 @@ use Illuminate\Contracts\Cache\Repository as CacheRepository;
  * The dashboard: operator stats, operators per role, the recent audit feed and the signup chart.
  *
  * Stats and the role split are cached for a minute and the chart for five; the activity feed is
- * always live.
+ * always live. "Today", "yesterday" and the chart's days are days of the operator's display timezone
+ * ({@see DisplayTimezoneService}), so the stats and the chart are cached per timezone.
  *
  * @phpstan-type Stats array{total_users: int, active_users: int, blocked: int, online_now: int, new_today: int, new_yesterday: int, new_week: int}
  * @phpstan-type RoleCount array{name: string, count: int}
  * @phpstan-type ActivityItem array{id: int, event: string, subject: string|null, actor: string|null, at: string|null}
  * @phpstan-type ChartPoint array{date: string, count: int}
+ * @phpstan-type Trends array{days: list<string>, total: list<int>, sign_ins: list<int>, changes: list<int>, signups: list<int>}
  */
 final readonly class DashboardService
 {
@@ -35,6 +39,9 @@ final readonly class DashboardService
     /** Seconds one chart range stays cached. */
     public const CHART_TTL = 300;
 
+    /** Days of the small charts on the stat cards, today included. */
+    public const TREND_DAYS = 14;
+
     /** Audit rows shown in the activity feed. */
     public const ACTIVITY_LIMIT = 8;
 
@@ -43,18 +50,22 @@ final readonly class DashboardService
         private OperatorsPerRole $operatorsPerRole,
         private RecentActivity $recentActivity,
         private DailyOperatorSignups $dailyOperatorSignups,
+        private DailySignIns $dailySignIns,
+        private DailyRecordChanges $dailyRecordChanges,
         private CacheRepository $cacheRepository,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
      * Everything the dashboard page renders on load; the chart is fetched separately.
      *
-     * @return array{stats: Stats, roles: list<RoleCount>, activity: list<ActivityItem>, ranges: list<string>}
+     * @return array{stats: Stats, trends: Trends, roles: list<RoleCount>, activity: list<ActivityItem>, ranges: list<string>}
      */
     public function overview(): array
     {
         return [
             'stats' => $this->stats(),
+            'trends' => $this->trends(),
             'roles' => $this->roles(),
             'activity' => $this->activity(),
             'ranges' => array_keys(self::RANGES),
@@ -68,9 +79,68 @@ final readonly class DashboardService
      */
     public function stats(): array
     {
+        $timezone = $this->displayTimezoneService
+            ->timezone();
+        $storageTimezone = $this->displayTimezoneService
+            ->storageTimezone();
+
         return $this->cacheRepository
-            ->remember('dashboard:stats', self::STATS_TTL, fn (): array => $this->operatorStats
-                ->handle(CarbonImmutable::now()));
+            ->remember("dashboard:stats:{$timezone}", self::STATS_TTL, function () use ($timezone, $storageTimezone): array {
+                $now = CarbonImmutable::now($timezone);
+                $today = $now->startOfDay();
+
+                return $this->operatorStats
+                    ->handle($now, $today, $today->subDay(), $storageTimezone);
+            });
+    }
+
+    /**
+     * The daily series behind the small charts on the stat cards, oldest first and today last, one value per day of
+     * the display timezone ({@see self::TREND_DAYS}): live operators in total at the end of each day, operators who
+     * signed in, recorded data changes and signups. Cached per timezone like the stats.
+     *
+     * @return Trends
+     */
+    public function trends(): array
+    {
+        $timezone = $this->displayTimezoneService
+            ->timezone();
+        $storageTimezone = $this->displayTimezoneService
+            ->storageTimezone();
+        $total = $this->stats()['total_users'];
+
+        return $this->cacheRepository
+            ->remember("dashboard:trends:{$timezone}", self::STATS_TTL, function () use ($timezone, $storageTimezone, $total): array {
+                $start = CarbonImmutable::today($timezone)->subDays(self::TREND_DAYS - 1);
+                $signups = $this->dailyOperatorSignups
+                    ->handle($start, $storageTimezone, $timezone);
+                $signIns = $this->dailySignIns
+                    ->handle($start, $storageTimezone, $timezone);
+                $changes = $this->dailyRecordChanges
+                    ->handle($start, $storageTimezone, $timezone);
+                $trends = ['days' => [], 'total' => [], 'sign_ins' => [], 'changes' => [], 'signups' => []];
+
+                for ($day = 0; $day < self::TREND_DAYS; $day++) {
+                    $date = $start->addDays($day)->format('Y-m-d');
+                    $trends['days'][] = $date;
+                    $trends['sign_ins'][] = $signIns[$date] ?? 0;
+                    $trends['changes'][] = $changes[$date] ?? 0;
+                    $trends['signups'][] = $signups[$date] ?? 0;
+                }
+
+                /** The total at the end of a day is today's total less the signups of the days after it. */
+                $running = $total;
+
+                for ($day = self::TREND_DAYS - 1; $day >= 0; $day--) {
+                    $trends['total'][$day] = $running;
+                    $running -= $trends['signups'][$day];
+                }
+
+                ksort($trends['total']);
+                $trends['total'] = array_values($trends['total']);
+
+                return $trends;
+            });
     }
 
     /**
@@ -99,7 +169,8 @@ final readonly class DashboardService
                 'event' => $log->event,
                 'subject' => $log->subject_type !== null ? class_basename($log->subject_type) : null,
                 'actor' => $log->operator?->fullname ?: $log->operator?->username,
-                'at' => $log->created_at?->format('Y-m-d H:i:s'),
+                'at' => $this->displayTimezoneService
+                    ->format($log->created_at),
             ])
             ->all();
 
@@ -117,11 +188,16 @@ final readonly class DashboardService
         $range = $range !== null && array_key_exists($range, self::RANGES) ? $range : self::DEFAULT_RANGE;
         $days = self::RANGES[$range];
 
+        $timezone = $this->displayTimezoneService
+            ->timezone();
+        $storageTimezone = $this->displayTimezoneService
+            ->storageTimezone();
+
         return $this->cacheRepository
-            ->remember("dashboard:chart:{$range}", self::CHART_TTL, function () use ($days): array {
-                $start = CarbonImmutable::today()->subDays($days - 1);
+            ->remember("dashboard:chart:{$range}:{$timezone}", self::CHART_TTL, function () use ($days, $timezone, $storageTimezone): array {
+                $start = CarbonImmutable::today($timezone)->subDays($days - 1);
                 $counts = $this->dailyOperatorSignups
-                    ->handle($start);
+                    ->handle($start, $storageTimezone, $timezone);
                 $points = [];
 
                 for ($day = 0; $day < $days; $day++) {

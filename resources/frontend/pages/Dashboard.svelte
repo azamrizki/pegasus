@@ -13,6 +13,7 @@
      */
     import type { ChartRange, ChartSeries } from '@/frontend/components/chart';
     import type { IconName } from '@/frontend/components/ui/icon';
+    import type { StatTrend } from '@/frontend/types/components/page';
 
     import { setLayoutProps } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
@@ -23,7 +24,6 @@
     import { AreaChart, ChartRangeSelect, PieChart } from '@/frontend/components/chart';
     import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
     import { Icon } from '@/frontend/components/ui/icon';
-    import { Progress } from '@/frontend/components/ui/progress';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
 
     /**
@@ -37,6 +37,15 @@
         new_today: number;
         new_yesterday: number;
         new_week: number;
+    }
+
+    /** the daily series of the stat card sparklines, oldest first and today last */
+    interface Trends {
+        days: string[];
+        total: number[];
+        sign_ins: number[];
+        changes: number[];
+        signups: number[];
     }
 
     interface RoleCount {
@@ -59,6 +68,7 @@
 
     interface Props {
         stats: Stats;
+        trends: Trends;
         roles: RoleCount[];
         activity: ActivityItem[];
         ranges: string[];
@@ -67,7 +77,7 @@
     /**
      * define props
      */
-    let { stats, roles, activity, ranges }: Props = $props();
+    let { stats, trends, roles, activity, ranges }: Props = $props();
 
     /**
      * define initialization
@@ -88,10 +98,11 @@
 
     const numberFormat = $derived(new Intl.NumberFormat(i18n.locale));
 
-    const activeShare = $derived(stats.total_users ? Math.round((stats.active_users / stats.total_users) * 100) : 0);
+    const percentFormat = $derived(new Intl.NumberFormat(i18n.locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }));
     const onlineShare = $derived(stats.active_users ? Math.round((stats.online_now / stats.active_users) * 100) : 0);
-    const todayDelta = $derived(stats.new_today - stats.new_yesterday);
-    const todayTrend = $derived(todayDelta > 0 ? 'up' : todayDelta < 0 ? 'down' : 'flat');
+    const totalChange = $derived(change(trends.total.at(-1) ?? 0, trends.total.at(-2) ?? 0));
+    const signInChange = $derived(change(trends.sign_ins.at(-1) ?? 0, trends.sign_ins.at(-2) ?? 0));
+    const signupChange = $derived(change(stats.new_today, stats.new_yesterday));
 
     const rangeOptions = $derived<ChartRange[]>(ranges.map((value) => ({ value, label: t(`dashboard.range${value}`) })));
     const chartSeries = $derived<ChartSeries[]>([{ key: 'count', label: t('dashboard.totalOperators') }]);
@@ -123,6 +134,15 @@
      */
     function format(value: number): string {
         return numberFormat.format(value);
+    }
+
+    /**
+     * today against yesterday as a signed percentage and its direction; nothing when yesterday had none to compare with
+     */
+    function change(today: number, yesterday: number): { delta: string; trend: StatTrend } | null {
+        if (!yesterday) return null;
+        const percent = ((today - yesterday) / yesterday) * 100;
+        return { delta: `${percentFormat.format(percent)}%`, trend: percent > 0 ? 'up' : percent < 0 ? 'down' : 'flat' };
     }
 
     /**
@@ -163,20 +183,50 @@
 <PageTitle title={t('common.dashboard')} />
 
 <div class="dashboard">
-    <StatGrid>
-        <StatCard title={t('dashboard.totalUsers')} value={stats.total_users} icon="tabler:users" tone="info" note={t('dashboard.newThisWeek', { count: format(stats.new_week) })} />
-        <StatCard title={t('dashboard.activeUsers')} value={stats.active_users} icon="tabler:user-check" tone="success" note={t('dashboard.blockedCount', { count: format(stats.blocked) })}>
-            <Progress value={activeShare} class="dashboard-stat-progress" />
-        </StatCard>
-        <StatCard title={t('dashboard.onlineNow')} value={stats.online_now} icon="tabler:activity-heartbeat" tone="info" note={t('dashboard.onlineShare', { percent: onlineShare })} />
+    <StatGrid class="dashboard-stats">
+        <StatCard
+            title={t('dashboard.totalUsers')}
+            value={stats.total_users}
+            icon="tabler:users"
+            tone="violet"
+            delta={totalChange?.delta}
+            trend={totalChange?.trend}
+            note={totalChange ? t('dashboard.vsYesterday') : t('dashboard.noDataYesterday')}
+            sub={t('dashboard.newThisWeek', { count: format(stats.new_week) })}
+            spark={trends.total}
+        />
+        <StatCard
+            title={t('dashboard.activeUsers')}
+            value={stats.active_users}
+            icon="tabler:user-check"
+            tone="success"
+            delta={signInChange?.delta}
+            trend={signInChange?.trend}
+            note={signInChange ? t('dashboard.signInsVsYesterday') : t('dashboard.noDataYesterday')}
+            sub={t('dashboard.signedInToday', { count: format(trends.sign_ins.at(-1) ?? 0), blocked: format(stats.blocked) })}
+            spark={trends.sign_ins}
+        />
+        <StatCard
+            title={t('dashboard.onlineNow')}
+            value={stats.online_now}
+            icon="tabler:activity-heartbeat"
+            tone="info"
+            delta={`${onlineShare}%`}
+            trend="flat"
+            note={t('dashboard.ofActive')}
+            sub={t('dashboard.changesToday', { count: format(trends.changes.at(-1) ?? 0) })}
+            spark={trends.changes}
+        />
         <StatCard
             title={t('dashboard.newToday')}
             value={stats.new_today}
             icon="tabler:user-plus"
             tone="warning"
-            delta={`${todayDelta > 0 ? '+' : ''}${format(todayDelta)}`}
-            trend={todayTrend}
-            note={t('dashboard.vsYesterday')}
+            delta={signupChange?.delta}
+            trend={signupChange?.trend}
+            note={signupChange ? t('dashboard.vsYesterday') : t('dashboard.noDataYesterday')}
+            sub={t('dashboard.registered', { count: format(stats.total_users) })}
+            spark={trends.signups}
         />
     </StatGrid>
 

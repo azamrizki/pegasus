@@ -81,9 +81,92 @@
             @apply bg-sky-500/10 text-sky-600 dark:text-sky-400;
         }
 
+        &[data-tone='violet'] {
+            @apply bg-violet-500/10 text-violet-600 dark:text-violet-400;
+        }
+
         &[data-tone='neutral'] {
             @apply bg-muted text-muted-foreground;
         }
+    }
+
+    /* with a sparkline (`spark`): a larger tinted icon, the delta as coloured text, a second line, the chart along the
+       bottom edge in the colour of the tone */
+    &[data-spark] {
+        @apply relative gap-1.5 overflow-hidden pb-0;
+
+        .stat-card-top {
+            @apply h-auto items-start;
+        }
+
+        .stat-card-icon {
+            @apply size-9 rounded-[0.625rem];
+
+            svg {
+                @apply size-4.5;
+            }
+        }
+
+        .stat-card-value {
+            @apply -mt-2;
+        }
+
+        .stat-card-meta {
+            @apply text-[0.8125rem];
+        }
+
+        .stat-card-spark {
+            @apply -mx-4.5 mt-2 h-14 w-[calc(100%+2.25rem)];
+        }
+
+        &[data-tone='success'] .stat-card-spark {
+            @apply text-emerald-500;
+        }
+
+        &[data-tone='destructive'] .stat-card-spark {
+            @apply text-destructive;
+        }
+
+        &[data-tone='warning'] .stat-card-spark {
+            @apply text-amber-500;
+        }
+
+        &[data-tone='info'] .stat-card-spark {
+            @apply text-sky-500;
+        }
+
+        &[data-tone='violet'] .stat-card-spark {
+            @apply text-violet-500;
+        }
+
+        &[data-tone='neutral'] .stat-card-spark {
+            @apply text-muted-foreground;
+        }
+    }
+
+    .stat-card-trend {
+        @apply inline-flex shrink-0 items-center gap-1 font-medium tabular-nums;
+
+        svg {
+            @apply size-4;
+        }
+
+        &[data-tone='success'] {
+            @apply text-emerald-600 dark:text-emerald-400;
+        }
+
+        &[data-tone='destructive'] {
+            @apply text-destructive;
+        }
+
+        &[data-tone='warning'],
+        &[data-tone='neutral'] {
+            @apply text-foreground;
+        }
+    }
+
+    .stat-card-sub {
+        @apply truncate text-xs text-muted-foreground;
     }
 }
 

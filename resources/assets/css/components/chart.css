@@ -74,3 +74,10 @@
         }
     }
 }
+
+/**
+ * Sparkline (components/chart): a block that fills the width it is given; the parent sets its height and colour.
+ */
+.sparkline {
+    @apply block w-full overflow-visible;
+}

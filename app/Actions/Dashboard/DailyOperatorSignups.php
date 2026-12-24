@@ -6,32 +6,23 @@ use App\Models\Operator;
 use Carbon\CarbonImmutable;
 
 /**
- * Operators created per day, for the dashboard's signup chart.
+ * Operators created per day, for the dashboard's signup chart and the "New today" card.
  */
 final class DailyOperatorSignups
 {
+    public function __construct(
+        private readonly CountPerDay $countPerDay,
+    ) {}
+
     /**
-     * Live operators created since the given moment, counted per calendar day. Days without a signup are
-     * absent. `DATE()` reads the same on SQLite, MySQL and PostgreSQL.
+     * Live operators created since the given moment, counted per calendar day of the display timezone. Days
+     * without a signup are absent.
      *
      * @return array<string, int> `Y-m-d` => count
      */
-    public function handle(CarbonImmutable $since): array
+    public function handle(CarbonImmutable $since, string $storageTimezone, string $displayTimezone): array
     {
-        $rows = Operator::query()
-            ->toBase()
-            ->selectRaw('DATE(created_at) as day, COUNT(*) as aggregate')
-            ->where('created_at', '>=', $since)
-            ->groupBy('day')
-            ->orderBy('day')
-            ->get();
-
-        $counts = [];
-
-        foreach ($rows as $row) {
-            $counts[substr((string) $row->day, 0, 10)] = (int) $row->aggregate;
-        }
-
-        return $counts;
+        return $this->countPerDay
+            ->handle(Operator::query(), $since, $storageTimezone, $displayTimezone);
     }
 }

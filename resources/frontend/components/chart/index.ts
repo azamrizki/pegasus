@@ -23,3 +23,4 @@ export { default as LineChart } from './LineChart.svelte';
 export { default as PieChart } from './PieChart.svelte';
 export { default as RadarChart } from './RadarChart.svelte';
 export { default as RadialChart } from './RadialChart.svelte';
+export { default as Sparkline } from './Sparkline.svelte';
