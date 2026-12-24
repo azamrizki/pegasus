@@ -25,6 +25,17 @@ class ModuleGroupRequest extends FormRequest
      */
     public function rules(): array
     {
+        return self::attributeRules();
+    }
+
+    /**
+     * The rules of the group's attributes, shared with the restore from its history (ModuleGroupHistoryRestorer),
+     * so both accept the same values.
+     *
+     * @return array<string, array<mixed>>
+     */
+    public static function attributeRules(): array
+    {
         return [
             'label' => ['required', 'string', 'max:100'],
             'active' => ['nullable', 'boolean'],

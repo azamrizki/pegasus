@@ -27,18 +27,22 @@ final readonly class ActivityLogService
         private AuthFactory $authFactory,
         private Request $request,
         private LoggerInterface $loggerInterface,
+        private ActivityLogContext $activityLogContext,
+        private DisplayTimezoneService $displayTimezoneService,
     ) {}
 
     /**
      * Write one audit row. Writes without an operator (seeders, migrations,
      * queue workers, tinker) are skipped so the trail reflects what operators
      * did. A failing write is logged and swallowed: auditing never breaks the
-     * request it describes.
+     * request it describes. While a superadmin is signed in as another
+     * operator ({@see ImpersonationService}), the row of that operator carries
+     * `impersonator_id` in its context.
      *
      * @param  string  $event  Canonical event name: login, created, updated, deleted, exported, ...
      * @param  array<string, mixed>|null  $before  Attribute snapshot before the change.
      * @param  array<string, mixed>|null  $after  Attribute snapshot after the change.
-     * @param  array<string, mixed>  $context  Extra metadata.
+     * @param  array<string, mixed>  $context  Extra metadata, on top of the {@see ActivityLogContext} of a running block.
      * @param  int|null  $operatorId  Defaults to the authenticated operator.
      */
     public function log(
@@ -57,10 +61,21 @@ final readonly class ActivityLogService
             return null;
         }
 
+        $impersonatorId = $this->impersonatorId();
+
+        if ($impersonatorId !== null && $impersonatorId !== (int) $operatorId) {
+            $context['impersonator_id'] = $impersonatorId;
+        }
+
         $ip = $this->request
             ->ip();
         $userAgent = $this->request
             ->userAgent();
+        $context = [
+            ...$this->activityLogContext
+                ->current(),
+            ...$context,
+        ];
 
         try {
             return $this->createActivityLog
@@ -125,11 +140,32 @@ final readonly class ActivityLogService
 
         return [
             'id' => $log->id,
-            'created_at' => $log->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => $this->displayTimezoneService
+                ->format($log->created_at),
             'ip_address' => $log->ip,
             ...UserAgent::parse($log->user_agent),
             'status' => $succeeded ? 'success' : 'failed',
             'reason' => ! $succeeded && is_string($reason) ? $reason : null,
         ];
+    }
+
+    /**
+     * The id of the superadmin signed in as the current operator, or null when the request does not
+     * impersonate (or has no session: queue workers, the console).
+     */
+    private function impersonatorId(): ?int
+    {
+        $hasSession = $this->request
+            ->hasSession();
+
+        if (! $hasSession) {
+            return null;
+        }
+
+        $state = $this->request
+            ->session()
+            ->get(ImpersonationService::SESSION_KEY);
+
+        return is_array($state) && is_int($state['id'] ?? null) ? $state['id'] : null;
     }
 }

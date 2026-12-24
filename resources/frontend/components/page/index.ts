@@ -12,6 +12,7 @@ export type {
 } from '@/frontend/types/components/page';
 
 export { default as EmptyState } from './EmptyState.svelte';
+export { default as HistoryRestoreDialog } from './HistoryRestoreDialog.svelte';
 export { default as HistorySheet } from './HistorySheet.svelte';
 export { default as HistoryTabs } from './HistoryTabs.svelte';
 export { default as HistoryTimeline } from './HistoryTimeline.svelte';

@@ -26,6 +26,8 @@ it('lists the files it would write and edit on a dry run, and writes nothing', f
         ->expectsOutputToContain('create modules/Widget/app/Http/Controllers/WidgetController.php')
         ->expectsOutputToContain('create modules/Widget/app/Services/WidgetService.php')
         ->expectsOutputToContain('create modules/Widget/app/Actions/RestoreWidget.php')
+        ->expectsOutputToContain('create modules/Widget/app/Actions/FindLiveWidget.php')
+        ->expectsOutputToContain('create modules/Widget/app/Services/WidgetHistoryRestorer.php')
         ->expectsOutputToContain('create modules/Widget/app/Actions/SearchWidgets.php')
         ->expectsOutputToContain('create modules/Widget/app/Services/WidgetCommandSearch.php')
         ->expectsOutputToContain('create modules/Widget/app/Providers/WidgetServiceProvider.php')
@@ -51,12 +53,13 @@ it('leaves the soft-delete actions out without --soft-deletes', function () {
         ->assertSuccessful();
 });
 
-it('leaves the command palette provider out when no field is searchable, but keeps the history provider', function () {
+it('leaves the command palette provider out when no field is searchable, but keeps the history provider and restorer', function () {
     $this->artisan('make:crud Widget --fields="amount:integer,active:boolean" --dry-run')
         ->expectsOutputToContain('create modules/Widget/app/Services/WidgetService.php')
         ->doesntExpectOutputToContain('SearchWidgets')
         ->doesntExpectOutputToContain('WidgetCommandSearch')
         ->expectsOutputToContain('create modules/Widget/app/Providers/WidgetServiceProvider.php')
+        ->expectsOutputToContain('create modules/Widget/app/Services/WidgetHistoryRestorer.php')
         ->assertSuccessful();
 });
 

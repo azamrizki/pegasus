@@ -11,7 +11,7 @@ store on it, so the fields validate live through Precognition.
      */
     import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
 
-    import { useForm } from '@inertiajs/svelte';
+    import { router, useForm } from '@inertiajs/svelte';
     import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
@@ -45,7 +45,8 @@ store on it, so the fields validate live through Precognition.
     /**
      * define initialization
      *
-     * The form is seeded once from the {{ lower }} and owns the values from then on.
+     * The form is seeded once from the {{ lower }} and owns the values from then on. After a restore from the History
+     * tab the props are reloaded and the form reset, so it shows the restored values.
      */
     const { t } = useI18n();
     const can = useCan();
@@ -68,7 +69,7 @@ store on it, so the fields validate live through Precognition.
             </CardTitle>
         </CardHeader>
         <CardContent>
-            <HistoryTabs subject="{{ slug }}" id={historyId ?? 0} fields={{{ variable }}HistoryFields(t)} show={historyId !== undefined && can('{{ slug }}.read')}>
+            <HistoryTabs subject="{{ slug }}" id={historyId ?? 0} label={subtitle} fields={{{ variable }}HistoryFields(t)} show={historyId !== undefined && can('{{ slug }}.read')} onrestored={() => router.reload({ onSuccess: () => form.reset() })}>
                 <AppForm {form} cancelHref={{{ name }}Controller.index.url()} saveShortcut autocomplete="off">
                     {{ elements }}
                 </AppForm>

@@ -12,7 +12,7 @@ store on it, so the fields validate live through Precognition.
     import type { ModuleOption, PermissionItem } from '@/frontend/components/form';
     import type { RouteDefinition } from '@/frontend/wayfinder/wayfinder';
 
-    import { useForm } from '@inertiajs/svelte';
+    import { router, useForm } from '@inertiajs/svelte';
     import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
@@ -50,7 +50,8 @@ store on it, so the fields validate live through Precognition.
     /**
      * define initialization
      *
-     * The form is seeded once from the role and owns the values from then on.
+     * The form is seeded once from the role and owns the values from then on. After a restore from the History tab
+     * the props are reloaded and the form reset, so it shows the restored values.
      */
     const { t } = useI18n();
     const can = useCan();
@@ -75,7 +76,7 @@ store on it, so the fields validate live through Precognition.
             </CardTitle>
         </CardHeader>
         <CardContent>
-            <HistoryTabs subject="role" id={historyId ?? 0} fields={roleHistoryFields(t)} show={historyId !== undefined && can('role.read')}>
+            <HistoryTabs subject="role" id={historyId ?? 0} label={subtitle} fields={roleHistoryFields(t)} show={historyId !== undefined && can('role.read')} onrestored={() => router.reload({ onSuccess: () => form.reset() })}>
                 <AppForm {form} cancelHref={RoleController.index.url()} saveShortcut autocomplete="off">
                     <TextElement name="name" label={t('role.fields.name')} placeholder={t('role.fields.namePlaceholder')} required />
                     <SwitchElement name="requires_2fa" label={t('role.fields.twoFactor')} text={t('role.fields.requires2fa')} description={t('role.fields.requires2faTooltip')} />

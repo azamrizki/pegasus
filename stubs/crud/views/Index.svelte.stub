@@ -217,4 +217,4 @@
     </DataTable>
 </div>
 
-<HistorySheet bind:open={historyOpen} subject="{{ slug }}" id={historyRow?.id ?? null} label={historyRow ? {{ historyLabel }} : ''} fields={historyFields} />
+<HistorySheet bind:open={historyOpen} subject="{{ slug }}" id={historyRow?.id ?? null} label={historyRow ? {{ historyLabel }} : ''} fields={historyFields} onrestored={() => table.reload()} />

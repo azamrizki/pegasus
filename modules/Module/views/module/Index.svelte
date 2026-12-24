@@ -224,5 +224,5 @@
             <SelectElement name="active" label={t('common.status')} emptyLabel={t('common.placeholderAll')} options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]} />
         {/snippet}
     </DataTable>
-    <HistorySheet bind:open={historyOpen} subject="module" id={historyRow?.id ?? null} label={historyRow?.label ?? ''} fields={historyFields} />
+    <HistorySheet bind:open={historyOpen} subject="module" id={historyRow?.id ?? null} label={historyRow?.label ?? ''} fields={historyFields} onrestored={() => table.reload()} />
 </div>

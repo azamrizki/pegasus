@@ -3,9 +3,11 @@
 HistoryTabs — "Details | History N" tabs at the top of an edit card: Details holds the form (the children), History the
 record's HistoryTimeline. Both stay mounted, so switching never resets the form and the count shows from the start.
 With `show` false (the operator may not read the record type) only the children render, without tabs.
+`onrestored` runs after values were restored from the history: reload the page props and reset the form there, so the
+form shows the restored values.
 
 ```svelte
-<HistoryTabs subject="role" id={role.id} fields={{ name: t('role.fields.name') }} show={can('role.read')}>
+<HistoryTabs subject="role" id={role.id} label={role.name} fields={{ name: t('role.fields.name') }} show={can('role.read')} onrestored={() => router.reload({ onSuccess: () => form.reset() })}>
     <AppForm {form}>...</AppForm>
 </HistoryTabs>
 ```
@@ -29,17 +31,21 @@ With `show` false (the operator may not read the record type) only the children 
         /** the record type: an alias of config/history.php */
         subject: string;
         id: number | string;
+        /** the record's name, in the restore dialog */
+        label?: string;
         /** attribute key → translated label */
         fields?: Record<string, string>;
         format?: (field: string, value: unknown) => string | undefined;
         show?: boolean;
+        /** called after values were restored from the history */
+        onrestored?: () => void;
         children: Snippet;
     }
 
     /**
      * define props
      */
-    let { subject, id, fields = {}, format, show = true, children }: Props = $props();
+    let { subject, id, label, fields = {}, format, show = true, onrestored, children }: Props = $props();
 
     /**
      * define initialization
@@ -72,7 +78,7 @@ With `show` false (the operator may not read the record type) only the children 
             {@render children()}
         </TabsContent>
         <TabsContent value="history" forceMount class="history-tabs-panel">
-            <HistoryTimeline {subject} {id} {fields} {format} ontotal={(count) => (total = count)} />
+            <HistoryTimeline {subject} {id} {label} {fields} {format} {onrestored} ontotal={(count) => (total = count)} />
         </TabsContent>
     </Tabs>
 {:else}

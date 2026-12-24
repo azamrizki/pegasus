@@ -202,5 +202,5 @@
             {/if}
         {/snippet}
     </DataTable>
-    <HistorySheet bind:open={historyOpen} subject="role" id={historyRow?.id ?? null} label={historyRow?.name ?? ''} fields={historyFields} />
+    <HistorySheet bind:open={historyOpen} subject="role" id={historyRow?.id ?? null} label={historyRow?.name ?? ''} fields={historyFields} onrestored={() => table.reload()} />
 </div>

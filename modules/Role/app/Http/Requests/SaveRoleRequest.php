@@ -33,11 +33,27 @@ class SaveRoleRequest extends FormRequest
         $actor = $this->user();
         $grantable = $rbacService->grantablePermissionNames($actor instanceof Operator ? $actor : null)->all();
 
+        $role = $this->route('role');
+
         return [
-            'name' => ['required', 'string', 'max:100', Rule::unique(Role::class, 'name')->ignore($this->route('role'))],
-            'requires_2fa' => ['nullable', 'boolean'],
+            ...self::attributeRules($role instanceof Role ? $role->id : null),
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::in($grantable)],
+        ];
+    }
+
+    /**
+     * The rules of the role's own attributes, shared with the restore from its history (RoleHistoryRestorer), so
+     * both accept the same values.
+     *
+     * @param  int|null  $roleId  The edited role, whose own name is not a duplicate.
+     * @return array<string, array<mixed>>
+     */
+    public static function attributeRules(?int $roleId): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100', Rule::unique(Role::class, 'name')->ignore($roleId)],
+            'requires_2fa' => ['nullable', 'boolean'],
         ];
     }
 

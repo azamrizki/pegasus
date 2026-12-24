@@ -40,8 +40,22 @@ class UpdateOperatorRequest extends FormRequest
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::in($rbacService->grantablePermissionNames($actor)->all())],
             'password' => ['nullable', 'string', 'min:6'],
+            ...self::attributeRules($operator instanceof Operator ? $operator->id : null),
+        ];
+    }
+
+    /**
+     * The rules of the operator's own attributes, shared with the restore from its history
+     * (OperatorHistoryRestorer), so both accept the same values.
+     *
+     * @param  int|null  $operatorId  The edited operator, whose own email is not a duplicate.
+     * @return array<string, array<mixed>>
+     */
+    public static function attributeRules(?int $operatorId): array
+    {
+        return [
             'fullname' => ['nullable', 'string', 'max:100'],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('operators', 'email')->ignore($operator instanceof Operator ? $operator->id : null)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('operators', 'email')->ignore($operatorId)],
             'phone' => ['nullable', 'string', 'max:25'],
             'active' => ['nullable', 'boolean'],
             'blocked' => ['nullable', 'boolean'],

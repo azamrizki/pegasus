@@ -13,7 +13,7 @@
      */
     import type { EditableOperator, OperatorFormOptions } from './partials/types';
 
-    import { useForm } from '@inertiajs/svelte';
+    import { router, useForm } from '@inertiajs/svelte';
     import { useCan } from '@/frontend/composables/useCan';
     import { useI18n } from '@/frontend/composables/useI18n';
 
@@ -41,7 +41,8 @@
      * define initialization
      *
      * The form is seeded once from the operator and owns the values from then on. The username cannot change, so it
-     * is not part of the data; the reason of an unblocked operator is dropped by the server.
+     * is not part of the data; the reason of an unblocked operator is dropped by the server. After a restore from the
+     * History tab the props are reloaded and the form reset, so it shows the restored values.
      */
     const { t } = useI18n();
     const can = useCan();
@@ -73,7 +74,7 @@
             </CardTitle>
         </CardHeader>
         <CardContent>
-            <HistoryTabs subject="operator" id={operator.id} fields={operatorHistoryFields(t)} show={can('operator.read')}>
+            <HistoryTabs subject="operator" id={operator.id} fields={operatorHistoryFields(t)} label={operator.username} show={can('operator.read')} onrestored={() => router.reload({ onSuccess: () => form.reset() })}>
                 <AppForm {form} cancelHref={OperatorController.index.url()} saveShortcut autocomplete="off">
                     <OperatorFields {roles} {permissions} {modules} {operator} />
                 </AppForm>

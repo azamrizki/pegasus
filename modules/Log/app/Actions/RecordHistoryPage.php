@@ -14,7 +14,7 @@ final class RecordHistoryPage
     /**
      * Sign-in events name the operator as their subject but describe a session, not a change to the record.
      */
-    public const EXCLUDED_EVENTS = ['login', 'logout', 'login_failed'];
+    public const EXCLUDED_EVENTS = OperatorLog::AUTH_EVENTS;
 
     /**
      * Up to `$limit` rows about the record with an id below `$before` (all when null), newest first, each with its

@@ -1,0 +1,90 @@
+<?php
+
+namespace Modules\{{ name }}\Services;
+
+use App\Contracts\HistoryRestorer;
+use App\Models\{{ name }};
+use App\Models\Operator;
+use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Contracts\Validation\Factory as ValidationFactory;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\ValidatedInput;
+use Modules\{{ name }}\Http\Requests\Save{{ name }}Request;
+
+/**
+ * Puts {{ article }} {{ lower }}'s values back from its history (`log-history.restore`): validated with the form's
+ * rules, saved through {@see {{ name }}Service::restoreValues()} like the edit form, the other fields keeping their
+ * present values.
+ */
+final readonly class {{ name }}HistoryRestorer implements HistoryRestorer
+{
+    /** The attributes a restore may set back. */
+    public const FIELDS = [{{ restoreFields }}];
+
+    public function __construct(
+        private {{ name }}Service ${{ variable }}Service,
+        private ValidationFactory $validationFactory,
+        private Translator $translator,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    public function fields(): array
+    {
+        return self::FIELDS;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function current(Operator $actor, int $id): ?array
+    {
+        $values = $this->{{ variable }}Service
+            ->liveValues($id);
+
+        return $values === null ? null : Arr::only($values, self::FIELDS);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function restore(Operator $actor, int $id, array $values): void
+    {
+        $form = $this->{{ variable }}Service
+            ->liveValues($id);
+
+        if ($form === null) {
+            throw (new ModelNotFoundException)->setModel({{ name }}::class, [$id]);
+        }
+
+        $validated = $this->validationFactory
+            ->make($values, Arr::only(Save{{ name }}Request::fieldRules($id), array_keys($values)), [], $this->attributes())
+            ->validate();
+        $input = new ValidatedInput($validated);
+
+        $this->{{ variable }}Service
+            ->restoreValues($id, [
+                {{ restoreData }}
+            ]);
+    }
+
+    /**
+     * The field labels of the validation messages, as the form shows them.
+     *
+     * @return array<string, string>
+     */
+    private function attributes(): array
+    {
+        $attributes = [];
+
+        foreach (self::FIELDS as $field) {
+            $label = $this->translator
+                ->get("messages.{{ variable }}.fields.{$field}");
+            $attributes[$field] = is_string($label) ? $label : $field;
+        }
+
+        return $attributes;
+    }
+}

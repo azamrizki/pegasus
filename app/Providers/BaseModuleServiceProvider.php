@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\CommandSearchProvider;
+use App\Contracts\HistoryRestorer;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Database\Eloquent\Model;
@@ -26,10 +27,11 @@ abstract class BaseModuleServiceProvider extends ModuleServiceProvider
     protected array $commandSearch = [];
 
     /**
-     * The module's records with a change history (`GET /log-history/{alias}/{id}`): alias => model. Reading a
-     * history needs the `<alias>.read` permission.
+     * The module's records with a change history (`GET /log-history/{alias}/{id}`): alias => model, or alias =>
+     * `['model' => Model::class, 'restorer' => XHistoryRestorer::class]` to let operators holding `<alias>.update`
+     * put values back from it ({@see HistoryRestorer}). Reading a history needs the `<alias>.read` permission.
      *
-     * @var array<string, class-string<Model>>
+     * @var array<string, class-string<Model>|array{model: class-string<Model>, restorer?: class-string<HistoryRestorer>}>
      */
     protected array $history = [];
 
@@ -45,9 +47,11 @@ abstract class BaseModuleServiceProvider extends ModuleServiceProvider
             $this->app->tag($this->commandSearch, CommandSearchProvider::TAG);
         }
 
-        foreach ($this->history as $alias => $model) {
+        foreach ($this->history as $alias => $entry) {
+            $entry = is_array($entry) ? $entry : ['model' => $entry];
+
             $this->app->make(ConfigRepository::class)
-                ->set("history.subjects.{$alias}", ['model' => $model, 'permission' => "{$alias}.read"]);
+                ->set("history.subjects.{$alias}", [...$entry, 'permission' => "{$alias}.read"]);
         }
     }
 

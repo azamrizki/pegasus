@@ -19,8 +19,9 @@ Route::name('log-operator.')
     });
 
 /**
- * Record history: the audit rows about one record, paged by id. The permission depends on the record type
- * (config/history.php), so RecordHistoryService checks it instead of a `can:` middleware.
+ * Record history: the audit rows about one record, paged by id, and the restore of values from one of them. The
+ * permission depends on the record type (config/history.php: `<alias>.read`, plus `<alias>.update` to restore), so
+ * RecordHistoryService checks it instead of a `can:` middleware.
  */
 Route::name('log-history.')
     ->prefix('log-history')
@@ -28,6 +29,7 @@ Route::name('log-history.')
     ->middleware('auth')
     ->group(function () {
         Route::get('/{subject}/{id}', 'show')->name('show')->where('subject', '[a-z0-9-]+')->whereNumber('id');
+        Route::post('/{subject}/{id}/restore', 'restore')->name('restore')->where('subject', '[a-z0-9-]+')->whereNumber('id');
     });
 
 /**

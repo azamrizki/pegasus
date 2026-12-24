@@ -1,0 +1,27 @@
+<?php
+
+namespace Modules\{{ name }}\Actions;
+
+use App\Models\{{ name }};
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+
+/**
+{{#softDeletes}}
+ * Looks up one live (not archived) {{ lower }} by id.
+{{/softDeletes}}
+{{^softDeletes}}
+ * Looks up one {{ lower }} by id.
+{{/softDeletes}}
+ */
+final class FindLive{{ name }}
+{
+    /**
+     * The {{ lower }} with this id.
+     *
+     * @throws ModelNotFoundException<{{ name }}>
+     */
+    public function handle(int $id): {{ name }}
+    {
+        return {{ name }}::query()->findOrFail($id);
+    }
+}

@@ -373,6 +373,27 @@ describe('history', function () {
             ->assertJsonPath('items.0.event', 'updated');
     });
 
+    it('restores values from the history', function () {
+        ${{ variable }} = {{ name }}::factory()->create();
+        $actor = {{ variable }}Actor(['{{ slug }}.read', '{{ slug }}.update']);
+
+        $this->actingAs($actor)->put(route('{{ slug }}.update', ${{ variable }}), {{ variable }}Payload());
+
+        $history = $this->getJson(route('log-history.show', ['subject' => '{{ slug }}', 'id' => ${{ variable }}->id]))->assertOk();
+        $fields = array_column(array_filter($history->json('items.0.changes'), fn (array $change): bool => $change['restorable']), 'field');
+
+        expect($history->json('can_restore'))->toBeTrue()
+            ->and($fields)->not->toBe([]);
+
+        $this->postJson(route('log-history.restore', ['subject' => '{{ slug }}', 'id' => ${{ variable }}->id]), ['entry' => $history->json('items.0.id'), 'fields' => $fields])
+            ->assertNoContent();
+
+        $restored = OperatorLog::query()->where('subject_type', ${{ variable }}->getMorphClass())->where('subject_id', ${{ variable }}->id)->latest('id')->firstOrFail();
+
+        expect($restored->event)->toBe('updated')
+            ->and($restored->context['restored_from'] ?? null)->toBe($history->json('items.0.id'));
+    });
+
     it('forbids the history without {{ slug }}.read', function () {
         $this->actingAs({{ variable }}Actor(['{{ slug }}.update']))
             ->getJson(route('log-history.show', ['subject' => '{{ slug }}', 'id' => {{ name }}::factory()->create()->id]))

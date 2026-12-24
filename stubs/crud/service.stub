@@ -3,6 +3,9 @@
 namespace Modules\{{ name }}\Services;
 
 use App\Models\{{ name }};
+{{#hasDateTimes}}
+use App\Services\DisplayTimezoneService;
+{{/hasDateTimes}}
 use App\Services\TableExportService;
 use App\Services\TableSummaryService;
 {{#hasFlags}}
@@ -10,10 +13,12 @@ use Illuminate\Contracts\Translation\Translator;
 {{/hasFlags}}
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\{{ name }}\Actions\{{ name }}TableQuery;
 use Modules\{{ name }}\Actions\Create{{ name }};
 use Modules\{{ name }}\Actions\Delete{{ name }};
+use Modules\{{ name }}\Actions\FindLive{{ name }};
 {{#softDeletes}}
 use Modules\{{ name }}\Actions\Find{{ name }};
 {{/softDeletes}}
@@ -33,6 +38,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * {{ title }} use cases: the table and its export, create, update and delete. Attribute changes are audited
  * by the model's LogsActivity trait.
 {{/softDeletes}}
+{{#hasDateTimes}}
+ *
+ * Date-time fields are stored in the storage timezone (`app.timezone`): the edit form shows them in the
+ * operator's display timezone and {@see self::create()} / {@see self::update()} take them back from it.
+{{/hasDateTimes}}
  *
  * @phpstan-type TableFilters {{ filtersType }}
  *
@@ -49,6 +59,9 @@ final readonly class {{ name }}Service
     public function __construct(
         private TableExportService $tableExportService,
         private TableSummaryService $tableSummaryService,
+{{#hasDateTimes}}
+        private DisplayTimezoneService $displayTimezoneService,
+{{/hasDateTimes}}
 {{#hasFlags}}
         private Translator $translator,
 {{/hasFlags}}
@@ -61,6 +74,7 @@ final readonly class {{ name }}Service
         private Create{{ name }} $create{{ name }},
         private Update{{ name }} $update{{ name }},
         private Delete{{ name }} $delete{{ name }},
+        private FindLive{{ name }} $findLive{{ name }},
 {{#softDeletes}}
         private Restore{{ name }} $restore{{ name }},
 {{/softDeletes}}
@@ -134,6 +148,10 @@ final readonly class {{ name }}Service
      */
     public function create(array $data): {{ name }}
     {
+{{#hasDateTimes}}
+        $data = $this->storageValues($data);
+
+{{/hasDateTimes}}
         return $this->connectionInterface
             ->transaction(fn (): {{ name }} => $this->create{{ name }}
                 ->handle($data));
@@ -146,10 +164,82 @@ final readonly class {{ name }}Service
      */
     public function update({{ name }} ${{ variable }}, array $data): void
     {
+{{#hasDateTimes}}
+        $data = $this->storageValues($data);
+
+{{/hasDateTimes}}
+        $this->save(${{ variable }}, $data);
+    }
+
+    /**
+{{#softDeletes}}
+     * The edit form values of a live {{ lower }}, for a restore from its history; null when it is missing or
+     * archived.
+{{/softDeletes}}
+{{^softDeletes}}
+     * The edit form values of {{ article }} {{ lower }}, for a restore from its history; null when it is missing.
+{{/softDeletes}}
+     *
+     * Values are in the shape the audit snapshots hold them (dates in the storage timezone).
+     *
+     * @return {{ name }}Data|null
+     */
+    public function liveValues(int $id): ?array
+    {
+        try {
+            ${{ variable }} = $this->findLive{{ name }}
+                ->handle($id);
+        } catch (ModelNotFoundException) {
+            return null;
+        }
+
+        return [
+            {{ liveValues }}
+        ];
+    }
+
+    /**
+     * Save values restored from the history of {{ article }} {{ lower }} the way {@see self::update()} saves the
+     * edit form; the values are in the shape of {@see self::liveValues()} (dates in the storage timezone).
+     *
+     * @param  {{ name }}Data  $data
+     *
+     * @throws ModelNotFoundException<{{ name }}>
+     */
+    public function restoreValues(int $id, array $data): void
+    {
+        ${{ variable }} = $this->findLive{{ name }}
+            ->handle($id);
+
+        $this->save(${{ variable }}, $data);
+    }
+
+    /**
+     * Write {{ article }} {{ lower }}'s values (dates in the storage timezone).
+     *
+     * @param  {{ name }}Data  $data
+     */
+    private function save({{ name }} ${{ variable }}, array $data): void
+    {
         $this->connectionInterface
             ->transaction(fn () => $this->update{{ name }}
                 ->handle(${{ variable }}, $data));
     }
+{{#hasDateTimes}}
+
+    /**
+     * The form data with its date-time fields, typed in the operator's display timezone, in the storage timezone.
+     *
+     * @param  {{ name }}Data  $data
+     * @return {{ name }}Data
+     */
+    private function storageValues(array $data): array
+    {
+        {{ storageValues }}
+
+        return $data;
+    }
+{{/hasDateTimes}}
 {{#softDeletes}}
 
     /**

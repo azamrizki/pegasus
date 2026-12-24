@@ -846,6 +846,13 @@ return [
         'id' => 'Indonesian',
         'en' => 'English',
     ],
+    'timezone' => [
+        'title' => 'Timezone',
+        'description' => 'Dates and times are shown in this timezone, on every device you sign in on',
+        'default' => 'Default ({timezone})',
+        'search' => 'Search a timezone',
+        'empty' => 'No timezone found.',
+    ],
     'contentWidth' => [
         'title' => 'Content width',
         'description' => 'Fill the screen or keep pages in a centred column on wide screens',
@@ -960,6 +967,7 @@ return [
         'pin' => [
             'title' => 'Enter your PIN',
             'hint' => 'Enter your 6-digit PIN to continue.',
+            'hintImpersonating' => 'Enter your own 6-digit PIN ({name}) to continue.',
             'label' => 'PIN',
             'verifying' => 'Checking…',
             'error' => 'Could not check the PIN. Please try again.',
@@ -1247,6 +1255,8 @@ return [
             'title' => 'Active sessions',
             'description' => 'Devices currently signed in to your account. Sign out any you do not recognise.',
             'thisDevice' => 'This device',
+            'impersonated' => 'Superadmin',
+            'impersonatedHint' => 'A superadmin is signed in as you on this device. Only they can end this session.',
             'lastActivity' => 'Last activity',
             'unknownDevice' => 'Unknown device',
             'empty' => 'No active sessions.',
@@ -1300,7 +1310,7 @@ return [
         ],
         'preferences' => [
             'title' => 'Preferences',
-            'description' => 'The theme and language of the interface',
+            'description' => 'The theme, language and timezone of the interface',
             'appearanceHint' => 'Theme, layout and motion. The theme follows your account, the rest is saved in this browser.',
         ],
         'account' => [
@@ -1323,6 +1333,12 @@ return [
         'newThisWeek' => '+{count} in the last 7 days',
         'blockedCount' => '{count} blocked',
         'onlineShare' => '{percent}% of active operators',
+        'signInsVsYesterday' => 'sign-ins vs yesterday',
+        'noDataYesterday' => 'no data yesterday',
+        'ofActive' => 'of active operators',
+        'signedInToday' => '{count} signed in today · {blocked} blocked',
+        'changesToday' => '{count} changes recorded today',
+        'registered' => '{count} operators registered',
         'rangeTotal' => 'Total',
         'rangePeak' => 'Peak / day',
         'totalOperators' => 'Operators',
@@ -1350,6 +1366,8 @@ return [
             'reordered' => 'reordered the menu',
             'retried' => 'retried a failed job',
             'registered' => 'signed up',
+            'impersonated' => 'signed in as another operator',
+            'impersonation_ended' => 'switched back to their own account',
         ],
     ],
     'notifications' => [
@@ -1929,9 +1947,10 @@ return [
         ],
         'regional' => [
             'title' => 'Regional',
-            'description' => 'Default language for operators who have not picked their own, and the timezone the app runs in.',
+            'description' => 'Default language and display timezone for operators who have not picked their own.',
             'locale' => 'Default language',
-            'timezone' => 'Timezone',
+            'timezone' => 'Default display timezone',
+            'timezoneHint' => 'Dates are shown in this timezone to operators who have not picked one in their preferences. Data is always stored in the server timezone (APP_TIMEZONE: {storage}).',
             'timezoneSearch' => 'Search a timezone',
             'timezoneEmpty' => 'No timezone found.',
         ],
@@ -1941,6 +1960,30 @@ return [
             'selfNotWhitelisted' => 'Your own IP is not on this list. Saving it would lock you out.',
         ],
     ],
+    'impersonate' => [
+        'action' => 'Sign in as this operator',
+        'confirm' => [
+            'title' => 'Sign in as {username}?',
+            'description' => 'You will see the app exactly as {name} does, with their permissions. Everything you do is logged under your name as well, until you switch back.',
+            'note' => 'Confirm with your PIN. Superadmins cannot be impersonated; the session ends on its own after {minutes} minutes.',
+            'confirm' => 'Sign in as {username}',
+        ],
+        'banner' => [
+            'prefix' => 'You are signed in as',
+            'since' => 'since {time}',
+            'back' => 'Back to {name}',
+        ],
+        'flash' => [
+            'left' => 'You are back on your own account.',
+            'expired' => 'The time limit to act as another operator ran out; you are back on your own account.',
+            'signedOut' => 'Your own account can no longer be used, so you were signed out.',
+        ],
+        'errors' => [
+            'notAllowed' => 'You cannot sign in as this operator.',
+            'nested' => 'Switch back to your own account first.',
+        ],
+    ],
+
     'log' => [
         'operator' => [
             'title' => 'Operator Logs',
@@ -1979,6 +2022,8 @@ return [
                 'exported' => 'Exported',
                 'reordered' => 'Reordered',
                 'registered' => 'Signed up',
+                'impersonated' => 'Signed in as',
+                'impersonationEnded' => 'Switched back',
             ],
         ],
     ],
@@ -2007,6 +2052,22 @@ return [
             'forceDeleted' => 'Deleted permanently',
             'registered' => 'Signed up',
             'other' => 'Activity',
+        ],
+        'restore' => [
+            'action' => 'Restore',
+            'fieldTip' => 'Restore {field} to {value}',
+            'selectField' => 'Restore {field}',
+            'dialogTitle' => 'Restore this change?',
+            'dialogDescription' => "{actor}'s change on {date}. The fields you tick go back to their value before it.",
+            'changedSince' => 'Changed again since this change.',
+            'note' => 'Saved as a new change in the history, so it can be undone too.',
+            'fieldTitle' => 'Restore {field}?',
+            'fieldDescription' => '{field} goes from {from} back to {to}. Saved as a new change in the history, so it can be undone too.',
+            'done' => 'Values restored.',
+            'failed' => 'The values could not be restored.',
+            'forbidden' => 'You may not restore this record.',
+            'restoredFrom' => 'Restored from the change of {date}',
+            'invalid' => 'Only fields this change touched can be restored.',
         ],
     ],
 ];

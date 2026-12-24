@@ -6,8 +6,14 @@ bordered box (label | old → new; a creation lists its values) and, for readers
 "Load older changes" pages back 20 at a time. `subject` is an alias of `config/history.php`; `fields` maps attribute
 keys to translated labels (others are humanised); `format` may render a value itself (return undefined to fall back).
 
+When the server says the viewer may restore (`can_restore`: the subject has a restorer and the viewer holds
+`<alias>.update`), each restorable `updated` entry gets a restore button at the end of its head (a dialog with the
+entry's restorable fields, all ticked) and each restorable change row a small button (shown on hover or focus, always
+on touch screens and phones) that restores that field alone after a confirmation. A restore is saved as a new
+`updated` entry; the timeline reloads from the top and calls `onrestored`, so the page can refresh its table or form.
+
 ```svelte
-<HistoryTimeline subject="operator" id={operator.id} fields={{ email: t('operator.columns.email') }} ontotal={(n) => (count = n)} />
+<HistoryTimeline subject="operator" id={operator.id} label={operator.username} fields={{ email: t('operator.columns.email') }} ontotal={(n) => (count = n)} onrestored={() => table.reload()} />
 ```
 -->
 <script lang="ts">
@@ -17,15 +23,22 @@ keys to translated labels (others are humanised); `format` may render a value it
     import type { IconName } from '@/frontend/components/ui/icon';
     import type { HistoryEntry, HistoryPage, StatusTone } from '@/frontend/types/components/page';
 
+    import type { HistoryChange } from '@/frontend/types/components/page';
+
     import { onMount } from 'svelte';
+    import { useConfirm } from '@/frontend/composables/useConfirm';
     import { useI18n } from '@/frontend/composables/useI18n';
+    import { useToast } from '@/frontend/composables/useToast';
+    import { xsrfHeaders } from '@/frontend/utils/echo';
 
     import RecordHistoryController from '@/frontend/wayfinder/actions/Modules/Log/Http/Controllers/RecordHistoryController';
     import { Button } from '@/frontend/components/ui/button';
     import { Icon } from '@/frontend/components/ui/icon';
     import { Skeleton } from '@/frontend/components/ui/skeleton';
     import { Spinner } from '@/frontend/components/ui/spinner';
+    import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
     import EmptyState from './EmptyState.svelte';
+    import HistoryRestoreDialog from './HistoryRestoreDialog.svelte';
     import StatusBadge from './StatusBadge.svelte';
 
     /**
@@ -35,24 +48,30 @@ keys to translated labels (others are humanised); `format` may render a value it
         /** the record type: an alias of config/history.php (`operator`, `role`, `module`, `module-group`) */
         subject: string;
         id: number | string;
+        /** the record's name, in the restore dialog */
+        label?: string;
         /** attribute key → translated label */
         fields?: Record<string, string>;
         /** render a value yourself; undefined falls back to the generic formatting */
         format?: (field: string, value: unknown) => string | undefined;
         /** called with the number of entries once the first page arrived */
         ontotal?: (total: number) => void;
+        /** called after values were restored from the history */
+        onrestored?: () => void;
         class?: string;
     }
 
     /**
      * define props
      */
-    let { subject, id, fields = {}, format, ontotal, class: className }: Props = $props();
+    let { subject, id, label, fields = {}, format, ontotal, onrestored, class: className }: Props = $props();
 
     /**
      * define initialization
      */
     const { t } = useI18n();
+    const confirm = useConfirm();
+    const toast = useToast();
 
     /**
      * define variable
@@ -62,6 +81,10 @@ keys to translated labels (others are humanised); `format` may render a value it
     let loading = $state(true);
     let loadingMore = $state(false);
     let failed = $state(false);
+    let canRestore = $state(false);
+    let current = $state.raw<Record<string, unknown>>({});
+    let restoreOpen = $state(false);
+    let restoreEntry = $state.raw<HistoryEntry | null>(null);
 
     const EVENT_ICONS: Record<string, IconName> = {
         created: 'plus',
@@ -97,6 +120,8 @@ keys to translated labels (others are humanised); `format` may render a value it
             const data = (await response.json()) as HistoryPage;
             items = before ? [...items, ...data.items] : data.items;
             nextBefore = data.next_before;
+            canRestore = data.can_restore;
+            current = data.current ?? {};
             if (data.total !== null) ontotal?.(data.total);
         } catch {
             failed = true;
@@ -148,6 +173,70 @@ keys to translated labels (others are humanised); `format` may render a value it
     }
 
     /**
+     * whether two raw values are the same once formatting differences are gone (true / 1, null / '', 15 / '15.00')
+     */
+    function same(a: unknown, b: unknown): boolean {
+        const plain = (value: unknown): string | null => {
+            if (value === null || value === undefined || value === '') return null;
+            if (typeof value === 'boolean') return value ? '1' : '0';
+            if (typeof value === 'object') return JSON.stringify(value);
+            if (typeof value === 'string' && /^-?\d+(\.\d+)?$/.test(value)) return String(Number(value));
+            return String(value);
+        };
+        return plain(a) === plain(b);
+    }
+
+    /**
+     * put fields of an entry back; resolves to the reason it failed, or null once saved (then a toast, the timeline
+     * from the top and `onrestored`)
+     */
+    async function restore(entry: HistoryEntry, restoreFields: string[]): Promise<string | null> {
+        try {
+            const response = await fetch(RecordHistoryController.restore.url({ subject, id }), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...xsrfHeaders() },
+                body: JSON.stringify({ entry: entry.id, fields: restoreFields }),
+            });
+            if (response.status === 422) {
+                const data = (await response.json()) as { message?: string; errors?: Record<string, string[]> };
+                return Object.values(data.errors ?? {})[0]?.[0] ?? data.message ?? t('history.restore.failed');
+            }
+            if (response.status === 403) return t('history.restore.forbidden');
+            if (!response.ok) return t('history.restore.failed');
+        } catch {
+            return t('history.restore.failed');
+        }
+        toast.success(t('history.restore.done'));
+        await load(null);
+        onrestored?.();
+        return null;
+    }
+
+    /**
+     * open the restore dialog for an entry
+     */
+    function openRestore(entry: HistoryEntry) {
+        restoreEntry = entry;
+        restoreOpen = true;
+    }
+
+    /**
+     * restore one field after a confirmation
+     */
+    async function restoreField(entry: HistoryEntry, change: HistoryChange) {
+        const field = labelOf(change.field);
+        const ok = await confirm({
+            title: t('history.restore.fieldTitle', { field }),
+            description: t('history.restore.fieldDescription', { field, from: valueOf(change.field, current[change.field]), to: valueOf(change.field, change.before) }),
+            confirmText: t('history.restore.action'),
+        });
+        if (!ok) return;
+        const error = await restore(entry, [change.field]);
+        if (error) toast.error(error);
+    }
+
+    /**
      * the event in words: its own label, the operator log's label, or a neutral "Activity"
      */
     function eventLabel(event: string): string {
@@ -163,7 +252,13 @@ keys to translated labels (others are humanised); `format` may render a value it
      * the meta line under an entry: IP and browser, when the server sent them
      */
     function metaOf(entry: HistoryEntry): string {
-        return [entry.ip ? t('history.ip', { ip: entry.ip }) : null, entry.agent].filter(Boolean).join(' · ');
+        return [
+            entry.restored_from ? t('history.restore.restoredFrom', { date: entry.restored_from.created_at ?? '—' }) : null,
+            entry.ip ? t('history.ip', { ip: entry.ip }) : null,
+            entry.agent,
+        ]
+            .filter(Boolean)
+            .join(' · ');
     }
 
     onMount(() => {
@@ -206,18 +301,46 @@ keys to translated labels (others are humanised); `format` may render a value it
                             <span class="history-actor">{entry.actor?.name ?? t('history.system')}</span>
                             <StatusBadge tone={EVENT_TONES[entry.event] ?? 'neutral'} label={eventLabel(entry.event)} />
                             <span class="history-time">{entry.created_at ?? '—'}</span>
+                            {#if canRestore && entry.restorable}
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        {#snippet child({ props })}
+                                            <Button {...props} variant="ghost" size="icon-sm" class="history-restore" aria-label={t('history.restore.action')} onclick={() => openRestore(entry)}>
+                                                <Icon name="tabler:arrow-back-up" />
+                                            </Button>
+                                        {/snippet}
+                                    </TooltipTrigger>
+                                    <TooltipContent>{t('history.restore.action')}</TooltipContent>
+                                </Tooltip>
+                            {/if}
                         </div>
                         {#if entry.changes.length}
                             <dl class="history-changes">
                                 {#each entry.changes as change (change.field)}
+                                    {@const restorable = canRestore && change.restorable}
+                                    {@const tip = t('history.restore.fieldTip', { field: labelOf(change.field), value: valueOf(change.field, change.before) })}
                                     <div class="history-change">
                                         <dt class="history-change-label">{labelOf(change.field)}</dt>
                                         <dd class="history-change-value">
-                                            {#if entry.event === 'updated'}
-                                                <span class="history-old">{valueOf(change.field, change.before)}</span>
-                                                <span class="history-arrow" aria-hidden="true">→</span>
+                                            <span class="history-change-text">
+                                                {#if entry.event === 'updated'}
+                                                    <span class="history-old">{valueOf(change.field, change.before)}</span>
+                                                    <span class="history-arrow" aria-hidden="true">→</span>
+                                                {/if}
+                                                <span class="history-new">{valueOf(change.field, change.after)}</span>
+                                            </span>
+                                            {#if restorable}
+                                                <Tooltip>
+                                                    <TooltipTrigger>
+                                                        {#snippet child({ props })}
+                                                            <Button {...props} variant="ghost" size="icon-xs" class="history-change-restore" aria-label={tip} onclick={() => restoreField(entry, change)}>
+                                                                <Icon name="tabler:arrow-back-up" />
+                                                            </Button>
+                                                        {/snippet}
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>{tip}</TooltipContent>
+                                                </Tooltip>
                                             {/if}
-                                            <span class="history-new">{valueOf(change.field, change.after)}</span>
                                         </dd>
                                     </div>
                                 {/each}
@@ -241,3 +364,7 @@ keys to translated labels (others are humanised); `format` may render a value it
         {/if}
     {/if}
 </div>
+
+{#if canRestore}
+    <HistoryRestoreDialog bind:open={restoreOpen} entry={restoreEntry} {current} {label} {labelOf} {valueOf} {same} onrestore={(restoreFields) => (restoreEntry ? restore(restoreEntry, restoreFields) : Promise.resolve(null))} />
+{/if}

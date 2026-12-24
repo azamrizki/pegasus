@@ -846,6 +846,13 @@ return [
         'id' => 'Indonesia',
         'en' => 'Inggris',
     ],
+    'timezone' => [
+        'title' => 'Zona waktu',
+        'description' => 'Tanggal dan jam ditampilkan dalam zona waktu ini, di setiap perangkat tempat Anda masuk',
+        'default' => 'Bawaan ({timezone})',
+        'search' => 'Cari zona waktu',
+        'empty' => 'Zona waktu tidak ditemukan.',
+    ],
     'contentWidth' => [
         'title' => 'Lebar konten',
         'description' => 'Penuhi layar atau tampilkan halaman di kolom tengah pada layar lebar',
@@ -960,6 +967,7 @@ return [
         'pin' => [
             'title' => 'Masukkan PIN Anda',
             'hint' => 'Masukkan PIN 6 digit Anda untuk melanjutkan.',
+            'hintImpersonating' => 'Masukkan PIN 6 digit milik Anda sendiri ({name}) untuk melanjutkan.',
             'label' => 'PIN',
             'verifying' => 'Memeriksa…',
             'error' => 'PIN tidak dapat diperiksa. Coba lagi.',
@@ -1247,6 +1255,8 @@ return [
             'title' => 'Sesi aktif',
             'description' => 'Perangkat yang sedang masuk ke akun Anda. Keluarkan perangkat yang tidak Anda kenali.',
             'thisDevice' => 'Perangkat ini',
+            'impersonated' => 'Superadmin',
+            'impersonatedHint' => 'Superadmin sedang masuk sebagai Anda di perangkat ini. Hanya superadmin yang bisa mengakhiri sesi ini.',
             'lastActivity' => 'Aktivitas terakhir',
             'unknownDevice' => 'Perangkat tidak dikenal',
             'empty' => 'Tidak ada sesi aktif.',
@@ -1300,7 +1310,7 @@ return [
         ],
         'preferences' => [
             'title' => 'Preferensi',
-            'description' => 'Tema dan bahasa antarmuka',
+            'description' => 'Tema, bahasa dan zona waktu antarmuka',
             'appearanceHint' => 'Tema, tata letak dan gerak. Tema mengikuti akun Anda, sisanya disimpan di browser ini.',
         ],
         'account' => [
@@ -1323,6 +1333,12 @@ return [
         'newThisWeek' => '+{count} dalam 7 hari terakhir',
         'blockedCount' => '{count} diblokir',
         'onlineShare' => '{percent}% dari operator aktif',
+        'signInsVsYesterday' => 'login dari kemarin',
+        'noDataYesterday' => 'tidak ada data kemarin',
+        'ofActive' => 'dari operator aktif',
+        'signedInToday' => '{count} login hari ini · {blocked} diblokir',
+        'changesToday' => '{count} perubahan data tercatat hari ini',
+        'registered' => '{count} operator terdaftar',
         'rangeTotal' => 'Total',
         'rangePeak' => 'Puncak / hari',
         'totalOperators' => 'Operator',
@@ -1350,6 +1366,8 @@ return [
             'reordered' => 'mengurutkan ulang menu',
             'retried' => 'menjalankan ulang job gagal',
             'registered' => 'mendaftar',
+            'impersonated' => 'masuk sebagai operator lain',
+            'impersonation_ended' => 'kembali ke akunnya sendiri',
         ],
     ],
     'notifications' => [
@@ -1929,9 +1947,10 @@ return [
         ],
         'regional' => [
             'title' => 'Regional',
-            'description' => 'Bahasa bawaan untuk operator yang belum memilih bahasanya sendiri, dan zona waktu yang dipakai aplikasi.',
+            'description' => 'Bahasa dan zona waktu tampilan bawaan untuk operator yang belum memilihnya sendiri.',
             'locale' => 'Bahasa bawaan',
-            'timezone' => 'Zona waktu',
+            'timezone' => 'Zona waktu tampilan bawaan',
+            'timezoneHint' => 'Tanggal ditampilkan dalam zona waktu ini kepada operator yang belum memilih zona waktu di preferensinya. Data selalu disimpan dalam zona waktu server (APP_TIMEZONE: {storage}).',
             'timezoneSearch' => 'Cari zona waktu',
             'timezoneEmpty' => 'Zona waktu tidak ditemukan.',
         ],
@@ -1941,6 +1960,30 @@ return [
             'selfNotWhitelisted' => 'IP kamu sendiri tidak ada di daftar ini. Menyimpannya akan mengunci akses kamu.',
         ],
     ],
+    'impersonate' => [
+        'action' => 'Masuk sebagai operator ini',
+        'confirm' => [
+            'title' => 'Masuk sebagai {username}?',
+            'description' => 'Anda akan melihat aplikasi persis seperti yang dilihat {name}, dengan izinnya. Semua yang Anda lakukan juga dicatat atas nama Anda, sampai Anda kembali.',
+            'note' => 'Konfirmasi dengan PIN Anda. Superadmin tidak bisa dimasuki; sesi berakhir sendiri setelah {minutes} menit.',
+            'confirm' => 'Masuk sebagai {username}',
+        ],
+        'banner' => [
+            'prefix' => 'Anda masuk sebagai',
+            'since' => 'sejak {time}',
+            'back' => 'Kembali ke {name}',
+        ],
+        'flash' => [
+            'left' => 'Anda kembali ke akun Anda sendiri.',
+            'expired' => 'Batas waktu masuk sebagai operator lain habis; Anda kembali ke akun Anda sendiri.',
+            'signedOut' => 'Akun Anda sendiri tidak bisa dipakai lagi, jadi Anda dikeluarkan.',
+        ],
+        'errors' => [
+            'notAllowed' => 'Anda tidak bisa masuk sebagai operator ini.',
+            'nested' => 'Kembali ke akun Anda sendiri dulu.',
+        ],
+    ],
+
     'log' => [
         'operator' => [
             'title' => 'Log Operator',
@@ -1979,6 +2022,8 @@ return [
                 'exported' => 'Diekspor',
                 'reordered' => 'Diurutkan ulang',
                 'registered' => 'Mendaftar',
+                'impersonated' => 'Masuk sebagai',
+                'impersonationEnded' => 'Kembali ke akun sendiri',
             ],
         ],
     ],
@@ -2007,6 +2052,22 @@ return [
             'forceDeleted' => 'Dihapus permanen',
             'registered' => 'Mendaftar',
             'other' => 'Aktivitas',
+        ],
+        'restore' => [
+            'action' => 'Pulihkan',
+            'fieldTip' => 'Pulihkan {field} ke {value}',
+            'selectField' => 'Pulihkan {field}',
+            'dialogTitle' => 'Pulihkan perubahan ini?',
+            'dialogDescription' => 'Perubahan oleh {actor} pada {date}. Field yang dicentang kembali ke nilai sebelum perubahan itu.',
+            'changedSince' => 'Sudah diubah lagi sejak perubahan ini.',
+            'note' => 'Disimpan sebagai perubahan baru di riwayat, jadi bisa dibatalkan juga.',
+            'fieldTitle' => 'Pulihkan {field}?',
+            'fieldDescription' => '{field} berubah dari {from} kembali ke {to}. Disimpan sebagai perubahan baru di riwayat, jadi bisa dibatalkan juga.',
+            'done' => 'Nilai dipulihkan.',
+            'failed' => 'Nilai tidak dapat dipulihkan.',
+            'forbidden' => 'Anda tidak boleh memulihkan data ini.',
+            'restoredFrom' => 'Dipulihkan dari perubahan {date}',
+            'invalid' => 'Hanya field yang diubah oleh perubahan ini yang bisa dipulihkan.',
         ],
     ],
 ];

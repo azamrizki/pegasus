@@ -7,6 +7,8 @@ use App\Services\TableExportService;
 use App\Services\TableSummaryService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Module\Actions\CreateModuleGroup;
@@ -152,6 +154,45 @@ final readonly class ModuleGroupService
                 'label' => Str::title($data['label']),
                 'active' => $data['active'],
             ]);
+    }
+
+    /**
+     * The present values of the given attributes of a live group, for a restore from its history; null when it
+     * is missing or archived.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, mixed>|null
+     */
+    public function historyValues(int $id, array $fields): ?array
+    {
+        try {
+            $group = $this->findModuleGroup
+                ->handle($id);
+        } catch (ModelNotFoundException) {
+            return null;
+        }
+
+        return Arr::only($group->attributesToArray(), $fields);
+    }
+
+    /**
+     * Put the label or the active flag back from the group's history: the given values over the present ones,
+     * saved through {@see self::update()} (alias from the label, unique alias).
+     *
+     * @param  array<string, mixed>  $values  Already validated with the edit form's rules.
+     *
+     * @throws ValidationException
+     * @throws ModelNotFoundException<ModuleGroup>
+     */
+    public function restoreAttributes(int $id, array $values): void
+    {
+        $form = $this->editable($id);
+        $label = $values['label'] ?? null;
+
+        $this->update($id, [
+            'label' => is_string($label) && trim($label) !== '' ? trim($label) : $form['label'],
+            'active' => array_key_exists('active', $values) ? (bool) $values['active'] : $form['active'],
+        ]);
     }
 
     /**

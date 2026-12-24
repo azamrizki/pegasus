@@ -165,6 +165,15 @@ final readonly class CrudField
     }
 
     /**
+     * Whether the field is a moment (date and time), stored in the storage timezone and shown and typed in the
+     * operator's display timezone. A date-only field is never converted.
+     */
+    public function isDateTime(): bool
+    {
+        return $this->type === 'datetime';
+    }
+
+    /**
      * The English label: the name with spaces, first letter capitalised.
      */
     public function label(): string
@@ -244,9 +253,10 @@ final readonly class CrudField
     }
 
     /**
-     * The validation rule list, as PHP code.
+     * The validation rule list, as PHP code. A unique rule ignores `$ignore`, the edited record (the request's
+     * route model, or the id a restore from the history passes).
      */
-    public function rules(string $model, string $routeParameter): string
+    public function rules(string $model): string
     {
         $rules = [$this->isBoolean() || $this->nullable ? "'nullable'" : "'required'"];
         $rules = [...$rules, ...match ($this->type) {
@@ -260,7 +270,7 @@ final readonly class CrudField
         }];
 
         if ($this->unique) {
-            $rules[] = "Rule::unique({$model}::class, '{$this->name}')->ignore(\$this->route('{$routeParameter}'))";
+            $rules[] = "Rule::unique({$model}::class, '{$this->name}')->ignore(\$ignore)";
         }
 
         return "'{$this->name}' => [".implode(', ', $rules).'],';
@@ -287,6 +297,31 @@ final readonly class CrudField
     }
 
     /**
+     * The value a restore from the history saves, as PHP code: the validated value read like the FormRequest's
+     * getter (dates in the storage timezone, the app's default one, also from older audit snapshots that hold
+     * them as UTC ISO strings), or the present value when the restore leaves the field alone.
+     */
+    public function restoreValue(): string
+    {
+        $read = match ($this->type) {
+            'integer' => "\$input->integer('{$this->name}')",
+            'decimal' => "\$input->float('{$this->name}')",
+            'boolean' => "\$input->boolean('{$this->name}')",
+            'date' => "\$input->date('{$this->name}')?->setTimezone(date_default_timezone_get())->format('Y-m-d')",
+            'datetime' => "\$input->date('{$this->name}')?->setTimezone(date_default_timezone_get())->format('Y-m-d H:i:s')",
+            default => "\$input->string('{$this->name}')->trim()->toString()",
+        };
+
+        if (in_array($this->type, ['date', 'datetime'], true)) {
+            $read = $this->nullable ? $read : "{$read} ?? \$form['{$this->name}']";
+        } elseif ($this->nullable) {
+            $read = "\$input->filled('{$this->name}') ? {$read} : null";
+        }
+
+        return "'{$this->name}' => \$input->has('{$this->name}') ? ({$read}) : \$form['{$this->name}'],";
+    }
+
+    /**
      * The factory line.
      */
     public function factory(): string
@@ -306,9 +341,22 @@ final readonly class CrudField
     }
 
     /**
-     * The edit form value of the field, as PHP code reading `$variable`.
+     * The edit form value of the field, as PHP code reading `$variable`; a date-time in the display timezone.
      */
     public function editValue(string $variable): string
+    {
+        if ($this->isDateTime()) {
+            return "'{$this->name}' => \$this->displayTimezoneService\n    ->format(\${$variable}->{$this->name}),";
+        }
+
+        return $this->liveValue($variable);
+    }
+
+    /**
+     * The present value of the field as the audit snapshots hold it (a date-time in the storage timezone), as PHP
+     * code reading `$variable`.
+     */
+    public function liveValue(string $variable): string
     {
         $read = "\${$variable}->{$this->name}";
         $value = match ($this->type) {
@@ -319,6 +367,21 @@ final readonly class CrudField
         };
 
         return "'{$this->name}' => {$value},";
+    }
+
+    /**
+     * The line turning the typed value of a date-time field (display timezone) into the storage timezone, as PHP
+     * code on `$data`; null for any other field.
+     */
+    public function storageValue(): ?string
+    {
+        if (! $this->isDateTime()) {
+            return null;
+        }
+
+        $convert = "\$this->displayTimezoneService\n    ->toStorage(\$data['{$this->name}'])";
+
+        return "\$data['{$this->name}'] = {$convert}".($this->nullable ? '' : " ?? \$data['{$this->name}']").';';
     }
 
     /**
@@ -342,7 +405,8 @@ final readonly class CrudField
             'boolean' => $this->isStatus()
                 ? "'messages.common.status' => fn ({$model} \${$variable}): string => \$this->tableExportService\n    ->activeText({$read}),"
                 : "'messages.{$section}.fields.{$this->name}' => fn ({$model} \${$variable}): string => \$this->flagText({$read}),",
-            'date', 'datetime' => "'messages.{$section}.fields.{$this->name}' => fn ({$model} \${$variable}): mixed => {$read},",
+            'date' => "'messages.{$section}.fields.{$this->name}' => fn ({$model} \${$variable}): {$nullable}string => {$read}{$nullable}->format('Y-m-d'),",
+            'datetime' => "'messages.{$section}.fields.{$this->name}' => fn ({$model} \${$variable}): mixed => {$read},",
             default => "'messages.{$section}.fields.{$this->name}' => fn ({$model} \${$variable}): {$nullable}string => {$read},",
         };
     }

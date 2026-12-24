@@ -14,10 +14,12 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Modules\Role\Actions\CreateRole;
 use Modules\Role\Actions\DeleteRole;
+use Modules\Role\Actions\FindRole;
 use Modules\Role\Actions\PaginateRoles;
 use Modules\Role\Actions\PermissionActionTotals;
 use Modules\Role\Actions\RoleTableQuery;
@@ -58,6 +60,7 @@ final readonly class RoleService
         private CreateRole $createRole,
         private UpdateRole $updateRole,
         private DeleteRole $deleteRole,
+        private FindRole $findRole,
     ) {}
 
     /**
@@ -211,6 +214,51 @@ final readonly class RoleService
         $role->unsetRelation('permissions');
         $this->activityLogService
             ->log('updated', $role, $before, $this->snapshot($role));
+    }
+
+    /**
+     * The present values of the given attributes of a role the actor may edit, for a restore from its history;
+     * null when it is missing, the superadmin role or grants more than the actor holds.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, mixed>|null
+     */
+    public function historyValues(Operator $actor, int $id, array $fields): ?array
+    {
+        try {
+            $role = $this->findRole
+                ->handle($id);
+        } catch (ModelNotFoundException) {
+            return null;
+        }
+
+        if (! $this->canEdit($actor, $role)) {
+            return null;
+        }
+
+        return Arr::only(['name' => $role->name, 'requires_2fa' => $role->requires_2fa], $fields);
+    }
+
+    /**
+     * Put the name and the 2FA requirement back from the role's history: the given values over the present
+     * ones, saved through {@see self::update()} with the role's present permissions, so the same protections
+     * and the same audit row apply.
+     *
+     * @param  array{name?: string, requires_2fa?: bool}  $values  Already validated with the role form's rules.
+     *
+     * @throws AuthorizationException When the role is superadmin or grants permissions the actor lacks.
+     * @throws ModelNotFoundException<Role>
+     */
+    public function restoreAttributes(Operator $actor, int $id, array $values): void
+    {
+        $role = $this->findRole
+            ->handle($id);
+
+        $this->update($actor, $role, [
+            'name' => trim($values['name'] ?? $role->name),
+            'requires_2fa' => $values['requires_2fa'] ?? $role->requires_2fa,
+            'permissions' => $this->permissionNames($role),
+        ]);
     }
 
     /**

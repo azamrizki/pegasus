@@ -7,10 +7,12 @@ use App\Models\{{ name }};
 use App\Contracts\CommandSearchProvider;
 {{/hasSearch}}
 use App\Providers\BaseModuleServiceProvider;
+use App\Contracts\HistoryRestorer;
 use Illuminate\Database\Eloquent\Model;
 {{#hasSearch}}
 use Modules\{{ name }}\Services\{{ name }}CommandSearch;
 {{/hasSearch}}
+use Modules\{{ name }}\Services\{{ name }}HistoryRestorer;
 
 /**
  * Registers the {{ name }} module{{ providerSummary }} and the change history of its records. Routes in
@@ -40,11 +42,11 @@ class {{ name }}ServiceProvider extends BaseModuleServiceProvider
 {{/hasSearch}}
 
     /**
-     * Records with a change history (Index row menu and Edit page).
+     * Records with a change history (Index row menu and Edit page) and the restorer that puts values back from it.
      *
-     * @var array<string, class-string<Model>>
+     * @var array<string, class-string<Model>|array{model: class-string<Model>, restorer?: class-string<HistoryRestorer>}>
      */
     protected array $history = [
-        '{{ slug }}' => {{ name }}::class,
+        '{{ slug }}' => ['model' => {{ name }}::class, 'restorer' => {{ name }}HistoryRestorer::class],
     ];
 }

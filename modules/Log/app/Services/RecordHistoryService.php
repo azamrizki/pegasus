@@ -2,29 +2,43 @@
 
 namespace Modules\Log\Services;
 
+use App\Contracts\HistoryRestorer;
 use App\Models\Operator;
 use App\Models\OperatorLog;
+use App\Services\ActivityLogContext;
+use App\Services\DisplayTimezoneService;
 use App\Support\UserAgent;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\Eloquent\Casts\ArrayObject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\ValidationException;
 use Modules\Log\Actions\CountRecordHistory;
+use Modules\Log\Actions\FindRecordHistoryEntry;
 use Modules\Log\Actions\RecordHistoryPage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The change history of one record: the audit rows written about it, newest first, shaped for the history
  * timeline (actor, event, changed fields, origin). A `deleted` row of a soft-deleting model is sent as `archived`,
- * since the record can still be restored. Which records have a history, and who may read it, comes
- * from the `history.subjects` registry (config/history.php).
+ * since the record can still be restored. Which records have a history, who may read it and whether values can be
+ * put back from it comes from the `history.subjects` registry (config/history.php).
  *
- * @phpstan-type Subject array{model: class-string<Model>, permission: string}
- * @phpstan-type Change array{field: string, before: mixed, after: mixed}
- * @phpstan-type Item array{id: int, event: string, created_at: string|null, actor: array{name: string, initials: string}|null, changes: list<Change>, ip: string|null, agent: string|null}
- * @phpstan-type Page array{items: list<Item>, next_before: int|null, total: int|null}
+ * A restore sets fields of an `updated` entry back to their value before it, through the subject's
+ * {@see HistoryRestorer} (the module's own update path), for operators holding `<alias>.update`. The audit row
+ * that save writes carries `restored_from` / `restored_from_at` in its context.
+ *
+ * Snapshot values of the subject's date-time attributes (its `datetime` casts) are stored in the storage
+ * timezone, older rows as ISO-8601 with an offset; the timeline and `current` show them in the display
+ * timezone, while a restore hands them to the restorer as `Y-m-d H:i:s` in the storage timezone.
+ *
+ * @phpstan-type Subject array{model: class-string<Model>, permission: string, restorer: class-string<HistoryRestorer>|null}
+ * @phpstan-type Change array{field: string, before: mixed, after: mixed, restorable: bool}
+ * @phpstan-type Item array{id: int, event: string, created_at: string|null, actor: array{name: string, initials: string}|null, changes: list<Change>, restorable: bool, restored_from: array{id: int, created_at: string|null}|null, ip: string|null, agent: string|null}
+ * @phpstan-type Page array{items: list<Item>, next_before: int|null, total: int|null, can_restore: bool, current: array<string, mixed>|null}
  */
 final readonly class RecordHistoryService
 {
@@ -40,14 +54,21 @@ final readonly class RecordHistoryService
     public function __construct(
         private ConfigRepository $configRepository,
         private Translator $translator,
+        private Container $container,
+        private ActivityLogContext $activityLogContext,
+        private DisplayTimezoneService $displayTimezoneService,
         private RecordHistoryPage $recordHistoryPage,
         private CountRecordHistory $countRecordHistory,
+        private FindRecordHistoryEntry $findRecordHistoryEntry,
     ) {}
 
     /**
      * One page of a record's history: rows older than `$before` (the newest when null), the cursor of the next
      * page (null on the last one) and, on the first page only, the total. The record itself need not exist any
-     * more, so an archived or deleted record keeps its history.
+     * more, so an archived or deleted record keeps its history. `can_restore` says whether the actor may put
+     * values back now (the subject has a restorer, the actor holds `<alias>.update` and the restorer accepts the
+     * record); then `current` holds the record's present values of the restorable fields and each restorable
+     * entry and change is flagged `restorable`.
      *
      * @return Page
      *
@@ -69,6 +90,11 @@ final readonly class RecordHistoryService
         $logs = array_values($rows->take(self::PER_PAGE)->all());
         $showOrigin = $actor->can(self::ORIGIN_PERMISSION);
         $archives = in_array(SoftDeletes::class, class_uses_recursive($entry['model']), true);
+        $restorer = $this->restorer($entry);
+        $current = $restorer !== null && $actor->can("{$subject}.update") ? $restorer->current($actor, $id) : null;
+        $restorable = $restorer !== null && $current !== null ? $restorer->fields() : [];
+        $datetimes = $this->displayTimezoneService
+            ->datetimeAttributes($entry['model']);
         $total = null;
 
         if ($before === null) {
@@ -77,10 +103,67 @@ final readonly class RecordHistoryService
         }
 
         return [
-            'items' => array_map(fn (OperatorLog $log): array => $this->item($log, $showOrigin, $archives), $logs),
+            'items' => array_map(fn (OperatorLog $log): array => $this->item($log, $showOrigin, $archives, $restorable, $datetimes), $logs),
             'next_before' => $hasMore && $logs !== [] ? end($logs)->id : null,
             'total' => $total,
+            'can_restore' => $current !== null,
+            'current' => $current === null ? null : $this->displayTimezoneService
+                ->displaySnapshot($current, $datetimes),
         ];
+    }
+
+    /**
+     * Set fields of an `updated` entry back to their value before it, through the subject's restorer, and tag the
+     * audit row of that save with the entry. Fields equal to their present value change nothing.
+     *
+     * @param  list<string>  $fields
+     *
+     * @throws NotFoundHttpException When the alias is unknown or read-only, or the entry is not an update of that record.
+     * @throws AuthorizationException When the actor may not read or update that kind of record, or the restorer refuses it.
+     * @throws ValidationException When a field is not restorable from that entry, or a value fails the Edit form's rules.
+     */
+    public function restore(Operator $actor, string $subject, int $id, int $entryId, array $fields): void
+    {
+        $entry = $this->subject($subject);
+        $restorer = $this->restorer($entry);
+
+        if ($restorer === null) {
+            throw new NotFoundHttpException;
+        }
+
+        if (! $actor->can($entry['permission']) || ! $actor->can("{$subject}.update")) {
+            throw new AuthorizationException('You may not restore this record.');
+        }
+
+        $subjectType = (new $entry['model'])->getMorphClass();
+        $log = $this->findRecordHistoryEntry
+            ->handle($subjectType, $id, $entryId);
+
+        if ($log === null) {
+            throw new NotFoundHttpException;
+        }
+
+        $values = [];
+        $datetimes = $this->displayTimezoneService
+            ->datetimeAttributes($entry['model']);
+
+        foreach ($this->changes($log->event, $log->before, $log->after, $restorer->fields()) as $change) {
+            if ($change['restorable']) {
+                $values[$change['field']] = in_array($change['field'], $datetimes, true)
+                    ? $this->displayTimezoneService
+                        ->normalizeStored($change['before'])
+                    : $change['before'];
+            }
+        }
+
+        if (array_diff($fields, array_keys($values)) !== []) {
+            throw ValidationException::withMessages(['fields' => $this->translate('messages.history.restore.invalid')]);
+        }
+
+        $context = ['restored_from' => $log->id, 'restored_from_at' => $log->created_at?->format(DisplayTimezoneService::FORMAT)];
+
+        $this->activityLogContext
+            ->run($context, fn () => $restorer->restore($actor, $id, array_intersect_key($values, array_flip($fields))));
     }
 
     /**
@@ -97,29 +180,92 @@ final readonly class RecordHistoryService
         $model = is_array($entry) ? ($entry['model'] ?? null) : null;
         $permission = is_array($entry) ? ($entry['permission'] ?? null) : null;
 
+        $restorer = is_array($entry) ? ($entry['restorer'] ?? null) : null;
+
         if (! is_string($model) || ! is_subclass_of($model, Model::class) || ! is_string($permission) || $permission === '') {
             throw new NotFoundHttpException;
         }
 
-        return ['model' => $model, 'permission' => $permission];
+        return [
+            'model' => $model,
+            'permission' => $permission,
+            'restorer' => is_string($restorer) && is_subclass_of($restorer, HistoryRestorer::class) ? $restorer : null,
+        ];
+    }
+
+    /**
+     * The restorer of a registry entry, null when its history is read-only.
+     *
+     * @param  Subject  $entry
+     */
+    private function restorer(array $entry): ?HistoryRestorer
+    {
+        if ($entry['restorer'] === null) {
+            return null;
+        }
+
+        $restorer = $this->container
+            ->make($entry['restorer']);
+
+        return $restorer instanceof HistoryRestorer ? $restorer : null;
     }
 
     /**
      * One entry of the timeline.
      *
+     * @param  list<string>  $restorable  The fields the actor may put back now (none when it may not restore).
+     * @param  list<string>  $datetimes  The subject's date-time attributes, shown in the display timezone.
      * @return Item
      */
-    private function item(OperatorLog $log, bool $showOrigin, bool $archives): array
+    private function item(OperatorLog $log, bool $showOrigin, bool $archives, array $restorable, array $datetimes): array
     {
+        $changes = array_map(fn (array $change): array => $this->displayChange($change, $datetimes), $this->changes($log->event, $log->before, $log->after, $restorable));
+        $restoredFrom = $log->context['restored_from'] ?? null;
+        $restoredAt = $this->displayTimezoneService
+            ->fromStored($log->context['restored_from_at'] ?? null);
+
         return [
             'id' => $log->id,
             'event' => $archives && $log->event === 'deleted' ? 'archived' : $log->event,
-            'created_at' => $log->attributesToArray()['created_at'] ?? null,
+            'created_at' => $this->createdAt($log),
             'actor' => $this->actor($log->operator),
-            'changes' => $this->changes($log->event, $log->before, $log->after),
+            'changes' => $changes,
+            'restorable' => in_array(true, array_column($changes, 'restorable'), true),
+            'restored_from' => is_int($restoredFrom) ? ['id' => $restoredFrom, 'created_at' => is_string($restoredAt) ? $restoredAt : null] : null,
             'ip' => $showOrigin ? $log->ip : null,
             'agent' => $showOrigin ? $this->agent($log->user_agent) : null,
         ];
+    }
+
+    /**
+     * A change with its values in the display timezone when its field is a date-time attribute.
+     *
+     * @param  Change  $change
+     * @param  list<string>  $datetimes
+     * @return Change
+     */
+    private function displayChange(array $change, array $datetimes): array
+    {
+        if (! in_array($change['field'], $datetimes, true)) {
+            return $change;
+        }
+
+        $change['before'] = $this->displayTimezoneService
+            ->fromStored($change['before']);
+        $change['after'] = $this->displayTimezoneService
+            ->fromStored($change['after']);
+
+        return $change;
+    }
+
+    /**
+     * When the row was written, as the model serializes it (`Y-m-d H:i:s` in the display timezone).
+     */
+    private function createdAt(OperatorLog $log): ?string
+    {
+        $createdAt = $log->attributesToArray()['created_at'] ?? null;
+
+        return is_string($createdAt) ? $createdAt : null;
     }
 
     /**
@@ -145,13 +291,15 @@ final readonly class RecordHistoryService
     /**
      * The fields the entry shows, values left raw for the page to format. An update lists the attributes its
      * `after` snapshot holds whose value moved (old → new); a creation, a restore or any other event with an
-     * `after` snapshot lists its values; a deletion lists nothing.
+     * `after` snapshot lists its values; a deletion lists nothing. A change of an update is `restorable` when its
+     * field is one of `$restorable` and the `before` snapshot holds its old value.
      *
      * @param  ArrayObject<string, mixed>|null  $before
      * @param  ArrayObject<string, mixed>|null  $after
+     * @param  list<string>  $restorable
      * @return list<Change>
      */
-    private function changes(string $event, ?ArrayObject $before, ?ArrayObject $after): array
+    private function changes(string $event, ?ArrayObject $before, ?ArrayObject $after, array $restorable): array
     {
         if (in_array($event, ['deleted', 'force_deleted'], true)) {
             return [];
@@ -169,10 +317,26 @@ final readonly class RecordHistoryService
                 continue;
             }
 
-            $changes[] = ['field' => $field, 'before' => $event === 'updated' ? $previous : null, 'after' => $value];
+            $changes[] = [
+                'field' => $field,
+                'before' => $event === 'updated' ? $previous : null,
+                'after' => $value,
+                'restorable' => $event === 'updated' && array_key_exists($field, $old) && in_array($field, $restorable, true),
+            ];
         }
 
         return $changes;
+    }
+
+    /**
+     * Translate a line for the active locale, falling back to the key.
+     */
+    private function translate(string $key): string
+    {
+        $line = $this->translator
+            ->get($key);
+
+        return is_string($line) ? $line : $key;
     }
 
     /**

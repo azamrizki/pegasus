@@ -6,14 +6,17 @@ use App\Models\Operator;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\ActivityLogService;
+use App\Services\ImpersonationService;
 use App\Services\RbacService;
 use App\Services\TableExportService;
 use App\Services\TableSummaryService;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Operator\Actions\CreateOperator;
@@ -26,6 +29,7 @@ use Modules\Operator\Actions\PaginateOperators;
 use Modules\Operator\Actions\RestoreOperator;
 use Modules\Operator\Actions\SetOperatorActive;
 use Modules\Operator\Actions\UpdateOperator;
+use Modules\Operator\Actions\UpdateOperatorAttributes;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -43,6 +47,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @phpstan-import-type Summary from TableSummaryService
  *
  * @phpstan-type UpdateData array{role: string, permissions: list<string>, password: string|null, fullname: string|null, email: string|null, phone: string|null, active: bool, blocked: bool, blocked_reason: string|null}
+ * @phpstan-type AttributeData array{fullname: string|null, email: string|null, phone: string|null, active: bool, blocked: bool, blocked_reason: string|null}
  */
 final readonly class OperatorService
 {
@@ -60,6 +65,7 @@ final readonly class OperatorService
         private OperatorAccess $operatorAccess,
         private CreateOperator $createOperator,
         private UpdateOperator $updateOperator,
+        private UpdateOperatorAttributes $updateOperatorAttributes,
         private SetOperatorActive $setOperatorActive,
         private DeleteOperator $deleteOperator,
         private RestoreOperator $restoreOperator,
@@ -67,23 +73,26 @@ final readonly class OperatorService
         private TableExportService $tableExportService,
         private TableSummaryService $tableSummaryService,
         private ActivityLogService $activityLogService,
+        private ImpersonationService $impersonationService,
         private Translator $translator,
         private ConnectionInterface $connectionInterface,
     ) {}
 
     /**
-     * One page of the operator table, roles included.
+     * One page of the operator table, roles included. Each row also says whether the actor may sign in
+     * as that operator (`impersonable`, {@see ImpersonationService::canImpersonate()}).
      *
      * @param  TableFilters  $filters
-     * @return LengthAwarePaginator<int, Operator>
+     * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public function table(array $filters, int $perPage): LengthAwarePaginator
+    public function table(Operator $actor, array $filters, int $perPage): LengthAwarePaginator
     {
         $query = $this->operatorTableQuery
             ->handle($filters);
-
-        return $this->paginateOperators
+        $page = $this->paginateOperators
             ->handle($query, $perPage);
+
+        return $page->through(fn (Operator $operator): array => $this->tableRow($actor, $operator));
     }
 
     /**
@@ -222,24 +231,7 @@ final readonly class OperatorService
         $this->ensureCanManage($actor, $operator);
         $this->ensureCanGrant($actor, [$data['role']], $data['permissions']);
 
-        if ($actor->is($operator) && (! $data['active'] || $data['blocked'])) {
-            throw ValidationException::withMessages([
-                $data['blocked'] ? 'blocked' : 'active' => $this->translate('messages.operator.errors.self'),
-            ]);
-        }
-
-        $attributes = [
-            'fullname' => $data['fullname'],
-            'email' => $data['email'],
-            'phone' => $data['phone'],
-            'active' => $data['active'],
-            'blocked' => $data['blocked'],
-            'blocked_reason' => $data['blocked'] ? $data['blocked_reason'] : null,
-        ];
-
-        if (! $data['blocked'] && $operator->blocked) {
-            $attributes['login_attempt'] = 0;
-        }
+        $attributes = $this->attributes($actor, $operator, $data);
 
         if ($data['password'] !== null && $data['password'] !== '') {
             $attributes['password'] = $data['password'];
@@ -261,6 +253,64 @@ final readonly class OperatorService
 
                 return $operator;
             });
+    }
+
+    /**
+     * The present values of the given attributes of a live operator the actor may edit, for a restore from its
+     * history; null when it is missing, archived, not editable or outside the actor's scope.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, mixed>|null
+     */
+    public function historyValues(Operator $actor, int $id, array $fields): ?array
+    {
+        try {
+            $operator = $this->liveOperator($id);
+        } catch (ModelNotFoundException) {
+            return null;
+        }
+
+        if (! $operator->can_update || ! $this->canManage($actor, $operator)) {
+            return null;
+        }
+
+        return Arr::only($operator->attributesToArray(), $fields);
+    }
+
+    /**
+     * Put attributes back from the operator's history: the given values over the present ones, saved with the
+     * checks of {@see self::update()} (editable, containment, never deactivating or blocking oneself, unblocking
+     * resets the failed sign-ins). Roles and direct permissions stay as they are.
+     *
+     * @param  array<string, mixed>  $values  Already validated with the edit form's rules.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     * @throws ModelNotFoundException<Operator>
+     */
+    public function restoreAttributes(Operator $actor, int $id, array $values): void
+    {
+        $operator = $this->liveOperator($id);
+
+        $this->ensureEditable($operator);
+        $this->ensureCanManage($actor, $operator);
+
+        $text = fn (string $field): ?string => array_key_exists($field, $values)
+            ? (is_scalar($values[$field]) && (string) $values[$field] !== '' ? (string) $values[$field] : null)
+            : $operator->getAttribute($field);
+        $flag = fn (string $field): bool => array_key_exists($field, $values) ? (bool) $values[$field] : (bool) $operator->getAttribute($field);
+        $attributes = $this->attributes($actor, $operator, [
+            'fullname' => $text('fullname'),
+            'email' => $text('email'),
+            'phone' => $text('phone'),
+            'active' => $flag('active'),
+            'blocked' => $flag('blocked'),
+            'blocked_reason' => $text('blocked_reason'),
+        ]);
+
+        $this->connectionInterface
+            ->transaction(fn (): Operator => $this->updateOperatorAttributes
+                ->handle($operator, $attributes));
     }
 
     /**
@@ -344,6 +394,20 @@ final readonly class OperatorService
     }
 
     /**
+     * One row of the operator table JSON: the operator (roles loaded, credentials hidden) and whether
+     * the actor may sign in as it.
+     *
+     * @return array<string, mixed>
+     */
+    private function tableRow(Operator $actor, Operator $operator): array
+    {
+        $impersonable = $this->impersonationService
+            ->canImpersonate($actor, $operator);
+
+        return [...$operator->toArray(), 'impersonable' => $impersonable];
+    }
+
+    /**
      * Whether the actor may edit, delete or restore the operator: it could assign every role and
      * grant every direct permission the operator holds ({@see RbacService::canManageOperator()}).
      */
@@ -351,6 +415,56 @@ final readonly class OperatorService
     {
         return $this->rbacService
             ->canManageOperator($actor, $operator);
+    }
+
+    /**
+     * The attributes an edit saves: the reason only while blocked, the failed sign-in counter reset when
+     * unblocking. The actor cannot deactivate or block its own account.
+     *
+     * @param  AttributeData|UpdateData  $data
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    private function attributes(Operator $actor, Operator $operator, array $data): array
+    {
+        if ($actor->is($operator) && (! $data['active'] || $data['blocked'])) {
+            throw ValidationException::withMessages([
+                $data['blocked'] ? 'blocked' : 'active' => $this->translate('messages.operator.errors.self'),
+            ]);
+        }
+
+        $attributes = [
+            'fullname' => $data['fullname'],
+            'email' => $data['email'],
+            'phone' => $data['phone'],
+            'active' => $data['active'],
+            'blocked' => $data['blocked'],
+            'blocked_reason' => $data['blocked'] ? $data['blocked_reason'] : null,
+        ];
+
+        if (! $data['blocked'] && $operator->blocked) {
+            $attributes['login_attempt'] = 0;
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * A live (not archived) operator.
+     *
+     * @throws ModelNotFoundException<Operator>
+     */
+    private function liveOperator(int $id): Operator
+    {
+        $operator = $this->findOperator
+            ->handle($id);
+
+        if ($operator->trashed()) {
+            throw (new ModelNotFoundException)->setModel(Operator::class, [$id]);
+        }
+
+        return $operator;
     }
 
     /**

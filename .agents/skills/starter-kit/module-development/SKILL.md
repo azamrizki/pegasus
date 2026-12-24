@@ -28,8 +28,8 @@ A complete worked module is in [example.md](example.md).
 - An action may inject what it needs to reach storage (`ConnectionInterface`, `#[Storage('bucket')] FilesystemAdapter`,
   `PermissionRegistrar`), nothing else.
 - Every instance comes through the constructor (DI). `static` is only for pure helpers in `app/Support` that touch no
-  database (`TableSort`, `Version`, `Changelog`, `CsvExport`). `RbacService` is the one non-readonly service: it memoizes
-  grant scopes and is bound `scoped` in `AppServiceProvider`.
+  database (`TableSort`, `Version`, `Changelog`, `CsvExport`). `RbacService` and `DisplayTimezoneService` are the non-readonly
+  services: they memoize (grant scopes, the display timezone) and are bound `scoped` in `AppServiceProvider`.
 - Models stay lean: casts, relations, `#[Scope]`s, traits. No use-case logic. All models live in `app/Models`,
   migrations in `database/migrations`, factories in `database/factories` (modules have none of their own).
 - FormRequests validate and expose typed getters (`filters()`, `perPage()`, `exportFormat()`, `roleData()`);
@@ -71,7 +71,7 @@ php artisan make:crud ProductCategory                      # default fields: nam
   an existing module, model or migration).
 - Fields `name:type[:nullable][:unique]`, snake_case; types `string`/`email` (searchable table column), `text` (form and
   export only), `integer`, `decimal` (15,2), `boolean` (switch, status badge, table filter; `active` defaults to true and
-  shows active/inactive), `date`, `datetime`.
+  shows active/inactive), `date`, `datetime` (the service shows it in the display timezone and stores it in `app.timezone`).
 - Runs `module:make`, then writes from `stubs/crud/*.stub` (`App\Support\Crud\CrudStub`, per-field mapping in `CrudField`):
   model, migration, factory, routes, controller, service, actions (`TableQuery`, `Paginate`, `Create`, `Update`, `Delete`,
   plus `Find`/`Restore`), `XTableRequest`, `SaveXRequest`, `Index`/`Create`/`Edit` pages + `partials/XForm.svelte`, module
@@ -82,6 +82,17 @@ php artisan make:crud ProductCategory                      # default fields: nam
   opens `HistorySheet`, the Edit page shows `HistoryTabs` (Details | History) through the form's `historyId` prop, and the
   field labels live in `views/partials/history.ts`. A searchable field also adds the command palette provider
   (`$commandSearch`).
+- Restore from the history: a subject whose registry entry names a `restorer` (`$history = ['<slug>' => ['model' =>
+  X::class, 'restorer' => XHistoryRestorer::class]]`, or `'restorer'` in `config/history.php`) lets operators holding
+  `<slug>.update` put fields of an `updated` entry back (`POST /log-history/{slug}/{id}/restore`, body `{entry,
+  fields}`; the timeline shows a restore button per entry and per field). The restorer implements
+  `App\Contracts\HistoryRestorer` (`fields()`, `current()`, `restore()`) in `modules/<Name>/app/Services`: it
+  validates with the FormRequest's rules (a `public static` rules method shared with `rules()`, e.g.
+  `SaveXRequest::fieldRules($ignore)`) and saves through the module's own service, so containment, protected records
+  and the audit row stay those of the Edit form; the audit row gets `restored_from` in its context
+  (`ActivityLogContext`). `make:crud` writes `XHistoryRestorer` (all fields), `FindLiveX` and the service's
+  `liveValues()` / `restoreValues()`; the Index page reloads its table and the Edit form reloads its props and resets
+  (`onrestored`). Without a restorer the history is read-only.
 - Then: `php artisan migrate`, both seeders, `php artisan wayfinder:generate --with-form --path=resources/frontend/wayfinder`
   (with cached routes, prefix `APP_ROUTES_CACHE=<missing file>`), the module's tests; refine the strings (the Indonesian
   labels fall back to English) and the pages from there.

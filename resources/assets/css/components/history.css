@@ -4,6 +4,11 @@
  * the raw timestamp on the right; the changed fields in a bordered box (label | old struck through → new) and a muted
  * IP/browser line. Flat in the page (borders only); the sheet keeps the shadow of the overlay.
  *
+ * Restore (HistoryTimeline + HistoryRestoreDialog): a ghost button at the end of a restorable entry's head opens the
+ * dialog (bordered list of checkbox | field | present struck through → value it goes back to, a warning under a field
+ * changed again since); a small button at the end of each restorable change row shows on hover or focus, always on
+ * touch screens and phones.
+ *
  * The off-scale font sizes of the approved mockup are theme tokens here, so they stay utilities.
  */
 @theme {
@@ -56,6 +61,10 @@
         @apply ml-auto text-xs text-muted-foreground tabular-nums;
     }
 
+    .history-restore {
+        @apply -my-1 text-muted-foreground;
+    }
+
     .history-changes {
         @apply mt-2 overflow-hidden rounded-lg border text-history-change;
     }
@@ -73,7 +82,23 @@
     }
 
     .history-change-value {
-        @apply min-w-0 wrap-anywhere whitespace-pre-line;
+        @apply flex min-w-0 items-start gap-1;
+    }
+
+    .history-change-text {
+        @apply min-w-0 flex-1 wrap-anywhere whitespace-pre-line;
+    }
+
+    .history-change-restore {
+        @apply -my-0.5 shrink-0 text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 max-sm:opacity-100;
+
+        @media (hover: none) {
+            @apply opacity-100;
+        }
+    }
+
+    .history-change:hover .history-change-restore {
+        @apply opacity-100;
     }
 
     .history-old {
@@ -158,5 +183,59 @@
 
     .history-tabs-panel {
         @apply max-w-3xl;
+    }
+}
+
+.history-restore-dialog {
+    .history-restore-list {
+        @apply overflow-hidden rounded-lg border text-sm;
+
+        > li + li {
+            @apply border-t;
+        }
+    }
+
+    .history-restore-item {
+        @apply grid grid-cols-[auto_minmax(4.5rem,7rem)_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-3 py-2.5;
+    }
+
+    .history-restore-label {
+        @apply text-muted-foreground;
+    }
+
+    .history-restore-value {
+        @apply min-w-0 wrap-anywhere whitespace-pre-line;
+    }
+
+    .history-old {
+        @apply text-muted-foreground line-through decoration-muted-foreground/60;
+    }
+
+    .history-arrow {
+        @apply mx-1.5 text-muted-foreground;
+    }
+
+    .history-restore-target {
+        @apply font-semibold;
+    }
+
+    .history-restore-warning {
+        @apply col-span-2 col-start-2 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400;
+
+        svg {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    .history-restore-error {
+        @apply text-sm text-destructive;
+    }
+
+    .history-restore-note {
+        @apply flex items-start gap-2 text-xs text-muted-foreground;
+
+        svg {
+            @apply mt-px size-4 shrink-0;
+        }
     }
 }

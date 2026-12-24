@@ -31,6 +31,18 @@ class Save{{ name }}Request extends FormRequest
      */
     public function rules(): array
     {
+        return self::fieldRules($this->route('{{ variable }}'));
+    }
+
+    /**
+     * The rules of every field, shared with the restore from the history ({{ name }}HistoryRestorer), so both accept
+     * the same values.
+     *
+     * @param  mixed  $ignore  The edited {{ lower }} (model or id), never a duplicate of itself.
+     * @return array<string, array<mixed>>
+     */
+    public static function fieldRules(mixed $ignore = null): array
+    {
         return [
             {{ rules }}
         ];

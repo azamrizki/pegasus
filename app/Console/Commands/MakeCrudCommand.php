@@ -15,7 +15,8 @@ use InvalidArgumentException;
  * Scaffolds a complete CRUD feature module the way the `module-development` skill builds one: `module:make`
  * for the module shell, then the model, migration and factory, the Controller → Service → Action layers,
  * the FormRequests, the Svelte pages, the menu entry, permissions slug, strings, module CSS, the command
- * palette provider (when a field is searchable) and a feature test, all from the templates in `stubs/crud`.
+ * palette provider (when a field is searchable), the record history with its restorer and a feature test, all
+ * from the templates in `stubs/crud`.
  */
 class MakeCrudCommand extends Command
 {
@@ -230,6 +231,8 @@ class MakeCrudCommand extends Command
             "{$module}/app/Actions/Create{$name}.php" => 'actions/create',
             "{$module}/app/Actions/Update{$name}.php" => 'actions/update',
             "{$module}/app/Actions/Delete{$name}.php" => $softDeletes ? 'actions/delete-archive' : 'actions/delete',
+            "{$module}/app/Actions/FindLive{$name}.php" => 'actions/find-live',
+            "{$module}/app/Services/{$name}HistoryRestorer.php" => 'restorer',
         ];
 
         if ($softDeletes) {
@@ -283,6 +286,7 @@ class MakeCrudCommand extends Command
             'hasSearch' => $any(fn (CrudField $field): bool => $field->isSearchable()),
             'hasSearchGroup' => count(array_filter($fields, fn (CrudField $field): bool => $field->isSearchable())) > 1,
             'hasRequired' => $any(fn (CrudField $field): bool => $field->isRequired()),
+            'hasDateTimes' => $any(fn (CrudField $field): bool => $field->isDateTime()),
         ];
     }
 
@@ -351,6 +355,8 @@ class MakeCrudCommand extends Command
             'editFormType' => "array{{$variable}: array{".$list(['id: int', ...$map(fn (CrudField $field): string => "{$field->name}: {$field->editType()}")]).'}}',
             'exportColumns' => $lines($map(fn (CrudField $field): string => $field->exportColumn($name, $variable, $variable))),
             'editValues' => $lines($map(fn (CrudField $field): string => $field->editValue($variable))),
+            'liveValues' => $lines($map(fn (CrudField $field): string => $field->liveValue($variable))),
+            'storageValues' => $lines(array_values(array_filter($map(fn (CrudField $field): ?string => $field->storageValue())))),
             'sortable' => $list(array_map($quote, ['id', ...array_map(fn (CrudField $field): string => $field->name, array_filter($fields, fn (CrudField $field): bool => $field->type !== 'text')), 'created_at', 'updated_at'])),
             'sortColumn' => $sortField->name ?? 'created_at',
             'sortDir' => $sortField === null ? 'desc' : 'asc',
@@ -359,7 +365,9 @@ class MakeCrudCommand extends Command
             'tableRequestScope' => $list(['search', ...($softDeletes ? ['archive switch'] : []), ...$map(fn (CrudField $field): string => "{$field->labelLower()} filter", $booleans)]),
             'filterRules' => $lines($map(fn (CrudField $field): string => "'{$field->name}' => ['nullable', 'in:true,false,1,0'],", $booleans)),
             'filterGetters' => $lines($map(fn (CrudField $field): string => "'{$field->name}' => \$this->filled('{$field->name}') ? \$this->boolean('{$field->name}') : null,", $booleans)),
-            'rules' => $lines($map(fn (CrudField $field): string => $field->rules($name, $variable))),
+            'rules' => $lines($map(fn (CrudField $field): string => $field->rules($name))),
+            'restoreFields' => $list($map(fn (CrudField $field): string => $quote($field->name))),
+            'restoreData' => $lines($map(fn (CrudField $field): string => $field->restoreValue())),
             'attributes' => $lines($map(fn (CrudField $field): string => "'{$field->name}' => \$this->translate('messages.{$variable}.fields.{$field->name}'),")),
             'dataNote' => $booleans === [] ? '' : ' An unchecked switch means off.',
             'getters' => $lines($map(fn (CrudField $field): string => $field->getter())),

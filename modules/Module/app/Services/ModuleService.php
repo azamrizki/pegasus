@@ -15,6 +15,8 @@ use App\Services\TableSummaryService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Module\Actions\ConvertModuleToParent;
@@ -269,6 +271,56 @@ final readonly class ModuleService
                         ->handle($parentId);
                 }
             });
+    }
+
+    /**
+     * The present values of the given attributes of a live entry, for a restore from its history; null when it
+     * is missing or archived.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, mixed>|null
+     */
+    public function historyValues(int $id, array $fields): ?array
+    {
+        try {
+            $module = $this->findModule
+                ->handle($id);
+        } catch (ModelNotFoundException) {
+            return null;
+        }
+
+        return Arr::only($module->attributesToArray(), $fields);
+    }
+
+    /**
+     * Put attributes back from the entry's history: the given values over the present form values, saved
+     * through {@see self::update()} (alias from the name, unique alias, same place in the menu).
+     *
+     * @param  array<string, mixed>  $values  Already validated with the edit form's rules.
+     *
+     * @throws ValidationException
+     * @throws ModelNotFoundException<Module>
+     */
+    public function restoreAttributes(int $id, array $values): void
+    {
+        $form = $this->editable($id);
+        $text = fn (string $field, ?string $present): ?string => array_key_exists($field, $values)
+            ? (is_scalar($values[$field]) && trim((string) $values[$field]) !== '' ? trim((string) $values[$field]) : null)
+            : $present;
+        $flag = fn (string $field, bool $present): bool => array_key_exists($field, $values) ? (bool) $values[$field] : $present;
+
+        $this->update($id, [
+            'parent_id' => $form['parent_id'],
+            'module_groups_id' => $form['module_groups_id'],
+            'name' => $text('name', $form['name']) ?? $form['name'],
+            'label' => $text('label', $form['label']) ?? $form['label'],
+            'icon' => $text('icon', $form['icon']),
+            'url' => $text('url', $form['url']),
+            'route_name' => $text('route_name', $form['route_name']),
+            'permission' => $form['permission'],
+            'external' => $flag('external', $form['external']),
+            'active' => $flag('active', $form['active']),
+        ]);
     }
 
     /**

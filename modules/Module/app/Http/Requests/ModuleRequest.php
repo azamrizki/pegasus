@@ -37,13 +37,26 @@ class ModuleRequest extends FormRequest
         return [
             'parent_id' => $parent,
             'module_groups_id' => ['nullable', 'integer', 'required_without:parent_id', Rule::exists('module_groups', 'id')->whereNull('deleted_at')],
+            ...self::attributeRules(),
+            'permission' => ['nullable', 'array'],
+            'permission.*' => ['string', 'distinct', Rule::exists('permissions', 'name')],
+        ];
+    }
+
+    /**
+     * The rules of the entry's own scalar attributes, shared with the restore from its history
+     * (ModuleHistoryRestorer), so both accept the same values.
+     *
+     * @return array<string, array<mixed>>
+     */
+    public static function attributeRules(): array
+    {
+        return [
             'name' => ['required', 'string', 'max:100'],
             'label' => ['required', 'string', 'max:100'],
             'icon' => ['nullable', 'string', 'max:100'],
             'url' => ['nullable', 'string', 'max:255'],
             'route_name' => ['nullable', 'string', 'max:100'],
-            'permission' => ['nullable', 'array'],
-            'permission.*' => ['string', 'distinct', Rule::exists('permissions', 'name')],
             'external' => ['nullable', 'boolean'],
             'active' => ['nullable', 'boolean'],
         ];

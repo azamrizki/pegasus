@@ -2,9 +2,10 @@
 @component
 HistorySheet — a sheet from the right holding the HistoryTimeline of one record, opened from a table row's "History"
 menu item. The timeline mounts when the sheet opens (and again for another record), so nothing loads while closed.
+`onrestored` runs after values were restored from the history (reload the table there).
 
 ```svelte
-<HistorySheet bind:open={historyOpen} subject="operator" id={historyRow.id} label={historyRow.username} {fields} />
+<HistorySheet bind:open={historyOpen} subject="operator" id={historyRow.id} label={historyRow.username} {fields} onrestored={() => table.reload()} />
 ```
 -->
 <script lang="ts">
@@ -30,12 +31,14 @@ menu item. The timeline mounts when the sheet opens (and again for another recor
         /** attribute key → translated label */
         fields?: Record<string, string>;
         format?: (field: string, value: unknown) => string | undefined;
+        /** called after values were restored from the history */
+        onrestored?: () => void;
     }
 
     /**
      * define props
      */
-    let { open = $bindable(false), subject, id, label, fields = {}, format }: Props = $props();
+    let { open = $bindable(false), subject, id, label, fields = {}, format, onrestored }: Props = $props();
 
     /**
      * define initialization
@@ -55,7 +58,7 @@ menu item. The timeline mounts when the sheet opens (and again for another recor
         <div class="history-sheet-body">
             {#if id !== null}
                 {#key `${subject}:${id}`}
-                    <HistoryTimeline {subject} {id} {fields} {format} />
+                    <HistoryTimeline {subject} {id} {label} {fields} {format} {onrestored} />
                 {/key}
             {/if}
         </div>
